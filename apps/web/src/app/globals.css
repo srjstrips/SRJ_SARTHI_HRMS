@@ -3,30 +3,59 @@
 @tailwind utilities;
 
 :root {
+  /* App surfaces */
   --background: #FFFFFF;
   --sidebar-bg: #FAF7F2;
   --card-bg: #FFFFFF;
   --kpi-bg: #FFFAF4;
 
-  --brand: #F28A24;
-  --brand-hover: #DB7516;
-  --brand-light: #FFF0DF;
+  /* Brand (unified with auth spec) */
+  --brand-50:  #FFF4E6;
+  --brand-100: #FFE4C2;
+  --brand-400: #FFA23D;
+  --brand-500: #FF8703;
+  --brand-600: #E6750A;
+  --brand: #FF8703;
+  --brand-hover: #E6750A;
+  --brand-light: #FFF4E6;
 
-  --text-primary: #171717;
-  --text-secondary: #555555;
-  --text-muted: #888888;
+  /* Ink / dark surfaces */
+  --ink-900: #0F1419;
+  --ink-800: #1A1F2E;
 
-  --border: #E8E5E0;
+  /* Text */
+  --text: #0F172A;
+  --text-soft: #334155;
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
+
+  /* Neutrals */
+  --surface: #F8FAFC;
+  --border: #E2E8F0;
   --divider: #EEEEEE;
 
-  --success: #15803D;
-  --danger: #B91C1C;
+  /* Semantic */
+  --success: #10B981;
+  --danger: #EF4444;
   --warning: #A16207;
+
+  /* Radii */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.10);
+  --shadow-brand: 0 8px 24px rgba(255, 135, 3, 0.25);
 }
 
 html, body {
   background: var(--background);
-  color: var(--text-primary);
+  color: var(--text);
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   font-size: 14px;
   -webkit-font-smoothing: antialiased;
@@ -34,11 +63,29 @@ html, body {
 
 h1, h2, h3, h4, h5 {
   font-family: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
-  color: var(--text-primary);
+  color: var(--text);
 }
 
-/* Minimal scrollbar */
+/* Scrollbar */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #DDD7CF; border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: #C8C1B7; }
+
+/* Utility: brand focus ring on form controls */
+@layer utilities {
+  .focus-brand:focus {
+    outline: none;
+    border-color: var(--brand-500);
+    box-shadow: 0 0 0 3px rgba(255, 135, 3, 0.15);
+  }
+  .shake {
+    animation: shake 200ms ease-in-out;
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
