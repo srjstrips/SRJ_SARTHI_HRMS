@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Sarthi HRMS",
+    "slug": "sarthi-hrms",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "sarthi",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.srj.sarthi" },
+    "android": { "package": "com.srj.sarthi" },
+    "extra": { "apiUrl": "http://localhost:4000" }
+  }
+}

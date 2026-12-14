@@ -1,0 +1,560 @@
+// Sarthi HRMS — greenfield schema
+// Users is the single source of truth; EmployeeProfile is a 1:1 extension.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  super_admin
+  director
+  hr
+  hod
+  employee
+}
+
+enum UserStatus {
+  active
+  pending
+  inactive
+}
+
+enum SopStatus {
+  draft
+  submitted
+  reviewed
+  approved
+  hod_rejected
+  director_rejected
+}
+
+enum TaskPriority {
+  low
+  medium
+  high
+}
+
+enum TaskStatus {
+  pending
+  in_progress
+  completed
+  cancelled
+}
+
+enum ComplaintStatus {
+  open
+  in_review
+  resolved
+  closed
+}
+
+model Company {
+  id         Int          @id @default(autoincrement())
+  name       String       @unique
+  shortName  String?
+  logoUrl    String?
+  createdAt  DateTime     @default(now())
+  departments Department[]
+  userMap    CompanyUserMap[]
+}
+
+model Department {
+  id            Int             @id @default(autoincrement())
+  name          String
+  companyId     Int
+  company       Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  subDepartments SubDepartment[]
+  users         User[]
+  createdAt     DateTime        @default(now())
+
+  @@unique([companyId, name])
+}
+
+model SubDepartment {
+  id             Int        @id @default(autoincrement())
+  departmentId   Int
+  name           String
+  department     Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  hods           HodSubDepartment[]
+  users          User[]
+
+  @@unique([departmentId, name])
+}
+
+model Designation {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+}
+
+model User {
+  id              Int            @id @default(autoincrement())
+  name            String
+  username        String         @unique
+  passwordHash    String
+  email           String?        @unique
+  role            Role           @default(employee)
+  status          UserStatus     @default(pending)
+  designation     String?
+  departmentId    Int?
+  department      Department?    @relation(fields: [departmentId], references: [id])
+  subDepartmentId Int?
+  subDepartment   SubDepartment? @relation(fields: [subDepartmentId], references: [id])
+  profilePicture  String?
+  lastLoginAt     DateTime?
+  lastLoginIp     String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  profile              EmployeeProfile?
+  companyMap           CompanyUserMap[]
+  hodOfSubDepartments  HodSubDepartment[]
+  refreshTokens        RefreshToken[]
+  otpTokens            OtpToken[]
+  sopsOwned            SopSubmission[]   @relation("SopOwner")
+  sopsAsHod            SopSubmission[]   @relation("SopHod")
+  sopsAsDirector       SopSubmission[]   @relation("SopDirector")
+  kaizens              KaizenSubmission[]
+  tasksAssigned        Task[]            @relation("TaskAssignee")
+  tasksCreated         Task[]            @relation("TaskCreator")
+  notices              Notice[]
+  chatMemberships      ChatRoomMember[]
+  chatMessages         ChatMessage[]
+  complaints           Complaint[]
+  pushTokens           PushToken[]
+  auditLogs            AuditLog[]
+
+  @@index([status])
+  @@index([role])
+}
+
+model EmployeeProfile {
+  id              Int       @id @default(autoincrement())
+  userId          Int       @unique
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  firstName       String
+  lastName        String
+  gender          String?
+  contactNumber   String    @unique
+  employeeId      String?   @unique
+  doj             DateTime?
+  aadhaarNo       String?
+  createdAt       DateTime  @default(now())
+}
+
+model CompanyUserMap {
+  id         Int      @id @default(autoincrement())
+  companyId  Int
+  userId     Int
+  assignedAt DateTime @default(now())
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, userId])
+}
+
+model HodSubDepartment {
+  id              Int           @id @default(autoincrement())
+  subDepartmentId Int
+  hodUserId       Int
+  subDepartment   SubDepartment @relation(fields: [subDepartmentId], references: [id], onDelete: Cascade)
+  hodUser         User          @relation(fields: [hodUserId], references: [id], onDelete: Cascade)
+
+  @@unique([subDepartmentId, hodUserId])
+}
+
+model RefreshToken {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  tokenHash  String   @unique
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model OtpToken {
+  id         Int       @id @default(autoincrement())
+  userId     Int?
+  phone      String
+  otpHash    String
+  purpose    String    // "signup" | "login" | "2fa"
+  attempts   Int       @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+  user       User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([phone, purpose])
+}
+
+model SopSubmission {
+  id                Int        @id @default(autoincrement())
+  ownerId           Int
+  owner             User       @relation("SopOwner", fields: [ownerId], references: [id])
+  title             String
+  sopDepartment     String
+  sopNo             String
+  issueNo           String?
+  revisionNo        String?
+  issueDate         DateTime?
+  reviewDate        DateTime?
+  effectiveDate     DateTime?
+  purposeObjective  String?
+  scopeText         String?
+  definitionsJson   Json?
+  raciJson          Json?
+  precautionsJson   Json?
+  procedureJson     Json?
+  documentsJson     Json?
+  flowchartText     String?
+  referenceStandard String?
+  preparedJson      Json?
+  reviewedJson      Json?
+  approvedJson      Json?
+  hodId             Int?
+  hod               User?      @relation("SopHod", fields: [hodId], references: [id])
+  hodRemark         String?
+  hodApproval       SopStatus  @default(draft)
+  hodApprovedAt     DateTime?
+  reviewedByHodAt   DateTime?
+  directorId        Int?
+  director          User?      @relation("SopDirector", fields: [directorId], references: [id])
+  directorRemark    String?
+  directorApprovedAt DateTime?
+  pdfPath           String?
+  submittedAt       DateTime?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  @@index([ownerId, hodApproval])
+  @@index([hodId, hodApproval])
+}
+
+model KaizenSubmission {
+  id                        Int      @id @default(autoincrement())
+  ownerId                   Int
+  owner                     User     @relation(fields: [ownerId], references: [id])
+  categoriesJson            Json
+  categoryOther             String?
+  benefitsJson              Json
+  benefitOther              String?
+  ideaTitle                 String
+  descriptionOfIdea         String
+  benefitsDetails           String
+  supportingDataNote        String?
+  implementationSuggestions String
+  additionalComments        String?
+  signatureName             String
+  submittedDate             DateTime
+  contactNumber             String
+  isOriginal                Boolean
+  teamVisibility            String   @default("team")
+  status                    String   @default("submitted")
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+
+  attachments               KaizenAttachment[]
+  externalContributors      KaizenExternal[]
+
+  @@index([ownerId])
+}
+
+model KaizenAttachment {
+  id        Int      @id @default(autoincrement())
+  kaizenId  Int
+  kaizen    KaizenSubmission @relation(fields: [kaizenId], references: [id], onDelete: Cascade)
+  filePath  String
+  fileName  String
+  fileSize  Int
+  mimeType  String
+}
+
+model KaizenExternal {
+  id        Int    @id @default(autoincrement())
+  kaizenId  Int
+  kaizen    KaizenSubmission @relation(fields: [kaizenId], references: [id], onDelete: Cascade)
+  name      String
+  role      String?
+  email     String?
+}
+
+model KraPoint {
+  id           Int       @id @default(autoincrement())
+  role         Role
+  departmentId Int?
+  pointText    String
+  weight       Decimal   @default(1)
+  active       Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+
+  selfRatings       SelfRating[]
+  hodSelfRatings    HodKraSelfRating[]
+}
+
+model SelfRating {
+  id              Int       @id @default(autoincrement())
+  empUserId       Int
+  kraPointId      Int
+  ratingMonth     String    // YYYY-MM
+  achievement     String?
+  selfRating      Decimal?
+  hodRating       Decimal?
+  totalPercentage Decimal?
+  hodPercentage   Decimal?
+  hodRemark       String?
+  createdAt       DateTime  @default(now())
+  kraPoint        KraPoint  @relation(fields: [kraPointId], references: [id])
+
+  @@unique([empUserId, kraPointId, ratingMonth])
+  @@index([ratingMonth])
+}
+
+model HodKraSelfRating {
+  id              Int       @id @default(autoincrement())
+  hodUserId       Int
+  kraPointId      Int
+  ratingMonth     String
+  selfRating      Decimal?
+  directorRating  Decimal?
+  createdAt       DateTime  @default(now())
+  kraPoint        KraPoint  @relation(fields: [kraPointId], references: [id])
+
+  @@unique([hodUserId, kraPointId, ratingMonth])
+}
+
+model HodOverallRating {
+  id                 Int      @id @default(autoincrement())
+  hodUserId          Int
+  ratingMonth        String
+  selfPercentage     Decimal?
+  directorPercentage Decimal?
+  remark             String?
+  createdAt          DateTime @default(now())
+
+  @@unique([hodUserId, ratingMonth])
+}
+
+model Task {
+  id          Int         @id @default(autoincrement())
+  title       String
+  description String?
+  assignedById Int
+  assignedBy  User        @relation("TaskCreator", fields: [assignedById], references: [id])
+  assignedToId Int
+  assignedTo  User        @relation("TaskAssignee", fields: [assignedToId], references: [id])
+  dueDate     DateTime?
+  priority    TaskPriority @default(medium)
+  status      TaskStatus   @default(pending)
+  createdAt   DateTime    @default(now())
+  completedAt DateTime?
+
+  @@index([assignedToId, status])
+}
+
+model Notice {
+  id           Int       @id @default(autoincrement())
+  userId       Int
+  user         User      @relation(fields: [userId], references: [id])
+  title        String
+  content      String
+  targetRole   Role?
+  targetDeptId Int?
+  expiresAt    DateTime?
+  createdAt    DateTime  @default(now())
+}
+
+model ChatRoom {
+  id        Int               @id @default(autoincrement())
+  name      String?
+  isGroup   Boolean           @default(false)
+  createdById Int
+  createdAt DateTime          @default(now())
+  members   ChatRoomMember[]
+  messages  ChatMessage[]
+}
+
+model ChatRoomMember {
+  roomId      Int
+  userId      Int
+  joinedAt    DateTime  @default(now())
+  lastReadAt  DateTime?
+  room        ChatRoom  @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([roomId, userId])
+}
+
+model ChatMessage {
+  id             Int       @id @default(autoincrement())
+  roomId         Int
+  senderId       Int
+  message        String?
+  attachmentPath String?
+  deleted        Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  room           ChatRoom  @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  sender         User      @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([roomId, createdAt])
+}
+
+model Complaint {
+  id          Int             @id @default(autoincrement())
+  userId      Int
+  user        User            @relation(fields: [userId], references: [id])
+  isAnonymous Boolean         @default(false)
+  title       String
+  description String
+  status      ComplaintStatus @default(open)
+  resolvedById Int?
+  resolvedAt  DateTime?
+  createdAt   DateTime        @default(now())
+
+  accessGrants ComplaintAccess[]
+}
+
+model ComplaintAccess {
+  id           Int        @id @default(autoincrement())
+  complaintId  Int
+  grantedToId  Int
+  grantedById  Int
+  createdAt    DateTime   @default(now())
+  complaint    Complaint  @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+
+  @@unique([complaintId, grantedToId])
+}
+
+enum LeaveType {
+  casual
+  sick
+  earned
+  unpaid
+}
+
+enum LeaveStatus {
+  pending
+  hod_approved
+  approved
+  rejected
+  cancelled
+}
+
+model LeaveBalance {
+  id       Int   @id @default(autoincrement())
+  userId   Int
+  year     Int
+  casual   Decimal @default(12)
+  sick     Decimal @default(10)
+  earned   Decimal @default(15)
+
+  @@unique([userId, year])
+}
+
+model LeaveApplication {
+  id          Int         @id @default(autoincrement())
+  userId      Int
+  type        LeaveType
+  startDate   DateTime
+  endDate     DateTime
+  days        Decimal
+  reason      String
+  status      LeaveStatus @default(pending)
+  hodId       Int?
+  hodRemark   String?
+  hodDecidedAt DateTime?
+  hrId        Int?
+  hrRemark    String?
+  hrDecidedAt DateTime?
+  createdAt   DateTime    @default(now())
+
+  @@index([userId, status])
+}
+
+enum ChecklistFrequency {
+  daily
+  weekly
+  monthly
+}
+
+model ChecklistTemplate {
+  id           Int                @id @default(autoincrement())
+  title        String
+  frequency    ChecklistFrequency
+  targetRole   Role?
+  targetDeptId Int?
+  active       Boolean            @default(true)
+  createdById  Int
+  createdAt    DateTime           @default(now())
+  items        ChecklistItem[]
+  runs         ChecklistRun[]
+}
+
+model ChecklistItem {
+  id         Int                @id @default(autoincrement())
+  templateId Int
+  template   ChecklistTemplate  @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  position   Int
+  text       String
+  completions ChecklistItemCompletion[]
+
+  @@index([templateId, position])
+}
+
+model ChecklistRun {
+  id         Int               @id @default(autoincrement())
+  templateId Int
+  userId     Int
+  periodKey  String            // e.g. "2026-12-14" (day), "2026-W50" (week), "2026-12" (month)
+  completedCount Int           @default(0)
+  totalCount Int               @default(0)
+  createdAt  DateTime          @default(now())
+  template   ChecklistTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  completions ChecklistItemCompletion[]
+
+  @@unique([templateId, userId, periodKey])
+}
+
+model ChecklistItemCompletion {
+  id         Int            @id @default(autoincrement())
+  runId      Int
+  itemId     Int
+  checked    Boolean        @default(true)
+  note       String?
+  completedAt DateTime      @default(now())
+  run        ChecklistRun   @relation(fields: [runId], references: [id], onDelete: Cascade)
+  item       ChecklistItem  @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([runId, itemId])
+}
+
+model PushToken {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  platform  String   // ios | android | web
+  token     String   @unique
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int?
+  action     String
+  entityType String
+  entityId   Int?
+  oldData    Json?
+  newData    Json?
+  ip         String?
+  createdAt  DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
