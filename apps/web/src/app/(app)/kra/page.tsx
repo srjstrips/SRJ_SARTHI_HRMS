@@ -1,0 +1,93 @@
+"use client";
+import { useEffect, useState } from "react";
+import { apiJson } from "@/lib/api";
+import { currentMonth } from "@sarthi/shared";
+import { Button, Card, Input, Textarea, Field, PageHeader, EmptyState, Badge } from "@/components/ui";
+import { KraIcon } from "@/components/icons";
+
+type Point = { id: number; pointText: string; weight: string | number };
+type Rating = {
+  kraPointId: number; achievement: string | null;
+  selfRating: string | null; hodRating: string | null; hodRemark: string | null;
+};
+
+export default function MyKraPage() {
+  const [month, setMonth] = useState(currentMonth());
+  const [points, setPoints] = useState<Point[]>([]);
+  const [ratings, setRatings] = useState<Record<number, Rating>>({});
+  const [saving, setSaving] = useState<number | null>(null);
+
+  async function load() {
+    const [pts, rows] = await Promise.all([
+      apiJson<Point[]>("/kra/points"),
+      apiJson<Rating[]>(`/kra/self?month=${month}`),
+    ]);
+    setPoints(pts);
+    const map: Record<number, Rating> = {};
+    rows.forEach((r) => (map[r.kraPointId] = r));
+    setRatings(map);
+  }
+  useEffect(() => { load().catch((e) => alert(e.message)); }, [month]);
+
+  async function save(pointId: number, achievement: string, selfRating: number) {
+    setSaving(pointId);
+    try {
+      await apiJson("/kra/self", { method: "POST", body: JSON.stringify({ kraPointId: pointId, ratingMonth: month, achievement, selfRating }) });
+      await load();
+    } catch (e) { alert((e as Error).message); } finally { setSaving(null); }
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="My KRA"
+        subtitle="Monthly self-rating against your Key Result Areas"
+        action={<Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="h-10 w-[180px]" />}
+      />
+
+      {points.length === 0 ? (
+        <Card className="py-6"><EmptyState icon={<KraIcon size={38} />} title="No KRA points assigned to your role" /></Card>
+      ) : (
+        <div className="space-y-3">
+          {points.map((p) => (
+            <KraRow key={p.id} point={p} rating={ratings[p.id]} saving={saving === p.id} onSave={(a, s) => save(p.id, a, s)} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function KraRow({ point, rating, saving, onSave }: { point: Point; rating?: Rating; saving: boolean; onSave: (achievement: string, score: number) => void; }) {
+  const [ach, setAch] = useState(rating?.achievement ?? "");
+  const [score, setScore] = useState<number>(Number(rating?.selfRating ?? 0));
+
+  return (
+    <Card className="p-5">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p className="font-medium text-ink">{point.pointText}</p>
+          <p className="text-[12px] text-ink-muted">Weight {Number(point.weight)}</p>
+        </div>
+        {rating?.hodRating != null && <Badge tone="success">HOD: {Number(rating.hodRating)}/100</Badge>}
+      </div>
+
+      <div className="mt-4 space-y-3">
+        <Field label="Achievement details">
+          <Textarea rows={2} value={ach} onChange={(e) => setAch(e.target.value)} />
+        </Field>
+        <div className="flex items-center gap-3">
+          <Field label="Self rating (0–100)">
+            <Input type="number" min={0} max={100} value={score} onChange={(e) => setScore(Number(e.target.value))} className="w-28" />
+          </Field>
+          <div className="ml-auto">
+            <Button onClick={() => onSave(ach, score)} disabled={saving} size="sm">
+              {saving ? "Saving…" : "Save"}
+            </Button>
+          </div>
+        </div>
+        {rating?.hodRemark && <p className="rounded-lg bg-kpi px-3 py-2 text-[13px] text-ink-secondary">HOD remark: {rating.hodRemark}</p>}
+      </div>
+    </Card>
+  );
+}

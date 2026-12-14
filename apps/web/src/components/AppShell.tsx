@@ -1,0 +1,183 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  DashboardIcon, UsersIcon, TasksIcon, KraIcon, SopIcon, KaizenIcon,
+  ChatIcon, NoticeIcon, ComplaintIcon, ChecklistIcon, LeaveIcon,
+  ReportIcon, SettingsIcon, LogoutIcon, MenuIcon, BellIcon,
+} from "./icons";
+
+type Role = "super_admin" | "director" | "hr" | "hod" | "employee" | null;
+
+type NavItem = {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string; size?: number }>;
+  roles?: Role[]; // visible to these roles; omit = all
+};
+
+const NAV: NavItem[] = [
+  { href: "/dashboard", label: "Dashboard", icon: DashboardIcon },
+  { href: "/tasks", label: "Tasks", icon: TasksIcon },
+  { href: "/kra", label: "KRA & Ratings", icon: KraIcon },
+  { href: "/sops", label: "SOPs", icon: SopIcon },
+  { href: "/kaizen", label: "Kaizen", icon: KaizenIcon },
+  { href: "/complaints", label: "Complaints", icon: ComplaintIcon },
+  { href: "/checklists", label: "Checklists", icon: ChecklistIcon },
+  { href: "/leave", label: "Leave", icon: LeaveIcon },
+  { href: "/notices", label: "Announcements", icon: NoticeIcon },
+  { href: "/chat", label: "Chat", icon: ChatIcon },
+  { href: "/kra/insights", label: "Insights", icon: ReportIcon, roles: ["super_admin", "director", "hr", "hod"] },
+];
+
+export default function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [role, setRole] = useState<Role>(null);
+  const [name, setName] = useState<string>("");
+  const [designation, setDesignation] = useState<string>("");
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const r = (typeof window !== "undefined" ? localStorage.getItem("role") : null) as Role;
+    setRole(r);
+    // user name is cached by login; fallback to /users/me
+    const cached = typeof window !== "undefined" ? localStorage.getItem("userName") : null;
+    if (cached) setName(cached);
+    const token = typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
+    if (token) {
+      fetch("/api/users/me", { headers: { Authorization: `Bearer ${token}` } })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((u) => {
+          if (u?.name) {
+            setName(u.name);
+            localStorage.setItem("userName", u.name);
+          }
+          if (u?.designation) setDesignation(u.designation);
+        })
+        .catch(() => {});
+    }
+  }, []);
+
+  function logout() {
+    localStorage.clear();
+    router.replace("/login");
+  }
+
+  const items = NAV.filter((n) => !n.roles || (role && n.roles.includes(role)));
+  const initials = name
+    .split(" ")
+    .map((p) => p[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase() || "—";
+
+  return (
+    <div className="flex min-h-screen bg-background">
+      {/* Sidebar */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 w-[245px] shrink-0 border-r border-line bg-sidebar transition-transform md:static md:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}
+      >
+        <div className="flex h-full flex-col">
+          {/* Logo */}
+          <div className="border-b border-line px-6 py-6">
+            <div className="flex items-end gap-1">
+              <span className="font-display text-[22px] font-bold tracking-tight text-ink">SARTHI</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="text-brand">
+                <path d="M12 2l1.5 6 6 1.5-6 1.5L12 17l-1.5-6-6-1.5 6-1.5z" fill="currentColor" />
+              </svg>
+            </div>
+            <div className="mt-1 text-[10px] font-semibold tracking-[0.18em] text-ink-muted">
+              HR MANAGEMENT SYSTEM
+            </div>
+          </div>
+
+          {/* Nav */}
+          <nav className="flex-1 overflow-y-auto px-3 py-4">
+            <ul className="space-y-1">
+              {items.map((item) => {
+                const active = pathname === item.href || pathname.startsWith(item.href + "/");
+                const Icon = item.icon;
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      className={`relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] transition-colors ${
+                        active
+                          ? "bg-brand-light text-brand font-medium"
+                          : "text-ink hover:bg-brand-light/50"
+                      }`}
+                    >
+                      {active && <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-brand" />}
+                      <Icon className={active ? "text-brand" : "text-ink"} size={18} />
+                      <span>{item.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          {/* Profile */}
+          <div className="border-t border-line px-3 py-3">
+            <div className="flex items-center gap-3 rounded-lg px-2 py-2">
+              <div className="h-9 w-9 shrink-0 rounded-full bg-ink text-white grid place-items-center text-[12px] font-semibold">
+                {initials}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[13px] font-medium text-ink">{name || "User"}</div>
+                <div className="truncate text-[11px] text-ink-muted">{designation || (role ?? "")}</div>
+              </div>
+              <button onClick={logout} aria-label="Logout" className="text-ink-muted hover:text-ink">
+                <LogoutIcon size={18} />
+              </button>
+            </div>
+          </div>
+
+          {/* Slogan */}
+          <div className="relative mx-3 mb-3 overflow-hidden rounded-lg bg-brand-light px-4 py-3">
+            <div className="text-[13px] font-medium leading-snug text-ink">
+              Together We Build
+              <br />
+              A Better Tomorrow
+            </div>
+            <svg className="absolute -bottom-2 -right-2 text-brand/60" width="38" height="38" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M0 24V8l16 16z" />
+            </svg>
+          </div>
+        </div>
+      </aside>
+
+      {open && <div className="fixed inset-0 z-30 bg-black/20 md:hidden" onClick={() => setOpen(false)} />}
+
+      {/* Main */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-line bg-background px-5 md:px-8">
+          <button
+            className="md:hidden text-ink"
+            onClick={() => setOpen(true)}
+            aria-label="Open menu"
+          >
+            <MenuIcon size={22} />
+          </button>
+          <div className="hidden md:block">
+            <MenuIcon size={22} className="text-ink" />
+          </div>
+          <div className="flex items-center gap-4">
+            <button className="relative text-ink-secondary hover:text-ink" aria-label="Notifications">
+              <BellIcon size={20} />
+              <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-brand" />
+            </button>
+            <div className="h-9 w-9 rounded-full bg-ink text-white grid place-items-center text-[12px] font-semibold">
+              {initials}
+            </div>
+          </div>
+        </header>
+        <main className="min-h-[calc(100vh-4rem)] px-5 py-6 md:px-8 md:py-7">{children}</main>
+      </div>
+    </div>
+  );
+}
