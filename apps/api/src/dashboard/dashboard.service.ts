@@ -1,0 +1,138 @@
+import { Injectable } from "@nestjs/common";
+import { PrismaService } from "../prisma/prisma.service";
+
+@Injectable()
+export class DashboardService {
+  constructor(private prisma: PrismaService) {}
+
+  async get(userId: number, role: string, deptId?: number) {
+    switch (role) {
+      case "super_admin":
+      case "hr":
+        return this.adminDashboard();
+      case "director":
+        return this.directorDashboard();
+      case "hod":
+      case "sub_hod":
+        return this.hodDashboard(userId, deptId);
+      default:
+        return this.employeeDashboard(userId);
+    }
+  }
+
+  private async adminDashboard() {
+    const [
+      totalEmployees,
+      pendingSignups,
+      openLeaves,
+      openComplaints,
+      taskStats,
+      kaizenThisMonth,
+    ] = await Promise.all([
+      this.prisma.user.count({ where: { status: "active" } }),
+      this.prisma.user.count({ where: { status: "pending" } }),
+      this.prisma.leaveApplication.count({ where: { status: { in: ["pending", "hod_approved"] } } }),
+      this.prisma.complaint.count({ where: { status: { in: ["open", "in_review"] } } }),
+      this.prisma.task.groupBy({ by: ["status"], _count: { id: true } }),
+      this.prisma.kaizenSubmission.count({
+        where: { createdAt: { gte: new Date(new Date().getFullYear(), new Date().getMonth(), 1) } },
+      }),
+    ]);
+
+    return {
+      totalEmployees,
+      pendingSignups,
+      openLeaves,
+      openComplaints,
+      tasks: Object.fromEntries(taskStats.map((s) => [s.status, s._count.id])),
+      kaizenThisMonth,
+    };
+  }
+
+  private async directorDashboard() {
+    const [employees, hodCount, taskStats, kpiOverview, projectStats] = await Promise.all([
+      this.prisma.user.count({ where: { status: "active" } }),
+      this.prisma.user.count({ where: { role: "hod", status: "active" } }),
+      this.prisma.task.groupBy({ by: ["status"], _count: { id: true } }),
+      this.prisma.selfRating.groupBy({
+        by: ["ratingMonth"],
+        _avg: { selfRating: true, hodRating: true },
+        orderBy: { ratingMonth: "desc" },
+        take: 6,
+      }),
+      this.prisma.project.groupBy({ by: ["status"], _count: { id: true } }),
+    ]);
+
+    return {
+      employees,
+      hodCount,
+      tasks: Object.fromEntries(taskStats.map((s) => [s.status, s._count.id])),
+      kpiTrend: kpiOverview,
+      projects: Object.fromEntries(projectStats.map((s) => [s.status, s._count.id])),
+    };
+  }
+
+  private async hodDashboard(hodUserId: number, deptId?: number) {
+    const subs = await this.prisma.hodSubDepartment.findMany({
+      where: { hodUserId },
+      select: { subDepartmentId: true },
+    });
+    const subIds = subs.map((s) => s.subDepartmentId);
+
+    const [teamSize, pendingLeaves, teamTasks, pendingKaizens, sopsPending] = await Promise.all([
+      this.prisma.user.count({ where: { subDepartmentId: { in: subIds }, status: "active" } }),
+      this.prisma.leaveApplication.count({
+        where: { status: "pending", user: { subDepartmentId: { in: subIds } } },
+      }),
+      this.prisma.task.groupBy({
+        by: ["status"],
+        where: { OR: [{ assignedToId: hodUserId }, { deptId }] },
+        _count: { id: true },
+      }),
+      this.prisma.kaizenSubmission.count({
+        where: { status: "submitted", owner: { subDepartmentId: { in: subIds } } },
+      }),
+      this.prisma.sopSubmission.count({
+        where: { hodId: hodUserId, hodApproval: "submitted" },
+      }),
+    ]);
+
+    return {
+      teamSize,
+      pendingLeaves,
+      tasks: Object.fromEntries(teamTasks.map((s) => [s.status, s._count.id])),
+      pendingKaizens,
+      sopsPending,
+    };
+  }
+
+  private async employeeDashboard(userId: number) {
+    const thisYear = new Date().getFullYear();
+    const thisMonth = `${thisYear}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
+
+    const [myTasks, leaveBalance, myLeaves, myKaizens, latestRating] = await Promise.all([
+      this.prisma.task.groupBy({
+        by: ["status"],
+        where: { assignedToId: userId },
+        _count: { id: true },
+      }),
+      this.prisma.leaveBalance.findUnique({ where: { userId_year: { userId, year: thisYear } } }),
+      this.prisma.leaveApplication.count({
+        where: { userId, status: { in: ["pending", "hod_approved"] } },
+      }),
+      this.prisma.kaizenSubmission.count({ where: { ownerId: userId } }),
+      this.prisma.selfRating.findMany({
+        where: { empUserId: userId, ratingMonth: thisMonth },
+        select: { selfRating: true, hodRating: true, kraPoint: { select: { pointText: true } } },
+      }),
+    ]);
+
+    return {
+      tasks: Object.fromEntries(myTasks.map((s) => [s.status, s._count.id])),
+      leaveBalance,
+      pendingLeaves: myLeaves,
+      kaizenCount: myKaizens,
+      currentMonthRatings: latestRating,
+    };
+  }
+}

@@ -1,5 +1,11 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+} from "@nestjs/common";
+import * as argon2 from "argon2";
 import { PrismaService } from "../prisma/prisma.service";
+import type { Role, UserStatus } from "@prisma/client";
 
 @Injectable()
 export class UsersService {
@@ -15,6 +21,163 @@ export class UsersService {
     return rest;
   }
 
+  async list(filters: { status?: UserStatus; role?: Role; deptId?: number; search?: string }) {
+    return this.prisma.user.findMany({
+      where: {
+        ...(filters.status ? { status: filters.status } : {}),
+        ...(filters.role ? { role: filters.role } : {}),
+        ...(filters.deptId ? { departmentId: filters.deptId } : {}),
+        ...(filters.search
+          ? {
+              OR: [
+                { name: { contains: filters.search, mode: "insensitive" } },
+                { username: { contains: filters.search, mode: "insensitive" } },
+                { profile: { employeeId: { contains: filters.search, mode: "insensitive" } } },
+              ],
+            }
+          : {}),
+      },
+      select: {
+        id: true,
+        name: true,
+        username: true,
+        email: true,
+        role: true,
+        status: true,
+        designation: true,
+        departmentId: true,
+        subDepartmentId: true,
+        profilePicture: true,
+        lastLoginAt: true,
+        createdAt: true,
+        profile: { select: { employeeId: true, contactNumber: true, doj: true } },
+        department: { select: { name: true } },
+        subDepartment: { select: { name: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+  }
+
+  async getOne(id: number) {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      include: {
+        profile: true,
+        department: true,
+        subDepartment: true,
+        hodOfSubDepartments: { include: { subDepartment: true } },
+      },
+    });
+    if (!user) throw new NotFoundException("User not found");
+    const { passwordHash: _ph, ...rest } = user;
+    return rest;
+  }
+
+  async update(actorId: number, actorRole: string, targetId: number, dto: {
+    name?: string;
+    email?: string;
+    role?: Role;
+    status?: UserStatus;
+    designation?: string;
+    departmentId?: number;
+    subDepartmentId?: number;
+    profilePicture?: string;
+  }) {
+    // Only admins/HR can update others; anyone can update themselves (limited fields)
+    const isSelf = actorId === targetId;
+    const isAdmin = ["super_admin", "hr"].includes(actorRole);
+    if (!isSelf && !isAdmin) throw new ForbiddenException();
+
+    const before = await this.prisma.user.findUnique({ where: { id: targetId } });
+    if (!before) throw new NotFoundException();
+
+    const updated = await this.prisma.user.update({ where: { id: targetId }, data: dto });
+
+    // Log changes
+    const fields = Object.keys(dto) as Array<keyof typeof dto>;
+    for (const field of fields) {
+      const oldVal = String((before as any)[field] ?? "");
+      const newVal = String(dto[field] ?? "");
+      if (oldVal !== newVal) {
+        await this.prisma.employeeChangeLog.create({
+          data: { userId: targetId, changedById: actorId, field, oldValue: oldVal, newValue: newVal },
+        });
+      }
+    }
+
+    const { passwordHash: _ph, ...rest } = updated;
+    return rest;
+  }
+
+  async changePassword(userId: number, currentPassword: string, newPassword: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundException();
+    const ok = await argon2.verify(user.passwordHash, currentPassword);
+    if (!ok) throw new ForbiddenException("Current password is incorrect");
+    const hash = await argon2.hash(newPassword);
+    await this.prisma.user.update({ where: { id: userId }, data: { passwordHash: hash } });
+    return { success: true };
+  }
+
+  async resetPassword(actorRole: string, targetId: number, newPassword: string) {
+    if (!["super_admin", "hr"].includes(actorRole)) throw new ForbiddenException();
+    const hash = await argon2.hash(newPassword);
+    await this.prisma.user.update({ where: { id: targetId }, data: { passwordHash: hash } });
+    return { success: true };
+  }
+
+  async getChangeHistory(userId: number) {
+    return this.prisma.employeeChangeLog.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      take: 100,
+    });
+  }
+
+  // Bulk import from pre-parsed Excel rows
+  async bulkImport(actorRole: string, rows: Array<Record<string, any>>) {
+    if (!["super_admin", "hr"].includes(actorRole)) throw new ForbiddenException();
+
+    const results = { created: 0, failed: [] as string[] };
+    for (const row of rows) {
+      try {
+        const username = String(row["Username"] ?? row.username ?? "").trim();
+        const name = String(row["Name"] ?? row.name ?? "").trim();
+        const phone = String(row["Phone"] ?? row.phone ?? "").trim();
+        if (!username || !name || !phone) {
+          results.failed.push(`Row missing required fields: ${JSON.stringify(row)}`);
+          continue;
+        }
+        const hash = await argon2.hash(phone); // default password = phone number
+        await this.prisma.user.create({
+          data: {
+            username,
+            name,
+            passwordHash: hash,
+            email: row["Email"] ?? row.email ?? null,
+            designation: row["Designation"] ?? row.designation ?? null,
+            role: "employee",
+            status: "active",
+            profile: {
+              create: {
+                firstName: name.split(" ")[0],
+                lastName: name.split(" ").slice(1).join(" ") || "-",
+                contactNumber: phone,
+                employeeId: row["Employee ID"] ?? row.employeeId ?? null,
+                doj: row["DOJ"] ? new Date(row["DOJ"]) : null,
+              },
+            },
+          },
+        });
+        results.created++;
+      } catch (e: any) {
+        results.failed.push(e?.message ?? "Unknown error");
+      }
+    }
+    return results;
+  }
+
+  // Signup approval
   async listPendingSignups() {
     return this.prisma.user.findMany({
       where: { status: "pending" },
@@ -25,13 +188,15 @@ export class UsersService {
   }
 
   async approveSignup(userId: number) {
-    return this.prisma.user.update({
-      where: { id: userId },
-      data: { status: "active" },
-    });
+    return this.prisma.user.update({ where: { id: userId }, data: { status: "active" } });
   }
 
   async rejectSignup(userId: number) {
     return this.prisma.user.delete({ where: { id: userId } });
+  }
+
+  async deactivate(actorRole: string, targetId: number) {
+    if (!["super_admin", "hr"].includes(actorRole)) throw new ForbiddenException();
+    return this.prisma.user.update({ where: { id: targetId }, data: { status: "inactive" } });
   }
 }

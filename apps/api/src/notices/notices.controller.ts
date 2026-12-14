@@ -5,46 +5,65 @@ import {
   Get,
   Param,
   ParseIntPipe,
-  Patch,
   Post,
   Req,
   UseGuards,
 } from "@nestjs/common";
-import { z } from "zod";
 import { NoticesService } from "./notices.service";
-import { NoticeCreateSchema, NoticeUpdateSchema } from "@sarthi/shared";
 import { JwtAuthGuard, type AuthedRequest } from "../auth/jwt.guard";
-import { ZodValidationPipe } from "../common/zod.pipe";
 
 @Controller("notices")
 @UseGuards(JwtAuthGuard)
 export class NoticesController {
   constructor(private notices: NoticesService) {}
 
-  @Get()
-  feed(@Req() req: AuthedRequest) {
-    return this.notices.feed(req.user);
-  }
-
   @Post()
-  create(
-    @Req() req: AuthedRequest,
-    @Body(new ZodValidationPipe(NoticeCreateSchema)) body: z.infer<typeof NoticeCreateSchema>,
-  ) {
-    return this.notices.create(req.user, body);
+  create(@Req() req: AuthedRequest, @Body() body: any) {
+    return this.notices.create(req.user.sub, {
+      ...body,
+      expiresAt: body.expiresAt ? new Date(body.expiresAt) : undefined,
+    });
   }
 
-  @Patch(":id")
-  update(
+  @Get()
+  list(@Req() req: AuthedRequest) {
+    return this.notices.list(
+      req.user.sub,
+      req.user.role,
+      (req.user as any).deptId,
+      (req.user as any).subDeptId,
+    );
+  }
+
+  @Get(":id")
+  getOne(@Param("id", ParseIntPipe) id: number) {
+    return this.notices.getOne(id);
+  }
+
+  @Post(":id/comments")
+  addComment(
     @Req() req: AuthedRequest,
     @Param("id", ParseIntPipe) id: number,
-    @Body(new ZodValidationPipe(NoticeUpdateSchema)) body: z.infer<typeof NoticeUpdateSchema>,
+    @Body("content") content: string,
   ) {
-    return this.notices.update(req.user, id, body);
+    return this.notices.addComment(id, req.user.sub, content);
+  }
+
+  @Delete("comments/:commentId")
+  deleteComment(
+    @Req() req: AuthedRequest,
+    @Param("commentId", ParseIntPipe) commentId: number,
+  ) {
+    return this.notices.deleteComment(commentId, req.user.sub, req.user.role);
+  }
+
+  @Post(":id/like")
+  toggleLike(@Req() req: AuthedRequest, @Param("id", ParseIntPipe) id: number) {
+    return this.notices.toggleLike(id, req.user.sub);
   }
 
   @Delete(":id")
-  remove(@Req() req: AuthedRequest, @Param("id", ParseIntPipe) id: number) {
-    return this.notices.remove(req.user, id);
+  delete(@Req() req: AuthedRequest, @Param("id", ParseIntPipe) id: number) {
+    return this.notices.delete(id, req.user.sub, req.user.role);
   }
 }

@@ -1,66 +1,106 @@
 import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  ParseIntPipe,
-  Post,
-  Query,
-  Req,
-  UseGuards,
+  Body, Controller, Delete, Get, Param, ParseIntPipe,
+  Post, Query, Req, UseGuards,
 } from "@nestjs/common";
-import { z } from "zod";
 import { ChatService } from "./chat.service";
-import { CreateRoomSchema } from "@sarthi/shared";
 import { JwtAuthGuard, type AuthedRequest } from "../auth/jwt.guard";
-import { ZodValidationPipe } from "../common/zod.pipe";
-
-const AddMemberSchema = z.object({ userId: z.number().int().positive() });
 
 @Controller("chat")
 @UseGuards(JwtAuthGuard)
 export class ChatController {
   constructor(private chat: ChatService) {}
 
+  @Post("dm")
+  createDM(@Req() req: AuthedRequest, @Body("userId") userId: number) {
+    return this.chat.createDM(req.user.sub, userId);
+  }
+
+  @Post("group")
+  createGroup(
+    @Req() req: AuthedRequest,
+    @Body() body: { name: string; memberIds: number[] },
+  ) {
+    return this.chat.createGroup(req.user.sub, body.name, body.memberIds);
+  }
+
   @Get("rooms")
-  rooms(@Req() req: AuthedRequest) {
-    return this.chat.myRooms(req.user.sub);
+  listRooms(@Req() req: AuthedRequest) {
+    return this.chat.listRooms(req.user.sub);
   }
 
-  @Post("rooms")
-  create(
+  @Get("rooms/admin")
+  adminRooms(@Req() req: AuthedRequest) {
+    return this.chat.adminListRooms(req.user.role);
+  }
+
+  @Get("rooms/:roomId/messages")
+  getMessages(
     @Req() req: AuthedRequest,
-    @Body(new ZodValidationPipe(CreateRoomSchema)) body: z.infer<typeof CreateRoomSchema>,
+    @Param("roomId", ParseIntPipe) roomId: number,
+    @Query("cursor") cursor?: string,
   ) {
-    return this.chat.createRoom(req.user.sub, body.memberIds, body.name);
+    return this.chat.getMessages(req.user.sub, roomId, cursor ? Number(cursor) : undefined);
   }
 
-  @Get("rooms/:id/messages")
-  history(
+  @Get("rooms/:roomId/pinned")
+  getPinned(@Req() req: AuthedRequest, @Param("roomId", ParseIntPipe) roomId: number) {
+    return this.chat.getPinnedMessages(req.user.sub, roomId);
+  }
+
+  @Post("rooms/:roomId/messages")
+  sendMessage(
     @Req() req: AuthedRequest,
-    @Param("id", ParseIntPipe) id: number,
-    @Query("before") before?: string,
+    @Param("roomId", ParseIntPipe) roomId: number,
+    @Body() body: any,
   ) {
-    return this.chat.history(req.user.sub, id, before ? Number(before) : undefined);
+    return this.chat.sendMessage(req.user.sub, roomId, body);
   }
 
-  @Post("rooms/:id/read")
-  markRead(@Req() req: AuthedRequest, @Param("id", ParseIntPipe) id: number) {
-    return this.chat.markRead(req.user.sub, id);
+  @Post("rooms/:roomId/read")
+  markRead(@Req() req: AuthedRequest, @Param("roomId", ParseIntPipe) roomId: number) {
+    return this.chat.markRead(req.user.sub, roomId);
   }
 
-  @Post("rooms/:id/members")
-  addMember(
+  @Post("rooms/:roomId/preferences")
+  setPreference(
     @Req() req: AuthedRequest,
-    @Param("id", ParseIntPipe) id: number,
-    @Body(new ZodValidationPipe(AddMemberSchema)) body: z.infer<typeof AddMemberSchema>,
+    @Param("roomId", ParseIntPipe) roomId: number,
+    @Body() body: { isStarred?: boolean; isMuted?: boolean },
   ) {
-    return this.chat.addMember(req.user.sub, id, body.userId);
+    return this.chat.setRoomPreference(req.user.sub, roomId, body);
   }
 
-  @Delete("messages/:id")
-  deleteMsg(@Req() req: AuthedRequest, @Param("id", ParseIntPipe) id: number) {
-    return this.chat.softDeleteMessage(req.user.sub, id);
+  @Get("messages/:messageId/thread")
+  getThread(
+    @Req() req: AuthedRequest,
+    @Param("messageId", ParseIntPipe) messageId: number,
+  ) {
+    return this.chat.getThread(req.user.sub, messageId);
+  }
+
+  @Delete("messages/:messageId")
+  deleteMessage(
+    @Req() req: AuthedRequest,
+    @Param("messageId", ParseIntPipe) messageId: number,
+  ) {
+    return this.chat.deleteMessage(req.user.sub, messageId, req.user.role);
+  }
+
+  @Post("messages/:messageId/react")
+  react(
+    @Req() req: AuthedRequest,
+    @Param("messageId", ParseIntPipe) messageId: number,
+    @Body("emoji") emoji: string,
+  ) {
+    return this.chat.toggleReaction(req.user.sub, messageId, emoji);
+  }
+
+  @Post("messages/:messageId/pin")
+  pin(
+    @Req() req: AuthedRequest,
+    @Param("messageId", ParseIntPipe) messageId: number,
+    @Body("pinned") pinned: boolean,
+  ) {
+    return this.chat.pinMessage(req.user.sub, messageId, pinned);
   }
 }

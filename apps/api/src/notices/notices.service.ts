@@ -1,94 +1,130 @@
 import {
-  ForbiddenException,
   Injectable,
+  ForbiddenException,
   NotFoundException,
 } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
-import {
-  Role,
-  type NoticeCreateInput,
-  type NoticeUpdateInput,
-} from "@sarthi/shared";
-import type { JwtPayload } from "../auth/token.service";
-
-const CAN_POST: Role[] = [Role.SUPER_ADMIN, Role.DIRECTOR, Role.HR, Role.HOD];
-const CAN_EDIT_ANY: Role[] = [Role.SUPER_ADMIN, Role.DIRECTOR, Role.HR];
+import type { Role } from "@prisma/client";
 
 @Injectable()
 export class NoticesService {
   constructor(private prisma: PrismaService) {}
 
-  async create(author: JwtPayload, input: NoticeCreateInput) {
-    if (!CAN_POST.includes(author.role))
-      throw new ForbiddenException("Not allowed to post notices");
+  async create(userId: number, dto: {
+    title: string;
+    content: string;
+    targetRole?: Role;
+    targetDeptId?: number;
+    targetSubDeptId?: number;
+    expiresAt?: Date;
+  }) {
     return this.prisma.notice.create({
       data: {
-        userId: author.sub,
-        title: input.title,
-        content: input.content,
-        targetRole: input.targetRole ?? null,
-        targetDeptId: input.targetDeptId ?? null,
-        expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
+        userId,
+        title: dto.title,
+        content: dto.content,
+        targetRole: dto.targetRole,
+        targetDeptId: dto.targetDeptId,
+        targetSubDeptId: dto.targetSubDeptId,
+        expiresAt: dto.expiresAt,
       },
+      include: { user: { select: { id: true, name: true } } },
     });
   }
 
-  async feed(user: JwtPayload) {
-    const me = await this.prisma.user.findUnique({
-      where: { id: user.sub },
-      select: { role: true, departmentId: true },
-    });
+  async list(viewerId: number, viewerRole: string, viewerDeptId?: number, viewerSubDeptId?: number) {
     const now = new Date();
     return this.prisma.notice.findMany({
       where: {
-        AND: [
-          { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
-          {
-            OR: [
-              { targetRole: null, targetDeptId: null },
-              { targetRole: me?.role as any },
-              me?.departmentId ? { targetDeptId: me.departmentId } : {},
-              { userId: user.sub },
-            ].filter((o) => Object.keys(o).length),
-          },
+        OR: [
+          { targetRole: null, targetDeptId: null, targetSubDeptId: null }, // all
+          { targetRole: viewerRole as Role },
+          { targetDeptId: viewerDeptId ?? -1 },
+          { targetSubDeptId: viewerSubDeptId ?? -1 },
+          { userId: viewerId }, // own notices always visible
         ],
+        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
       },
-      orderBy: { id: "desc" },
+      include: {
+        user: { select: { id: true, name: true } },
+        _count: { select: { comments: true, likes: true } },
+      },
+      orderBy: { createdAt: "desc" },
       take: 100,
-      include: { user: { select: { id: true, name: true, role: true } } },
     });
   }
 
-  async update(user: JwtPayload, id: number, input: NoticeUpdateInput) {
-    const n = await this.prisma.notice.findUnique({ where: { id } });
-    if (!n) throw new NotFoundException();
-    const isOwner = n.userId === user.sub;
-    if (!isOwner && !CAN_EDIT_ANY.includes(user.role))
-      throw new ForbiddenException();
-    return this.prisma.notice.update({
+  async getOne(id: number) {
+    const notice = await this.prisma.notice.findUnique({
       where: { id },
-      data: {
-        title: input.title ?? undefined,
-        content: input.content ?? undefined,
-        targetRole: input.targetRole ?? undefined,
-        targetDeptId: input.targetDeptId ?? undefined,
-        expiresAt:
-          input.expiresAt === undefined
-            ? undefined
-            : input.expiresAt
-              ? new Date(input.expiresAt)
-              : null,
+      include: {
+        user: { select: { id: true, name: true } },
+        comments: {
+          include: { user: { select: { id: true, name: true } } },
+          orderBy: { createdAt: "asc" },
+        },
+        likes: true,
+        attachments: true,
       },
     });
+    if (!notice) throw new NotFoundException("Notice not found");
+    return notice;
   }
 
-  async remove(user: JwtPayload, id: number) {
-    const n = await this.prisma.notice.findUnique({ where: { id } });
-    if (!n) throw new NotFoundException();
-    const isOwner = n.userId === user.sub;
-    if (!isOwner && !CAN_EDIT_ANY.includes(user.role))
+  async addComment(noticeId: number, userId: number, content: string) {
+    await this.ensureExists(noticeId);
+    return this.prisma.noticeComment.create({
+      data: { noticeId, userId, content },
+      include: { user: { select: { id: true, name: true } } },
+    });
+  }
+
+  async deleteComment(commentId: number, userId: number, userRole: string) {
+    const comment = await this.prisma.noticeComment.findUnique({ where: { id: commentId } });
+    if (!comment) throw new NotFoundException();
+    if (comment.userId !== userId && !["super_admin", "hr"].includes(userRole)) {
       throw new ForbiddenException();
-    await this.prisma.notice.delete({ where: { id } });
-    return { success: true };
+    }
+    return this.prisma.noticeComment.delete({ where: { id: commentId } });
+  }
+
+  async toggleLike(noticeId: number, userId: number) {
+    await this.ensureExists(noticeId);
+    const existing = await this.prisma.noticeLike.findUnique({
+      where: { noticeId_userId: { noticeId, userId } },
+    });
+    if (existing) {
+      await this.prisma.noticeLike.delete({ where: { noticeId_userId: { noticeId, userId } } });
+      return { liked: false };
+    }
+    await this.prisma.noticeLike.create({ data: { noticeId, userId } });
+    return { liked: true };
+  }
+
+  async addAttachment(noticeId: number, userId: number, userRole: string, file: {
+    filePath: string;
+    fileName: string;
+    fileSize: number;
+    mimeType: string;
+  }) {
+    const notice = await this.ensureExists(noticeId);
+    if (notice.userId !== userId && !["super_admin", "hr", "director"].includes(userRole)) {
+      throw new ForbiddenException();
+    }
+    return this.prisma.noticeAttachment.create({ data: { noticeId, ...file } });
+  }
+
+  async delete(noticeId: number, userId: number, userRole: string) {
+    const notice = await this.ensureExists(noticeId);
+    if (notice.userId !== userId && !["super_admin", "hr"].includes(userRole)) {
+      throw new ForbiddenException();
+    }
+    return this.prisma.notice.delete({ where: { id: noticeId } });
+  }
+
+  private async ensureExists(noticeId: number) {
+    const notice = await this.prisma.notice.findUnique({ where: { id: noticeId } });
+    if (!notice) throw new NotFoundException("Notice not found");
+    return notice;
   }
 }

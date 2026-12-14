@@ -11,52 +11,84 @@ import {
   Req,
   UseGuards,
 } from "@nestjs/common";
-import { z } from "zod";
 import { TasksService } from "./tasks.service";
-import { TaskCreateSchema, TaskUpdateSchema } from "@sarthi/shared";
 import { JwtAuthGuard, type AuthedRequest } from "../auth/jwt.guard";
-import { ZodValidationPipe } from "../common/zod.pipe";
-
-const ScopeSchema = z.enum(["mine", "assigned_by_me", "team", "all"]);
 
 @Controller("tasks")
 @UseGuards(JwtAuthGuard)
 export class TasksController {
   constructor(private tasks: TasksService) {}
 
-  @Get()
-  list(
-    @Req() req: AuthedRequest,
-    @Query("scope") scope?: string,
-  ) {
-    const s = ScopeSchema.safeParse(scope ?? "mine");
-    return this.tasks.list(req.user, s.success ? s.data : "mine");
-  }
-
-  @Get("stats")
-  stats(@Req() req: AuthedRequest) {
-    return this.tasks.stats(req.user.sub);
-  }
-
   @Post()
-  create(
-    @Req() req: AuthedRequest,
-    @Body(new ZodValidationPipe(TaskCreateSchema)) body: z.infer<typeof TaskCreateSchema>,
-  ) {
-    return this.tasks.create(req.user, body);
+  create(@Req() req: AuthedRequest, @Body() body: any) {
+    return this.tasks.create(req.user.sub, req.user.role, {
+      ...body,
+      dueDate: body.dueDate ? new Date(body.dueDate) : undefined,
+    });
+  }
+
+  @Get("kanban")
+  kanban(@Req() req: AuthedRequest) {
+    return this.tasks.getKanban(req.user.sub);
+  }
+
+  @Get()
+  list(@Req() req: AuthedRequest, @Query() q: any) {
+    return this.tasks.listForUser(req.user.sub, {
+      status: q.status,
+      taskType: q.taskType,
+    });
+  }
+
+  @Get("dept/:deptId")
+  listByDept(@Param("deptId", ParseIntPipe) deptId: number, @Query() q: any) {
+    return this.tasks.listForDept(deptId, { status: q.status });
+  }
+
+  @Get(":id")
+  getOne(@Req() req: AuthedRequest, @Param("id", ParseIntPipe) id: number) {
+    return this.tasks.getOne(req.user.sub, req.user.role, id);
   }
 
   @Patch(":id")
   update(
     @Req() req: AuthedRequest,
     @Param("id", ParseIntPipe) id: number,
-    @Body(new ZodValidationPipe(TaskUpdateSchema)) body: z.infer<typeof TaskUpdateSchema>,
+    @Body() body: any,
   ) {
-    return this.tasks.update(req.user, id, body);
+    return this.tasks.update(req.user.sub, req.user.role, id, body);
+  }
+
+  @Patch(":id/status")
+  updateStatus(
+    @Req() req: AuthedRequest,
+    @Param("id", ParseIntPipe) id: number,
+    @Body("status") status: any,
+  ) {
+    return this.tasks.updateStatus(req.user.sub, id, status);
   }
 
   @Delete(":id")
-  remove(@Req() req: AuthedRequest, @Param("id", ParseIntPipe) id: number) {
-    return this.tasks.remove(req.user, id);
+  delete(@Req() req: AuthedRequest, @Param("id", ParseIntPipe) id: number) {
+    return this.tasks.delete(req.user.sub, req.user.role, id);
+  }
+
+  // Subtasks
+  @Post(":id/subtasks")
+  addSubtask(
+    @Req() req: AuthedRequest,
+    @Param("id", ParseIntPipe) id: number,
+    @Body("title") title: string,
+  ) {
+    return this.tasks.addSubtask(req.user.sub, id, title);
+  }
+
+  @Patch("subtasks/:subtaskId/status")
+  updateSubtaskStatus(
+    @Req() req: AuthedRequest,
+    @Param("subtaskId", ParseIntPipe) subtaskId: number,
+    @Body("status") status: any,
+  ) {
+    return this.tasks.updateSubtaskStatus(req.user.sub, subtaskId, status);
   }
 }

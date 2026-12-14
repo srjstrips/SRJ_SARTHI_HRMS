@@ -28,14 +28,31 @@ interface ExternalContributorInput {
 export class KaizenService {
   constructor(private prisma: PrismaService) {}
 
+  // Auto-generate KZN-{YEAR}-{00001} style reference ID
+  private async generateRefId(): Promise<string> {
+    const year = new Date().getFullYear();
+    const prefix = `KZN-${year}-`;
+    const last = await this.prisma.kaizenSubmission.findFirst({
+      where: { ideaTitle: { startsWith: prefix } }, // stored in a dedicated field below
+      orderBy: { id: "desc" },
+    });
+    // Count submissions this year for sequence
+    const count = await this.prisma.kaizenSubmission.count({
+      where: { createdAt: { gte: new Date(`${year}-01-01`) } },
+    });
+    return `${prefix}${String(count + 1).padStart(5, "0")}`;
+  }
+
   async create(
     ownerId: number,
     input: KaizenCreateInput,
     attachments: AttachmentInput[] = [],
     externals: ExternalContributorInput[] = [],
   ) {
+    const refId = await this.generateRefId();
     return this.prisma.kaizenSubmission.create({
       data: {
+        refId,
         ownerId,
         categoriesJson: input.categories,
         categoryOther: input.categoryOther ?? null,
@@ -210,6 +227,16 @@ export class KaizenService {
         implementationSuggestions: input.implementationSuggestions ?? undefined,
         additionalComments: input.additionalComments ?? undefined,
       },
+    });
+  }
+
+  async hodDecide(hodUserId: number, id: number, action: "hod_approved" | "hod_rejected", remark?: string) {
+    const k = await this.prisma.kaizenSubmission.findUnique({ where: { id } });
+    if (!k) throw new NotFoundException();
+    if (k.status !== "submitted") throw new BadRequestException("Already decided");
+    return this.prisma.kaizenSubmission.update({
+      where: { id },
+      data: { status: action, hodId: hodUserId, hodRemark: remark ?? null, hodDecidedAt: new Date() },
     });
   }
 

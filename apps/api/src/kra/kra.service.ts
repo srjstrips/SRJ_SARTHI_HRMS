@@ -129,6 +129,62 @@ export class KraService {
     });
   }
 
+  // -- Composite score aggregation ----------------------------------------
+
+  async compositeScore(empUserId: number, ratingMonth: string) {
+    const ratings = await this.prisma.selfRating.findMany({
+      where: { empUserId, ratingMonth },
+      include: { kraPoint: { select: { weight: true } } },
+    });
+
+    if (!ratings.length) return { empUserId, ratingMonth, selfScore: null, hodScore: null };
+
+    let totalWeight = 0;
+    let selfWeighted = 0;
+    let hodWeighted = 0;
+    let hodCount = 0;
+
+    for (const r of ratings) {
+      const w = Number(r.kraPoint.weight);
+      totalWeight += w;
+      if (r.selfRating != null) selfWeighted += Number(r.selfRating) * w;
+      if (r.hodRating != null) { hodWeighted += Number(r.hodRating) * w; hodCount++; }
+    }
+
+    const selfScore = totalWeight > 0 ? +(selfWeighted / totalWeight).toFixed(2) : null;
+    const hodScore = hodCount > 0 ? +(hodWeighted / totalWeight).toFixed(2) : null;
+
+    return { empUserId, ratingMonth, selfScore, hodScore, totalPoints: ratings.length };
+  }
+
+  async teamCompositeScores(hodUserId: number, ratingMonth: string) {
+    const hod = await this.prisma.user.findUnique({
+      where: { id: hodUserId },
+      select: { departmentId: true },
+    });
+    if (!hod?.departmentId) return [];
+
+    const teamMembers = await this.prisma.user.findMany({
+      where: { departmentId: hod.departmentId, role: "employee", status: "active" },
+      select: { id: true, name: true },
+    });
+
+    return Promise.all(
+      teamMembers.map(async (m) => {
+        const score = await this.compositeScore(m.id, ratingMonth);
+        return { ...m, ...score };
+      }),
+    );
+  }
+
+  // Fixed KRA points (admin-set, not role-specific)
+  async createFixedPoint(adminRole: string, input: { pointText: string; weight: number; departmentId?: number }) {
+    if (!["super_admin", "director"].includes(adminRole)) throw new ForbiddenException();
+    return this.prisma.kraPoint.create({
+      data: { role: "employee", pointText: input.pointText, weight: input.weight, departmentId: input.departmentId, active: true },
+    });
+  }
+
   // -- Director rates an HOD ----------------------------------------------
 
   async submitDirectorRating(director: JwtPayload, input: DirectorRatingInput) {

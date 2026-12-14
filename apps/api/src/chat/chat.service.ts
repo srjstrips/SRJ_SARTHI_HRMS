@@ -1,140 +1,222 @@
 import {
-  ForbiddenException,
   Injectable,
+  ForbiddenException,
   NotFoundException,
 } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
+import type { ChatMessageType } from "@prisma/client";
 
 @Injectable()
 export class ChatService {
   constructor(private prisma: PrismaService) {}
 
-  async myRooms(userId: number) {
-    const memberships = await this.prisma.chatRoomMember.findMany({
-      where: { userId },
-      include: {
-        room: {
-          include: {
-            members: { include: { user: { select: { id: true, name: true } } } },
-            messages: { orderBy: { id: "desc" }, take: 1 },
-          },
-        },
-      },
-      orderBy: { lastReadAt: "desc" },
-    });
-    return memberships.map((m) => ({
-      id: m.room.id,
-      name: m.room.name,
-      isGroup: m.room.isGroup,
-      members: m.room.members.map((rm) => rm.user),
-      lastMessage: m.room.messages[0] ?? null,
-      lastReadAt: m.lastReadAt,
-    }));
-  }
+  // ─── Rooms ───────────────────────────────────────────────────────────────────
 
-  /** Create room (direct with one peer OR group). Reuses direct rooms. */
-  async createRoom(creatorId: number, memberIds: number[], name?: string) {
-    const distinct = Array.from(new Set([creatorId, ...memberIds]));
-    const isGroup = distinct.length > 2;
-
-    if (!isGroup) {
-      const [a, b] = distinct;
-      // Try to find an existing direct room between these two users
-      const existing = await this.prisma.chatRoom.findFirst({
-        where: {
-          isGroup: false,
-          members: { every: { userId: { in: [a, b] } } },
-          AND: [
-            { members: { some: { userId: a } } },
-            { members: { some: { userId: b } } },
-          ],
-        },
-        include: { members: true },
-      });
-      if (existing && existing.members.length === 2) return existing;
-    }
-
-    return this.prisma.chatRoom.create({
-      data: {
-        name: name ?? null,
-        isGroup,
-        createdById: creatorId,
-        members: { create: distinct.map((userId) => ({ userId })) },
+  async createDM(userAId: number, userBId: number) {
+    // Check if DM already exists
+    const existing = await this.prisma.chatRoom.findFirst({
+      where: {
+        isGroup: false,
+        members: { every: { userId: { in: [userAId, userBId] } } },
       },
       include: { members: true },
     });
-  }
+    if (existing && existing.members.length === 2) return existing;
 
-  async ensureMember(userId: number, roomId: number) {
-    const m = await this.prisma.chatRoomMember.findUnique({
-      where: { roomId_userId: { roomId, userId } },
+    return this.prisma.chatRoom.create({
+      data: {
+        isGroup: false,
+        createdById: userAId,
+        members: { create: [{ userId: userAId }, { userId: userBId }] },
+      },
+      include: { members: { include: { user: { select: { id: true, name: true } } } } },
     });
-    if (!m) throw new ForbiddenException("Not a room member");
-    return m;
   }
 
-  async history(userId: number, roomId: number, before?: number) {
-    await this.ensureMember(userId, roomId);
+  async createGroup(creatorId: number, name: string, memberIds: number[]) {
+    const allMembers = Array.from(new Set([creatorId, ...memberIds]));
+    return this.prisma.chatRoom.create({
+      data: {
+        name,
+        isGroup: true,
+        createdById: creatorId,
+        members: { create: allMembers.map((uid) => ({ userId: uid })) },
+      },
+      include: { members: { include: { user: { select: { id: true, name: true } } } } },
+    });
+  }
+
+  async listRooms(userId: number) {
+    return this.prisma.chatRoom.findMany({
+      where: { members: { some: { userId } } },
+      include: {
+        members: { include: { user: { select: { id: true, name: true, profilePicture: true } } } },
+        messages: { orderBy: { createdAt: "desc" }, take: 1 },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+  }
+
+  // ─── Messages ────────────────────────────────────────────────────────────────
+
+  async sendMessage(senderId: number, roomId: number, dto: {
+    message?: string;
+    messageType?: ChatMessageType;
+    attachmentPath?: string;
+    attachmentName?: string;
+    attachmentSize?: number;
+    mimeType?: string;
+    parentId?: number;
+    mentionedUserIds?: number[];
+  }) {
+    await this.assertMember(senderId, roomId);
+
+    const msg = await this.prisma.chatMessage.create({
+      data: {
+        roomId,
+        senderId,
+        message: dto.message,
+        messageType: dto.messageType ?? "text",
+        attachmentPath: dto.attachmentPath,
+        attachmentName: dto.attachmentName,
+        attachmentSize: dto.attachmentSize,
+        mimeType: dto.mimeType,
+        parentId: dto.parentId,
+        mentions: dto.mentionedUserIds?.length
+          ? { create: dto.mentionedUserIds.map((uid) => ({ mentionedId: uid })) }
+          : undefined,
+      },
+      include: {
+        sender: { select: { id: true, name: true } },
+        reactions: true,
+        mentions: true,
+        replies: { take: 3, orderBy: { createdAt: "asc" } },
+      },
+    });
+
+    // Update lastReadAt for sender
+    await this.prisma.chatRoomMember.update({
+      where: { roomId_userId: { roomId, userId: senderId } },
+      data: { lastReadAt: new Date() },
+    });
+
+    return msg;
+  }
+
+  async getMessages(userId: number, roomId: number, cursor?: number, limit = 50) {
+    await this.assertMember(userId, roomId);
     return this.prisma.chatMessage.findMany({
       where: {
         roomId,
         deleted: false,
-        ...(before ? { id: { lt: before } } : {}),
+        parentId: null, // top-level only; replies fetched via getThread
+        ...(cursor ? { id: { lt: cursor } } : {}),
       },
-      orderBy: { id: "desc" },
-      take: 50,
+      include: {
+        sender: { select: { id: true, name: true } },
+        reactions: { include: { user: { select: { id: true, name: true } } } },
+        mentions: true,
+        _count: { select: { replies: true } },
+      },
+      orderBy: { createdAt: "desc" },
+      take: limit,
+    });
+  }
+
+  async getThread(userId: number, messageId: number) {
+    const msg = await this.prisma.chatMessage.findUnique({ where: { id: messageId } });
+    if (!msg) throw new NotFoundException();
+    await this.assertMember(userId, msg.roomId);
+    return this.prisma.chatMessage.findMany({
+      where: { parentId: messageId, deleted: false },
+      include: {
+        sender: { select: { id: true, name: true } },
+        reactions: true,
+      },
+      orderBy: { createdAt: "asc" },
+    });
+  }
+
+  async deleteMessage(userId: number, messageId: number, userRole: string) {
+    const msg = await this.prisma.chatMessage.findUnique({ where: { id: messageId } });
+    if (!msg) throw new NotFoundException();
+    if (msg.senderId !== userId && !["super_admin", "hr"].includes(userRole)) {
+      throw new ForbiddenException();
+    }
+    return this.prisma.chatMessage.update({ where: { id: messageId }, data: { deleted: true } });
+  }
+
+  // ─── Reactions ───────────────────────────────────────────────────────────────
+
+  async toggleReaction(userId: number, messageId: number, emoji: string) {
+    const existing = await this.prisma.chatReaction.findUnique({
+      where: { messageId_userId_emoji: { messageId, userId, emoji } },
+    });
+    if (existing) {
+      await this.prisma.chatReaction.delete({
+        where: { messageId_userId_emoji: { messageId, userId, emoji } },
+      });
+      return { reacted: false, emoji };
+    }
+    await this.prisma.chatReaction.create({ data: { messageId, userId, emoji } });
+    return { reacted: true, emoji };
+  }
+
+  // ─── Pin ─────────────────────────────────────────────────────────────────────
+
+  async pinMessage(userId: number, messageId: number, pinned: boolean) {
+    const msg = await this.prisma.chatMessage.findUnique({ where: { id: messageId } });
+    if (!msg) throw new NotFoundException();
+    await this.assertMember(userId, msg.roomId);
+    return this.prisma.chatMessage.update({ where: { id: messageId }, data: { isPinned: pinned } });
+  }
+
+  async getPinnedMessages(userId: number, roomId: number) {
+    await this.assertMember(userId, roomId);
+    return this.prisma.chatMessage.findMany({
+      where: { roomId, isPinned: true, deleted: false },
       include: { sender: { select: { id: true, name: true } } },
     });
   }
 
-  async addMessage(
-    userId: number,
-    data: { roomId: number; message?: string; attachmentKey?: string; attachmentName?: string },
-  ) {
-    await this.ensureMember(userId, data.roomId);
-    const text = data.message?.trim() || null;
-    const attachment = data.attachmentKey
-      ? JSON.stringify({ key: data.attachmentKey, name: data.attachmentName })
-      : null;
-    return this.prisma.chatMessage.create({
-      data: {
-        roomId: data.roomId,
-        senderId: userId,
-        message: text,
-        attachmentPath: attachment,
-      },
-      include: { sender: { select: { id: true, name: true } } },
+  // ─── Star / Mute (per user preferences) ─────────────────────────────────────
+
+  async setRoomPreference(userId: number, roomId: number, prefs: { isStarred?: boolean; isMuted?: boolean }) {
+    return this.prisma.userChatPreference.upsert({
+      where: { userId_roomId: { userId, roomId } },
+      create: { userId, roomId, ...prefs },
+      update: prefs,
     });
   }
+
+  // ─── Mark read ───────────────────────────────────────────────────────────────
 
   async markRead(userId: number, roomId: number) {
-    await this.ensureMember(userId, roomId);
-    await this.prisma.chatRoomMember.update({
+    await this.assertMember(userId, roomId);
+    return this.prisma.chatRoomMember.update({
       where: { roomId_userId: { roomId, userId } },
       data: { lastReadAt: new Date() },
     });
-    return { success: true };
   }
 
-  async addMember(adderId: number, roomId: number, newUserId: number) {
-    await this.ensureMember(adderId, roomId);
-    const room = await this.prisma.chatRoom.findUnique({ where: { id: roomId } });
-    if (!room) throw new NotFoundException();
-    if (!room.isGroup) throw new ForbiddenException("Direct chats cannot add members");
-    return this.prisma.chatRoomMember.upsert({
-      where: { roomId_userId: { roomId, userId: newUserId } },
-      update: {},
-      create: { roomId, userId: newUserId },
+  // ─── Admin monitoring ────────────────────────────────────────────────────────
+
+  async adminListRooms(viewerRole: string) {
+    if (!["super_admin", "hr", "director"].includes(viewerRole)) throw new ForbiddenException();
+    return this.prisma.chatRoom.findMany({
+      include: {
+        _count: { select: { members: true, messages: true } },
+      },
+      orderBy: { createdAt: "desc" },
     });
   }
 
-  async softDeleteMessage(userId: number, messageId: number) {
-    const msg = await this.prisma.chatMessage.findUnique({ where: { id: messageId } });
-    if (!msg) throw new NotFoundException();
-    if (msg.senderId !== userId) throw new ForbiddenException();
-    return this.prisma.chatMessage.update({
-      where: { id: messageId },
-      data: { deleted: true, message: null, attachmentPath: null },
+  // ─── Helpers ─────────────────────────────────────────────────────────────────
+
+  private async assertMember(userId: number, roomId: number) {
+    const member = await this.prisma.chatRoomMember.findUnique({
+      where: { roomId_userId: { roomId, userId } },
     });
+    if (!member) throw new ForbiddenException("Not a room member");
   }
 }

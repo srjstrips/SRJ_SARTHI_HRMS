@@ -5,6 +5,9 @@ import { AuthService } from "./auth.service";
 import { LoginSchema, RefreshSchema } from "@sarthi/shared";
 import { ZodValidationPipe } from "../common/zod.pipe";
 import { JwtAuthGuard, type AuthedRequest } from "./jwt.guard";
+import { z } from "zod";
+
+const OtpVerifySchema = z.object({ username: z.string(), otp: z.string().length(6) });
 
 @Controller("auth")
 export class AuthController {
@@ -17,7 +20,17 @@ export class AuthController {
     @Req() req: Request,
   ) {
     const ip = (req.headers["x-forwarded-for"] as string)?.split(",")[0] ?? req.ip;
-    return this.auth.login(body.username, body.password, ip);
+    return this.auth.initiateLogin(body.username, body.password, ip);
+  }
+
+  @Post("login/verify-otp")
+  @Throttle({ default: { limit: 10, ttl: 300_000 } })
+  async verifyOtp(
+    @Body(new ZodValidationPipe(OtpVerifySchema)) body: { username: string; otp: string },
+    @Req() req: Request,
+  ) {
+    const ip = (req.headers["x-forwarded-for"] as string)?.split(",")[0] ?? req.ip;
+    return this.auth.verifyLoginOtp(body.username, body.otp, ip);
   }
 
   @Post("refresh")

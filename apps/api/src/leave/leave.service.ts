@@ -1,172 +1,198 @@
 import {
+  Injectable,
   BadRequestException,
   ForbiddenException,
-  Injectable,
   NotFoundException,
 } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
-import { Role, type LeaveApplyInput, daysBetween } from "@sarthi/shared";
-import type { JwtPayload } from "../auth/token.service";
-
-type LeaveTypeStr = "casual" | "sick" | "earned" | "unpaid";
+import type { LeaveType, LeaveStatus } from "@prisma/client";
 
 @Injectable()
 export class LeaveService {
   constructor(private prisma: PrismaService) {}
 
-  async myBalance(userId: number, year = new Date().getFullYear()) {
-    return this.prisma.leaveBalance.upsert({
-      where: { userId_year: { userId, year } },
-      update: {},
-      create: { userId, year },
-    });
-  }
+  // ─── Apply ──────────────────────────────────────────────────────────────────
 
-  async apply(user: JwtPayload, input: LeaveApplyInput) {
-    const days = daysBetween(input.startDate, input.endDate);
-    const year = new Date(input.startDate).getFullYear();
-    const bal = await this.myBalance(user.sub, year);
-    if (input.type !== "unpaid") {
-      const available = Number(bal[input.type as Exclude<LeaveTypeStr, "unpaid">]);
-      if (available < days) {
-        throw new BadRequestException(
-          `Insufficient ${input.type} leave (available ${available}, requested ${days})`,
-        );
-      }
+  async apply(userId: number, dto: {
+    type: LeaveType;
+    startDate: Date;
+    endDate: Date;
+    reason: string;
+  }) {
+    if (dto.endDate < dto.startDate) {
+      throw new BadRequestException("End date must be on or after start date");
     }
+
+    // Duplicate date guard
+    const overlap = await this.prisma.leaveApplication.count({
+      where: {
+        userId,
+        status: { notIn: ["rejected", "cancelled"] },
+        OR: [
+          { startDate: { lte: dto.endDate }, endDate: { gte: dto.startDate } },
+        ],
+      },
+    });
+    if (overlap > 0) {
+      throw new BadRequestException("You already have a leave application overlapping these dates");
+    }
+
+    const days = this.countDays(dto.startDate, dto.endDate);
+
+    // Check balance
+    const year = dto.startDate.getFullYear();
+    const balance = await this.getOrCreateBalance(userId, year);
+    const available = Number(balance[dto.type]);
+    if (dto.type !== "unpaid" && available < days) {
+      throw new BadRequestException(`Insufficient ${dto.type} leave balance (available: ${available}, requested: ${days})`);
+    }
+
     return this.prisma.leaveApplication.create({
       data: {
-        userId: user.sub,
-        type: input.type,
-        startDate: new Date(input.startDate),
-        endDate: new Date(input.endDate),
+        userId,
+        type: dto.type,
+        startDate: dto.startDate,
+        endDate: dto.endDate,
         days,
-        reason: input.reason,
-      },
-    });
-  }
-
-  async myList(userId: number) {
-    return this.prisma.leaveApplication.findMany({
-      where: { userId },
-      orderBy: { id: "desc" },
-    });
-  }
-
-  async pendingForHod(hodUser: JwtPayload) {
-    if (hodUser.role !== Role.HOD && hodUser.role !== Role.SUPER_ADMIN)
-      throw new ForbiddenException();
-    const hod = await this.prisma.user.findUnique({
-      where: { id: hodUser.sub },
-      select: { departmentId: true },
-    });
-    if (!hod?.departmentId && hodUser.role !== Role.SUPER_ADMIN) return [];
-    return this.prisma.leaveApplication.findMany({
-      where: {
+        reason: dto.reason,
         status: "pending",
-        ...(hod?.departmentId
-          ? { user: { departmentId: hod.departmentId } }
-          : {}),
       },
-      include: { user: { select: { id: true, name: true } } },
-      orderBy: { id: "desc" },
     });
   }
 
-  async pendingForHr() {
-    return this.prisma.leaveApplication.findMany({
-      where: { status: "hod_approved" },
-      include: { user: { select: { id: true, name: true, departmentId: true } } },
-      orderBy: { id: "desc" },
-    });
-  }
+  // ─── HOD Decision ───────────────────────────────────────────────────────────
 
-  async hodDecide(
-    hodUser: JwtPayload,
-    id: number,
-    decision: "approve" | "reject",
-    remark?: string,
-  ) {
-    if (hodUser.role !== Role.HOD && hodUser.role !== Role.SUPER_ADMIN)
-      throw new ForbiddenException();
-    const app = await this.prisma.leaveApplication.findUnique({ where: { id } });
-    if (!app) throw new NotFoundException();
-    if (app.status !== "pending")
-      throw new BadRequestException("Not awaiting HOD decision");
+  async hodDecide(hodUserId: number, applicationId: number, action: "hod_approved" | "hod_rejected", remark?: string) {
+    const app = await this.findOrFail(applicationId);
+    if (app.status !== "pending") {
+      throw new BadRequestException("Application is not in pending state");
+    }
+
+    // Verify HOD manages this employee's department
+    const employee = await this.prisma.user.findUnique({
+      where: { id: app.userId },
+      select: { subDepartmentId: true },
+    });
+    if (employee?.subDepartmentId) {
+      const manages = await this.prisma.hodSubDepartment.findFirst({
+        where: { hodUserId, subDepartmentId: employee.subDepartmentId },
+      });
+      if (!manages) throw new ForbiddenException("Not your department");
+    }
+
     return this.prisma.leaveApplication.update({
-      where: { id },
-      data: {
-        status: decision === "approve" ? "hod_approved" : "rejected",
-        hodId: hodUser.sub,
-        hodRemark: remark ?? null,
-        hodDecidedAt: new Date(),
-      },
+      where: { id: applicationId },
+      data: { status: action, hodId: hodUserId, hodRemark: remark, hodDecidedAt: new Date() },
     });
   }
 
-  async hrDecide(
-    hrUser: JwtPayload,
-    id: number,
-    decision: "approve" | "reject",
-    remark?: string,
-  ) {
-    if (![Role.HR, Role.SUPER_ADMIN].includes(hrUser.role))
-      throw new ForbiddenException();
-    const app = await this.prisma.leaveApplication.findUnique({ where: { id } });
-    if (!app) throw new NotFoundException();
-    if (app.status !== "hod_approved")
-      throw new BadRequestException("Awaiting HOD first");
+  // ─── HR / Admin Final Decision ──────────────────────────────────────────────
 
-    if (decision === "reject") {
-      return this.prisma.leaveApplication.update({
-        where: { id },
-        data: {
-          status: "rejected",
-          hrId: hrUser.sub,
-          hrRemark: remark ?? null,
-          hrDecidedAt: new Date(),
-        },
+  async hrDecide(hrUserId: number, applicationId: number, action: "approved" | "rejected", remark?: string) {
+    const app = await this.findOrFail(applicationId);
+    if (app.status !== "hod_approved" && app.status !== "pending") {
+      throw new BadRequestException("Application must be HOD-approved or pending before HR decision");
+    }
+
+    const updated = await this.prisma.leaveApplication.update({
+      where: { id: applicationId },
+      data: {
+        status: action as LeaveStatus,
+        hrId: hrUserId,
+        hrRemark: remark,
+        hrDecidedAt: new Date(),
+      },
+    });
+
+    // Deduct balance only on final approval
+    if (action === "approved" && app.type !== "unpaid") {
+      const year = app.startDate.getFullYear();
+      await this.getOrCreateBalance(app.userId, year);
+      await this.prisma.leaveBalance.update({
+        where: { userId_year: { userId: app.userId, year } },
+        data: { [app.type]: { decrement: Number(app.days) } },
       });
     }
 
-    // Approve: deduct from balance in a transaction
-    return this.prisma.$transaction(async (tx) => {
-      const updated = await tx.leaveApplication.update({
-        where: { id },
-        data: {
-          status: "approved",
-          hrId: hrUser.sub,
-          hrRemark: remark ?? null,
-          hrDecidedAt: new Date(),
-        },
-      });
-      if (app.type !== "unpaid") {
-        const year = app.startDate.getFullYear();
-        const key = app.type as Exclude<LeaveTypeStr, "unpaid">;
-        const bal = await tx.leaveBalance.upsert({
-          where: { userId_year: { userId: app.userId, year } },
-          update: {},
-          create: { userId: app.userId, year },
-        });
-        await tx.leaveBalance.update({
-          where: { id: bal.id },
-          data: { [key]: { decrement: app.days } },
-        });
-      }
-      return updated;
+    return updated;
+  }
+
+  // ─── Cancel ─────────────────────────────────────────────────────────────────
+
+  async cancel(userId: number, applicationId: number) {
+    const app = await this.findOrFail(applicationId);
+    if (app.userId !== userId) throw new ForbiddenException();
+    if (!["pending", "hod_approved"].includes(app.status)) {
+      throw new BadRequestException("Cannot cancel at this stage");
+    }
+    return this.prisma.leaveApplication.update({
+      where: { id: applicationId },
+      data: { status: "cancelled" },
     });
   }
 
-  async cancel(user: JwtPayload, id: number) {
-    const app = await this.prisma.leaveApplication.findUnique({ where: { id } });
-    if (!app) throw new NotFoundException();
-    if (app.userId !== user.sub && user.role !== Role.SUPER_ADMIN)
-      throw new ForbiddenException();
-    if (app.status === "approved" || app.status === "rejected")
-      throw new BadRequestException("Cannot cancel a decided request");
-    return this.prisma.leaveApplication.update({
-      where: { id },
-      data: { status: "cancelled" },
+  // ─── List ───────────────────────────────────────────────────────────────────
+
+  async list(userId: number, filters: { status?: LeaveStatus; year?: number }) {
+    return this.prisma.leaveApplication.findMany({
+      where: {
+        userId,
+        ...(filters.status ? { status: filters.status } : {}),
+        ...(filters.year ? { startDate: { gte: new Date(`${filters.year}-01-01`), lt: new Date(`${filters.year + 1}-01-01`) } } : {}),
+      },
+      orderBy: { createdAt: "desc" },
     });
+  }
+
+  async listForApproval(hodOrHrUserId: number, role: string) {
+    if (role === "hod" || role === "sub_hod") {
+      // Find sub-departments managed by this HOD
+      const subs = await this.prisma.hodSubDepartment.findMany({
+        where: { hodUserId: hodOrHrUserId },
+        select: { subDepartmentId: true },
+      });
+      const subIds = subs.map((s) => s.subDepartmentId);
+      return this.prisma.leaveApplication.findMany({
+        where: {
+          status: "pending",
+          user: { subDepartmentId: { in: subIds } },
+        },
+        include: { user: { select: { id: true, name: true, username: true } } },
+        orderBy: { createdAt: "asc" },
+      });
+    }
+    // HR / Admin / Director see all pending or hod_approved
+    return this.prisma.leaveApplication.findMany({
+      where: { status: { in: ["pending", "hod_approved"] } },
+      include: { user: { select: { id: true, name: true, username: true } } },
+      orderBy: { createdAt: "asc" },
+    });
+  }
+
+  async getBalance(userId: number, year: number) {
+    return this.getOrCreateBalance(userId, year);
+  }
+
+  // ─── Helpers ─────────────────────────────────────────────────────────────────
+
+  private countDays(start: Date, end: Date): number {
+    const diff = end.getTime() - start.getTime();
+    return Math.floor(diff / 86_400_000) + 1;
+  }
+
+  private async getOrCreateBalance(userId: number, year: number) {
+    const existing = await this.prisma.leaveBalance.findUnique({
+      where: { userId_year: { userId, year } },
+    });
+    if (existing) return existing;
+    return this.prisma.leaveBalance.create({
+      data: { userId, year, casual: 12, sick: 10, earned: 15 },
+    });
+  }
+
+  private async findOrFail(id: number) {
+    const app = await this.prisma.leaveApplication.findUnique({ where: { id } });
+    if (!app) throw new NotFoundException("Leave application not found");
+    return app;
   }
 }

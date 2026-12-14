@@ -1,28 +1,113 @@
-import { Injectable, UnauthorizedException } from "@nestjs/common";
+import {
+  Injectable,
+  UnauthorizedException,
+  ForbiddenException,
+} from "@nestjs/common";
 import * as argon2 from "argon2";
 import { PrismaService } from "../prisma/prisma.service";
 import { TokenService } from "./token.service";
+import { OtpService } from "../otp/otp.service";
 import { UserStatus, type Role } from "@sarthi/shared";
+
+const LOGIN_WINDOW_MS = 15 * 60_000; // 15 minutes
+const MAX_FAILED_LOGINS = 5;
 
 @Injectable()
 export class AuthService {
   constructor(
     private prisma: PrismaService,
     private tokens: TokenService,
+    private otp: OtpService,
   ) {}
 
-  async login(username: string, password: string, ip?: string) {
+  // Step 1: validate credentials, send OTP
+  async initiateLogin(username: string, password: string, ip?: string) {
+    const since = new Date(Date.now() - LOGIN_WINDOW_MS);
+
+    // Per-IP rate check
+    const ipHits = ip
+      ? await this.prisma.securityLog.count({
+          where: {
+            eventType: "failed_login",
+            ip,
+            createdAt: { gt: since },
+          },
+        })
+      : 0;
+    if (ipHits >= MAX_FAILED_LOGINS) {
+      await this.logSecurity("rate_limit_hit", { username, ip, detail: "IP blocked" });
+      throw new ForbiddenException("Too many failed attempts from this IP. Try after 15 minutes.");
+    }
+
     const user = await this.prisma.user.findUnique({ where: { username } });
-    if (!user) throw new UnauthorizedException("Invalid credentials");
-    if (user.status !== UserStatus.ACTIVE)
+
+    if (!user) {
+      await this.logSecurity("failed_login", { username, ip, detail: "User not found" });
+      throw new UnauthorizedException("Invalid credentials");
+    }
+
+    // Per-username rate check
+    const userHits = await this.prisma.securityLog.count({
+      where: {
+        eventType: "failed_login",
+        username,
+        createdAt: { gt: since },
+      },
+    });
+    if (userHits >= MAX_FAILED_LOGINS) {
+      await this.logSecurity("rate_limit_hit", { username, ip, detail: "Username blocked" });
+      throw new ForbiddenException("Too many failed attempts. Try after 15 minutes.");
+    }
+
+    if (user.status !== UserStatus.ACTIVE) {
       throw new UnauthorizedException(
         user.status === UserStatus.PENDING
           ? "Account pending HR approval"
           : "Account inactive",
       );
-    const ok = await argon2.verify(user.passwordHash, password);
-    if (!ok) throw new UnauthorizedException("Invalid credentials");
+    }
 
+    const ok = await argon2.verify(user.passwordHash, password);
+    if (!ok) {
+      await this.logSecurity("failed_login", { username, ip, detail: "Wrong password" });
+      throw new UnauthorizedException("Invalid credentials");
+    }
+
+    // Send OTP via WhatsApp to registered phone
+    const phone = user.profile?.contactNumber;
+    if (phone) {
+      await this.otp.send(phone, "login");
+      return { otpRequired: true, phone: phone.replace(/\d(?=\d{4})/g, "*") };
+    }
+
+    // No phone — issue tokens directly (fallback)
+    return this.issueSession(user, ip);
+  }
+
+  // Step 2: verify OTP and issue tokens
+  async verifyLoginOtp(username: string, otp: string, ip?: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { username },
+      include: { profile: true },
+    });
+    if (!user || user.status !== UserStatus.ACTIVE) {
+      throw new UnauthorizedException("Invalid session");
+    }
+
+    const phone = user.profile?.contactNumber;
+    if (!phone) throw new UnauthorizedException("No phone registered");
+
+    try {
+      await this.otp.verify(phone, otp, "login");
+    } catch {
+      await this.logSecurity("failed_login", { username, ip, detail: "Wrong OTP" });
+      throw new UnauthorizedException("Invalid or expired OTP");
+    }
+
+    return this.issueSession(user, ip);
+  }
+
+  private async issueSession(user: { id: number; name: string; username: string; role: string }, ip?: string) {
     await this.prisma.user.update({
       where: { id: user.id },
       data: { lastLoginAt: new Date(), lastLoginIp: ip ?? null },
@@ -62,5 +147,14 @@ export class AuthService {
 
   async logout(userId: number) {
     await this.tokens.revokeAllForUser(userId);
+  }
+
+  private async logSecurity(
+    eventType: "failed_login" | "rate_limit_hit" | "suspicious_activity" | "otp_blocked",
+    opts: { username?: string; ip?: string; detail?: string },
+  ) {
+    await this.prisma.securityLog.create({
+      data: { eventType, username: opts.username, ip: opts.ip, detail: opts.detail },
+    });
   }
 }

@@ -17,6 +17,10 @@ import { ComplaintsModule } from "./complaints/complaints.module";
 import { ChecklistModule } from "./checklist/checklist.module";
 import { LeaveModule } from "./leave/leave.module";
 import { ChatModule } from "./chat/chat.module";
+import { ProjectsModule } from "./projects/projects.module";
+import { TrainingModule } from "./training/training.module";
+import { SecurityModule } from "./security/security.module";
+import { DashboardModule } from "./dashboard/dashboard.module";
 
 @Module({
   imports: [
@@ -38,6 +42,10 @@ import { ChatModule } from "./chat/chat.module";
     ChecklistModule,
     LeaveModule,
     ChatModule,
+    ProjectsModule,
+    TrainingModule,
+    SecurityModule,
+    DashboardModule,
   ],
 })
 export class AppModule {}

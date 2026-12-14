@@ -5,6 +5,7 @@ import {
   Param,
   ParseIntPipe,
   Post,
+  Query,
   Req,
   UseGuards,
 } from "@nestjs/common";
@@ -20,13 +21,14 @@ export class LeaveController {
   constructor(private leave: LeaveService) {}
 
   @Get("me")
-  me(@Req() req: AuthedRequest) {
-    return this.leave.myList(req.user.sub);
+  me(@Req() req: AuthedRequest, @Query("year") year?: string) {
+    return this.leave.list(req.user.sub, { year: year ? Number(year) : undefined });
   }
 
   @Get("balance")
-  balance(@Req() req: AuthedRequest) {
-    return this.leave.myBalance(req.user.sub);
+  balance(@Req() req: AuthedRequest, @Query("year") year?: string) {
+    const y = year ? Number(year) : new Date().getFullYear();
+    return this.leave.getBalance(req.user.sub, y);
   }
 
   @Post("apply")
@@ -34,41 +36,40 @@ export class LeaveController {
     @Req() req: AuthedRequest,
     @Body(new ZodValidationPipe(LeaveApplySchema)) body: z.infer<typeof LeaveApplySchema>,
   ) {
-    return this.leave.apply(req.user, body);
+    return this.leave.apply(req.user.sub, {
+      type: body.type as any,
+      startDate: new Date(body.startDate),
+      endDate: new Date(body.endDate),
+      reason: body.reason,
+    });
   }
 
-  @Get("pending/hod")
-  pendingHod(@Req() req: AuthedRequest) {
-    return this.leave.pendingForHod(req.user);
-  }
-
-  @Get("pending/hr")
-  pendingHr() {
-    return this.leave.pendingForHr();
+  @Get("pending")
+  pendingForApproval(@Req() req: AuthedRequest) {
+    return this.leave.listForApproval(req.user.sub, req.user.role);
   }
 
   @Post(":id/hod-decide")
   hodDecide(
     @Req() req: AuthedRequest,
     @Param("id", ParseIntPipe) id: number,
-    @Body(new ZodValidationPipe(LeaveDecisionSchema))
-    body: z.infer<typeof LeaveDecisionSchema>,
+    @Body(new ZodValidationPipe(LeaveDecisionSchema)) body: z.infer<typeof LeaveDecisionSchema>,
   ) {
-    return this.leave.hodDecide(req.user, id, body.decision, body.remark);
+    const action = body.decision === "approved" ? "hod_approved" : "hod_rejected";
+    return this.leave.hodDecide(req.user.sub, id, action as any, body.remark);
   }
 
   @Post(":id/hr-decide")
   hrDecide(
     @Req() req: AuthedRequest,
     @Param("id", ParseIntPipe) id: number,
-    @Body(new ZodValidationPipe(LeaveDecisionSchema))
-    body: z.infer<typeof LeaveDecisionSchema>,
+    @Body(new ZodValidationPipe(LeaveDecisionSchema)) body: z.infer<typeof LeaveDecisionSchema>,
   ) {
-    return this.leave.hrDecide(req.user, id, body.decision, body.remark);
+    return this.leave.hrDecide(req.user.sub, id, body.decision as any, body.remark);
   }
 
   @Post(":id/cancel")
   cancel(@Req() req: AuthedRequest, @Param("id", ParseIntPipe) id: number) {
-    return this.leave.cancel(req.user, id);
+    return this.leave.cancel(req.user.sub, id);
   }
 }

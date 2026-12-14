@@ -15,6 +15,7 @@ enum Role {
   director
   hr
   hod
+  sub_hod
   employee
 }
 
@@ -44,6 +45,16 @@ enum TaskStatus {
   in_progress
   completed
   cancelled
+}
+
+enum TaskType {
+  regular
+  hod
+  team
+  sub_dept
+  director
+  my_task
+  checklist_task
 }
 
 enum ComplaintStatus {
@@ -239,6 +250,7 @@ model SopSubmission {
 
 model KaizenSubmission {
   id                        Int      @id @default(autoincrement())
+  refId                     String?  @unique // KZN-{YEAR}-{00001}
   ownerId                   Int
   owner                     User     @relation(fields: [ownerId], references: [id])
   categoriesJson            Json
@@ -256,7 +268,10 @@ model KaizenSubmission {
   contactNumber             String
   isOriginal                Boolean
   teamVisibility            String   @default("team")
-  status                    String   @default("submitted")
+  status                    String   @default("submitted") // submitted | hod_approved | hod_rejected
+  hodId                     Int?
+  hodRemark                 String?
+  hodDecidedAt              DateTime?
   createdAt                 DateTime @default(now())
   updatedAt                 DateTime @updatedAt
 
@@ -264,6 +279,7 @@ model KaizenSubmission {
   externalContributors      KaizenExternal[]
 
   @@index([ownerId])
+  @@index([status])
 }
 
 model KaizenAttachment {
@@ -342,20 +358,52 @@ model HodOverallRating {
 }
 
 model Task {
-  id          Int         @id @default(autoincrement())
-  title       String
-  description String?
+  id           Int          @id @default(autoincrement())
+  title        String
+  description  String?
+  taskType     TaskType     @default(regular)
   assignedById Int
-  assignedBy  User        @relation("TaskCreator", fields: [assignedById], references: [id])
+  assignedBy   User         @relation("TaskCreator", fields: [assignedById], references: [id])
   assignedToId Int
-  assignedTo  User        @relation("TaskAssignee", fields: [assignedToId], references: [id])
-  dueDate     DateTime?
-  priority    TaskPriority @default(medium)
-  status      TaskStatus   @default(pending)
-  createdAt   DateTime    @default(now())
-  completedAt DateTime?
+  assignedTo   User         @relation("TaskAssignee", fields: [assignedToId], references: [id])
+  deptId       Int?
+  subDeptId    Int?
+  dueDate      DateTime?
+  priority     TaskPriority @default(medium)
+  status       TaskStatus   @default(pending)
+  reason       String?
+  kraFeed      Boolean      @default(false)
+  createdAt    DateTime     @default(now())
+  completedAt  DateTime?
+
+  subtasks    TaskSubtask[]
+  attachments TaskAttachment[]
 
   @@index([assignedToId, status])
+  @@index([taskType])
+}
+
+model TaskSubtask {
+  id          Int        @id @default(autoincrement())
+  taskId      Int
+  task        Task       @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  title       String
+  status      TaskStatus @default(pending)
+  completedAt DateTime?
+  createdAt   DateTime   @default(now())
+
+  @@index([taskId])
+}
+
+model TaskAttachment {
+  id        Int      @id @default(autoincrement())
+  taskId    Int
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  filePath  String
+  fileName  String
+  fileSize  Int
+  mimeType  String
+  createdAt DateTime @default(now())
 }
 
 model Notice {
@@ -366,8 +414,42 @@ model Notice {
   content      String
   targetRole   Role?
   targetDeptId Int?
+  targetSubDeptId Int?
   expiresAt    DateTime?
   createdAt    DateTime  @default(now())
+
+  comments    NoticeComment[]
+  likes       NoticeLike[]
+  attachments NoticeAttachment[]
+}
+
+model NoticeComment {
+  id        Int      @id @default(autoincrement())
+  noticeId  Int
+  notice    Notice   @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+  userId    Int
+  content   String
+  createdAt DateTime @default(now())
+
+  @@index([noticeId])
+}
+
+model NoticeLike {
+  noticeId  Int
+  userId    Int
+  createdAt DateTime @default(now())
+
+  @@id([noticeId, userId])
+}
+
+model NoticeAttachment {
+  id        Int      @id @default(autoincrement())
+  noticeId  Int
+  notice    Notice   @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+  filePath  String
+  fileName  String
+  fileSize  Int
+  mimeType  String
 }
 
 model ChatRoom {
@@ -391,18 +473,76 @@ model ChatRoomMember {
   @@id([roomId, userId])
 }
 
+enum ChatMessageType {
+  text
+  image
+  video
+  audio
+  file
+}
+
 model ChatMessage {
-  id             Int       @id @default(autoincrement())
+  id             Int             @id @default(autoincrement())
   roomId         Int
   senderId       Int
+  messageType    ChatMessageType @default(text)
   message        String?
   attachmentPath String?
-  deleted        Boolean   @default(false)
-  createdAt      DateTime  @default(now())
-  room           ChatRoom  @relation(fields: [roomId], references: [id], onDelete: Cascade)
-  sender         User      @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  attachmentName String?
+  attachmentSize Int?
+  mimeType       String?
+  deleted        Boolean         @default(false)
+  parentId       Int?            // threading — reply to a message
+  parent         ChatMessage?    @relation("ChatThread", fields: [parentId], references: [id])
+  replies        ChatMessage[]   @relation("ChatThread")
+  isPinned       Boolean         @default(false)
+  createdAt      DateTime        @default(now())
+  room           ChatRoom        @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  sender         User            @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  reactions  ChatReaction[]
+  mentions   ChatMention[]
 
   @@index([roomId, createdAt])
+  @@index([parentId])
+}
+
+model ChatReaction {
+  id        Int         @id @default(autoincrement())
+  messageId Int
+  userId    Int
+  emoji     String
+  message   ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  createdAt DateTime    @default(now())
+
+  @@unique([messageId, userId, emoji])
+}
+
+model ChatMention {
+  id          Int         @id @default(autoincrement())
+  messageId   Int
+  mentionedId Int
+  message     ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, mentionedId])
+}
+
+model ChatRoomSettings {
+  roomId        Int      @id
+  isMuted       Boolean  @default(false)
+  mutedByUserId Int?
+  retentionDays Int?     // null = forever
+  updatedAt     DateTime @updatedAt
+}
+
+model UserChatPreference {
+  userId    Int
+  roomId    Int
+  isStarred Boolean  @default(false)
+  isMuted   Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+
+  @@id([userId, roomId])
 }
 
 model Complaint {
@@ -522,14 +662,16 @@ model ChecklistRun {
 }
 
 model ChecklistItemCompletion {
-  id         Int            @id @default(autoincrement())
-  runId      Int
-  itemId     Int
-  checked    Boolean        @default(true)
-  note       String?
+  id          Int           @id @default(autoincrement())
+  runId       Int
+  itemId      Int
+  checked     Boolean       @default(true)
+  note        String?
+  proofPath   String?
+  proofName   String?
   completedAt DateTime      @default(now())
-  run        ChecklistRun   @relation(fields: [runId], references: [id], onDelete: Cascade)
-  item       ChecklistItem  @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  run         ChecklistRun  @relation(fields: [runId], references: [id], onDelete: Cascade)
+  item        ChecklistItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
 
   @@unique([runId, itemId])
 }
@@ -557,4 +699,117 @@ model AuditLog {
 
   @@index([entityType, entityId])
   @@index([createdAt])
+}
+
+// ─── Projects ────────────────────────────────────────────────────────────────
+
+enum ProjectStatus {
+  planning
+  in_progress
+  on_hold
+  completed
+  cancelled
+}
+
+model Project {
+  id          Int           @id @default(autoincrement())
+  title       String
+  description String?
+  status      ProjectStatus @default(planning)
+  startDate   DateTime?
+  endDate     DateTime?
+  createdById Int
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  members   ProjectMember[]
+  updates   ProjectUpdate[]
+  decisions ProjectDecision[]
+}
+
+model ProjectMember {
+  projectId  Int
+  userId     Int
+  role       String   @default("member") // lead | member
+  joinedAt   DateTime @default(now())
+
+  @@id([projectId, userId])
+}
+
+model ProjectUpdate {
+  id        Int      @id @default(autoincrement())
+  projectId Int
+  userId    Int
+  content   String
+  progress  Int?     // 0–100
+  createdAt DateTime @default(now())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+model ProjectDecision {
+  id        Int      @id @default(autoincrement())
+  projectId Int
+  userId    Int
+  decision  String
+  createdAt DateTime @default(now())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+// ─── Training Feedback ───────────────────────────────────────────────────────
+
+model TrainingFeedback {
+  id           Int      @id @default(autoincrement())
+  trainingName String
+  trainerName  String?
+  date         DateTime?
+  department   String?
+  submittedBy  String?  // name from Google Form
+  email        String?
+  rating       Int?     // 1–5
+  comments     String?
+  rawPayload   Json?    // full webhook payload stored as-is
+  source       String   @default("webhook") // webhook | excel
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// ─── Security Monitoring ─────────────────────────────────────────────────────
+
+enum SecurityEventType {
+  failed_login
+  rate_limit_hit
+  suspicious_activity
+  otp_blocked
+}
+
+model SecurityLog {
+  id        Int               @id @default(autoincrement())
+  eventType SecurityEventType
+  username  String?
+  ip        String?
+  userAgent String?
+  detail    String?
+  createdAt DateTime          @default(now())
+
+  @@index([eventType, createdAt])
+  @@index([ip, createdAt])
+}
+
+// ─── Employee Change History ─────────────────────────────────────────────────
+
+model EmployeeChangeLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  changedById Int
+  field      String
+  oldValue   String?
+  newValue   String?
+  createdAt  DateTime @default(now())
+
+  @@index([userId, createdAt])
 }
