@@ -21,10 +21,11 @@ COPY apps/web ./apps/web
 COPY apps/api/package.json ./apps/api/package.json
 COPY apps/mobile/package.json ./apps/mobile/package.json
 
-ARG DEPS_CACHE_BUST=5
+ARG DEPS_CACHE_BUST=6
 ENV npm_config_node_linker=hoisted
 RUN echo "cache bust: ${DEPS_CACHE_BUST}" && \
     pnpm install --no-frozen-lockfile && \
+    pnpm --filter @sarthi/shared build && \
     cd apps/web && \
     pnpm build
 

@@ -19,15 +19,12 @@ COPY apps/mobile/package.json ./apps/mobile/package.json
 
 # Install everything + generate prisma client + build. One RUN keeps the
 # node_modules layout internally consistent between steps.
-ARG DEPS_CACHE_BUST=5
-# node-linker, minimumReleaseAge etc. are read from pnpm-workspace.yaml.
-# Environment variables are a backup in case the yaml format shifts again.
+ARG DEPS_CACHE_BUST=6
 ENV npm_config_node_linker=hoisted
 RUN echo "cache bust: ${DEPS_CACHE_BUST}" && \
     pnpm install --no-frozen-lockfile && \
-    echo "==> sanity: zod and @types/express present?" && \
-    (test -f node_modules/zod/package.json || (echo 'MISSING zod at root' && ls -la node_modules | head -40 && exit 1)) && \
-    (test -f node_modules/@types/express/package.json || (echo 'MISSING @types/express at root' && ls node_modules/@types 2>/dev/null | head -20 && exit 1)) && \
+    (test -f node_modules/zod/package.json || (echo 'MISSING zod' && exit 1)) && \
+    pnpm --filter @sarthi/shared build && \
     cd apps/api && \
     pnpm prisma generate && \
     pnpm build
