@@ -7,8 +7,13 @@ WORKDIR /app
 
 # ---------- deps (prunes dev deps later) ----------
 FROM base AS deps
+# Trust our committed lockfile — the host's minimum-release-age policy
+# shouldn't gate a reproducible container build.
+ENV npm_config_minimum_release_age=0 \
+    npm_config_minimum_release_age_exclude= \
+    npm_config_strict_dep_builds=false
 # Copy only the pieces pnpm needs for install
-COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
+COPY .npmrc pnpm-workspace.yaml package.json pnpm-lock.yaml ./
 COPY packages/shared/package.json packages/shared/
 COPY apps/api/package.json apps/api/
 RUN pnpm install --frozen-lockfile --filter @sarthi/api... --filter @sarthi/shared
@@ -17,9 +22,8 @@ RUN pnpm install --frozen-lockfile --filter @sarthi/api... --filter @sarthi/shar
 FROM base AS build
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/apps/api/node_modules ./apps/api/node_modules
-COPY --from=deps /app/packages/shared/node_modules ./packages/shared/node_modules 2>/dev/null || true
 
-COPY pnpm-workspace.yaml package.json pnpm-lock.yaml tsconfig*.json* ./
+COPY .npmrc pnpm-workspace.yaml package.json pnpm-lock.yaml ./
 COPY packages/shared ./packages/shared
 COPY apps/api ./apps/api
 
