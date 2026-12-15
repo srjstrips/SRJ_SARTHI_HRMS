@@ -74,9 +74,9 @@ export class SopService {
         effectiveDate: this.toDate(input.effectiveDate),
         purposeObjective: input.purposeObjective,
         scopeText: input.scopeText,
-        definitionsJson: input.definitions ?? null,
-        raciJson: input.raci ?? null,
-        procedureJson: input.procedure ?? null,
+        definitionsJson: (input.definitions as any) ?? undefined,
+        raciJson: (input.raci as any) ?? undefined,
+        procedureJson: (input.procedure as any) ?? undefined,
         flowchartText: input.flowchartText ?? null,
         referenceStandard: input.referenceStandard ?? null,
         hodId,
@@ -192,7 +192,7 @@ export class SopService {
               hodId: hodUser.sub,
               reviewedByHodAt: new Date(),
               hodApprovedAt: new Date(),
-              reviewedJson: signatureJson ?? undefined,
+              reviewedJson: (signatureJson as any) ?? undefined,
             }
           : {
               hodApproval: SopStatus.HOD_REJECTED,
@@ -225,7 +225,7 @@ export class SopService {
               hodApproval: SopStatus.APPROVED,
               directorId: dirUser.sub,
               directorApprovedAt: new Date(),
-              approvedJson: signatureJson ?? undefined,
+              approvedJson: (signatureJson as any) ?? undefined,
             }
           : {
               hodApproval: SopStatus.DIRECTOR_REJECTED,

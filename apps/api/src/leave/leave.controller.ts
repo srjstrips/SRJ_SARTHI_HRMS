@@ -55,7 +55,7 @@ export class LeaveController {
     @Param("id", ParseIntPipe) id: number,
     @Body(new ZodValidationPipe(LeaveDecisionSchema)) body: z.infer<typeof LeaveDecisionSchema>,
   ) {
-    const action = body.decision === "approved" ? "hod_approved" : "hod_rejected";
+    const action = body.decision === "approve" ? "hod_approved" : "hod_rejected";
     return this.leave.hodDecide(req.user.sub, id, action as any, body.remark);
   }
 

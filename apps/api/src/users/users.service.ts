@@ -11,6 +11,35 @@ import type { Role, UserStatus } from "@prisma/client";
 export class UsersService {
   constructor(private prisma: PrismaService) {}
 
+  async create(actorRole: string, dto: {
+    name: string; username: string; password: string;
+    email?: string; role?: string; contactNumber?: string;
+    departmentId?: number; designationId?: number;
+  }) {
+    if (!["super_admin", "hr"].includes(actorRole)) throw new ForbiddenException();
+    const hash = await argon2.hash(dto.password);
+    const user = await this.prisma.user.create({
+      data: {
+        name: dto.name,
+        username: dto.username,
+        passwordHash: hash,
+        email: dto.email ?? null,
+        role: (dto.role as any) ?? "employee",
+        status: "active",
+        departmentId: dto.departmentId ?? null,
+        profile: {
+          create: {
+            firstName: dto.name.split(" ")[0],
+            lastName: dto.name.split(" ").slice(1).join(" ") || "-",
+            contactNumber: dto.contactNumber ?? "",
+          },
+        },
+      },
+    });
+    const { passwordHash: _ph, ...rest } = user;
+    return rest;
+  }
+
   async me(userId: number) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -83,7 +112,6 @@ export class UsersService {
     subDepartmentId?: number;
     profilePicture?: string;
   }) {
-    // Only admins/HR can update others; anyone can update themselves (limited fields)
     const isSelf = actorId === targetId;
     const isAdmin = ["super_admin", "hr"].includes(actorRole);
     if (!isSelf && !isAdmin) throw new ForbiddenException();
@@ -93,7 +121,6 @@ export class UsersService {
 
     const updated = await this.prisma.user.update({ where: { id: targetId }, data: dto });
 
-    // Log changes
     const fields = Object.keys(dto) as Array<keyof typeof dto>;
     for (const field of fields) {
       const oldVal = String((before as any)[field] ?? "");
@@ -134,7 +161,6 @@ export class UsersService {
     });
   }
 
-  // Bulk import from pre-parsed Excel rows
   async bulkImport(actorRole: string, rows: Array<Record<string, any>>) {
     if (!["super_admin", "hr"].includes(actorRole)) throw new ForbiddenException();
 
@@ -148,7 +174,7 @@ export class UsersService {
           results.failed.push(`Row missing required fields: ${JSON.stringify(row)}`);
           continue;
         }
-        const hash = await argon2.hash(phone); // default password = phone number
+        const hash = await argon2.hash(phone);
         await this.prisma.user.create({
           data: {
             username,
@@ -177,7 +203,6 @@ export class UsersService {
     return results;
   }
 
-  // Signup approval
   async listPendingSignups() {
     return this.prisma.user.findMany({
       where: { status: "pending" },

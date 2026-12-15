@@ -23,7 +23,7 @@ export class ProjectsService {
         startDate: dto.startDate,
         endDate: dto.endDate,
         createdById: userId,
-        members: { create: { userId, role: "lead" } },
+        members: { create: { userId, projectRole: "lead" } },
       },
       include: { members: true },
     });
@@ -87,8 +87,8 @@ export class ProjectsService {
     this.assertIsLead(project, actorId, actorRole);
     return this.prisma.projectMember.upsert({
       where: { projectId_userId: { projectId, userId: targetUserId } },
-      create: { projectId, userId: targetUserId, role },
-      update: { role },
+      create: { projectId, userId: targetUserId, projectRole: role },
+      update: { projectRole: role },
     });
   }
 
@@ -134,6 +134,6 @@ export class ProjectsService {
   private assertIsLead(project: any, userId: number, userRole: string) {
     if (["super_admin", "director"].includes(userRole)) return;
     const member = project.members.find((m: any) => m.userId === userId);
-    if (!member || member.role !== "lead") throw new ForbiddenException("Only project lead can do this");
+    if (!member || member.projectRole !== "lead") throw new ForbiddenException("Only project lead can do this");
   }
 }

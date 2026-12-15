@@ -17,7 +17,7 @@ export const ROLE_HIERARCHY: Role[] = [
 ];
 
 export function canApproveSignups(role: Role): boolean {
-  return [Role.SUPER_ADMIN, Role.DIRECTOR, Role.HR].includes(role);
+  return ([Role.SUPER_ADMIN, Role.DIRECTOR, Role.HR] as Role[]).includes(role);
 }
 
 export const UserStatus = {

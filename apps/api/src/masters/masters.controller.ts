@@ -4,8 +4,8 @@ import {
 } from "@nestjs/common";
 import { MastersService } from "./masters.service";
 import { JwtAuthGuard } from "../auth/jwt.guard";
-import { Roles } from "../common/roles.decorator";
-import { RolesGuard } from "../common/roles.guard";
+
+import { Roles, RolesGuard } from "../auth/roles.guard";
 
 @Controller("masters")
 @UseGuards(JwtAuthGuard)

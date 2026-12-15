@@ -85,7 +85,7 @@ export class SignupService {
 
     await this.prisma.user.update({
       where: { id },
-      data: { status: "active", isActive: true },
+      data: { status: "active" },
     });
 
     return { success: true, message: "User approved" };
@@ -97,7 +97,7 @@ export class SignupService {
 
     await this.prisma.user.update({
       where: { id },
-      data: { status: "rejected" },
+      data: { status: "inactive" },
     });
 
     return { success: true, message: "User rejected" };

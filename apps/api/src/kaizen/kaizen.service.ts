@@ -191,7 +191,7 @@ export class KaizenService {
     const k = await this.prisma.kaizenSubmission.findUnique({ where: { id } });
     if (!k) throw new NotFoundException();
     const isOwner = k.ownerId === user.sub;
-    const isAdminish = [Role.SUPER_ADMIN, Role.DIRECTOR, Role.HOD].includes(user.role);
+    const isAdminish = ([Role.SUPER_ADMIN, Role.DIRECTOR, Role.HOD] as string[]).includes(user.role);
     if (!isOwner && !isAdminish) throw new ForbiddenException();
     return this.prisma.kaizenSubmission.update({
       where: { id },

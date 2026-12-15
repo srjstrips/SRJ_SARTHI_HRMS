@@ -42,7 +42,7 @@ export class LeaveService {
     // Check balance
     const year = dto.startDate.getFullYear();
     const balance = await this.getOrCreateBalance(userId, year);
-    const available = Number(balance[dto.type]);
+    const available = Number((balance as any)[dto.type] ?? 0);
     if (dto.type !== "unpaid" && available < days) {
       throw new BadRequestException(`Insufficient ${dto.type} leave balance (available: ${available}, requested: ${days})`);
     }

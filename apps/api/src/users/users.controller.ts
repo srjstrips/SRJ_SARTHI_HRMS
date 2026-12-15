@@ -20,6 +20,13 @@ export class UsersController {
     return this.users.me(req.user.sub);
   }
 
+  @Post()
+  @UseGuards(RolesGuard)
+  @Roles(Role.SUPER_ADMIN, Role.HR)
+  create(@Req() req: AuthedRequest, @Body() body: any) {
+    return this.users.create(req.user.role, body);
+  }
+
   @Get()
   @UseGuards(RolesGuard)
   @Roles(Role.SUPER_ADMIN, Role.DIRECTOR, Role.HR, Role.HOD)

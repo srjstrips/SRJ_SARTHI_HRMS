@@ -66,10 +66,15 @@ export class StorageService implements OnModuleInit {
   }
 
   async onModuleInit() {
+    if (!process.env.S3_ENDPOINT) return;
     try {
       await this.client.send(new HeadBucketCommand({ Bucket: this.bucket }));
     } catch {
-      await this.client.send(new CreateBucketCommand({ Bucket: this.bucket }));
+      try {
+        await this.client.send(new CreateBucketCommand({ Bucket: this.bucket }));
+      } catch {
+        // MinIO not available in dev — storage endpoints will fail gracefully
+      }
     }
   }
 

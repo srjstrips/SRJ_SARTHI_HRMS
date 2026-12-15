@@ -211,6 +211,10 @@ export class ChatService {
     });
   }
 
+  async verifyMember(userId: number, roomId: number) {
+    return this.assertMember(userId, roomId);
+  }
+
   // ─── Helpers ─────────────────────────────────────────────────────────────────
 
   private async assertMember(userId: number, roomId: number) {

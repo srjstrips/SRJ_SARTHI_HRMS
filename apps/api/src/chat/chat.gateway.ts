@@ -72,7 +72,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @ConnectedSocket() client: AuthedSocket,
     @MessageBody() body: { roomId: number },
   ) {
-    await this.chat.ensureMember(client.data.user.sub, body.roomId);
+    await this.chat.verifyMember(client.data.user.sub, body.roomId);
     client.join(`r:${body.roomId}`);
     return { ok: true };
   }
@@ -99,7 +99,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       attachmentName?: string;
     },
   ) {
-    const msg = await this.chat.addMessage(client.data.user.sub, body);
+    const msg = await this.chat.sendMessage(client.data.user.sub, body.roomId, body);
     this.server.to(`r:${body.roomId}`).emit(SocketEvents.MESSAGE_NEW, msg);
     return msg;
   }

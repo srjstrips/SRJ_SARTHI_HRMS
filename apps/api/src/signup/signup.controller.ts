@@ -6,8 +6,8 @@ import { OtpService } from "../otp/otp.service";
 import { SignupSchema, OtpRequestSchema } from "@sarthi/shared";
 import { ZodValidationPipe } from "../common/zod.pipe";
 import { JwtAuthGuard, type AuthedRequest } from "../auth/jwt.guard";
-import { Roles } from "../common/roles.decorator";
-import { RolesGuard } from "../common/roles.guard";
+
+import { Roles, RolesGuard } from "../auth/roles.guard";
 
 @Controller("signup")
 export class SignupController {
