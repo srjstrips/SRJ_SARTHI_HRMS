@@ -18,6 +18,7 @@ COPY packages/shared/package.json packages/shared/
 COPY apps/api/package.json apps/api/
 RUN pnpm config set minimumReleaseAge 0 && \
     pnpm config set minimum-release-age 0 && \
+    pnpm config set strict-dep-builds false && \
     pnpm install --no-frozen-lockfile --filter @sarthi/api... --filter @sarthi/shared
 
 # ---------- build ----------
