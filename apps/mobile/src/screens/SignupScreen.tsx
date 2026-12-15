@@ -1,150 +1,128 @@
-import { useEffect, useState } from "react";
-import { View, StyleSheet, ScrollView } from "react-native";
-import { TextInput, Button, Text, HelperText } from "react-native-paper";
+import { useState } from "react";
+import { View, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
+import { TextInput, Button, Text, SegmentedButtons } from "react-native-paper";
 import { api } from "../api/client";
 
-type Company = { id: number; name: string };
-type Department = { id: number; name: string; subDepartments: { id: number; name: string }[] };
+type Step = "phone" | "details";
 
 export default function SignupScreen({ navigation }: any) {
-  const [step, setStep] = useState<"phone" | "otp" | "form">("phone");
+  const [step, setStep] = useState<Step>("phone");
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
-  const [err, setErr] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  const [companies, setCompanies] = useState<Company[]>([]);
-  const [departments, setDepartments] = useState<Department[]>([]);
+  const [otpSent, setOtpSent] = useState(false);
   const [form, setForm] = useState({
-    firstName: "",
-    lastName: "",
-    companyId: 0,
-    departmentId: 0,
-    subDepartmentId: 0,
+    firstName: "", lastName: "", username: "", password: "",
+    gender: "male" as "male" | "female" | "other",
     designation: "",
-    gender: "male",
-    username: "",
-    password: "",
-    confirmPassword: "",
   });
-
-  useEffect(() => {
-    if (step === "form") {
-      api<Company[]>("/masters/companies").then(setCompanies).catch(() => {});
-    }
-  }, [step]);
-
-  useEffect(() => {
-    if (form.companyId) {
-      api<Department[]>(`/masters/departments?companyId=${form.companyId}`)
-        .then(setDepartments)
-        .catch(() => {});
-    }
-  }, [form.companyId]);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
 
   async function sendOtp() {
-    setErr(null);
-    if (!/^\d{10}$/.test(phone)) return setErr("Enter 10-digit phone");
-    setBusy(true);
+    if (!phone.trim()) { setErr("Phone number required"); return; }
+    setErr(null); setBusy(true);
     try {
-      await api("/signup/otp/send", {
-        method: "POST",
-        body: JSON.stringify({ phone }),
-      });
-      setStep("otp");
-    } catch (e) {
-      setErr((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
+      await api("/signup/otp/send", { method: "POST", body: JSON.stringify({ phone }) });
+      setOtpSent(true);
+    } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   }
 
-  async function submit() {
-    setErr(null);
-    if (form.password !== form.confirmPassword)
-      return setErr("Passwords do not match");
-    setBusy(true);
+  async function submitSignup() {
+    const { firstName, lastName, username, password } = form;
+    if (!firstName || !lastName || !username || !password) {
+      setErr("All fields required"); return;
+    }
+    setErr(null); setBusy(true);
     try {
       await api("/signup", {
         method: "POST",
         body: JSON.stringify({ ...form, phone, otp }),
       });
-      navigation.replace("Login");
-    } catch (e) {
-      setErr((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
+      setSuccess(true);
+    } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+  }
+
+  if (success) {
+    return (
+      <View style={[styles.container, { justifyContent: "center", alignItems: "center" }]}>
+        <Text variant="headlineSmall" style={{ textAlign: "center", marginBottom: 12 }}>
+          Signup Submitted!
+        </Text>
+        <Text variant="bodyMedium" style={{ textAlign: "center", color: "#666", marginBottom: 24 }}>
+          Your request is pending HR approval. You'll be notified once approved.
+        </Text>
+        <Button mode="contained" onPress={() => navigation.replace("Login")}>Back to Login</Button>
+      </View>
+    );
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text variant="headlineMedium">Create account</Text>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <ScrollView contentContainerStyle={styles.container}>
+        <Text variant="headlineMedium" style={styles.title}>Create Account</Text>
 
-      {step === "phone" && (
-        <>
-          <TextInput
-            label="Mobile (+91)"
-            keyboardType="number-pad"
-            value={phone}
-            onChangeText={(t) => setPhone(t.replace(/\D/g, "").slice(0, 10))}
-            style={styles.input}
-          />
-          <Button mode="contained" onPress={sendOtp} loading={busy} style={styles.btn}>
-            Send OTP
-          </Button>
-        </>
-      )}
+        {step === "phone" ? (
+          <>
+            <TextInput label="Mobile Number" value={phone} onChangeText={setPhone}
+              keyboardType="phone-pad" style={styles.input} />
+            {otpSent && (
+              <TextInput label="6-digit OTP" value={otp} onChangeText={setOtp}
+                keyboardType="number-pad" maxLength={6} style={styles.input} />
+            )}
+            {err && <Text style={styles.err}>{err}</Text>}
+            {!otpSent ? (
+              <Button mode="contained" onPress={sendOtp} loading={busy} style={styles.btn}>Send OTP</Button>
+            ) : (
+              <>
+                <Button mode="contained" onPress={() => setStep("details")}
+                  disabled={otp.length !== 6} style={styles.btn}>Verify & Continue</Button>
+                <Button mode="text" onPress={sendOtp} loading={busy} style={{ marginTop: 8 }}>Resend OTP</Button>
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              <TextInput label="First Name" value={form.firstName}
+                onChangeText={(v) => setForm((f) => ({ ...f, firstName: v }))} style={[styles.input, { flex: 1 }]} />
+              <TextInput label="Last Name" value={form.lastName}
+                onChangeText={(v) => setForm((f) => ({ ...f, lastName: v }))} style={[styles.input, { flex: 1 }]} />
+            </View>
+            <TextInput label="Username" value={form.username} autoCapitalize="none"
+              onChangeText={(v) => setForm((f) => ({ ...f, username: v }))} style={styles.input} />
+            <TextInput label="Password" value={form.password} secureTextEntry
+              onChangeText={(v) => setForm((f) => ({ ...f, password: v }))} style={styles.input} />
+            <TextInput label="Designation (optional)" value={form.designation}
+              onChangeText={(v) => setForm((f) => ({ ...f, designation: v }))} style={styles.input} />
+            <Text variant="labelMedium" style={{ marginTop: 16, marginBottom: 8 }}>Gender</Text>
+            <SegmentedButtons
+              value={form.gender}
+              onValueChange={(v) => setForm((f) => ({ ...f, gender: v as typeof form.gender }))}
+              buttons={[
+                { value: "male", label: "Male" },
+                { value: "female", label: "Female" },
+                { value: "other", label: "Other" },
+              ]}
+            />
+            {err && <Text style={styles.err}>{err}</Text>}
+            <Button mode="contained" onPress={submitSignup} loading={busy} style={styles.btn}>Submit</Button>
+            <Button mode="text" onPress={() => setStep("phone")} style={{ marginTop: 8 }}>Back</Button>
+          </>
+        )}
 
-      {step === "otp" && (
-        <>
-          <Text>OTP sent to +91{phone}</Text>
-          <TextInput
-            label="6-digit OTP"
-            keyboardType="number-pad"
-            value={otp}
-            onChangeText={(t) => setOtp(t.replace(/\D/g, "").slice(0, 6))}
-            style={styles.input}
-          />
-          <Button mode="contained" onPress={() => setStep("form")} style={styles.btn}>
-            Verify &amp; continue
-          </Button>
-        </>
-      )}
-
-      {step === "form" && (
-        <>
-          <TextInput label="First name" value={form.firstName} onChangeText={(v) => setForm({ ...form, firstName: v })} style={styles.input} />
-          <TextInput label="Last name" value={form.lastName} onChangeText={(v) => setForm({ ...form, lastName: v })} style={styles.input} />
-          <Text style={{ marginTop: 12 }}>Company</Text>
-          {companies.map((c) => (
-            <Button key={c.id} mode={form.companyId === c.id ? "contained" : "outlined"} onPress={() => setForm({ ...form, companyId: c.id })}>
-              {c.name}
-            </Button>
-          ))}
-          <Text style={{ marginTop: 12 }}>Department</Text>
-          {departments.map((d) => (
-            <Button key={d.id} mode={form.departmentId === d.id ? "contained" : "outlined"} onPress={() => setForm({ ...form, departmentId: d.id })}>
-              {d.name}
-            </Button>
-          ))}
-          <TextInput label="Designation" value={form.designation} onChangeText={(v) => setForm({ ...form, designation: v })} style={styles.input} />
-          <TextInput label="Username" autoCapitalize="none" value={form.username} onChangeText={(v) => setForm({ ...form, username: v })} style={styles.input} />
-          <TextInput label="Password" secureTextEntry value={form.password} onChangeText={(v) => setForm({ ...form, password: v })} style={styles.input} />
-          <TextInput label="Confirm password" secureTextEntry value={form.confirmPassword} onChangeText={(v) => setForm({ ...form, confirmPassword: v })} style={styles.input} />
-          <Button mode="contained" onPress={submit} loading={busy} style={styles.btn}>
-            Submit
-          </Button>
-        </>
-      )}
-
-      {err && <HelperText type="error" visible>{err}</HelperText>}
-    </ScrollView>
+        <Button mode="text" onPress={() => navigation.navigate("Login")} style={{ marginTop: 16 }}>
+          Already have an account? Sign In
+        </Button>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 24, paddingTop: 48 },
+  container: { flexGrow: 1, padding: 24, paddingTop: 48 },
+  title: { textAlign: "center", fontWeight: "bold", marginBottom: 24 },
   input: { marginTop: 10 },
-  btn: { marginTop: 14 },
+  btn: { marginTop: 20 },
+  err: { color: "red", marginTop: 8, fontSize: 13 },
 });
