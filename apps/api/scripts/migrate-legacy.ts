@@ -272,13 +272,40 @@ async function main() {
   const roleCounts: Record<string, number> = {};
   let skippedNoUsername = 0;
   let skippedDup = 0;
+  let droppedEmailDup = 0;
   const seenUsernames = new Set<string>();
+  const seenEmails = new Set<string>();
+
+  // Pre-scan existing emails in DB to avoid collisions on re-run.
+  // Map email → legacyId so a re-run of the same row doesn't dedup itself.
+  const emailOwner = new Map<string, number | null>();
+  if (!dryRun) {
+    const existingEmails = await prisma.user.findMany({
+      where: { email: { not: null } },
+      select: { email: true, legacyId: true },
+    });
+    for (const e of existingEmails) {
+      if (e.email) emailOwner.set(e.email.toLowerCase(), e.legacyId);
+    }
+  }
 
   for (const r of userRows) {
     const legacyId = r.id as number;
     const username = ((r.username as string) ?? "").trim();
     const name = ((r.name as string) ?? username).trim();
-    const email = (r.email as string | null)?.trim() || null;
+    let email = (r.email as string | null)?.trim().toLowerCase() || null;
+    if (email) {
+      // Drop if already seen in this run, or already in DB under a DIFFERENT legacyId.
+      const dbOwner = emailOwner.get(email);
+      const inRun = seenEmails.has(email);
+      const ownedByOther = dbOwner != null && dbOwner !== legacyId;
+      if (inRun || ownedByOther) {
+        droppedEmailDup++;
+        email = null;
+      } else {
+        seenEmails.add(email);
+      }
+    }
     const rawRole = r.role as string | null;
     const role = mapRole(rawRole);
     roleCounts[role] = (roleCounts[role] ?? 0) + 1;
@@ -382,8 +409,9 @@ async function main() {
 
   log(`\nRole breakdown:`, roleCounts);
   log(
-    `Skipped: ${skippedNoUsername} (no username), ${skippedDup} (dup in dump)`,
+    `Skipped: ${skippedNoUsername} (no username), ${skippedDup} (dup username in dump)`,
   );
+  log(`Emails dropped due to duplicates: ${droppedEmailDup}`);
   log(dryRun ? "\n*** DRY RUN — no writes performed ***" : "\n✓ Migration complete");
 }
 
