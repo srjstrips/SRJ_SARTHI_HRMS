@@ -1,157 +1,152 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { apiJson } from "@/lib/api";
-import { Button, Kpi, Card, Input, Select, StatusDot, EmptyState, Badge } from "@/components/ui";
-import { TasksIcon, ChecklistIcon, KraIcon, ComplaintIcon, SearchIcon, PlusIcon, InboxIcon } from "@/components/icons";
+import { Kpi, Card, CardHeader, Badge, PageHeader, EmptyState } from "@/components/ui";
+import { UsersIcon, TasksIcon, LeaveIcon, KraIcon, KaizenIcon, ReportIcon, ComplaintIcon } from "@/components/icons";
+import Link from "next/link";
 
-type Stats = { myOpen: number; overdue: number; doneThisWeek: number };
-type Task = {
-  id: number;
-  title: string;
-  status: "pending" | "in_progress" | "completed" | "cancelled";
-  priority: "low" | "medium" | "high";
-  dueDate: string | null;
-  assignedTo: { id: number; name: string };
-};
-
-export default function Dashboard() {
-  const router = useRouter();
-  const [name, setName] = useState<string>("");
-  const [stats, setStats] = useState<Stats>({ myOpen: 0, overdue: 0, doneThisWeek: 0 });
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
-  const [priority, setPriority] = useState("");
+export default function DashboardPage() {
+  const [data, setData] = useState<any>(null);
+  const [role, setRole] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
-    const token = localStorage.getItem("accessToken");
-    if (!token) {
-      router.replace("/login");
-      return;
-    }
-    setName(localStorage.getItem("userName") ?? "");
-    apiJson<Stats>("/tasks/stats").then(setStats).catch(() => {});
-    apiJson<Task[]>("/tasks?scope=mine").then(setTasks).catch(() => {});
-  }, [router]);
+    const r = localStorage.getItem("role");
+    setRole(r);
+    apiJson("/dashboard").then(setData).catch((e) => setErr(e.message));
+  }, []);
 
-  const greeting = (() => {
-    const h = new Date().getHours();
-    if (h < 12) return "Good Morning";
-    if (h < 17) return "Good Afternoon";
-    return "Good Evening";
-  })();
+  if (err) return <div className="text-danger text-sm">{err}</div>;
+  if (!data) return <div className="text-ink-muted text-sm animate-pulse">Loading dashboard…</div>;
 
-  const filtered = tasks.filter((t) => {
-    if (search && !t.title.toLowerCase().includes(search.toLowerCase())) return false;
-    if (status && t.status !== status) return false;
-    if (priority && t.priority !== priority) return false;
-    return true;
-  });
+  if (role === "super_admin" || role === "hr") return <AdminDashboard data={data} />;
+  if (role === "director") return <DirectorDashboard data={data} />;
+  if (role === "hod" || role === "sub_hod") return <HodDashboard data={data} />;
+  return <EmployeeDashboard data={data} />;
+}
 
-  const totalMine = tasks.length;
-  const completed = tasks.filter((t) => t.status === "completed").length;
-  const inProgress = tasks.filter((t) => t.status === "in_progress").length;
-  const pending = tasks.filter((t) => t.status === "pending").length;
-
-  const buckets = {
-    pending: filtered.filter((t) => t.status === "pending"),
-    in_progress: filtered.filter((t) => t.status === "in_progress"),
-    completed: filtered.filter((t) => t.status === "completed"),
-  };
-
+function AdminDashboard({ data }: { data: any }) {
   return (
     <div className="space-y-6">
-      {/* Greeting */}
-      <div>
-        <h1 className="font-display text-h1 text-ink">
-          {greeting}, {name || "there"}
-        </h1>
-        <p className="mt-1 text-[14px] text-ink-secondary">
-          Your workplace, tasks and updates in one place.
-        </p>
-      </div>
-
-      {/* KPI grid */}
+      <PageHeader title="Admin Dashboard" subtitle="Overview of all HR operations" />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Kpi label="Total Tasks" value={totalMine} icon={<TasksIcon size={20} />} viewHref="/tasks" />
-        <Kpi label="Completed" value={completed} icon={<ChecklistIcon size={20} />} viewHref="/tasks" />
-        <Kpi label="In Progress" value={inProgress} icon={<KraIcon size={20} />} viewHref="/tasks" />
-        <Kpi label="Pending" value={pending} icon={<ComplaintIcon size={20} />} viewHref="/tasks" />
+        <Kpi label="Active Employees" value={data.totalEmployees ?? 0} icon={<UsersIcon size={20} />} viewHref="/employees" />
+        <Kpi label="Pending Signups" value={data.pendingSignups ?? 0} icon={<UsersIcon size={20} />} viewHref="/signups/pending" />
+        <Kpi label="Open Leaves" value={data.openLeaves ?? 0} icon={<LeaveIcon size={20} />} viewHref="/leave" />
+        <Kpi label="Open Complaints" value={data.openComplaints ?? 0} icon={<ComplaintIcon size={20} />} viewHref="/complaints" />
       </div>
-
-      {/* Filters row */}
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-[220px] flex-1">
-          <SearchIcon size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search tasks..."
-            className="pl-9"
-          />
-        </div>
-        <Select value={status} onChange={(e) => setStatus(e.target.value)} className="min-w-[160px]">
-          <option value="">All Status</option>
-          <option value="pending">Pending</option>
-          <option value="in_progress">In Progress</option>
-          <option value="completed">Completed</option>
-        </Select>
-        <Select value={priority} onChange={(e) => setPriority(e.target.value)} className="min-w-[160px]">
-          <option value="">All Priorities</option>
-          <option value="low">Low</option>
-          <option value="medium">Medium</option>
-          <option value="high">High</option>
-        </Select>
-        <Select className="min-w-[160px]">
-          <option>All Source</option>
-        </Select>
-        <Button onClick={() => router.push("/tasks")}>
-          <PlusIcon size={16} /> Create Task
-        </Button>
-      </div>
-
-      {/* 3-column task board */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <TaskColumn title="Pending" count={buckets.pending.length} items={buckets.pending} />
-        <TaskColumn title="In Progress" count={buckets.in_progress.length} items={buckets.in_progress} />
-        <TaskColumn title="Completed" count={buckets.completed.length} items={buckets.completed} />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Kpi label="Kaizen This Month" value={data.kaizenThisMonth ?? 0} icon={<KaizenIcon size={20} />} viewHref="/kaizen" />
+        <Kpi label="Tasks Pending" value={data.tasks?.pending ?? 0} icon={<TasksIcon size={20} />} viewHref="/tasks" />
+        <Kpi label="Tasks In Progress" value={data.tasks?.in_progress ?? 0} icon={<TasksIcon size={20} />} viewHref="/tasks" />
       </div>
     </div>
   );
 }
 
-function TaskColumn({ title, count, items }: { title: string; count: number; items: Task[] }) {
+function DirectorDashboard({ data }: { data: any }) {
   return (
-    <Card className="flex min-h-[300px] flex-col">
-      <div className="flex items-center justify-between border-b border-divider px-5 py-3">
-        <div className="flex items-center gap-2">
-          <StatusDot tone="brand" />
-          <span className="font-display text-[16px] font-medium text-ink">{title}</span>
-        </div>
-        <Badge tone="neutral">{count}</Badge>
+    <div className="space-y-6">
+      <PageHeader title="Director Dashboard" subtitle="Company-wide performance overview" />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Kpi label="Total Employees" value={data.employees ?? 0} icon={<UsersIcon size={20} />} viewHref="/employees" />
+        <Kpi label="HODs" value={data.hodCount ?? 0} icon={<UsersIcon size={20} />} />
+        <Kpi label="Tasks Pending" value={data.tasks?.pending ?? 0} icon={<TasksIcon size={20} />} viewHref="/tasks" />
+        <Kpi label="Tasks Completed" value={data.tasks?.completed ?? 0} icon={<TasksIcon size={20} />} />
       </div>
-      <div className="flex-1 p-5">
-        {items.length === 0 ? (
-          <EmptyState
-            icon={<InboxIcon size={38} />}
-            title={`No ${title.toLowerCase()} tasks`}
-            hint={title === "Completed" ? "Great work!" : title === "In Progress" ? "Keep going!" : "You're all caught up!"}
-          />
-        ) : (
-          <ul className="space-y-2">
-            {items.map((t) => (
-              <li key={t.id} className="rounded-lg border border-divider bg-white px-3 py-2.5">
-                <div className="text-[14px] font-medium text-ink">{t.title}</div>
-                <div className="mt-1 flex items-center gap-2 text-[12px] text-ink-muted">
-                  <span className="capitalize">{t.priority}</span>
-                  {t.dueDate && <span>· Due {new Date(t.dueDate).toLocaleDateString()}</span>}
-                </div>
-              </li>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Kpi label="Projects Active" value={data.projects?.in_progress ?? 0} icon={<ReportIcon size={20} />} viewHref="/projects" />
+        <Kpi label="Projects Completed" value={data.projects?.completed ?? 0} icon={<ReportIcon size={20} />} viewHref="/projects" />
+        <Kpi label="HOD Ratings Pending" value="—" icon={<KraIcon size={20} />} viewHref="/kra/director" />
+      </div>
+      {data.kpiTrend?.length > 0 && (
+        <Card>
+          <CardHeader title="KPI Trend (Last 6 months)" />
+          <div className="overflow-x-auto">
+            <table className="w-full text-[13px]">
+              <thead className="bg-[#FAFAFA] text-ink-muted">
+                <tr>
+                  <th className="px-4 py-2 text-left">Month</th>
+                  <th className="px-4 py-2 text-right">Avg Self Rating</th>
+                  <th className="px-4 py-2 text-right">Avg HOD Rating</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.kpiTrend.map((row: any) => (
+                  <tr key={row.ratingMonth} className="border-t border-divider">
+                    <td className="px-4 py-2">{row.ratingMonth}</td>
+                    <td className="px-4 py-2 text-right">{row._avg?.selfRating?.toFixed(1) ?? "—"}</td>
+                    <td className="px-4 py-2 text-right">{row._avg?.hodRating?.toFixed(1) ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+function HodDashboard({ data }: { data: any }) {
+  return (
+    <div className="space-y-6">
+      <PageHeader title="HOD Dashboard" subtitle="Your team at a glance" />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Kpi label="Team Size" value={data.teamSize ?? 0} icon={<UsersIcon size={20} />} viewHref="/employees" />
+        <Kpi label="Pending Leaves" value={data.pendingLeaves ?? 0} icon={<LeaveIcon size={20} />} viewHref="/leave" />
+        <Kpi label="Pending Kaizens" value={data.pendingKaizens ?? 0} icon={<KaizenIcon size={20} />} viewHref="/kaizen" />
+        <Kpi label="SOPs Pending Review" value={data.sopsPending ?? 0} icon={<ReportIcon size={20} />} viewHref="/sops" />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Kpi label="Tasks Pending" value={data.tasks?.pending ?? 0} icon={<TasksIcon size={20} />} />
+        <Kpi label="In Progress" value={data.tasks?.in_progress ?? 0} icon={<TasksIcon size={20} />} />
+        <Kpi label="Completed" value={data.tasks?.completed ?? 0} icon={<TasksIcon size={20} />} />
+      </div>
+    </div>
+  );
+}
+
+function EmployeeDashboard({ data }: { data: any }) {
+  const balance = data.leaveBalance;
+  return (
+    <div className="space-y-6">
+      <PageHeader title="My Dashboard" subtitle="Your work summary" />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Kpi label="My Open Tasks" value={(data.tasks?.pending ?? 0) + (data.tasks?.in_progress ?? 0)} icon={<TasksIcon size={20} />} viewHref="/tasks" />
+        <Kpi label="Pending Leaves" value={data.pendingLeaves ?? 0} icon={<LeaveIcon size={20} />} viewHref="/leave" />
+        <Kpi label="Kaizens Submitted" value={data.kaizenCount ?? 0} icon={<KaizenIcon size={20} />} viewHref="/kaizen" />
+        <Kpi label="Tasks Done" value={data.tasks?.completed ?? 0} icon={<TasksIcon size={20} />} />
+      </div>
+      {balance && (
+        <Card>
+          <CardHeader title="Leave Balance" />
+          <div className="grid grid-cols-3 gap-4 p-5 text-center">
+            {[["Casual", balance.casual], ["Sick", balance.sick], ["Earned", balance.earned]].map(([label, val]) => (
+              <div key={label as string}>
+                <div className="text-[28px] font-bold text-brand">{Number(val).toFixed(0)}</div>
+                <div className="text-[13px] text-ink-secondary">{label}</div>
+              </div>
             ))}
-          </ul>
-        )}
-      </div>
-    </Card>
+          </div>
+        </Card>
+      )}
+      {data.currentMonthRatings?.length > 0 && (
+        <Card>
+          <CardHeader title="This Month's KRA Ratings" action={<Link href="/kra" className="text-[13px] text-brand">View all →</Link>} />
+          <div className="divide-y divide-divider">
+            {data.currentMonthRatings.map((r: any, i: number) => (
+              <div key={i} className="flex items-center justify-between px-5 py-3">
+                <span className="text-[13px] text-ink truncate max-w-[60%]">{r.kraPoint?.pointText}</span>
+                <div className="flex gap-3 text-[13px]">
+                  <span className="text-ink-secondary">Self: <span className="font-medium text-ink">{r.selfRating ?? "—"}</span></span>
+                  <span className="text-ink-secondary">HOD: <span className="font-medium text-ink">{r.hodRating ?? "—"}</span></span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+    </div>
   );
 }

@@ -20,15 +20,22 @@ type NavItem = {
 const NAV: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: DashboardIcon },
   { href: "/tasks", label: "Tasks", icon: TasksIcon },
-  { href: "/kra", label: "KRA & Ratings", icon: KraIcon },
-  { href: "/sops", label: "SOPs", icon: SopIcon },
-  { href: "/kaizen", label: "Kaizen", icon: KaizenIcon },
-  { href: "/complaints", label: "Complaints", icon: ComplaintIcon },
-  { href: "/checklists", label: "Checklists", icon: ChecklistIcon },
   { href: "/leave", label: "Leave", icon: LeaveIcon },
   { href: "/notices", label: "Announcements", icon: NoticeIcon },
   { href: "/chat", label: "Chat", icon: ChatIcon },
-  { href: "/kra/insights", label: "Insights", icon: ReportIcon, roles: ["super_admin", "director", "hr", "hod"] },
+  { href: "/kra", label: "KRA & Ratings", icon: KraIcon },
+  { href: "/kaizen", label: "Kaizen", icon: KaizenIcon },
+  { href: "/sops", label: "SOPs", icon: SopIcon },
+  { href: "/checklists", label: "Checklists", icon: ChecklistIcon },
+  { href: "/complaints", label: "Complaints", icon: ComplaintIcon },
+  { href: "/projects", label: "Projects", icon: ReportIcon, roles: ["super_admin", "director", "hr", "hod"] },
+  { href: "/employees", label: "Employees", icon: UsersIcon, roles: ["super_admin", "director", "hr", "hod"] },
+  { href: "/kra/insights", label: "KRA Insights", icon: ReportIcon, roles: ["super_admin", "director", "hr", "hod"] },
+  { href: "/kra/director", label: "HOD Ratings", icon: KraIcon, roles: ["super_admin", "director"] },
+  { href: "/training", label: "Training", icon: ReportIcon, roles: ["super_admin", "director", "hr"] },
+  { href: "/masters", label: "Masters", icon: SettingsIcon, roles: ["super_admin", "hr"] },
+  { href: "/security", label: "Security", icon: SettingsIcon, roles: ["super_admin", "director", "hr"] },
+  { href: "/signups/pending", label: "Pending Signups", icon: UsersIcon, roles: ["super_admin", "director", "hr"] },
 ];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {

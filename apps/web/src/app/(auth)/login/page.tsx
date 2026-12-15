@@ -102,7 +102,7 @@ export default function LoginPage() {
   );
 }
 
-/* ----------- Password tab ----------- */
+/* ----------- Password tab (2-step: credentials → OTP) ----------- */
 
 function PasswordForm({
   onError,
@@ -111,25 +111,32 @@ function PasswordForm({
   onError: (msg: string) => void;
   onSuccess: (a: string, r: string, u: { id: number; name: string; role: string; username: string }) => Promise<void>;
 }) {
+  const [stage, setStage] = useState<"credentials" | "otp">("credentials");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [remember, setRemember] = useState(false);
+  const [otp, setOtp] = useState("");
+  const [maskedPhone, setMaskedPhone] = useState("");
   const [busy, setBusy] = useState(false);
   const [errUser, setErrUser] = useState<string | null>(null);
   const [errPass, setErrPass] = useState<string | null>(null);
+  const [errOtp, setErrOtp] = useState<string | null>(null);
+  const [resend, setResend] = useState(30);
   const userRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    userRef.current?.focus();
-  }, []);
+  useEffect(() => { userRef.current?.focus(); }, []);
 
-  async function submit(e: React.FormEvent) {
+  useEffect(() => {
+    if (stage !== "otp") return;
+    setResend(30);
+    const id = setInterval(() => setResend((r) => (r > 0 ? r - 1 : 0)), 1000);
+    return () => clearInterval(id);
+  }, [stage]);
+
+  async function submitCredentials(e: React.FormEvent) {
     e.preventDefault();
     setErrUser(null); setErrPass(null);
-    let bad = false;
-    if (!username.trim()) { setErrUser("Username is required"); bad = true; }
-    if (!password) { setErrPass("Password is required"); bad = true; }
-    if (bad) return;
+    if (!username.trim()) { setErrUser("Username is required"); return; }
+    if (!password) { setErrPass("Password is required"); return; }
     setBusy(true);
     try {
       const res = await fetch("/api/auth/login", {
@@ -139,14 +146,72 @@ function PasswordForm({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.message ?? data?.error ?? "Sign in failed");
+      // If OTP required (phone registered), go to step 2
+      if (data.otpRequired) {
+        setMaskedPhone(data.phone ?? "");
+        setStage("otp");
+      } else {
+        // No phone — direct login
+        await onSuccess(data.accessToken, data.refreshToken, data.user);
+      }
+    } catch (e) { onError((e as Error).message); } finally { setBusy(false); }
+  }
+
+  async function verifyOtp() {
+    setErrOtp(null);
+    if (!/^\d{6}$/.test(otp)) { setErrOtp("Enter the 6-digit OTP"); return; }
+    setBusy(true);
+    try {
+      const res = await fetch("/api/auth/login/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, otp }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.message ?? data?.error ?? "OTP verification failed");
       await onSuccess(data.accessToken, data.refreshToken, data.user);
     } catch (e) { onError((e as Error).message); } finally { setBusy(false); }
   }
 
-  const disabled = !username.trim() || !password;
+  async function resendOtp() {
+    setBusy(true);
+    try {
+      await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      setResend(30);
+    } catch { /* ignore */ } finally { setBusy(false); }
+  }
+
+  if (stage === "otp") {
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center justify-between text-[13px]">
+          <span className="text-ink-muted">OTP sent to {maskedPhone}</span>
+          <button onClick={() => { setStage("credentials"); setOtp(""); }} className="font-medium text-brand-500 hover:underline">
+            Back
+          </button>
+        </div>
+        <OtpInput value={otp} onChange={setOtp} disabled={busy} error={!!errOtp} />
+        <FieldError>{errOtp}</FieldError>
+        <div className="text-center text-[13px]">
+          {resend > 0 ? (
+            <span className="text-ink-muted">Resend in {resend}s</span>
+          ) : (
+            <button onClick={resendOtp} className="font-medium text-brand-500 hover:underline" disabled={busy}>Resend OTP</button>
+          )}
+        </div>
+        <AuthButton onClick={verifyOtp} loading={busy} loadingText="Verifying..." disabled={otp.length !== 6}>
+          Verify &amp; Sign In
+        </AuthButton>
+      </div>
+    );
+  }
 
   return (
-    <form onSubmit={submit} className="space-y-4" noValidate>
+    <form onSubmit={submitCredentials} className="space-y-4" noValidate>
       <div>
         <FieldLabel htmlFor="username">Username</FieldLabel>
         <TextField
@@ -167,7 +232,6 @@ function PasswordForm({
         />
         <FieldError>{errUser}</FieldError>
       </div>
-
       <div>
         <FieldLabel htmlFor="password">Password</FieldLabel>
         <PasswordInput
@@ -181,23 +245,13 @@ function PasswordForm({
         />
         <FieldError>{errPass}</FieldError>
       </div>
-
       <div className="flex items-center justify-between pt-1">
-        <label className="flex cursor-pointer items-center gap-2 text-[13px] text-ink-secondary">
-          <input
-            type="checkbox"
-            checked={remember}
-            onChange={(e) => setRemember(e.target.checked)}
-            className="h-4 w-4 accent-brand-500"
-          />
-          Remember me
-        </label>
+        <span />
         <Link href="/forgot-password" className="text-[13px] font-medium text-brand-500 hover:underline">
           Forgot password?
         </Link>
       </div>
-
-      <AuthButton type="submit" loading={busy} loadingText="Signing in..." disabled={disabled}>
+      <AuthButton type="submit" loading={busy} loadingText="Signing in..." disabled={!username.trim() || !password}>
         Sign In
       </AuthButton>
     </form>
