@@ -4,6 +4,7 @@ import {
   ForbiddenException,
 } from "@nestjs/common";
 import * as argon2 from "argon2";
+import * as bcrypt from "bcryptjs";
 import { PrismaService } from "../prisma/prisma.service";
 import { TokenService } from "./token.service";
 import { OtpService } from "../otp/otp.service";
@@ -70,7 +71,7 @@ export class AuthService {
       );
     }
 
-    const ok = await argon2.verify(user.passwordHash, password);
+    const ok = await this.verifyPassword(user, password);
     if (!ok) {
       await this.logSecurity("failed_login", { username, ip, detail: "Wrong password" });
       throw new UnauthorizedException("Invalid credentials");
@@ -150,6 +151,32 @@ export class AuthService {
 
   async logout(userId: number) {
     await this.tokens.revokeAllForUser(userId);
+  }
+
+  private async verifyPassword(
+    user: { id: number; passwordHash: string; legacyPasswordHash: string | null },
+    password: string,
+  ): Promise<boolean> {
+    if (user.passwordHash) {
+      try {
+        if (await argon2.verify(user.passwordHash, password)) return true;
+      } catch {
+        // not an argon2 hash — fall through to legacy
+      }
+    }
+    if (user.legacyPasswordHash) {
+      // PHP uses $2y$; bcryptjs understands $2a$/$2b$ natively — normalize prefix.
+      const normalized = user.legacyPasswordHash.replace(/^\$2y\$/, "$2a$");
+      if (await bcrypt.compare(password, normalized)) {
+        const newHash = await argon2.hash(password);
+        await this.prisma.user.update({
+          where: { id: user.id },
+          data: { passwordHash: newHash, legacyPasswordHash: null },
+        });
+        return true;
+      }
+    }
+    return false;
   }
 
   private async logSecurity(

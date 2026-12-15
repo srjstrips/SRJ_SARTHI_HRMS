@@ -15,3 +15,7 @@ uploads/
 
 # Production env (secrets)
 deploy/.env.prod
+
+# Legacy data dumps (never commit — contains real HR data)
+*.sql
+!apps/api/prisma/migrations/**/*.sql

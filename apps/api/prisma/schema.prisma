@@ -69,6 +69,7 @@ model Company {
   name       String       @unique
   shortName  String?
   logoUrl    String?
+  legacyId   Int?         @unique
   createdAt  DateTime     @default(now())
   departments Department[]
   userMap    CompanyUserMap[]
@@ -78,6 +79,7 @@ model Department {
   id            Int             @id @default(autoincrement())
   name          String
   companyId     Int
+  legacyId      Int?            @unique
   company       Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
   subDepartments SubDepartment[]
   users         User[]
@@ -98,18 +100,21 @@ model SubDepartment {
 }
 
 model Designation {
-  id   Int    @id @default(autoincrement())
-  name String @unique
+  id       Int    @id @default(autoincrement())
+  name     String @unique
+  legacyId Int?   @unique
 }
 
 model User {
-  id              Int            @id @default(autoincrement())
-  name            String
-  username        String         @unique
-  passwordHash    String
-  email           String?        @unique
-  role            Role           @default(employee)
-  status          UserStatus     @default(pending)
+  id                 Int            @id @default(autoincrement())
+  name               String
+  username           String         @unique
+  passwordHash       String
+  legacyPasswordHash String?
+  legacyId           Int?           @unique
+  email              String?        @unique
+  role               Role           @default(employee)
+  status             UserStatus     @default(pending)
   designation     String?
   departmentId    Int?
   department      Department?    @relation(fields: [departmentId], references: [id])
@@ -155,12 +160,20 @@ model EmployeeProfile {
   userId          Int       @unique
   user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   firstName       String
-  lastName        String
+  lastName        String?
   gender          String?
-  contactNumber   String    @unique
-  employeeId      String?   @unique
+  contactNumber   String?
+  employeeId      String?
+  dob             DateTime?
   doj             DateTime?
+  dol             DateTime?
   aadhaarNo       String?
+  fatherName      String?
+  panCard         String?
+  uanNumber       String?
+  esicNumber      String?
+  experienceYears Int?
+  locationAddress String?
   createdAt       DateTime  @default(now())
 }
 
