@@ -36,14 +36,20 @@ export class NoticesService {
     const now = new Date();
     return this.prisma.notice.findMany({
       where: {
-        OR: [
-          { targetRole: null, targetDeptId: null, targetSubDeptId: null }, // all
-          { targetRole: viewerRole as Role },
-          { targetDeptId: viewerDeptId ?? -1 },
-          { targetSubDeptId: viewerSubDeptId ?? -1 },
-          { userId: viewerId }, // own notices always visible
+        AND: [
+          {
+            OR: [
+              { targetRole: null, targetDeptId: null, targetSubDeptId: null },
+              { targetRole: viewerRole as Role },
+              { targetDeptId: viewerDeptId ?? -1 },
+              { targetSubDeptId: viewerSubDeptId ?? -1 },
+              { userId: viewerId },
+            ],
+          },
+          {
+            OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+          },
         ],
-        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
       },
       include: {
         user: { select: { id: true, name: true } },

@@ -39,7 +39,10 @@ export class AuthService {
       throw new ForbiddenException("Too many failed attempts from this IP. Try after 15 minutes.");
     }
 
-    const user = await this.prisma.user.findUnique({ where: { username } });
+    const user = await this.prisma.user.findUnique({
+      where: { username },
+      include: { profile: { select: { contactNumber: true } } },
+    });
 
     if (!user) {
       await this.logSecurity("failed_login", { username, ip, detail: "User not found" });

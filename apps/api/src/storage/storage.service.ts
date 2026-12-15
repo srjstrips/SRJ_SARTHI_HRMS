@@ -10,13 +10,16 @@ import {
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { randomBytes } from "crypto";
 
+const GENERAL_MIME = /^(image\/(png|jpe?g|gif|webp)|application\/pdf)$/;
+const GENERAL_MAX = 20 * 1024 * 1024; // 20 MB — matches BRD limit
+
 const MODULE_LIMITS: Record<string, { maxBytes: number; mime: RegExp }> = {
   sop: {
     maxBytes: 10 * 1024 * 1024,
     mime: /^(application\/pdf|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document|application\/msword|application\/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet|application\/vnd\.ms-excel)$/,
   },
   kaizen: {
-    maxBytes: 20 * 1024 * 1024,
+    maxBytes: GENERAL_MAX,
     mime: /^(image\/(png|jpe?g|webp)|application\/pdf|application\/vnd\..+|application\/msword)$/,
   },
   chat: {
@@ -26,6 +29,22 @@ const MODULE_LIMITS: Record<string, { maxBytes: number; mime: RegExp }> = {
   profile: {
     maxBytes: 5 * 1024 * 1024,
     mime: /^image\/(png|jpe?g|webp)$/,
+  },
+  task: {
+    maxBytes: GENERAL_MAX,
+    mime: GENERAL_MIME,
+  },
+  notice: {
+    maxBytes: GENERAL_MAX,
+    mime: GENERAL_MIME,
+  },
+  checklist: {
+    maxBytes: GENERAL_MAX,
+    mime: GENERAL_MIME,
+  },
+  training: {
+    maxBytes: GENERAL_MAX,
+    mime: /^application\/vnd\.(openxmlformats-officedocument\.spreadsheetml\.sheet|ms-excel)$/,
   },
 };
 
