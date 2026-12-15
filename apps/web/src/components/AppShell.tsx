@@ -8,6 +8,13 @@ import {
   ReportIcon, SettingsIcon, LogoutIcon, MenuIcon, BellIcon,
 } from "./icons";
 
+function pageTitleFor(pathname: string, items: NavItem[]): string {
+  const match = items
+    .filter((n) => pathname === n.href || pathname.startsWith(n.href + "/"))
+    .sort((a, b) => b.href.length - a.href.length)[0];
+  return match?.label ?? "";
+}
+
 type Role = "super_admin" | "director" | "hr" | "hod" | "employee" | null;
 
 type NavItem = {
@@ -85,18 +92,18 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen bg-background">
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-[245px] shrink-0 border-r border-line bg-sidebar transition-transform md:static md:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}
+        className={`fixed inset-y-0 left-0 z-40 w-[260px] shrink-0 border-r border-line bg-sidebar shadow-[1px_0_0_rgba(16,24,40,0.03)] transition-transform md:static md:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}
       >
         <div className="flex h-full flex-col">
           {/* Logo */}
-          <div className="border-b border-line px-6 py-6">
+          <div className="border-b border-line px-6 py-7">
             <div className="flex items-end gap-1">
-              <span className="font-display text-[22px] font-bold tracking-tight text-ink">SARTHI</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="text-brand">
+              <span className="font-display text-[24px] font-extrabold tracking-tight text-ink-900">SARTHI</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="text-brand">
                 <path d="M12 2l1.5 6 6 1.5-6 1.5L12 17l-1.5-6-6-1.5 6-1.5z" fill="currentColor" />
               </svg>
             </div>
-            <div className="mt-1 text-[10px] font-semibold tracking-[0.18em] text-ink-muted">
+            <div className="mt-1.5 text-[10px] font-bold tracking-[0.2em] text-ink-muted">
               HR MANAGEMENT SYSTEM
             </div>
           </div>
@@ -112,14 +119,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     <Link
                       href={item.href}
                       onClick={() => setOpen(false)}
-                      className={`relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] transition-colors ${
+                      className={`relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${
                         active
-                          ? "bg-brand-light text-brand font-medium"
-                          : "text-ink hover:bg-brand-light/50"
+                          ? "bg-brand-light text-ink-900"
+                          : "text-ink-secondary hover:bg-brand-light/50 hover:text-ink-900"
                       }`}
                     >
                       {active && <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-brand" />}
-                      <Icon className={active ? "text-brand" : "text-ink"} size={18} />
+                      <Icon className={active ? "text-ink-900" : "text-ink-muted"} size={18} />
                       <span>{item.label}</span>
                     </Link>
                   </li>
@@ -131,25 +138,25 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           {/* Profile */}
           <div className="border-t border-line px-3 py-3">
             <div className="flex items-center gap-3 rounded-lg px-2 py-2">
-              <div className="h-9 w-9 shrink-0 rounded-full bg-ink text-white grid place-items-center text-[12px] font-semibold">
+              <div className="h-10 w-10 shrink-0 rounded-full bg-ink-900 text-white grid place-items-center text-[13px] font-bold">
                 {initials}
               </div>
               <div className="min-w-0 flex-1">
-                <div className="truncate text-[13px] font-medium text-ink">{name || "User"}</div>
+                <div className="truncate text-[13px] font-semibold text-ink-900">{name || "User"}</div>
                 <div className="truncate text-[11px] text-ink-muted">{designation || (role ?? "")}</div>
               </div>
-              <button onClick={logout} aria-label="Logout" className="text-ink-muted hover:text-ink">
+              <button onClick={logout} aria-label="Logout" className="text-ink-muted hover:text-danger">
                 <LogoutIcon size={18} />
               </button>
             </div>
           </div>
 
           {/* Slogan */}
-          <div className="relative mx-3 mb-3 overflow-hidden rounded-lg bg-brand-light px-4 py-3">
-            <div className="text-[13px] font-medium leading-snug text-ink">
+          <div className="relative mx-3 mb-3 overflow-hidden rounded-lg bg-ink-900 px-4 py-3.5">
+            <div className="text-[13px] font-semibold leading-snug text-white">
               Together We Build
               <br />
-              A Better Tomorrow
+              <span className="text-brand-400">A Better Tomorrow</span>
             </div>
             <svg className="absolute -bottom-2 -right-2 text-brand/60" width="38" height="38" viewBox="0 0 24 24" fill="currentColor">
               <path d="M0 24V8l16 16z" />
@@ -163,15 +170,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-line bg-background px-5 md:px-8">
-          <button
-            className="md:hidden text-ink"
-            onClick={() => setOpen(true)}
-            aria-label="Open menu"
-          >
-            <MenuIcon size={22} />
-          </button>
-          <div className="hidden md:block">
-            <MenuIcon size={22} className="text-ink" />
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              className="md:hidden text-ink shrink-0"
+              onClick={() => setOpen(true)}
+              aria-label="Open menu"
+            >
+              <MenuIcon size={22} />
+            </button>
+            <span className="hidden md:block truncate text-[15px] font-medium text-ink">
+              {pageTitleFor(pathname, items)}
+            </span>
           </div>
           <div className="flex items-center gap-4">
             <button className="relative text-ink-secondary hover:text-ink" aria-label="Notifications">

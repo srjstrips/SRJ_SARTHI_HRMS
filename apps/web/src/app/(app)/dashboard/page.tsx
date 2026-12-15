@@ -34,8 +34,6 @@ function AdminDashboard({ data }: { data: any }) {
         <Kpi label="Pending Signups" value={data.pendingSignups ?? 0} icon={<UsersIcon size={20} />} viewHref="/signups/pending" />
         <Kpi label="Open Leaves" value={data.openLeaves ?? 0} icon={<LeaveIcon size={20} />} viewHref="/leave" />
         <Kpi label="Open Complaints" value={data.openComplaints ?? 0} icon={<ComplaintIcon size={20} />} viewHref="/complaints" />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Kpi label="Kaizen This Month" value={data.kaizenThisMonth ?? 0} icon={<KaizenIcon size={20} />} viewHref="/kaizen" />
         <Kpi label="Tasks Pending" value={data.tasks?.pending ?? 0} icon={<TasksIcon size={20} />} viewHref="/tasks" />
         <Kpi label="Tasks In Progress" value={data.tasks?.in_progress ?? 0} icon={<TasksIcon size={20} />} viewHref="/tasks" />
@@ -53,8 +51,6 @@ function DirectorDashboard({ data }: { data: any }) {
         <Kpi label="HODs" value={data.hodCount ?? 0} icon={<UsersIcon size={20} />} />
         <Kpi label="Tasks Pending" value={data.tasks?.pending ?? 0} icon={<TasksIcon size={20} />} viewHref="/tasks" />
         <Kpi label="Tasks Completed" value={data.tasks?.completed ?? 0} icon={<TasksIcon size={20} />} />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Kpi label="Projects Active" value={data.projects?.in_progress ?? 0} icon={<ReportIcon size={20} />} viewHref="/projects" />
         <Kpi label="Projects Completed" value={data.projects?.completed ?? 0} icon={<ReportIcon size={20} />} viewHref="/projects" />
         <Kpi label="HOD Ratings Pending" value="—" icon={<KraIcon size={20} />} viewHref="/kra/director" />
@@ -97,8 +93,6 @@ function HodDashboard({ data }: { data: any }) {
         <Kpi label="Pending Leaves" value={data.pendingLeaves ?? 0} icon={<LeaveIcon size={20} />} viewHref="/leave" />
         <Kpi label="Pending Kaizens" value={data.pendingKaizens ?? 0} icon={<KaizenIcon size={20} />} viewHref="/kaizen" />
         <Kpi label="SOPs Pending Review" value={data.sopsPending ?? 0} icon={<ReportIcon size={20} />} viewHref="/sops" />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-3">
         <Kpi label="Tasks Pending" value={data.tasks?.pending ?? 0} icon={<TasksIcon size={20} />} />
         <Kpi label="In Progress" value={data.tasks?.in_progress ?? 0} icon={<TasksIcon size={20} />} />
         <Kpi label="Completed" value={data.tasks?.completed ?? 0} icon={<TasksIcon size={20} />} />

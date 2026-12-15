@@ -70,7 +70,7 @@ export function Field({ label, children, hint, error }: { label: string; childre
 
 /* ------------ Card ------------ */
 export function Card({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cx("rounded-card border border-line bg-card", className)}>{children}</div>;
+  return <div className={cx("rounded-card border border-line bg-card shadow-[0_1px_2px_rgba(16,24,40,0.04)]", className)}>{children}</div>;
 }
 export function CardHeader({ title, action }: { title: string; action?: React.ReactNode }) {
   return (
@@ -96,21 +96,21 @@ export function Kpi({
   onView?: () => void;
 }) {
   return (
-    <div className="rounded-card border border-line bg-kpi px-5 py-4 flex items-center gap-4">
-      <div className="h-11 w-11 shrink-0 rounded-full bg-brand-light grid place-items-center text-brand">
+    <div className="group rounded-card border-2 border-line bg-white px-5 py-4 flex items-center gap-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-all hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-[0_8px_20px_rgba(16,24,40,0.1)]">
+      <div className="h-12 w-12 shrink-0 rounded-full bg-brand-light grid place-items-center text-brand">
         {icon}
       </div>
       <div className="min-w-0 flex-1">
-        <div className="text-[14px] text-ink">{label}</div>
-        <div className="font-display text-kpi text-ink">{value}</div>
+        <div className="text-[13px] font-medium text-ink-secondary">{label}</div>
+        <div className="font-display text-[30px] font-extrabold leading-tight text-ink-900">{value}</div>
       </div>
       {(viewHref || onView) && (
         viewHref ? (
-          <a href={viewHref} className="shrink-0 text-[13px] text-brand hover:text-brand-hover">
+          <a href={viewHref} className="shrink-0 text-[13px] font-medium text-brand opacity-0 transition-opacity group-hover:opacity-100">
             View →
           </a>
         ) : (
-          <button onClick={onView} className="shrink-0 text-[13px] text-brand hover:text-brand-hover">
+          <button onClick={onView} className="shrink-0 text-[13px] font-medium text-brand opacity-0 transition-opacity group-hover:opacity-100">
             View →
           </button>
         )
