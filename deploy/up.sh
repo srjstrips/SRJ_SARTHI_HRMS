@@ -84,7 +84,7 @@ fi
 
 echo ""
 echo "==> Running containers"
-"${DC[@]}" -f "$COMPOSE_FILE" ps
+"${DC[@]}" --env-file "$ENV_FILE" -f "$COMPOSE_FILE" ps
 
 echo ""
 echo "Done."
