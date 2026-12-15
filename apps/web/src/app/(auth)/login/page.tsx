@@ -40,13 +40,8 @@ export default function LoginPage() {
     <section className={shake ? "shake" : ""}>
       {/* Header */}
       <div>
-        <div className="mb-5 grid h-12 w-12 place-items-center rounded-full bg-brand-50 text-brand-500">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" />
-            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-          </svg>
-        </div>
-        <h1 className="font-display text-[28px] font-bold leading-tight text-ink">Welcome back</h1>
+        <span aria-hidden className="mb-3 inline-block h-[3px] w-9 rounded-full bg-brand-500" />
+        <h1 className="font-display text-[28px] font-bold leading-tight text-ink">Sign In</h1>
         <p className="mt-1 text-[15px] text-ink-muted">Sign in to continue to your dashboard</p>
       </div>
 
@@ -67,7 +62,7 @@ export default function LoginPage() {
       )}
 
       {/* Tabs */}
-      <div className="mt-8">
+      <div className="mt-7">
         <TabSwitcher value={tab} onChange={setTab} options={TABS} />
       </div>
 
@@ -77,26 +72,6 @@ export default function LoginPage() {
         ) : (
           <OtpForm onError={(m) => { setBanner(m); triggerShake(); }} onSuccess={finishLogin} />
         )}
-      </div>
-
-      {/* Divider */}
-      <div className="my-8 flex items-center gap-4">
-        <span className="h-px flex-1 bg-[var(--border)]" />
-        <span className="text-[12px] uppercase tracking-wider text-ink-muted">or</span>
-        <span className="h-px flex-1 bg-[var(--border)]" />
-      </div>
-
-      {/* Footer */}
-      <div className="text-center">
-        <p className="text-[14px] text-ink-secondary">
-          Don&apos;t have an account?{" "}
-          <Link href="/signup" className="font-semibold text-brand-500 hover:underline">
-            Sign up
-          </Link>
-        </p>
-        <p className="mt-2 text-[12px] text-ink-muted">
-          By signing in you agree to our Terms &amp; Privacy
-        </p>
       </div>
     </section>
   );
