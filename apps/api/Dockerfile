@@ -17,17 +17,18 @@ COPY apps/api ./apps/api
 COPY apps/web/package.json ./apps/web/package.json
 COPY apps/mobile/package.json ./apps/mobile/package.json
 
-# Install, generate prisma client, build.
-# One RUN so pnpm's symlinks never get copied across layers.
-ARG DEPS_CACHE_BUST=3
+# Install everything + generate prisma client + build. One RUN keeps the
+# node_modules layout internally consistent between steps.
+ARG DEPS_CACHE_BUST=4
 RUN echo "cache bust: ${DEPS_CACHE_BUST}" && \
+    pnpm config set node-linker hoisted && \
     pnpm config set minimumReleaseAge 0 && \
     pnpm config set strict-dep-builds false && \
     pnpm config set verify-deps-before-run false && \
     pnpm install --no-frozen-lockfile && \
     echo "==> sanity: zod and @types/express present?" && \
-    test -f node_modules/zod/package.json && \
-    test -f node_modules/@types/express/package.json && \
+    (test -f node_modules/zod/package.json || (echo 'MISSING zod at root' && ls -la node_modules | head -40 && exit 1)) && \
+    (test -f node_modules/@types/express/package.json || (echo 'MISSING @types/express at root' && ls node_modules/@types 2>/dev/null | head -20 && exit 1)) && \
     cd apps/api && \
     pnpm prisma generate && \
     pnpm build

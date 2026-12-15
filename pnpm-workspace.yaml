@@ -20,3 +20,6 @@ verifyDepsBeforeRun: false
 # Reproducible Docker builds — trust the lockfile we committed.
 minimumReleaseAge: 0
 strictDepBuilds: false
+
+# Flat node_modules so tsc / nest / next find every dep from any dir.
+nodeLinker: hoisted
