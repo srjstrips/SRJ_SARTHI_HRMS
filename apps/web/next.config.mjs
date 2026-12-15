@@ -2,6 +2,7 @@
 const nextConfig = {
   reactStrictMode: true,
   transpilePackages: ["@sarthi/shared"],
+  output: "standalone",
   async rewrites() {
     return [
       {

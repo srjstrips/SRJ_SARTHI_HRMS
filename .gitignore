@@ -12,3 +12,6 @@ ios/Pods
 android/.gradle
 android/build
 uploads/
+
+# Production env (secrets)
+deploy/.env.prod

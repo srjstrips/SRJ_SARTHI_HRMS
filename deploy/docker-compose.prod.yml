@@ -1,0 +1,112 @@
+# Sarthi HRMS — production compose for the VPS.
+# Sits entirely on its own network `sarthi_net` and volumes `sarthi_*`.
+# Never touches the canteen project (which uses dsrj-canteen_default network).
+#
+# Host-published ports (reachable from the internet):
+#   web:  8080  -> http://<vps-ip>:8080
+#   api:  8000  -> http://<vps-ip>:8000
+# Internal only (never exposed to the host):
+#   postgres, redis, minio
+
+name: sarthi
+
+networks:
+  sarthi_net:
+    driver: bridge
+
+volumes:
+  sarthi_pgdata:
+  sarthi_miniodata:
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sarthi-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sarthi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD required}
+      POSTGRES_DB: ${POSTGRES_DB:-sarthi_hrms}
+    volumes:
+      - sarthi_pgdata:/var/lib/postgresql/data
+    networks: [sarthi_net]
+    # No ports published — API reaches it over the Docker network.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sarthi} -d ${POSTGRES_DB:-sarthi_hrms}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: sarthi-redis
+    restart: unless-stopped
+    networks: [sarthi_net]
+
+  minio:
+    image: minio/minio:latest
+    container_name: sarthi-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:?S3_ACCESS_KEY required}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:?S3_SECRET_KEY required}
+    volumes:
+      - sarthi_miniodata:/data
+    networks: [sarthi_net]
+    # No ports published — API uses the internal name `minio:9000`.
+
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    image: sarthi-api:latest
+    container_name: sarthi-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      minio:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-sarthi}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-sarthi_hrms}?schema=public
+      REDIS_URL: redis://redis:6379
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET required}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET required}
+      JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-15m}
+      JWT_REFRESH_TTL: ${JWT_REFRESH_TTL:-7d}
+      WABA_PHONE_ID: ${WABA_PHONE_ID:-}
+      WABA_TOKEN: ${WABA_TOKEN:-}
+      WABA_TEMPLATE: ${WABA_TEMPLATE:-}
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      S3_BUCKET: ${S3_BUCKET:-sarthi-uploads}
+    ports:
+      - "8000:4000"
+    networks: [sarthi_net]
+
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+      args:
+        # Public env baked at build time. Point at the API's public URL.
+        NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000}
+    image: sarthi-web:latest
+    container_name: sarthi-web
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      # Server-side rewrite target for /api/* — stays on the internal network
+      API_URL: http://api:4000
+    ports:
+      - "8080:3000"
+    networks: [sarthi_net]

@@ -1,0 +1,8 @@
+* text=auto
+
+# Shell scripts must keep LF line endings so they run on Linux containers
+*.sh text eol=lf
+
+# Dockerfiles likewise
+Dockerfile text eol=lf
+*.dockerfile text eol=lf
