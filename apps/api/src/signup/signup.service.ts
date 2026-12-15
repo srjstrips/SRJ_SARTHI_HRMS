@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from "@nestjs/common";
+import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import * as argon2 from "argon2";
 import { PrismaService } from "../prisma/prisma.service";
 import { OtpService } from "../otp/otp.service";
@@ -59,5 +59,47 @@ export class SignupService {
       userId: user.id,
       message: "Signup submitted. Pending HR approval.",
     };
+  }
+
+  listPending() {
+    return this.prisma.user.findMany({
+      where: { status: "pending" },
+      select: {
+        id: true,
+        name: true,
+        username: true,
+        email: true,
+        role: true,
+        createdAt: true,
+        department: { select: { name: true } },
+        designation: true,
+        profile: { select: { contactNumber: true } },
+      },
+      orderBy: { createdAt: "asc" },
+    });
+  }
+
+  async approve(id: number, approvedById: number) {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user) throw new NotFoundException("User not found");
+
+    await this.prisma.user.update({
+      where: { id },
+      data: { status: "active", isActive: true },
+    });
+
+    return { success: true, message: "User approved" };
+  }
+
+  async reject(id: number, approvedById: number, reason?: string) {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user) throw new NotFoundException("User not found");
+
+    await this.prisma.user.update({
+      where: { id },
+      data: { status: "rejected" },
+    });
+
+    return { success: true, message: "User rejected" };
   }
 }

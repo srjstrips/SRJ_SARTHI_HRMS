@@ -1,10 +1,13 @@
-import { Body, Controller, Post } from "@nestjs/common";
+import { Body, Controller, Get, Param, ParseIntPipe, Post, Req, UseGuards } from "@nestjs/common";
 import { Throttle } from "@nestjs/throttler";
 import { z } from "zod";
 import { SignupService } from "./signup.service";
 import { OtpService } from "../otp/otp.service";
 import { SignupSchema, OtpRequestSchema } from "@sarthi/shared";
 import { ZodValidationPipe } from "../common/zod.pipe";
+import { JwtAuthGuard, type AuthedRequest } from "../auth/jwt.guard";
+import { Roles } from "../common/roles.decorator";
+import { RolesGuard } from "../common/roles.guard";
 
 @Controller("signup")
 export class SignupController {
@@ -13,6 +16,7 @@ export class SignupController {
     private otp: OtpService,
   ) {}
 
+  // ── Public: submit signup ────────────────────────────────────────────────
   @Post("otp/send")
   @Throttle({ default: { limit: 3, ttl: 600_000 } })
   async sendOtp(
@@ -25,5 +29,34 @@ export class SignupController {
   @Throttle({ default: { limit: 3, ttl: 3_600_000 } })
   async submit(@Body(new ZodValidationPipe(SignupSchema)) body: z.infer<typeof SignupSchema>) {
     return this.signup.submit(body);
+  }
+
+  // ── HR/Admin: manage pending signups ─────────────────────────────────────
+  @Get("pending")
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles("super_admin", "hr")
+  listPending() {
+    return this.signup.listPending();
+  }
+
+  @Post(":id/approve")
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles("super_admin", "hr")
+  approve(
+    @Param("id", ParseIntPipe) id: number,
+    @Req() req: AuthedRequest,
+  ) {
+    return this.signup.approve(id, req.user.sub);
+  }
+
+  @Post(":id/reject")
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles("super_admin", "hr")
+  reject(
+    @Param("id", ParseIntPipe) id: number,
+    @Req() req: AuthedRequest,
+    @Body() body: { reason?: string },
+  ) {
+    return this.signup.reject(id, req.user.sub, body.reason);
   }
 }

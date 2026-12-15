@@ -19,7 +19,7 @@ export default function PendingSignupsPage() {
   async function load() {
     setLoading(true);
     try {
-      const data = await apiJson<Signup[]>("/auth/pending-signups");
+      const data = await apiJson<Signup[]>("/signup/pending");
       setSignups(data ?? []);
     } catch { /* ignore */ } finally { setLoading(false); }
   }
@@ -29,7 +29,7 @@ export default function PendingSignupsPage() {
   async function decide(id: number, approve: boolean) {
     setBusy(id);
     try {
-      await apiJson(`/auth/signup/${id}/${approve ? "approve" : "reject"}`, { method: "POST" });
+      await apiJson(`/signup/${id}/${approve ? "approve" : "reject"}`, { method: "POST" });
       setSignups((prev) => prev.filter((s) => s.id !== id));
     } catch { /* ignore */ } finally { setBusy(null); }
   }
