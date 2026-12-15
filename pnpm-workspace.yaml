@@ -1,3 +1,22 @@
 packages:
   - "apps/*"
   - "packages/*"
+
+# pnpm 12 reads these here (not in package.json anymore).
+onlyBuiltDependencies:
+  - "@nestjs/core"
+  - "@prisma/client"
+  - "@prisma/engines"
+  - "@swc/core"
+  - "argon2"
+  - "esbuild"
+  - "msgpackr-extract"
+  - "prisma"
+
+# Don't re-run install before every script (it re-triggers the
+# minimumReleaseAge policy check in CI/Docker).
+verifyDepsBeforeRun: false
+
+# Reproducible Docker builds — trust the lockfile we committed.
+minimumReleaseAge: 0
+strictDepBuilds: false

@@ -17,6 +17,7 @@ COPY apps/web/package.json apps/web/
 RUN pnpm config set minimumReleaseAge 0 && \
     pnpm config set minimum-release-age 0 && \
     pnpm config set strict-dep-builds false && \
+    pnpm config set verify-deps-before-run false && \
     pnpm install --no-frozen-lockfile --filter @sarthi/web... --filter @sarthi/shared
 
 # ---------- build ----------
