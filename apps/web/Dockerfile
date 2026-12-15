@@ -21,12 +21,9 @@ COPY apps/web ./apps/web
 COPY apps/api/package.json ./apps/api/package.json
 COPY apps/mobile/package.json ./apps/mobile/package.json
 
-ARG DEPS_CACHE_BUST=4
+ARG DEPS_CACHE_BUST=5
+ENV npm_config_node_linker=hoisted
 RUN echo "cache bust: ${DEPS_CACHE_BUST}" && \
-    pnpm config set node-linker hoisted && \
-    pnpm config set minimumReleaseAge 0 && \
-    pnpm config set strict-dep-builds false && \
-    pnpm config set verify-deps-before-run false && \
     pnpm install --no-frozen-lockfile && \
     cd apps/web && \
     pnpm build
