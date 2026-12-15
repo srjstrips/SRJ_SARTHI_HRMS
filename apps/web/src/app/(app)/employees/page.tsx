@@ -6,12 +6,12 @@ interface Employee {
   id: number;
   username: string;
   name: string;
-  email: string;
+  email: string | null;
   role: string;
-  isActive: boolean;
-  department?: { name: string };
-  designation?: { name: string };
-  profile?: { contactNumber: string };
+  status: "active" | "pending" | "inactive";
+  designation: string | null;
+  department?: { name: string } | null;
+  profile?: { contactNumber: string | null } | null;
 }
 
 const ROLES = ["", "super_admin", "director", "hr", "hod", "sub_hod", "employee"];
@@ -61,7 +61,7 @@ export default function EmployeesPage() {
   async function toggleActive(id: number, current: boolean) {
     try {
       await apiJson(`/users/${id}/deactivate`, { method: current ? "POST" : "DELETE" });
-      setEmployees((prev) => prev.map((e) => (e.id === id ? { ...e, isActive: !current } : e)));
+      setEmployees((prev) => prev.map((e) => (e.id === id ? { ...e, status: current ? "inactive" : "active" } : e)));
     } catch { /* ignore */ }
   }
 
@@ -124,18 +124,22 @@ export default function EmployeesPage() {
                     <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 capitalize">{emp.role}</span>
                   </td>
                   <td className="px-4 py-3 text-ink-secondary">{emp.department?.name ?? "—"}</td>
-                  <td className="px-4 py-3 text-ink-secondary">{emp.designation?.name ?? "—"}</td>
+                  <td className="px-4 py-3 text-ink-secondary">{emp.designation ?? "—"}</td>
                   <td className="px-4 py-3 text-ink-secondary">{emp.profile?.contactNumber ?? "—"}</td>
                   <td className="px-4 py-3">
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${emp.isActive ? "bg-green-50 text-green-700" : "bg-red-50 text-red-600"}`}>
-                      {emp.isActive ? "Active" : "Inactive"}
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${
+                      emp.status === "active" ? "bg-green-50 text-green-700"
+                      : emp.status === "pending" ? "bg-yellow-50 text-yellow-700"
+                      : "bg-red-50 text-red-600"
+                    }`}>
+                      {emp.status}
                     </span>
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex gap-2">
                       <a href={`/employees/${emp.id}`} className="text-xs text-brand-500 hover:underline">View</a>
-                      <button onClick={() => toggleActive(emp.id, emp.isActive)} className="text-xs text-ink-muted hover:text-ink">
-                        {emp.isActive ? "Deactivate" : "Activate"}
+                      <button onClick={() => toggleActive(emp.id, emp.status === "active")} className="text-xs text-ink-muted hover:text-ink">
+                        {emp.status === "active" ? "Deactivate" : "Activate"}
                       </button>
                     </div>
                   </td>

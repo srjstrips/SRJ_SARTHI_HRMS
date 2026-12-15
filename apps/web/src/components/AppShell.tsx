@@ -89,10 +89,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     .toUpperCase() || "—";
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex h-screen overflow-hidden bg-background">
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-[260px] shrink-0 border-r border-line bg-sidebar shadow-[1px_0_0_rgba(16,24,40,0.03)] transition-transform md:static md:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}
+        className={`fixed inset-y-0 left-0 z-40 w-[260px] shrink-0 border-r border-line bg-sidebar shadow-[1px_0_0_rgba(16,24,40,0.03)] transition-transform md:static md:translate-x-0 md:h-screen ${open ? "translate-x-0" : "-translate-x-full"}`}
       >
         <div className="flex h-full flex-col">
           {/* Logo */}
@@ -168,8 +168,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {open && <div className="fixed inset-0 z-30 bg-black/20 md:hidden" onClick={() => setOpen(false)} />}
 
       {/* Main */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-line bg-background px-5 md:px-8">
+      <div className="flex min-w-0 flex-1 flex-col h-screen">
+        <header className="shrink-0 z-20 flex h-16 items-center justify-between border-b border-line bg-background px-5 md:px-8">
           <div className="flex items-center gap-3 min-w-0">
             <button
               className="md:hidden text-ink shrink-0"
@@ -192,7 +192,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         </header>
-        <main className="min-h-[calc(100vh-4rem)] px-5 py-6 md:px-8 md:py-7">{children}</main>
+        <main className="flex-1 overflow-y-auto px-5 py-6 md:px-8 md:py-7">{children}</main>
       </div>
     </div>
   );
