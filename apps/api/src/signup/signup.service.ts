@@ -19,7 +19,7 @@ export class SignupService {
     });
     if (existingUser) throw new ConflictException("Username already taken");
 
-    const existingPhone = await this.prisma.employeeProfile.findUnique({
+    const existingPhone = await this.prisma.employeeProfile.findFirst({
       where: { contactNumber: input.phone },
     });
     if (existingPhone)
