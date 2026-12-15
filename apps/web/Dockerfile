@@ -6,19 +6,18 @@ WORKDIR /app
 
 # ---------- deps ----------
 FROM base AS deps
-# Trust our committed lockfile — the host's minimum-release-age policy
-# shouldn't gate a reproducible container build.
 ENV npm_config_minimum_release_age=0 \
-    npm_config_minimum_release_age_exclude= \
-    npm_config_strict_dep_builds=false
+    npm_config_strict_dep_builds=false \
+    npm_config_verify_deps_before_run=false
 COPY .npmrc pnpm-workspace.yaml package.json pnpm-lock.yaml ./
 COPY packages/shared/package.json packages/shared/
 COPY apps/web/package.json apps/web/
+COPY apps/api/package.json apps/api/
+COPY apps/mobile/package.json apps/mobile/
 RUN pnpm config set minimumReleaseAge 0 && \
-    pnpm config set minimum-release-age 0 && \
     pnpm config set strict-dep-builds false && \
     pnpm config set verify-deps-before-run false && \
-    pnpm install --no-frozen-lockfile --filter @sarthi/web... --filter @sarthi/shared
+    pnpm install --no-frozen-lockfile
 
 # ---------- build ----------
 FROM base AS build
