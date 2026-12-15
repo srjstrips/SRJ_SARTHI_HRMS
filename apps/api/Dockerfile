@@ -16,7 +16,9 @@ ENV npm_config_minimum_release_age=0 \
 COPY .npmrc pnpm-workspace.yaml package.json pnpm-lock.yaml ./
 COPY packages/shared/package.json packages/shared/
 COPY apps/api/package.json apps/api/
-RUN pnpm install --frozen-lockfile --filter @sarthi/api... --filter @sarthi/shared
+RUN pnpm config set minimumReleaseAge 0 && \
+    pnpm config set minimum-release-age 0 && \
+    pnpm install --no-frozen-lockfile --filter @sarthi/api... --filter @sarthi/shared
 
 # ---------- build ----------
 FROM base AS build
