@@ -44,17 +44,16 @@ services:
     networks: [sarthi_net]
 
   minio:
-    # bitnami/minio uses MINIO_ROOT_USER/PASSWORD like minio/minio does,
-    # just with a different data dir default and no custom command needed.
-    image: bitnami/minio:2024
+    # MinIO is no longer on Docker Hub — pull from the official Quay registry.
+    image: quay.io/minio/minio:latest
     container_name: sarthi-minio
     restart: unless-stopped
+    command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: ${S3_ACCESS_KEY:?S3_ACCESS_KEY required}
       MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:?S3_SECRET_KEY required}
-      MINIO_DEFAULT_BUCKETS: ${S3_BUCKET:-sarthi-uploads}
     volumes:
-      - sarthi_miniodata:/bitnami/minio/data
+      - sarthi_miniodata:/data
     networks: [sarthi_net]
     # No ports published — API uses the internal name `minio:9000`.
 
