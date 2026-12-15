@@ -48,4 +48,6 @@ COPY --from=build /app/node_modules ./node_modules
 WORKDIR /app/apps/api
 EXPOSE 4000
 ENTRYPOINT ["/sbin/tini", "--"]
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/main.js"]
+# Nest CLI preserved the src/ tree in dist/ because prisma/seed.ts is in
+# tsconfig's include; the real entrypoint is dist/src/main.js.
+CMD ["sh", "-c", "npx prisma migrate deploy && node dist/src/main.js"]
