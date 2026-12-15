@@ -35,8 +35,16 @@ fi
 echo "==> Pulling latest from git"
 git pull --ff-only
 
+BUILD_FLAGS=()
+for arg in "$@"; do
+  if [[ "$arg" == "--no-cache" ]]; then
+    BUILD_FLAGS+=(--no-cache)
+    echo "==> --no-cache requested, Docker will rebuild every layer from scratch"
+  fi
+done
+
 echo "==> Building images (this can take a few minutes on first run)"
-"${DC[@]}" --env-file "$ENV_FILE" -f "$COMPOSE_FILE" build
+"${DC[@]}" --env-file "$ENV_FILE" -f "$COMPOSE_FILE" build "${BUILD_FLAGS[@]}"
 
 echo "==> Starting stack"
 "${DC[@]}" --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d
