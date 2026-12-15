@@ -51,7 +51,7 @@ export class UsersService {
   }
 
   async list(filters: { status?: UserStatus; role?: Role; deptId?: number; search?: string }) {
-    return this.prisma.user.findMany({
+    const items = await this.prisma.user.findMany({
       where: {
         ...(filters.status ? { status: filters.status } : {}),
         ...(filters.role ? { role: filters.role } : {}),
@@ -85,6 +85,7 @@ export class UsersService {
       },
       orderBy: { createdAt: "desc" },
     });
+    return { items, total: items.length };
   }
 
   async getOne(id: number) {
