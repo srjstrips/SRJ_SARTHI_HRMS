@@ -64,8 +64,9 @@ if [[ "${1:-}" == "--seed" ]]; then
     echo "   Seed skipped (no seed configured or already seeded)."
 fi
 
-echo "==> Ensuring MinIO bucket exists"
-docker exec sarthi-api node -e "
+if docker ps --format '{{.Names}}' | grep -q '^sarthi-minio$'; then
+  echo "==> Ensuring MinIO bucket exists"
+  docker exec sarthi-api node -e "
 const { S3Client, CreateBucketCommand, HeadBucketCommand } = require('@aws-sdk/client-s3');
 (async () => {
   const c = new S3Client({
@@ -76,7 +77,10 @@ const { S3Client, CreateBucketCommand, HeadBucketCommand } = require('@aws-sdk/c
   try { await c.send(new HeadBucketCommand({ Bucket: B })); console.log('bucket exists:', B); }
   catch { await c.send(new CreateBucketCommand({ Bucket: B })); console.log('bucket created:', B); }
 })().catch(e => { console.error(e.message); process.exit(1); });
-" 2>&1 || echo "   (bucket init skipped — API container may still be warming up; it will self-init on first upload)"
+" 2>&1 || echo "   (bucket init skipped — will self-init on first upload)"
+else
+  echo "==> MinIO not in compose; skipping bucket init. Uploads disabled."
+fi
 
 echo ""
 echo "==> Running containers"

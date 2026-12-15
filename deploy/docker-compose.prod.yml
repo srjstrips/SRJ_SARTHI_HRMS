@@ -16,7 +16,7 @@ networks:
 
 volumes:
   sarthi_pgdata:
-  sarthi_miniodata:
+  # sarthi_miniodata:  # enable when MinIO is turned back on
 
 services:
   postgres:
@@ -43,19 +43,24 @@ services:
     restart: unless-stopped
     networks: [sarthi_net]
 
-  minio:
-    # MinIO is no longer on Docker Hub — pull from the official Quay registry.
-    image: quay.io/minio/minio:latest
-    container_name: sarthi-minio
-    restart: unless-stopped
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: ${S3_ACCESS_KEY:?S3_ACCESS_KEY required}
-      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:?S3_SECRET_KEY required}
-    volumes:
-      - sarthi_miniodata:/data
-    networks: [sarthi_net]
-    # No ports published — API uses the internal name `minio:9000`.
+  # MinIO disabled for now — Docker on this VPS can't pull from any
+  # public MinIO registry (Docker Hub 403, Bitnami removed, Quay 401).
+  # File-upload features (SOP attachments, Kaizen attachments, chat
+  # media) are disabled until we wire a working storage backend.
+  # To re-enable: uncomment this service, re-enable sarthi_miniodata
+  # volume above, and un-comment the minio depends_on + S3_* env in api.
+  #
+  # minio:
+  #   image: quay.io/minio/minio:latest
+  #   container_name: sarthi-minio
+  #   restart: unless-stopped
+  #   command: server /data --console-address ":9001"
+  #   environment:
+  #     MINIO_ROOT_USER: ${S3_ACCESS_KEY:?S3_ACCESS_KEY required}
+  #     MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:?S3_SECRET_KEY required}
+  #   volumes:
+  #     - sarthi_miniodata:/data
+  #   networks: [sarthi_net]
 
   api:
     build:
@@ -69,8 +74,6 @@ services:
         condition: service_healthy
       redis:
         condition: service_started
-      minio:
-        condition: service_started
     environment:
       NODE_ENV: production
       PORT: 4000
@@ -83,10 +86,13 @@ services:
       WABA_PHONE_ID: ${WABA_PHONE_ID:-}
       WABA_TOKEN: ${WABA_TOKEN:-}
       WABA_TEMPLATE: ${WABA_TEMPLATE:-}
-      S3_ENDPOINT: http://minio:9000
+      # Storage is disabled until MinIO (or an S3 provider) is wired up.
+      # The vars are still set so StorageService doesn't throw on boot;
+      # presign calls will fail at request time with a clear error.
+      S3_ENDPOINT: ${S3_ENDPOINT:-http://minio:9000}
       S3_REGION: ${S3_REGION:-us-east-1}
-      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
-      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-disabled}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-disabled}
       S3_BUCKET: ${S3_BUCKET:-sarthi-uploads}
     ports:
       - "8000:4000"
