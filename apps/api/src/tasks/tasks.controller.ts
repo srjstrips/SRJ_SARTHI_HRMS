@@ -32,11 +32,17 @@ export class TasksController {
     return this.tasks.getKanban(req.user.sub);
   }
 
+  @Get("stats")
+  stats(@Req() req: AuthedRequest) {
+    return this.tasks.getStats(req.user.sub);
+  }
+
   @Get()
   list(@Req() req: AuthedRequest, @Query() q: any) {
     return this.tasks.listForUser(req.user.sub, {
       status: q.status,
       taskType: q.taskType,
+      scope: q.scope,
     });
   }
 

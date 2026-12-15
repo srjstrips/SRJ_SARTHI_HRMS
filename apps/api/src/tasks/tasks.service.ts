@@ -124,10 +124,18 @@ export class TasksService {
     status?: TaskStatus;
     taskType?: TaskType;
     assignedToId?: number;
+    scope?: "mine" | "assigned_by_me" | "team";
   }) {
+    const scopeWhere =
+      filters.scope === "assigned_by_me"
+        ? { assignedById: userId }
+        : filters.scope === "team"
+          ? { OR: [{ assignedToId: userId }, { assignedById: userId }] }
+          : { assignedToId: userId }; // "mine" is the default
+
     return this.prisma.task.findMany({
       where: {
-        OR: [{ assignedToId: userId }, { assignedById: userId }],
+        ...scopeWhere,
         ...(filters.status ? { status: filters.status } : {}),
         ...(filters.taskType ? { taskType: filters.taskType } : {}),
         ...(filters.assignedToId ? { assignedToId: filters.assignedToId } : {}),
@@ -154,6 +162,34 @@ export class TasksService {
       },
       orderBy: { createdAt: "desc" },
     });
+  }
+
+  async getStats(userId: number) {
+    const now = new Date();
+    const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60_000);
+    const [myOpen, overdue, doneThisWeek] = await Promise.all([
+      this.prisma.task.count({
+        where: {
+          assignedToId: userId,
+          status: { in: ["pending", "in_progress"] },
+        },
+      }),
+      this.prisma.task.count({
+        where: {
+          assignedToId: userId,
+          status: { in: ["pending", "in_progress"] },
+          dueDate: { lt: now },
+        },
+      }),
+      this.prisma.task.count({
+        where: {
+          assignedToId: userId,
+          status: "completed",
+          completedAt: { gte: weekAgo },
+        },
+      }),
+    ]);
+    return { myOpen, overdue, doneThisWeek };
   }
 
   async getKanban(userId: number) {
