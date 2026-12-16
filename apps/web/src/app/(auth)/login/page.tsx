@@ -6,7 +6,6 @@ import { TabSwitcher } from "@/components/auth/TabSwitcher";
 import { TextField, FieldLabel, FieldError } from "@/components/auth/TextField";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 import { PhoneInput } from "@/components/auth/PhoneInput";
-import { OtpInput } from "@/components/auth/OtpInput";
 import { AuthButton } from "@/components/auth/AuthButton";
 
 type Tab = "password" | "otp";
@@ -96,26 +95,14 @@ function PasswordForm({
   onError: (msg: string) => void;
   onSuccess: (a: string, r: string, u: { id: number; name: string; role: string; username: string }) => Promise<void>;
 }) {
-  const [stage, setStage] = useState<"credentials" | "otp">("credentials");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [otp, setOtp] = useState("");
-  const [maskedPhone, setMaskedPhone] = useState("");
   const [busy, setBusy] = useState(false);
   const [errUser, setErrUser] = useState<string | null>(null);
   const [errPass, setErrPass] = useState<string | null>(null);
-  const [errOtp, setErrOtp] = useState<string | null>(null);
-  const [resend, setResend] = useState(30);
   const userRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { userRef.current?.focus(); }, []);
-
-  useEffect(() => {
-    if (stage !== "otp") return;
-    setResend(30);
-    const id = setInterval(() => setResend((r) => (r > 0 ? r - 1 : 0)), 1000);
-    return () => clearInterval(id);
-  }, [stage]);
 
   async function submitCredentials(e: React.FormEvent) {
     e.preventDefault();
@@ -131,12 +118,7 @@ function PasswordForm({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.message ?? data?.error ?? "Sign in failed");
-      if (data.otpRequired) {
-        setMaskedPhone(data.phone ?? "");
-        setStage("otp");
-      } else {
-        await onSuccess(data.accessToken, data.refreshToken, data.user);
-      }
+      await onSuccess(data.accessToken, data.refreshToken, data.user);
     } catch (e) { onError((e as Error).message); } finally { setBusy(false); }
   }
 
@@ -156,44 +138,7 @@ function PasswordForm({
     } catch (e) { onError((e as Error).message); } finally { setBusy(false); }
   }
 
-  async function resendOtp() {
-    setBusy(true);
-    try {
-      await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
-      });
-      setResend(30);
-    } catch { /* ignore */ } finally { setBusy(false); }
-  }
-
-  if (stage === "otp") {
-    return (
-      <div className="space-y-4">
-        <div className="flex items-center justify-between text-[13px]">
-          <span className="text-[#6b7280]">OTP sent to {maskedPhone}</span>
-          <button onClick={() => { setStage("credentials"); setOtp(""); }} className="font-semibold text-[#ea580c] hover:underline">
-            Back
-          </button>
-        </div>
-        <OtpInput value={otp} onChange={setOtp} disabled={busy} error={!!errOtp} />
-        <FieldError>{errOtp}</FieldError>
-        <div className="text-center text-[13px]">
-          {resend > 0 ? (
-            <span className="text-[#6b7280]">Resend in {resend}s</span>
-          ) : (
-            <button onClick={resendOtp} className="font-semibold text-[#ea580c] hover:underline" disabled={busy}>Resend OTP</button>
-          )}
-        </div>
-        <AuthButton onClick={verifyOtp} loading={busy} loadingText="Verifying..." disabled={otp.length !== 6}>
-          Verify &amp; Sign In
-        </AuthButton>
-      </div>
-    );
-  }
-
-  return (
+return (
     <form onSubmit={submitCredentials} className="space-y-4" noValidate>
       <div>
         <FieldLabel htmlFor="username">Username</FieldLabel>
