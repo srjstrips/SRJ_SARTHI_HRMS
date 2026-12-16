@@ -153,6 +153,38 @@ export class AuthService {
     await this.tokens.revokeAllForUser(userId);
   }
 
+  // Forgot password: step 1 — send OTP to phone
+  async forgotPasswordSend(phone: string) {
+    const profile = await this.prisma.userProfile.findFirst({
+      where: { contactNumber: phone },
+      include: { user: { select: { id: true, status: true } } },
+    });
+    if (!profile || profile.user.status !== UserStatus.ACTIVE) {
+      // Don't reveal if phone exists
+      return { sent: true };
+    }
+    await this.otp.send(phone, "login");
+    return { sent: true };
+  }
+
+  // Forgot password: step 2 — verify OTP + set new password
+  async forgotPasswordReset(phone: string, otp: string, newPassword: string) {
+    const profile = await this.prisma.userProfile.findFirst({
+      where: { contactNumber: phone },
+      include: { user: true },
+    });
+    if (!profile || profile.user.status !== UserStatus.ACTIVE) {
+      throw new UnauthorizedException("Invalid request");
+    }
+    await this.otp.verify(phone, otp, "login");
+    const hash = await argon2.hash(newPassword);
+    await this.prisma.user.update({
+      where: { id: profile.userId },
+      data: { passwordHash: hash, legacyPasswordHash: null },
+    });
+    return { success: true };
+  }
+
   private async verifyPassword(
     user: { id: number; passwordHash: string; legacyPasswordHash: string | null },
     password: string,

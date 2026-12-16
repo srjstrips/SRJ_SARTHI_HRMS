@@ -8,6 +8,8 @@ import { JwtAuthGuard, type AuthedRequest } from "./jwt.guard";
 import { z } from "zod";
 
 const OtpVerifySchema = z.object({ username: z.string(), otp: z.string().length(6) });
+const ForgotSendSchema = z.object({ phone: z.string().regex(/^\d{10}$/) });
+const ForgotResetSchema = z.object({ phone: z.string().regex(/^\d{10}$/), otp: z.string().length(6), newPassword: z.string().min(6) });
 
 @Controller("auth")
 export class AuthController {
@@ -45,5 +47,17 @@ export class AuthController {
   async logout(@Req() req: AuthedRequest) {
     await this.auth.logout(req.user.sub);
     return { success: true };
+  }
+
+  @Post("forgot-password/send")
+  @Throttle({ default: { limit: 3, ttl: 300_000 } })
+  forgotSend(@Body(new ZodValidationPipe(ForgotSendSchema)) body: { phone: string }) {
+    return this.auth.forgotPasswordSend(body.phone);
+  }
+
+  @Post("forgot-password/reset")
+  @Throttle({ default: { limit: 5, ttl: 300_000 } })
+  forgotReset(@Body(new ZodValidationPipe(ForgotResetSchema)) body: { phone: string; otp: string; newPassword: string }) {
+    return this.auth.forgotPasswordReset(body.phone, body.otp, body.newPassword);
   }
 }
