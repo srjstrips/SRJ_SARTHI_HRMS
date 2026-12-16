@@ -61,9 +61,16 @@ export class SignupService {
     };
   }
 
-  listPending() {
+  async listPending(actorRole: string, actorId: number) {
+    // HR sees only their own department's pending signups
+    // super_admin sees all
+    let deptFilter: { departmentId: number } | {} = {};
+    if (actorRole === "hr") {
+      const actor = await this.prisma.user.findUnique({ where: { id: actorId }, select: { departmentId: true } });
+      if (actor?.departmentId) deptFilter = { departmentId: actor.departmentId };
+    }
     return this.prisma.user.findMany({
-      where: { status: "pending" },
+      where: { status: "pending", ...deptFilter },
       select: {
         id: true,
         name: true,
@@ -71,7 +78,8 @@ export class SignupService {
         email: true,
         role: true,
         createdAt: true,
-        department: { select: { name: true } },
+        departmentId: true,
+        department: { select: { id: true, name: true } },
         designation: true,
         profile: { select: { contactNumber: true } },
       },

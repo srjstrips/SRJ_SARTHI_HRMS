@@ -19,10 +19,37 @@ export default function DashboardPage() {
   if (err) return <div className="text-danger text-sm">{err}</div>;
   if (!data) return <div className="text-ink-muted text-sm animate-pulse">Loading dashboard…</div>;
 
-  if (role === "super_admin" || role === "hr") return <AdminDashboard data={data} />;
-  if (role === "director") return <DirectorDashboard data={data} />;
-  if (role === "hod" || role === "sub_hod") return <HodDashboard data={data} />;
-  return <EmployeeDashboard data={data} />;
+  if (role === "super_admin" || role === "hr") return <><AdminDashboard data={data} /><BirthdayCard birthdays={data.birthdays} /></>;
+  if (role === "director") return <><DirectorDashboard data={data} /><BirthdayCard birthdays={data.birthdays} /></>;
+  if (role === "hod" || role === "sub_hod") return <><HodDashboard data={data} /><BirthdayCard birthdays={data.birthdays} /></>;
+  return <><EmployeeDashboard data={data} /><BirthdayCard birthdays={data.birthdays} /></>;
+}
+
+function BirthdayCard({ birthdays }: { birthdays?: { name: string; dob: string; daysLeft: number }[] }) {
+  if (!birthdays?.length) return null;
+  return (
+    <div className="mt-6">
+      <Card>
+        <CardHeader title="🎂 Upcoming Birthdays" />
+        <div className="divide-y divide-divider">
+          {birthdays.map((b, i) => (
+            <div key={i} className="flex items-center justify-between px-5 py-3">
+              <div className="flex items-center gap-3">
+                <span className="text-2xl">🎉</span>
+                <span className="text-[14px] font-medium text-ink">{b.name}</span>
+              </div>
+              <div className="text-right">
+                <div className="text-[12px] text-ink-muted">{new Date(b.dob).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}</div>
+                <div className={`text-[12px] font-semibold ${b.daysLeft === 0 ? "text-brand-500" : "text-ink-muted"}`}>
+                  {b.daysLeft === 0 ? "🎁 Today!" : `in ${b.daysLeft} day${b.daysLeft === 1 ? "" : "s"}`}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
 }
 
 function AdminDashboard({ data }: { data: any }) {

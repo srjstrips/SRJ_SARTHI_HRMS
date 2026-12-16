@@ -6,6 +6,14 @@ export class DashboardService {
   constructor(private prisma: PrismaService) {}
 
   async get(userId: number, role: string, deptId?: number) {
+    const [dashData, birthdays] = await Promise.all([
+      this.getRoleData(userId, role, deptId),
+      this.upcomingBirthdays(),
+    ]);
+    return { ...dashData, birthdays };
+  }
+
+  private async getRoleData(userId: number, role: string, deptId?: number) {
     switch (role) {
       case "super_admin":
       case "hr":
@@ -18,6 +26,27 @@ export class DashboardService {
       default:
         return this.employeeDashboard(userId);
     }
+  }
+
+  private async upcomingBirthdays() {
+    const today = new Date();
+    const upcoming: { name: string; dob: string; daysLeft: number }[] = [];
+    // Check next 7 days
+    const profiles = await this.prisma.employeeProfile.findMany({
+      where: { dateOfBirth: { not: null } },
+      select: { dateOfBirth: true, user: { select: { name: true, status: true } } },
+    });
+    for (const p of profiles) {
+      if (!p.dateOfBirth || p.user.status !== "active") continue;
+      const dob = new Date(p.dateOfBirth);
+      const thisYear = new Date(today.getFullYear(), dob.getMonth(), dob.getDate());
+      if (thisYear < today) thisYear.setFullYear(today.getFullYear() + 1);
+      const daysLeft = Math.ceil((thisYear.getTime() - today.getTime()) / 86400000);
+      if (daysLeft <= 7) {
+        upcoming.push({ name: p.user.name, dob: p.dateOfBirth.toISOString().slice(0, 10), daysLeft });
+      }
+    }
+    return upcoming.sort((a, b) => a.daysLeft - b.daysLeft);
   }
 
   private async adminDashboard() {

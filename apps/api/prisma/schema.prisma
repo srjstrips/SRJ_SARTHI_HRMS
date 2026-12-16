@@ -150,6 +150,7 @@ model User {
   projectMemberships   ProjectMember[]
   projectUpdates       ProjectUpdate[]
   projectDecisions     ProjectDecision[]
+  attendances          Attendance[]
 
   @@index([status])
   @@index([role])
@@ -830,6 +831,25 @@ model SecurityLog {
 
   @@index([eventType, createdAt])
   @@index([ip, createdAt])
+}
+
+// ─── Attendance ──────────────────────────────────────────────────────────────
+
+model Attendance {
+  id         Int       @id @default(autoincrement())
+  userId     Int
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date       DateTime  @db.Date
+  checkIn    DateTime?
+  checkOut   DateTime?
+  status     String    @default("present") // present | absent | half_day | wfh | holiday
+  note       String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([userId, date])
+  @@index([userId, date])
+  @@index([date])
 }
 
 // ─── Employee Change History ─────────────────────────────────────────────────

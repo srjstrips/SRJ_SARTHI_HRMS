@@ -21,6 +21,7 @@ import { ProjectsModule } from "./projects/projects.module";
 import { TrainingModule } from "./training/training.module";
 import { SecurityModule } from "./security/security.module";
 import { DashboardModule } from "./dashboard/dashboard.module";
+import { AttendanceModule } from "./attendance/attendance.module";
 
 @Module({
   imports: [
@@ -46,6 +47,7 @@ import { DashboardModule } from "./dashboard/dashboard.module";
     TrainingModule,
     SecurityModule,
     DashboardModule,
+    AttendanceModule,
   ],
 })
 export class AppModule {}
