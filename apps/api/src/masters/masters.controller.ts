@@ -4,7 +4,7 @@ import {
 } from "@nestjs/common";
 import { MastersService } from "./masters.service";
 import { JwtAuthGuard } from "../auth/jwt.guard";
-
+import { Public } from "../auth/public.decorator";
 import { Roles, RolesGuard } from "../auth/roles.guard";
 
 @Controller("masters")
@@ -14,6 +14,7 @@ export class MastersController {
 
   // ── Companies ────────────────────────────────────────────────────────────
   @Get("companies")
+  @Public()
   companies() {
     return this.masters.listCompanies();
   }
@@ -34,6 +35,7 @@ export class MastersController {
 
   // ── Departments ──────────────────────────────────────────────────────────
   @Get("departments")
+  @Public()
   departments(@Query("companyId") companyId?: string) {
     return this.masters.listDepartments(companyId ? Number(companyId) : undefined);
   }
