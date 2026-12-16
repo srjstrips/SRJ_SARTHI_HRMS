@@ -36,7 +36,7 @@ export class SignupController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles("super_admin", "hr", "hod")
   listPending(@Req() req: AuthedRequest) {
-    return this.signup.listPending(req.user.role, req.user.sub);
+    return this.signup.listPending(req.user.role, req.user.sub, (req.user as any).companyId);
   }
 
   @Post(":id/approve")

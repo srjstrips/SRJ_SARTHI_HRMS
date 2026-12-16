@@ -110,10 +110,16 @@ export class AuthService {
       data: { lastLoginAt: new Date(), lastLoginIp: ip ?? null },
     });
 
+    const companyMap = await this.prisma.companyUserMap.findFirst({
+      where: { userId: user.id },
+      select: { companyId: true },
+    });
+
     const accessToken = await this.tokens.issueAccessToken({
       sub: user.id,
       role: user.role as Role,
       username: user.username,
+      companyId: companyMap?.companyId ?? undefined,
     });
     const refreshToken = await this.tokens.issueRefreshToken(user.id);
     return {

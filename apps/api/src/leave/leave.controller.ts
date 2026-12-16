@@ -46,7 +46,7 @@ export class LeaveController {
 
   @Get("pending")
   pendingForApproval(@Req() req: AuthedRequest) {
-    return this.leave.listForApproval(req.user.sub, req.user.role);
+    return this.leave.listForApproval(req.user.sub, req.user.role, (req.user as any).companyId);
   }
 
   @Get("all")

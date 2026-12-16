@@ -144,9 +144,8 @@ export class LeaveService {
     });
   }
 
-  async listForApproval(hodOrHrUserId: number, role: string) {
+  async listForApproval(hodOrHrUserId: number, role: string, companyId?: number) {
     if (role === "hod" || role === "sub_hod") {
-      // Find sub-departments managed by this HOD
       const subs = await this.prisma.hodSubDepartment.findMany({
         where: { hodUserId: hodOrHrUserId },
         select: { subDepartmentId: true },
@@ -155,15 +154,21 @@ export class LeaveService {
       return this.prisma.leaveApplication.findMany({
         where: {
           status: "pending",
-          user: { subDepartmentId: { in: subIds } },
+          user: {
+            subDepartmentId: { in: subIds },
+            ...(companyId ? { companyMap: { some: { companyId } } } : {}),
+          },
         },
         include: { user: { select: { id: true, name: true, username: true } } },
         orderBy: { createdAt: "asc" },
       });
     }
-    // HR / Admin / Director see all pending or hod_approved
+    // HR — sirf apni company ke leaves; Admin/Director — sab
+    const companyFilter = companyId && role === "hr"
+      ? { user: { companyMap: { some: { companyId } } } }
+      : {};
     return this.prisma.leaveApplication.findMany({
-      where: { status: { in: ["pending", "hod_approved"] } },
+      where: { status: { in: ["pending", "hod_approved"] }, ...companyFilter },
       include: { user: { select: { id: true, name: true, username: true } } },
       orderBy: { createdAt: "asc" },
     });

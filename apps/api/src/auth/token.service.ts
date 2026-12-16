@@ -8,6 +8,7 @@ export interface JwtPayload {
   sub: number;
   role: Role;
   username: string;
+  companyId?: number;
 }
 
 @Injectable()
