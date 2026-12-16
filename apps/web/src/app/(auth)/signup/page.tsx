@@ -56,35 +56,42 @@ export default function SignupPage() {
     <section className={shake ? "shake" : ""}>
       {stage === "form" ? (
         <>
-          <div className="mb-4">
-            <span aria-hidden className="mb-2.5 inline-block h-[3px] w-9 rounded-full bg-brand-500" />
-            <h1 className="font-display text-[22px] font-bold leading-tight text-ink">Sign Up</h1>
-            <p className="mt-0.5 text-[13px] text-ink-muted">Takes less than a minute. HR will approve shortly.</p>
+          {/* Header */}
+          <div className="mb-6">
+            <h1
+              className="text-[30px] font-extrabold leading-tight tracking-tight text-[#111827]"
+              style={{ fontFamily: "Manrope, sans-serif" }}
+            >
+              Create account
+            </h1>
+            <p className="mt-1.5 text-[15px] text-[#6b7280]">
+              Fill in the fields below. Required fields are marked{" "}
+              <span className="text-[#ea580c]">*</span>
+            </p>
           </div>
 
+          {/* Error banner */}
           {banner && <Banner message={banner} onDismiss={() => setBanner(null)} />}
 
-          <div className="mt-4">
-            <DetailsForm
-              form={form}
-              update={update}
-              onNext={async () => {
-                try {
-                  await fetch("/api/signup/otp/send", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ phone: form.phone }),
-                  });
-                } catch { /* ignore, verify screen shows resend */ }
-                setStage("verify");
-              }}
-              onError={onError}
-            />
-          </div>
+          <DetailsForm
+            form={form}
+            update={update}
+            onNext={async () => {
+              try {
+                await fetch("/api/signup/otp/send", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ phone: form.phone }),
+                });
+              } catch { /* ignore, verify screen shows resend */ }
+              setStage("verify");
+            }}
+            onError={onError}
+          />
         </>
       ) : (
         <>
-          {banner && <div className="mb-6">{<Banner message={banner} onDismiss={() => setBanner(null)} />}</div>}
+          {banner && <div className="mb-6"><Banner message={banner} onDismiss={() => setBanner(null)} /></div>}
           <Verify
             form={form}
             update={update}
@@ -127,20 +134,63 @@ export default function SignupPage() {
 
 function Banner({ message, onDismiss }: { message: string; onDismiss: () => void }) {
   return (
-    <div role="alert" className="flex items-start gap-3 rounded-[10px] border-l-4 border-danger bg-[#FEE2E2] px-4 py-3 text-[14px] text-[#991B1B]">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0">
+    <div
+      role="alert"
+      className="mb-5 flex items-start gap-3 rounded-[8px] bg-[#fff1e8] px-4 py-3 text-[13px] text-[#9a3412]"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0">
         <circle cx="12" cy="12" r="10" />
         <line x1="12" y1="8" x2="12" y2="12" />
         <line x1="12" y1="16" x2="12.01" y2="16" />
       </svg>
       <p className="flex-1">{message}</p>
-      <button onClick={onDismiss} aria-label="Dismiss" className="shrink-0 text-[#991B1B]">✕</button>
+      <button onClick={onDismiss} aria-label="Dismiss" className="shrink-0 text-[#9a3412]">&#x2715;</button>
+    </div>
+  );
+}
+
+/* Section label component */
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="mb-3 mt-6 text-[11px] font-bold uppercase tracking-[0.06em] text-[#6b7280]">
+      {children}
+    </p>
+  );
+}
+
+/* Select wrapper */
+function SelectField({
+  id, value, onChange, disabled, error, children,
+}: {
+  id: string;
+  value: string | number;
+  onChange: (v: string) => void;
+  disabled?: boolean;
+  error?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={`flex h-11 overflow-hidden rounded-[10px] border bg-[#f9fafb] transition-colors ${
+        error ? "border-red-400" : "border-[#e5e7eb]"
+      } focus-within:border-[#ea580c] focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgba(234,88,12,0.15)] ${
+        disabled ? "opacity-60" : ""
+      }`}
+    >
+      <select
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        disabled={disabled}
+        className="w-full appearance-none bg-transparent px-3 text-[14px] text-[#111827] outline-none disabled:cursor-not-allowed"
+      >
+        {children}
+      </select>
     </div>
   );
 }
 
 /* --------------------------------------------------------------------- */
-/* Details — personal + work in one scrollable form */
 
 function DetailsForm({
   form, update, onNext, onError,
@@ -214,132 +264,119 @@ function DetailsForm({
   const strength = passwordStrength(form.password);
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-3">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <form onSubmit={submit} noValidate>
+      {/* Personal section */}
+      <SectionLabel>Personal</SectionLabel>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <FieldLabel htmlFor="firstName">First Name *</FieldLabel>
-          <TextField id="firstName" ref={firstRef} placeholder="Rahul" value={form.firstName} onChange={(e) => update("firstName", e.target.value)} error={!!errs.firstName} />
+          <FieldLabel htmlFor="firstName">First name <span className="text-[#ea580c]">*</span></FieldLabel>
+          <TextField id="firstName" ref={firstRef} placeholder="First name" value={form.firstName} onChange={(e) => update("firstName", e.target.value)} error={!!errs.firstName} />
           <FieldError>{errs.firstName}</FieldError>
         </div>
         <div>
-          <FieldLabel htmlFor="lastName">Last Name *</FieldLabel>
-          <TextField id="lastName" placeholder="Sharma" value={form.lastName} onChange={(e) => update("lastName", e.target.value)} error={!!errs.lastName} />
+          <FieldLabel htmlFor="lastName">Last name <span className="text-[#ea580c]">*</span></FieldLabel>
+          <TextField id="lastName" placeholder="Last name" value={form.lastName} onChange={(e) => update("lastName", e.target.value)} error={!!errs.lastName} />
           <FieldError>{errs.lastName}</FieldError>
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <FieldLabel htmlFor="gender">Gender *</FieldLabel>
-          <div className={`flex h-11 overflow-hidden rounded-[10px] bg-surface border-[1.5px] ${errs.gender ? "border-danger" : "border-[var(--border)]"} focus-within:border-brand-500 focus-within:shadow-[0_0_0_3px_rgba(255,135,3,0.15)]`}>
-            <select
-              id="gender"
-              value={form.gender}
-              onChange={(e) => update("gender", e.target.value as Form["gender"])}
-              className="w-full appearance-none bg-transparent px-3 text-[14px] text-ink outline-none"
-            >
-              <option value="">Select</option>
-              <option value="male">Male</option>
-              <option value="female">Female</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
+          <FieldLabel htmlFor="gender">Gender <span className="text-[#ea580c]">*</span></FieldLabel>
+          <SelectField id="gender" value={form.gender} onChange={(v) => update("gender", v as Form["gender"])} error={!!errs.gender}>
+            <option value="">Select</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+          </SelectField>
           <FieldError>{errs.gender}</FieldError>
         </div>
         <div>
-          <FieldLabel htmlFor="phone">Phone *</FieldLabel>
+          <FieldLabel htmlFor="phone">Mobile number <span className="text-[#ea580c]">*</span></FieldLabel>
           <PhoneInput id="phone" value={form.phone} onChange={(v) => update("phone", v)} placeholder="98765 43210" error={!!errs.phone} />
           <FieldError>{errs.phone}</FieldError>
         </div>
       </div>
 
-      <div className="h-px bg-[var(--divider)]" />
-
-      <div>
-        <FieldLabel htmlFor="companyId">Company *</FieldLabel>
-        <div className={`flex h-11 overflow-hidden rounded-[10px] bg-surface border-[1.5px] ${errs.companyId ? "border-danger" : "border-[var(--border)]"} focus-within:border-brand-500 focus-within:shadow-[0_0_0_3px_rgba(255,135,3,0.15)]`}>
-          <select
+      {/* Work section */}
+      <SectionLabel>Work</SectionLabel>
+      <div className="space-y-3">
+        <div>
+          <FieldLabel htmlFor="companyId">Company <span className="text-[#ea580c]">*</span></FieldLabel>
+          <SelectField
             id="companyId"
             value={form.companyId}
-            onChange={(e) => { update("companyId", Number(e.target.value) as Form["companyId"]); update("departmentId", 0); }}
-            className="w-full appearance-none bg-transparent px-3 text-[14px] text-ink outline-none"
+            onChange={(v) => { update("companyId", Number(v) as Form["companyId"]); update("departmentId", 0); }}
+            error={!!errs.companyId}
           >
             <option value={0}>Select company</option>
-            {companies.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </select>
+            {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </SelectField>
+          <FieldError>{errs.companyId}</FieldError>
         </div>
-        <FieldError>{errs.companyId}</FieldError>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
-          <FieldLabel htmlFor="departmentId">Department *</FieldLabel>
-          <div className={`flex h-11 overflow-hidden rounded-[10px] bg-surface border-[1.5px] ${errs.departmentId ? "border-danger" : "border-[var(--border)]"} focus-within:border-brand-500 focus-within:shadow-[0_0_0_3px_rgba(255,135,3,0.15)] ${!form.companyId ? "opacity-60" : ""}`}>
-            <select
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <FieldLabel htmlFor="departmentId">Department <span className="text-[#ea580c]">*</span></FieldLabel>
+            <SelectField
               id="departmentId"
-              disabled={!form.companyId}
               value={form.departmentId}
-              onChange={(e) => update("departmentId", Number(e.target.value) as Form["departmentId"])}
-              className="w-full appearance-none bg-transparent px-3 text-[14px] text-ink outline-none disabled:cursor-not-allowed"
+              onChange={(v) => update("departmentId", Number(v) as Form["departmentId"])}
+              disabled={!form.companyId}
+              error={!!errs.departmentId}
             >
               <option value={0}>{form.companyId ? "Select department" : "Select company first"}</option>
               {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-            </select>
+            </SelectField>
+            <FieldError>{errs.departmentId}</FieldError>
           </div>
-          <FieldError>{errs.departmentId}</FieldError>
+          <div>
+            <FieldLabel htmlFor="designation">Designation <span className="text-[#ea580c]">*</span></FieldLabel>
+            <TextField id="designation" placeholder="Your job title" value={form.designation} onChange={(e) => update("designation", e.target.value)} error={!!errs.designation} />
+            <FieldError>{errs.designation}</FieldError>
+          </div>
         </div>
-        <div>
-          <FieldLabel htmlFor="designation">Designation *</FieldLabel>
-          <TextField id="designation" placeholder="Operator / HR Executive" value={form.designation} onChange={(e) => update("designation", e.target.value)} error={!!errs.designation} />
-          <FieldError>{errs.designation}</FieldError>
-        </div>
+        {form.hodName && (
+          <div>
+            <FieldLabel htmlFor="hodName">HOD Name</FieldLabel>
+            <TextField
+              id="hodName"
+              readOnly
+              value={form.hodName}
+              onChange={() => {}}
+              rightSlot={
+                <span className="pr-3 text-[#6b7280]">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                </span>
+              }
+            />
+          </div>
+        )}
       </div>
 
-      {form.hodName && (
+      {/* Account section */}
+      <SectionLabel>Account</SectionLabel>
+      <div className="space-y-3">
         <div>
-          <FieldLabel htmlFor="hodName">HOD Name</FieldLabel>
-          <TextField
-            id="hodName"
-            readOnly
-            value={form.hodName}
-            onChange={() => {}}
-            rightSlot={
-              <span className="pr-3 text-ink-muted">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="11" width="18" height="11" rx="2" />
-                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                </svg>
-              </span>
-            }
-          />
-        </div>
-      )}
-
-      <div className="h-px bg-[var(--divider)]" />
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
-          <FieldLabel htmlFor="username">Username *</FieldLabel>
-          <TextField id="username" placeholder="rahul.sharma" value={form.username} onChange={(e) => update("username", e.target.value)} error={!!errs.username} />
+          <FieldLabel htmlFor="username">Username <span className="text-[#ea580c]">*</span></FieldLabel>
+          <TextField id="username" placeholder="Choose a username" value={form.username} onChange={(e) => update("username", e.target.value)} error={!!errs.username} />
           <FieldError>{errs.username}</FieldError>
         </div>
-        <div>
-          <FieldLabel htmlFor="password">Password *</FieldLabel>
-          <PasswordInput id="password" placeholder="Choose a strong password" value={form.password} onChange={(e) => update("password", e.target.value)} error={!!errs.password} />
-          <FieldError>{errs.password}</FieldError>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <FieldLabel htmlFor="password">Password <span className="text-[#ea580c]">*</span></FieldLabel>
+            <PasswordInput id="password" placeholder="At least 8 characters" value={form.password} onChange={(e) => update("password", e.target.value)} error={!!errs.password} />
+            <StrengthMeter value={strength} />
+            <FieldError>{errs.password}</FieldError>
+          </div>
+          <div>
+            <FieldLabel htmlFor="confirmPassword">Confirm password <span className="text-[#ea580c]">*</span></FieldLabel>
+            <PasswordInput id="confirmPassword" placeholder="Re-enter password" value={form.confirmPassword} onChange={(e) => update("confirmPassword", e.target.value)} error={!!errs.confirmPassword} />
+            <FieldError>{errs.confirmPassword}</FieldError>
+          </div>
         </div>
       </div>
-      <StrengthMeter value={strength} />
 
-      <div>
-        <FieldLabel htmlFor="confirmPassword">Confirm Password *</FieldLabel>
-        <PasswordInput id="confirmPassword" placeholder="Re-type password" value={form.confirmPassword} onChange={(e) => update("confirmPassword", e.target.value)} error={!!errs.confirmPassword} />
-        <FieldError>{errs.confirmPassword}</FieldError>
-      </div>
-
-      <p className="flex items-center gap-2 text-[12px] text-ink-muted">
+      <p className="mt-4 flex items-center gap-2 text-[12px] text-[#6b7280]">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="10" />
           <path d="M12 16v-4M12 8h.01" />
@@ -347,9 +384,9 @@ function DetailsForm({
         WhatsApp OTP will be sent to this number for verification
       </p>
 
-      <div className="flex justify-end pt-2">
-        <AuthButton type="submit" loading={busy} loadingText="Sending OTP..." className="sm:max-w-[220px]">
-          Create Account
+      <div className="mt-5">
+        <AuthButton type="submit" loading={busy} loadingText="Sending OTP...">
+          Create account
         </AuthButton>
       </div>
     </form>
@@ -357,7 +394,6 @@ function DetailsForm({
 }
 
 /* --------------------------------------------------------------------- */
-/* Verify */
 
 function Verify({
   form, update, onBack, onSubmit, onError,
@@ -407,30 +443,38 @@ function Verify({
 
   return (
     <div className="flex flex-col items-center text-center">
-      <div className="grid h-24 w-24 place-items-center rounded-full bg-brand-50 text-success">
+      <div
+        className="grid h-24 w-24 place-items-center rounded-full"
+        style={{ background: "rgba(234,88,12,0.1)", color: "#ea580c" }}
+      >
         <svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor">
           <path d="M20.52 3.48A11.89 11.89 0 0 0 12.06 0C5.54 0 .24 5.3.24 11.82c0 2.08.54 4.11 1.58 5.9L0 24l6.44-1.69a11.82 11.82 0 0 0 5.62 1.43h.01c6.52 0 11.82-5.3 11.82-11.82 0-3.16-1.23-6.13-3.37-8.44zM12.07 21.6h-.01a9.78 9.78 0 0 1-4.99-1.37l-.36-.21-3.82 1 1.02-3.72-.23-.38a9.76 9.76 0 0 1-1.5-5.21c0-5.42 4.41-9.83 9.83-9.83 2.63 0 5.09 1.02 6.95 2.88a9.76 9.76 0 0 1 2.88 6.95c0 5.42-4.41 9.83-9.77 9.83z" />
         </svg>
       </div>
 
-      <h2 className="mt-5 font-display text-[24px] font-bold text-ink">Verify your WhatsApp</h2>
-      <p className="mt-1 text-[15px] text-ink-muted">
+      <h2
+        className="mt-5 text-[24px] font-extrabold text-[#111827]"
+        style={{ fontFamily: "Manrope, sans-serif" }}
+      >
+        Verify your WhatsApp
+      </h2>
+      <p className="mt-1 text-[15px] text-[#6b7280]">
         We sent a 6-digit code to {masked}{" "}
-        <button type="button" onClick={onBack} className="font-medium text-brand-500 hover:underline">
+        <button type="button" onClick={onBack} className="font-semibold text-[#ea580c] hover:underline">
           Change
         </button>
       </p>
 
       <div className="mt-8 w-full">
         <OtpInput value={form.otp} onChange={(v) => update("otp", v)} disabled={busy} error={!!errOtp} />
-        {errOtp && <p className="mt-2 text-[12px] text-danger">{errOtp}</p>}
+        {errOtp && <p className="mt-2 text-[12px] text-red-500">{errOtp}</p>}
       </div>
 
       <div className="mt-5 text-[13px]">
         {resend > 0 ? (
-          <span className="text-ink-muted">Resend OTP in 0:{resend.toString().padStart(2, "0")}</span>
+          <span className="text-[#6b7280]">Resend OTP in 0:{resend.toString().padStart(2, "0")}</span>
         ) : (
-          <button onClick={resendOtp} disabled={resending} className="font-medium text-brand-500 hover:underline disabled:opacity-60">
+          <button onClick={resendOtp} disabled={resending} className="font-semibold text-[#ea580c] hover:underline disabled:opacity-60">
             Didn&apos;t get it? Resend OTP
           </button>
         )}
@@ -442,7 +486,7 @@ function Verify({
         </AuthButton>
       </div>
 
-      <button type="button" onClick={onBack} className="mt-6 text-[14px] font-medium text-ink-secondary hover:text-ink">
+      <button type="button" onClick={onBack} className="mt-6 text-[14px] font-semibold text-[#6b7280] hover:text-[#111827]">
         ← Back
       </button>
     </div>
@@ -450,18 +494,25 @@ function Verify({
 }
 
 /* --------------------------------------------------------------------- */
-/* Success */
 
 function SuccessView() {
   return (
     <section className="flex flex-col items-center text-center">
-      <div className="grid h-20 w-20 place-items-center rounded-full bg-success/10 text-success">
+      <div
+        className="grid h-20 w-20 place-items-center rounded-full"
+        style={{ background: "rgba(21,128,61,0.1)", color: "#15803d" }}
+      >
         <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
           <polyline points="20 6 9 17 4 12" />
         </svg>
       </div>
-      <h2 className="mt-5 font-display text-[26px] font-bold text-ink">Account created!</h2>
-      <p className="mt-2 max-w-sm text-[15px] text-ink-muted">
+      <h2
+        className="mt-5 text-[26px] font-extrabold text-[#111827]"
+        style={{ fontFamily: "Manrope, sans-serif" }}
+      >
+        Account created!
+      </h2>
+      <p className="mt-2 max-w-sm text-[15px] text-[#6b7280]">
         Your account is pending HR approval. You&apos;ll get a WhatsApp message once approved. This usually takes a few hours.
       </p>
       <div className="mt-8 w-full max-w-[320px]">
