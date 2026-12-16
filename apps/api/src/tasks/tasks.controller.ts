@@ -43,6 +43,7 @@ export class TasksController {
       status: q.status,
       taskType: q.taskType,
       scope: q.scope,
+      role: req.user.role,
     });
   }
 

@@ -125,9 +125,13 @@ export class TasksService {
     taskType?: TaskType;
     assignedToId?: number;
     scope?: "mine" | "assigned_by_me" | "team";
+    role?: string;
   }) {
-    const scopeWhere =
-      filters.scope === "assigned_by_me"
+    // Admin/Director/HR see all tasks
+    const isAdmin = ["super_admin", "director", "hr"].includes(filters.role ?? "");
+    const scopeWhere = isAdmin
+      ? {}
+      : filters.scope === "assigned_by_me"
         ? { assignedById: userId }
         : filters.scope === "team"
           ? { OR: [{ assignedToId: userId }, { assignedById: userId }] }
