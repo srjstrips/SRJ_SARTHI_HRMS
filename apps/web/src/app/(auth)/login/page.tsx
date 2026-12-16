@@ -28,11 +28,20 @@ export default function LoginPage() {
     setTimeout(() => setShake(false), 220);
   }
 
-  async function finishLogin(accessToken: string, refreshToken: string, user: { id: number; name: string; role: string; username: string }) {
+  async function finishLogin(accessToken: string, refreshToken: string, user?: { id: number; name: string; role: string; username: string }) {
     localStorage.setItem("accessToken", accessToken);
     localStorage.setItem("refreshToken", refreshToken);
-    localStorage.setItem("role", user.role);
-    localStorage.setItem("userName", user.name ?? "");
+    if (user) {
+      localStorage.setItem("role", user.role);
+      localStorage.setItem("userName", user.name ?? "");
+    } else {
+      // decode role from JWT payload
+      try {
+        const payload = JSON.parse(atob(accessToken.split(".")[1]));
+        localStorage.setItem("role", payload.role ?? "");
+        localStorage.setItem("userName", payload.username ?? "");
+      } catch { /* ignore */ }
+    }
     router.push("/dashboard");
   }
 
@@ -94,7 +103,7 @@ function PasswordForm({
   onSuccess,
 }: {
   onError: (msg: string) => void;
-  onSuccess: (a: string, r: string, u: { id: number; name: string; role: string; username: string }) => Promise<void>;
+  onSuccess: (a: string, r: string, u?: { id: number; name: string; role: string; username: string }) => Promise<void>;
 }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -119,7 +128,7 @@ function PasswordForm({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.message ?? data?.error ?? "Sign in failed");
-      await onSuccess(data.accessToken, data.refreshToken, data.user);
+      await onSuccess(data.accessToken, data.refreshToken, data.user ?? undefined);
     } catch (e) { onError((e as Error).message); } finally { setBusy(false); }
   }
 
@@ -177,7 +186,7 @@ function OtpForm({
   onSuccess,
 }: {
   onError: (msg: string) => void;
-  onSuccess: (a: string, r: string, u: { id: number; name: string; role: string; username: string }) => Promise<void>;
+  onSuccess: (a: string, r: string, u?: { id: number; name: string; role: string; username: string }) => Promise<void>;
 }) {
   const [stage, setStage] = useState<OtpStage>("phone");
   const [phone, setPhone] = useState("");
