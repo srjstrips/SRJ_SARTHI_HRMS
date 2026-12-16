@@ -11,7 +11,10 @@ interface Employee {
   status: "active" | "pending" | "inactive";
   designation: string | null;
   department?: { name: string } | null;
-  profile?: { contactNumber: string | null } | null;
+  subDepartment?: { name: string } | null;
+  profile?: { contactNumber: string | null; employeeId: string | null } | null;
+  companyMap?: { company: { id: number; name: string } }[];
+  hodOfSubDepartments?: { subDepartment: { name: string } }[];
 }
 
 const ROLES = ["", "super_admin", "director", "hr", "hod", "sub_hod", "employee"];
@@ -119,7 +122,7 @@ export default function EmployeesPage() {
           <table className="w-full text-sm">
             <thead className="border-b border-line bg-surface">
               <tr>
-                {["Name", "Username", "Role", "Department", "Designation", "Phone", "Status", ""].map((h) => (
+                {["Name", "Username", "Role", "Company", "Department", "Designation", "Phone", "Status", ""].map((h) => (
                   <th key={h} className="px-4 py-3 text-left font-medium text-ink-secondary">{h}</th>
                 ))}
               </tr>
@@ -134,7 +137,22 @@ export default function EmployeesPage() {
                   <td className="px-4 py-3">
                     <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 capitalize">{emp.role}</span>
                   </td>
-                  <td className="px-4 py-3 text-ink-secondary">{emp.department?.name ?? "—"}</td>
+                  <td className="px-4 py-3 text-ink-secondary">
+                    {emp.companyMap?.[0]?.company?.name ?? "—"}
+                  </td>
+                  <td className="px-4 py-3 text-ink-secondary">
+                    <div>{emp.department?.name ?? "—"}</div>
+                    {emp.subDepartment?.name && (
+                      <div className="text-xs text-ink-muted">{emp.subDepartment.name}</div>
+                    )}
+                    {emp.role === "hod" && emp.hodOfSubDepartments && emp.hodOfSubDepartments.length > 0 && (
+                      <div className="mt-0.5 flex flex-wrap gap-1">
+                        {emp.hodOfSubDepartments.map((h, i) => (
+                          <span key={i} className="rounded bg-orange-50 px-1.5 py-0.5 text-[10px] text-orange-700">HOD: {h.subDepartment.name}</span>
+                        ))}
+                      </div>
+                    )}
+                  </td>
                   <td className="px-4 py-3 text-ink-secondary">{emp.designation ?? "—"}</td>
                   <td className="px-4 py-3 text-ink-secondary">{emp.profile?.contactNumber ?? "—"}</td>
                   <td className="px-4 py-3">

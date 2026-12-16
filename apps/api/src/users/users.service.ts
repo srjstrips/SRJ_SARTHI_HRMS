@@ -105,6 +105,8 @@ export class UsersService {
         profile: { select: { employeeId: true, contactNumber: true, doj: true } },
         department: { select: { name: true } },
         subDepartment: { select: { name: true } },
+        companyMap: { select: { company: { select: { id: true, name: true } } }, take: 1 },
+        hodOfSubDepartments: { select: { subDepartment: { select: { name: true } } } },
       },
       orderBy: { createdAt: "desc" },
     });
@@ -119,6 +121,7 @@ export class UsersService {
         department: true,
         subDepartment: true,
         hodOfSubDepartments: { include: { subDepartment: true } },
+        companyMap: { include: { company: true }, take: 1 },
       },
     });
     if (!user) throw new NotFoundException("User not found");
