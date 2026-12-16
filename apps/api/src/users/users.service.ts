@@ -225,4 +225,36 @@ export class UsersService {
     if (!["super_admin", "hr"].includes(actorRole)) throw new ForbiddenException();
     return this.prisma.user.update({ where: { id: targetId }, data: { status: "inactive" } });
   }
+
+  async deleteEmployee(actorRole: string, actorId: number, targetId: number, actorCompanyId?: number) {
+    // Only HR, Director, super_admin can delete
+    if (!["super_admin", "director", "hr", "hod"].includes(actorRole)) {
+      throw new ForbiddenException("Not allowed to delete employees");
+    }
+
+    const target = await this.prisma.user.findUnique({
+      where: { id: targetId },
+      select: { id: true, role: true, companyMap: { select: { companyId: true } } },
+    });
+    if (!target) throw new NotFoundException("Employee not found");
+
+    // Cannot delete admin/director/hr roles (only super_admin can)
+    const protectedRoles = ["super_admin", "director", "hr"];
+    if (protectedRoles.includes(target.role) && actorRole !== "super_admin") {
+      throw new ForbiddenException("Cannot delete this role");
+    }
+
+    // Cannot delete yourself
+    if (target.id === actorId) throw new ForbiddenException("Cannot delete yourself");
+
+    // HOD/HR company scope check
+    if (actorCompanyId && actorRole !== "super_admin" && actorRole !== "director") {
+      const targetCompanyId = target.companyMap[0]?.companyId;
+      if (targetCompanyId && targetCompanyId !== actorCompanyId) {
+        throw new ForbiddenException("Cannot delete employee from another company");
+      }
+    }
+
+    return this.prisma.user.delete({ where: { id: targetId } });
+  }
 }

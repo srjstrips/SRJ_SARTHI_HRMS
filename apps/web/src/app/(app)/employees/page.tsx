@@ -23,6 +23,7 @@ export default function EmployeesPage() {
   const [loading, setLoading] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
   const [importBusy, setImportBusy] = useState(false);
+  const [myRole] = useState(() => typeof window !== "undefined" ? localStorage.getItem("role") ?? "" : "");
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function load() {
@@ -64,6 +65,16 @@ export default function EmployeesPage() {
       setEmployees((prev) => prev.map((e) => (e.id === id ? { ...e, status: current ? "inactive" : "active" } : e)));
     } catch { /* ignore */ }
   }
+
+  async function deleteEmployee(id: number, name: string) {
+    if (!confirm(`"${name}" ko permanently delete karna chahte hain? Yeh action undo nahi hoga.`)) return;
+    try {
+      await apiJson(`/users/${id}`, { method: "DELETE" });
+      setEmployees((prev) => prev.filter((e) => e.id !== id));
+    } catch (err) { alert((err as Error).message); }
+  }
+
+  const canDelete = ["super_admin", "director", "hr", "hod"].includes(myRole);
 
   return (
     <div className="p-6 space-y-4">
@@ -141,6 +152,11 @@ export default function EmployeesPage() {
                       <button onClick={() => toggleActive(emp.id, emp.status === "active")} className="text-xs text-ink-muted hover:text-ink">
                         {emp.status === "active" ? "Deactivate" : "Activate"}
                       </button>
+                      {canDelete && (
+                        <button onClick={() => deleteEmployee(emp.id, emp.name)} className="text-xs text-red-500 hover:text-red-700">
+                          Delete
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

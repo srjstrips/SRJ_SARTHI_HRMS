@@ -1,5 +1,5 @@
 import {
-  Body, Controller, Get, Param, ParseIntPipe,
+  Body, Controller, Delete, Get, Param, ParseIntPipe,
   Patch, Post, Query, Req, UploadedFile,
   UseGuards, UseInterceptors,
 } from "@nestjs/common";
@@ -54,6 +54,13 @@ export class UsersController {
   @Roles(Role.SUPER_ADMIN, Role.HR)
   deactivate(@Req() req: AuthedRequest, @Param("id", ParseIntPipe) id: number) {
     return this.users.deactivate(req.user.role, id);
+  }
+
+  @Delete(":id")
+  @UseGuards(RolesGuard)
+  @Roles(Role.SUPER_ADMIN, Role.DIRECTOR, Role.HR, Role.HOD)
+  deleteEmployee(@Req() req: AuthedRequest, @Param("id", ParseIntPipe) id: number) {
+    return this.users.deleteEmployee(req.user.role, req.user.sub, id, (req.user as any).companyId);
   }
 
   @Post("me/change-password")
