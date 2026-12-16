@@ -6,6 +6,7 @@ import { TabSwitcher } from "@/components/auth/TabSwitcher";
 import { TextField, FieldLabel, FieldError } from "@/components/auth/TextField";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 import { PhoneInput } from "@/components/auth/PhoneInput";
+import { OtpInput } from "@/components/auth/OtpInput";
 import { AuthButton } from "@/components/auth/AuthButton";
 
 type Tab = "password" | "otp";
