@@ -122,23 +122,7 @@ function PasswordForm({
     } catch (e) { onError((e as Error).message); } finally { setBusy(false); }
   }
 
-  async function verifyOtp() {
-    setErrOtp(null);
-    if (!/^\d{6}$/.test(otp)) { setErrOtp("Enter the 6-digit OTP"); return; }
-    setBusy(true);
-    try {
-      const res = await fetch("/api/auth/login/verify-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, otp }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data?.message ?? data?.error ?? "OTP verification failed");
-      await onSuccess(data.accessToken, data.refreshToken, data.user);
-    } catch (e) { onError((e as Error).message); } finally { setBusy(false); }
-  }
-
-return (
+  return (
     <form onSubmit={submitCredentials} className="space-y-4" noValidate>
       <div>
         <FieldLabel htmlFor="username">Username</FieldLabel>
