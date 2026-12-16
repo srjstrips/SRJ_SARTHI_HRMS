@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+﻿import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 
 @Injectable()
@@ -33,17 +33,17 @@ export class DashboardService {
     const upcoming: { name: string; dob: string; daysLeft: number }[] = [];
     // Check next 7 days
     const profiles = await this.prisma.employeeProfile.findMany({
-      where: { dateOfBirth: { not: null } },
-      select: { dateOfBirth: true, user: { select: { name: true, status: true } } },
+      where: { dob: { not: null } },
+      select: { dob: true, user: { select: { name: true, status: true } } },
     });
     for (const p of profiles) {
-      if (!p.dateOfBirth || p.user.status !== "active") continue;
-      const dob = new Date(p.dateOfBirth);
+      if (!p.dob || p.user.status !== "active") continue;
+      const dob = new Date(p.dob);
       const thisYear = new Date(today.getFullYear(), dob.getMonth(), dob.getDate());
       if (thisYear < today) thisYear.setFullYear(today.getFullYear() + 1);
       const daysLeft = Math.ceil((thisYear.getTime() - today.getTime()) / 86400000);
       if (daysLeft <= 7) {
-        upcoming.push({ name: p.user.name, dob: p.dateOfBirth.toISOString().slice(0, 10), daysLeft });
+        upcoming.push({ name: p.user.name, dob: p.dob!.toISOString().slice(0, 10), daysLeft });
       }
     }
     return upcoming.sort((a, b) => a.daysLeft - b.daysLeft);
@@ -170,3 +170,4 @@ export class DashboardService {
     };
   }
 }
+

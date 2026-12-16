@@ -1,4 +1,4 @@
-import {
+﻿import {
   Injectable,
   UnauthorizedException,
   ForbiddenException,
@@ -84,7 +84,7 @@ export class AuthService {
       return { otpRequired: true, phone: phone.replace(/\d(?=\d{4})/g, "*") };
     }
 
-    // No phone — issue tokens directly (fallback)
+    // No phone â€” issue tokens directly (fallback)
     return this.issueSession(user, ip);
   }
 
@@ -153,9 +153,9 @@ export class AuthService {
     await this.tokens.revokeAllForUser(userId);
   }
 
-  // Forgot password: step 1 — send OTP to phone
+  // Forgot password: step 1 â€” send OTP to phone
   async forgotPasswordSend(phone: string) {
-    const profile = await this.prisma.userProfile.findFirst({
+    const profile = await this.prisma.employeeProfile.findFirst({
       where: { contactNumber: phone },
       include: { user: { select: { id: true, status: true } } },
     });
@@ -167,9 +167,9 @@ export class AuthService {
     return { sent: true };
   }
 
-  // Forgot password: step 2 — verify OTP + set new password
+  // Forgot password: step 2 â€” verify OTP + set new password
   async forgotPasswordReset(phone: string, otp: string, newPassword: string) {
-    const profile = await this.prisma.userProfile.findFirst({
+    const profile = await this.prisma.employeeProfile.findFirst({
       where: { contactNumber: phone },
       include: { user: true },
     });
@@ -193,11 +193,11 @@ export class AuthService {
       try {
         if (await argon2.verify(user.passwordHash, password)) return true;
       } catch {
-        // not an argon2 hash — fall through to legacy
+        // not an argon2 hash â€” fall through to legacy
       }
     }
     if (user.legacyPasswordHash) {
-      // PHP uses $2y$; bcryptjs understands $2a$/$2b$ natively — normalize prefix.
+      // PHP uses $2y$; bcryptjs understands $2a$/$2b$ natively â€” normalize prefix.
       const normalized = user.legacyPasswordHash.replace(/^\$2y\$/, "$2a$");
       if (await bcrypt.compare(password, normalized)) {
         const newHash = await argon2.hash(password);
@@ -220,3 +220,4 @@ export class AuthService {
     });
   }
 }
+
