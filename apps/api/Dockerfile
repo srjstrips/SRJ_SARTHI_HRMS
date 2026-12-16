@@ -19,7 +19,7 @@ COPY apps/mobile/package.json ./apps/mobile/package.json
 
 # Install everything + generate prisma client + build. One RUN keeps the
 # node_modules layout internally consistent between steps.
-ARG DEPS_CACHE_BUST=6
+ARG DEPS_CACHE_BUST=7
 ENV npm_config_node_linker=hoisted
 RUN echo "cache bust: ${DEPS_CACHE_BUST}" && \
     pnpm install --no-frozen-lockfile && \
