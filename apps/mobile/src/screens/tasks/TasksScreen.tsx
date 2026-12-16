@@ -20,8 +20,8 @@ export default function TasksScreen({ navigation }: any) {
 
   async function load() {
     try {
-      const data = await api<{ items: Task[] }>("/tasks");
-      setTasks(data.items ?? []);
+      const data = await api<Task[]>("/tasks");
+      setTasks(data ?? []);
     } catch { /* ignore */ }
   }
 

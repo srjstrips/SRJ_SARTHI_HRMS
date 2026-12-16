@@ -26,8 +26,8 @@ export default function LeavesScreen({ navigation }: any) {
 
   async function load() {
     try {
-      const data = await api<{ items: Leave[] }>("/leave");
-      setLeaves(data.items ?? []);
+      const data = await api<Leave[]>("/leave/me");
+      setLeaves(data ?? []);
     } catch { /* ignore */ }
   }
 

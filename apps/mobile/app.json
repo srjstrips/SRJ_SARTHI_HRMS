@@ -2,11 +2,19 @@
   "expo": {
     "name": "Sarthi HRMS",
     "slug": "sarthi-hrms",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "sarthi",
     "ios": { "supportsTablet": true, "bundleIdentifier": "com.srj.sarthi" },
-    "android": { "package": "com.srj.sarthi" },
-    "extra": { "apiUrl": "http://localhost:4000" }
+    "android": {
+      "package": "com.srj.sarthi",
+      "adaptiveIcon": {
+        "backgroundColor": "#1d4ed8"
+      }
+    },
+    "extra": {
+      "apiUrl": "http://187.53.130.173:8000"
+    },
+    "plugins": ["expo-secure-store"]
   }
 }

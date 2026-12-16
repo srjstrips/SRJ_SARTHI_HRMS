@@ -1,88 +1,104 @@
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View, RefreshControl } from "react-native";
-import { Text, Card, Button, Chip } from "react-native-paper";
+import { Text, Card, Chip } from "react-native-paper";
 import { useAuth } from "../auth/AuthContext";
 import { api } from "../api/client";
 
-interface DashboardData {
-  stats?: {
-    pendingLeaves?: number;
-    myTasks?: number;
-    openKaizen?: number;
-    unreadNotices?: number;
-  };
+interface DashData {
+  tasks?: { pending?: number; in_progress?: number; completed?: number };
+  pendingLeaves?: number;
+  openLeaves?: number;
+  kaizenThisMonth?: number;
+  kaizenCount?: number;
+  pendingSignups?: number;
+  teamSize?: number;
+  birthdays?: { name: string; dob: string; daysLeft: number }[];
 }
 
 export default function HomeScreen({ navigation }: any) {
-  const { user, signOut } = useAuth();
-  const [data, setData] = useState<DashboardData>({});
+  const { user } = useAuth();
+  const [data, setData] = useState<DashData>({});
   const [refreshing, setRefreshing] = useState(false);
 
   async function load() {
-    try {
-      const d = await api<DashboardData>("/dashboard");
-      setData(d);
-    } catch { /* ignore */ }
+    try { const d = await api<DashData>("/dashboard"); setData(d); }
+    catch { /* ignore */ }
   }
-
-  async function onRefresh() {
-    setRefreshing(true);
-    await load();
-    setRefreshing(false);
-  }
-
+  async function onRefresh() { setRefreshing(true); await load(); setRefreshing(false); }
   useEffect(() => { load(); }, []);
 
+  const role = user?.role ?? "";
+  const isAdmin = ["super_admin", "hr", "director"].includes(role);
+  const isHod = role === "hod" || role === "sub_hod";
+
   const stats = [
-    { label: "Pending Leaves", value: data.stats?.pendingLeaves ?? 0, screen: "Leaves" },
-    { label: "My Tasks", value: data.stats?.myTasks ?? 0, screen: "Tasks" },
-    { label: "Open Kaizen", value: data.stats?.openKaizen ?? 0, screen: "Kaizen" },
-    { label: "Notices", value: data.stats?.unreadNotices ?? 0, screen: "Notices" },
+    { label: "My Tasks", value: (data.tasks?.pending ?? 0) + (data.tasks?.in_progress ?? 0), screen: "Tasks" },
+    { label: "Leaves", value: isAdmin ? (data.openLeaves ?? 0) : (data.pendingLeaves ?? 0), screen: "Leaves" },
+    ...(isHod ? [{ label: "Team Size", value: data.teamSize ?? 0, screen: "Employees" }] : []),
+    ...(isAdmin ? [{ label: "Pending Signups", value: data.pendingSignups ?? 0, screen: "PendingSignups" }] : []),
   ];
 
   const quickActions = [
-    { label: "Apply Leave", screen: "ApplyLeave", icon: "calendar" },
-    { label: "My Tasks", screen: "Tasks", icon: "checkbox-marked" },
-    { label: "Notices", screen: "Notices", icon: "bell" },
-    { label: "Kaizen", screen: "Kaizen", icon: "lightbulb" },
-    { label: "Checklist", screen: "Checklist", icon: "format-list-checks" },
-    { label: "Chat", screen: "Chat", icon: "chat" },
+    { label: "Attendance", screen: "Attendance", emoji: "⏰" },
+    { label: "My Tasks", screen: "Tasks", emoji: "✅" },
+    { label: "Apply Leave", screen: "ApplyLeave", emoji: "📅" },
+    { label: "Notices", screen: "Notices", emoji: "📢" },
+    { label: "Kaizen", screen: "Kaizen", emoji: "💡" },
+    { label: "Checklist", screen: "Checklist", emoji: "📋" },
   ];
 
   return (
-    <ScrollView
-      style={styles.container}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-    >
+    <ScrollView style={styles.container} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
+      {/* Header */}
       <View style={styles.header}>
         <View>
-          <Text variant="titleMedium" style={{ fontWeight: "bold" }}>
+          <Text variant="titleLarge" style={{ fontWeight: "bold", color: "#fff" }}>
             Hello, {user?.name?.split(" ")[0] ?? "there"} 👋
           </Text>
-          <Text variant="bodySmall" style={{ color: "#888", textTransform: "capitalize" }}>
-            {user?.role}
+          <Text variant="bodySmall" style={{ color: "#bfdbfe", textTransform: "capitalize", marginTop: 2 }}>
+            {role.replace("_", " ")} · {new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short" })}
           </Text>
         </View>
-        <Button mode="text" onPress={signOut} compact>Logout</Button>
       </View>
 
+      {/* Stats */}
       <View style={styles.statsRow}>
         {stats.map((s) => (
           <Card key={s.label} style={styles.statCard} onPress={() => navigation.navigate(s.screen)}>
-            <Card.Content style={{ alignItems: "center" }}>
-              <Text variant="headlineMedium" style={{ fontWeight: "bold" }}>{s.value}</Text>
-              <Text variant="labelSmall" style={{ color: "#666", textAlign: "center", marginTop: 2 }}>{s.label}</Text>
+            <Card.Content style={{ alignItems: "center", paddingVertical: 16 }}>
+              <Text variant="headlineMedium" style={{ fontWeight: "bold", color: "#1d4ed8" }}>{s.value}</Text>
+              <Text variant="labelSmall" style={{ color: "#666", textAlign: "center", marginTop: 4 }}>{s.label}</Text>
             </Card.Content>
           </Card>
         ))}
       </View>
 
+      {/* Birthday notifications */}
+      {(data.birthdays ?? []).length > 0 && (
+        <Card style={styles.card}>
+          <Card.Title title="🎂 Upcoming Birthdays" titleVariant="titleSmall" />
+          <Card.Content style={{ gap: 8 }}>
+            {(data.birthdays ?? []).map((b, i) => (
+              <View key={i} style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                <Text variant="bodyMedium">{b.name}</Text>
+                <Chip compact textStyle={{ fontSize: 11 }}
+                  style={{ backgroundColor: b.daysLeft === 0 ? "#fef3c7" : "#f3f4f6" }}>
+                  {b.daysLeft === 0 ? "🎁 Today!" : `in ${b.daysLeft}d`}
+                </Chip>
+              </View>
+            ))}
+          </Card.Content>
+        </Card>
+      )}
+
+      {/* Quick Actions */}
       <Text variant="titleSmall" style={styles.sectionTitle}>Quick Actions</Text>
       <View style={styles.actionsGrid}>
         {quickActions.map((a) => (
-          <Card key={a.label} style={styles.actionCard} onPress={() => navigation.navigate(a.screen)}>
-            <Card.Content style={{ alignItems: "center" }}>
-              <Text variant="bodyMedium" style={{ fontWeight: "600" }}>{a.label}</Text>
+          <Card key={a.label} style={styles.actionCard} onPress={() => { try { navigation.navigate(a.screen); } catch {} }}>
+            <Card.Content style={{ alignItems: "center", paddingVertical: 16 }}>
+              <Text style={{ fontSize: 28 }}>{a.emoji}</Text>
+              <Text variant="bodySmall" style={{ fontWeight: "600", marginTop: 6, textAlign: "center" }}>{a.label}</Text>
             </Card.Content>
           </Card>
         ))}
@@ -93,10 +109,11 @@ export default function HomeScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#f5f5f5" },
-  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", padding: 16, paddingTop: 24, backgroundColor: "#fff" },
-  statsRow: { flexDirection: "row", flexWrap: "wrap", padding: 8, gap: 8, justifyContent: "space-between" },
-  statCard: { width: "47%", marginVertical: 4 },
-  sectionTitle: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4, color: "#555", fontWeight: "600" },
-  actionsGrid: { flexDirection: "row", flexWrap: "wrap", padding: 8, gap: 8 },
-  actionCard: { width: "47%", marginVertical: 4 },
+  header: { backgroundColor: "#1d4ed8", padding: 20, paddingTop: 24, paddingBottom: 28 },
+  statsRow: { flexDirection: "row", flexWrap: "wrap", padding: 12, gap: 8, marginTop: -16 },
+  statCard: { width: "47%", elevation: 3 },
+  sectionTitle: { paddingHorizontal: 12, paddingTop: 8, paddingBottom: 4, color: "#555", fontWeight: "600" },
+  actionsGrid: { flexDirection: "row", flexWrap: "wrap", padding: 12, gap: 8, paddingBottom: 24 },
+  actionCard: { width: "30%", flex: 1 },
+  card: { margin: 12, marginTop: 8 },
 });

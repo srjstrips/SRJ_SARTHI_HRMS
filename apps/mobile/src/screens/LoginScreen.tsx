@@ -66,6 +66,10 @@ export default function LoginScreen({ navigation }: any) {
             <Button mode="text" onPress={() => navigation.navigate("Signup")} style={{ marginTop: 8 }}>
               Create account
             </Button>
+            <Button mode="text" onPress={() => navigation.navigate("ForgotPassword")} compact
+              textColor="#6b7280" style={{ marginTop: 4 }}>
+              Forgot password?
+            </Button>
           </>
         ) : (
           <>
