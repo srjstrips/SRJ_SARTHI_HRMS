@@ -49,6 +49,11 @@ export class LeaveController {
     return this.leave.listForApproval(req.user.sub, req.user.role);
   }
 
+  @Get("all")
+  listAll(@Req() req: AuthedRequest, @Query("year") year?: string, @Query("deptId") deptId?: string) {
+    return this.leave.listAll(req.user.role, deptId ? Number(deptId) : undefined, year ? Number(year) : undefined);
+  }
+
   @Post(":id/hod-decide")
   hodDecide(
     @Req() req: AuthedRequest,

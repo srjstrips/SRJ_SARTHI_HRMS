@@ -40,6 +40,7 @@ const NAV: NavItem[] = [
   { href: "/employees", label: "Employees", icon: UsersIcon, roles: ["super_admin", "director", "hr", "hod"] },
   { href: "/kra/insights", label: "KRA Insights", icon: ReportIcon, roles: ["super_admin", "director", "hr", "hod"] },
   { href: "/kra/director", label: "HOD Ratings", icon: KraIcon, roles: ["super_admin", "director"] },
+  { href: "/reports", label: "Reports", icon: ReportIcon, roles: ["super_admin", "director", "hr", "hod"] },
   { href: "/training", label: "Training", icon: ReportIcon, roles: ["super_admin", "director", "hr"] },
   { href: "/masters", label: "Masters", icon: SettingsIcon, roles: ["super_admin", "hr"] },
   { href: "/security", label: "Security", icon: SettingsIcon, roles: ["super_admin", "director", "hr"] },

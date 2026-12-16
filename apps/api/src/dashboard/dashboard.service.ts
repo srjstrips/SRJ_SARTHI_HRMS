@@ -102,13 +102,14 @@ export class DashboardService {
   }
 
   private async hodDashboard(hodUserId: number, deptId?: number) {
+    const hod = await this.prisma.user.findUnique({ where: { id: hodUserId }, select: { departmentId: true } });
     const subs = await this.prisma.hodSubDepartment.findMany({
       where: { hodUserId },
       select: { subDepartmentId: true },
     });
     const subIds = subs.map((s) => s.subDepartmentId);
 
-    const [teamSize, pendingLeaves, teamTasks, pendingKaizens, sopsPending] = await Promise.all([
+    const [teamSize, pendingLeaves, teamTasks, pendingKaizens, sopsPending, pendingSignups] = await Promise.all([
       this.prisma.user.count({ where: { subDepartmentId: { in: subIds }, status: "active" } }),
       this.prisma.leaveApplication.count({
         where: { status: "pending", user: { subDepartmentId: { in: subIds } } },
@@ -124,6 +125,9 @@ export class DashboardService {
       this.prisma.sopSubmission.count({
         where: { hodId: hodUserId, hodApproval: "submitted" },
       }),
+      hod?.departmentId
+        ? this.prisma.user.count({ where: { status: "pending", departmentId: hod.departmentId } })
+        : Promise.resolve(0),
     ]);
 
     return {
@@ -132,6 +136,7 @@ export class DashboardService {
       tasks: Object.fromEntries(teamTasks.map((s) => [s.status, s._count.id])),
       pendingKaizens,
       sopsPending,
+      pendingSignups,
     };
   }
 

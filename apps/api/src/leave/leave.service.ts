@@ -173,6 +173,18 @@ export class LeaveService {
     return this.getOrCreateBalance(userId, year);
   }
 
+  async listAll(role: string, deptId?: number, year?: number) {
+    return this.prisma.leaveApplication.findMany({
+      where: {
+        ...(year ? { startDate: { gte: new Date(`${year}-01-01`), lt: new Date(`${year + 1}-01-01`) } } : {}),
+        ...(deptId && !["super_admin", "director"].includes(role) ? { user: { departmentId: deptId } } : {}),
+      },
+      include: { user: { select: { id: true, name: true, username: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 1000,
+    });
+  }
+
   // ─── Helpers ─────────────────────────────────────────────────────────────────
 
   private countDays(start: Date, end: Date): number {

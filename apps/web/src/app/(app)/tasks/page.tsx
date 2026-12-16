@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { apiJson } from "@/lib/api";
 import { Button, Kpi, Card, Input, Select, Badge, Modal, Table, Thead, Tr, Th, Td, Field, Textarea, PageHeader, EmptyState } from "@/components/ui";
 import { TasksIcon, PlusIcon, InboxIcon } from "@/components/icons";
@@ -115,9 +115,17 @@ export default function TasksPage() {
 }
 
 function NewTaskModal({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: () => void }) {
-  const [form, setForm] = useState({ title: "", description: "", assignedToId: 0, dueDate: "", priority: "medium" as "low" | "medium" | "high" });
+  const [form, setForm] = useState({ title: "", description: "", assignedToId: 0, dueDate: "", priority: "medium" as "low" | "medium" | "high", taskType: "regular" });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [employees, setEmployees] = useState<{ id: number; name: string; department?: { name: string } | null }[]>([]);
+
+  useEffect(() => {
+    if (!open) return;
+    apiJson<{ items: { id: number; name: string; department?: { name: string } | null }[] }>("/users?status=active")
+      .then((r) => setEmployees(r.items ?? []))
+      .catch(() => {});
+  }, [open]);
 
   async function submit() {
     setErr(null);
@@ -126,7 +134,14 @@ function NewTaskModal({ open, onClose, onCreated }: { open: boolean; onClose: ()
     try {
       await apiJson("/tasks", {
         method: "POST",
-        body: JSON.stringify({ title: form.title, description: form.description || undefined, assignedToId: form.assignedToId, dueDate: form.dueDate || undefined, priority: form.priority }),
+        body: JSON.stringify({
+          title: form.title,
+          description: form.description || undefined,
+          assignedToId: form.assignedToId,
+          dueDate: form.dueDate || undefined,
+          priority: form.priority,
+          taskType: form.taskType,
+        }),
       });
       onClose();
       onCreated();
@@ -141,9 +156,16 @@ function NewTaskModal({ open, onClose, onCreated }: { open: boolean; onClose: ()
       </>
     }>
       <div className="space-y-3">
-        <Field label="Title"><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></Field>
-        <Field label="Description"><Textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></Field>
-        <Field label="Assignee user ID"><Input type="number" value={form.assignedToId || ""} onChange={(e) => setForm({ ...form, assignedToId: Number(e.target.value) })} /></Field>
+        <Field label="Title"><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Task title" /></Field>
+        <Field label="Description"><Textarea rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Optional details" /></Field>
+        <Field label="Assign to">
+          <Select value={form.assignedToId} onChange={(e) => setForm({ ...form, assignedToId: Number(e.target.value) })}>
+            <option value={0}>— Select employee —</option>
+            {employees.map((emp) => (
+              <option key={emp.id} value={emp.id}>{emp.name}{emp.department ? ` (${emp.department.name})` : ""}</option>
+            ))}
+          </Select>
+        </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Due date"><Input type="date" value={form.dueDate} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} /></Field>
           <Field label="Priority">
@@ -152,6 +174,14 @@ function NewTaskModal({ open, onClose, onCreated }: { open: boolean; onClose: ()
             </Select>
           </Field>
         </div>
+        <Field label="Task type">
+          <Select value={form.taskType} onChange={(e) => setForm({ ...form, taskType: e.target.value })}>
+            <option value="regular">Regular</option>
+            <option value="kra">KRA</option>
+            <option value="project">Project</option>
+            <option value="checklist">Checklist</option>
+          </Select>
+        </Field>
         {err && <p className="text-[13px] text-danger">{err}</p>}
       </div>
     </Modal>

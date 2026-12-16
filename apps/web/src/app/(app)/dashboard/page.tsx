@@ -120,9 +120,12 @@ function HodDashboard({ data }: { data: any }) {
         <Kpi label="Pending Leaves" value={data.pendingLeaves ?? 0} icon={<LeaveIcon size={20} />} viewHref="/leave" />
         <Kpi label="Pending Kaizens" value={data.pendingKaizens ?? 0} icon={<KaizenIcon size={20} />} viewHref="/kaizen" />
         <Kpi label="SOPs Pending Review" value={data.sopsPending ?? 0} icon={<ReportIcon size={20} />} viewHref="/sops" />
-        <Kpi label="Tasks Pending" value={data.tasks?.pending ?? 0} icon={<TasksIcon size={20} />} />
-        <Kpi label="In Progress" value={data.tasks?.in_progress ?? 0} icon={<TasksIcon size={20} />} />
+        <Kpi label="Tasks Pending" value={data.tasks?.pending ?? 0} icon={<TasksIcon size={20} />} viewHref="/tasks" />
+        <Kpi label="In Progress" value={data.tasks?.in_progress ?? 0} icon={<TasksIcon size={20} />} viewHref="/tasks" />
         <Kpi label="Completed" value={data.tasks?.completed ?? 0} icon={<TasksIcon size={20} />} />
+        {(data.pendingSignups ?? 0) > 0 && (
+          <Kpi label="Pending Signups" value={data.pendingSignups} icon={<UsersIcon size={20} />} viewHref="/signups/pending" />
+        )}
       </div>
     </div>
   );
