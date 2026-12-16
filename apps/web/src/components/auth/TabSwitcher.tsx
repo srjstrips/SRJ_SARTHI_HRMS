@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 export function TabSwitcher<T extends string>({
   value,
@@ -14,7 +14,7 @@ export function TabSwitcher<T extends string>({
   return (
     <div
       role="tablist"
-      className="flex w-full gap-1 rounded-[10px] bg-surface p-1"
+      className="flex w-full gap-1 rounded-[10px] border border-[#e5e7eb] bg-[#f9fafb] p-1"
       aria-disabled={disabled}
     >
       {options.map((o) => {
@@ -40,3 +40,4 @@ export function TabSwitcher<T extends string>({
     </div>
   );
 }
+

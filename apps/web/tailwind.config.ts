@@ -1,4 +1,4 @@
-import type { Config } from "tailwindcss";
+﻿import type { Config } from "tailwindcss";
 
 export default {
   content: ["./src/**/*.{ts,tsx}"],
@@ -36,6 +36,7 @@ export default {
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
         display: ["var(--font-jakarta)", "var(--font-inter)", "system-ui", "sans-serif"],
+        heading: ["var(--font-manrope)", "var(--font-jakarta)", "system-ui", "sans-serif"],
       },
       fontSize: {
         kpi: ["28px", { lineHeight: "1.1", fontWeight: "600" }],
@@ -50,3 +51,4 @@ export default {
   },
   plugins: [],
 } satisfies Config;
+

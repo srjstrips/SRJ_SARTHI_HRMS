@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -14,7 +14,7 @@ type OtpStage = "phone" | "code";
 
 const TABS = [
   { value: "password" as const, label: "Password" },
-  { value: "otp" as const, label: "OTP via WhatsApp" },
+  { value: "otp" as const, label: "WhatsApp OTP" },
 ];
 
 export default function LoginPage() {
@@ -39,32 +39,34 @@ export default function LoginPage() {
   return (
     <section className={shake ? "shake" : ""}>
       {/* Header */}
-      <div>
-        <span aria-hidden className="mb-3 inline-block h-[3px] w-9 rounded-full bg-brand-500" />
-        <h1 className="font-display text-[28px] font-bold leading-tight text-ink">Sign In</h1>
-        <p className="mt-1 text-[15px] text-ink-muted">Sign in to continue to your dashboard</p>
+      <div className="mb-7">
+        <h1
+          className="text-[30px] font-extrabold leading-tight tracking-tight text-[#111827]"
+          style={{ fontFamily: "Manrope, sans-serif" }}
+        >
+          Sign in
+        </h1>
+        <p className="mt-1.5 text-[15px] text-[#6b7280]">Sign in to continue to your dashboard.</p>
       </div>
 
-      {/* Banner */}
+      {/* Error banner */}
       {banner && (
         <div
           role="alert"
-          className="mt-6 flex items-start gap-3 rounded-[10px] border-l-4 border-danger bg-[#FEE2E2] px-4 py-3 text-[14px] text-[#991B1B]"
+          className="mb-5 flex items-start gap-3 rounded-[8px] bg-[#fff1e8] px-4 py-3 text-[13px] text-[#9a3412]"
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0">
             <circle cx="12" cy="12" r="10" />
             <line x1="12" y1="8" x2="12" y2="12" />
             <line x1="12" y1="16" x2="12.01" y2="16" />
           </svg>
           <p className="flex-1">{banner}</p>
-          <button onClick={() => setBanner(null)} aria-label="Dismiss" className="shrink-0 text-[#991B1B]">✕</button>
+          <button onClick={() => setBanner(null)} aria-label="Dismiss" className="shrink-0 text-[#9a3412]">&#x2715;</button>
         </div>
       )}
 
       {/* Tabs */}
-      <div className="mt-7">
-        <TabSwitcher value={tab} onChange={setTab} options={TABS} />
-      </div>
+      <TabSwitcher value={tab} onChange={setTab} options={TABS} />
 
       <div className="mt-6">
         {tab === "password" ? (
@@ -72,6 +74,14 @@ export default function LoginPage() {
         ) : (
           <OtpForm onError={(m) => { setBanner(m); triggerShake(); }} onSuccess={finishLogin} />
         )}
+      </div>
+
+      {/* Sign-up link */}
+      <div className="mt-6 border-t border-[#e5e7eb] pt-5 text-center text-[14px] text-[#6b7280]">
+        New to Sarthi?
+        <Link href="/signup" className="ml-1 font-bold text-[#111827] hover:text-[#ea580c]">
+          Create an account
+        </Link>
       </div>
     </section>
   );
@@ -121,12 +131,10 @@ function PasswordForm({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.message ?? data?.error ?? "Sign in failed");
-      // If OTP required (phone registered), go to step 2
       if (data.otpRequired) {
         setMaskedPhone(data.phone ?? "");
         setStage("otp");
       } else {
-        // No phone — direct login
         await onSuccess(data.accessToken, data.refreshToken, data.user);
       }
     } catch (e) { onError((e as Error).message); } finally { setBusy(false); }
@@ -164,8 +172,8 @@ function PasswordForm({
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between text-[13px]">
-          <span className="text-ink-muted">OTP sent to {maskedPhone}</span>
-          <button onClick={() => { setStage("credentials"); setOtp(""); }} className="font-medium text-brand-500 hover:underline">
+          <span className="text-[#6b7280]">OTP sent to {maskedPhone}</span>
+          <button onClick={() => { setStage("credentials"); setOtp(""); }} className="font-semibold text-[#ea580c] hover:underline">
             Back
           </button>
         </div>
@@ -173,9 +181,9 @@ function PasswordForm({
         <FieldError>{errOtp}</FieldError>
         <div className="text-center text-[13px]">
           {resend > 0 ? (
-            <span className="text-ink-muted">Resend in {resend}s</span>
+            <span className="text-[#6b7280]">Resend in {resend}s</span>
           ) : (
-            <button onClick={resendOtp} className="font-medium text-brand-500 hover:underline" disabled={busy}>Resend OTP</button>
+            <button onClick={resendOtp} className="font-semibold text-[#ea580c] hover:underline" disabled={busy}>Resend OTP</button>
           )}
         </div>
         <AuthButton onClick={verifyOtp} loading={busy} loadingText="Verifying..." disabled={otp.length !== 6}>
@@ -220,9 +228,8 @@ function PasswordForm({
         />
         <FieldError>{errPass}</FieldError>
       </div>
-      <div className="flex items-center justify-between pt-1">
-        <span />
-        <Link href="/forgot-password" className="text-[13px] font-medium text-brand-500 hover:underline">
+      <div className="flex items-center justify-end pt-1">
+        <Link href="/forgot-password" className="text-[13px] font-semibold text-[#ea580c] hover:underline">
           Forgot password?
         </Link>
       </div>
@@ -310,7 +317,7 @@ function OtpForm({
         <div>
           <FieldLabel htmlFor="phone">WhatsApp Number</FieldLabel>
           <PhoneInput id="phone" value={phone} onChange={setPhone} placeholder="98765 43210" disabled={busy} error={!!errPhone} />
-          <p className="mt-1 text-[12px] text-ink-muted">We&apos;ll send a 6-digit OTP on WhatsApp</p>
+          <p className="mt-1 text-[12px] text-[#6b7280]">We&apos;ll send a 6-digit OTP on WhatsApp</p>
           <FieldError>{errPhone}</FieldError>
         </div>
         <AuthButton onClick={sendOtp} loading={busy} loadingText="Sending OTP..." disabled={phone.length !== 10}>
@@ -324,8 +331,8 @@ function OtpForm({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between text-[13px]">
-        <span className="text-ink-muted">OTP sent to {masked}</span>
-        <button onClick={() => { setStage("phone"); setOtp(""); }} className="font-medium text-brand-500 hover:underline">
+        <span className="text-[#6b7280]">OTP sent to {masked}</span>
+        <button onClick={() => { setStage("phone"); setOtp(""); }} className="font-semibold text-[#ea580c] hover:underline">
           Change number
         </button>
       </div>
@@ -333,9 +340,9 @@ function OtpForm({
       <FieldError>{errOtp}</FieldError>
       <div className="text-center text-[13px]">
         {resend > 0 ? (
-          <span className="text-ink-muted">Resend OTP in {resend}s</span>
+          <span className="text-[#6b7280]">Resend OTP in {resend}s</span>
         ) : (
-          <button onClick={sendOtp} className="font-medium text-brand-500 hover:underline" disabled={busy}>
+          <button onClick={sendOtp} className="font-semibold text-[#ea580c] hover:underline" disabled={busy}>
             Resend OTP
           </button>
         )}
