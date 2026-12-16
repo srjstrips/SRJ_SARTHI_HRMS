@@ -77,14 +77,7 @@ export class AuthService {
       throw new UnauthorizedException("Invalid credentials");
     }
 
-    // Send OTP via WhatsApp to registered phone
-    const phone = user.profile?.contactNumber;
-    if (phone) {
-      await this.otp.send(phone, "login");
-      return { otpRequired: true, phone: phone.replace(/\d(?=\d{4})/g, "*") };
-    }
-
-    // No phone â€” issue tokens directly (fallback)
+    // Issue tokens directly — OTP step disabled
     return this.issueSession(user, ip);
   }
 
