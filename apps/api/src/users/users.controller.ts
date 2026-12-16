@@ -30,13 +30,13 @@ export class UsersController {
   @Get()
   @UseGuards(RolesGuard)
   @Roles(Role.SUPER_ADMIN, Role.DIRECTOR, Role.HR, Role.HOD)
-  list(@Query() q: any) {
+  list(@Req() req: AuthedRequest, @Query() q: any) {
     return this.users.list({
       status: q.status,
       role: q.role,
       deptId: q.deptId ? Number(q.deptId) : undefined,
       search: q.search,
-    });
+    }, req.user.role, req.user.sub, (req.user as any).companyId);
   }
 
   @Get(":id")

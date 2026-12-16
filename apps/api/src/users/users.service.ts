@@ -50,12 +50,35 @@ export class UsersService {
     return rest;
   }
 
-  async list(filters: { status?: UserStatus; role?: Role; deptId?: number; search?: string }) {
+  async list(
+    filters: { status?: UserStatus; role?: Role; deptId?: number; search?: string },
+    actorRole?: string,
+    actorId?: number,
+    actorCompanyId?: number,
+  ) {
+    // HOD: auto-scope to their subDepartments
+    let hodSubDeptIds: number[] | undefined;
+    if (actorRole === "hod" && actorId) {
+      const subs = await this.prisma.hodSubDepartment.findMany({
+        where: { hodUserId: actorId },
+        select: { subDepartmentId: true },
+      });
+      hodSubDeptIds = subs.map((s) => s.subDepartmentId);
+    }
+
     const items = await this.prisma.user.findMany({
       where: {
         ...(filters.status ? { status: filters.status } : {}),
         ...(filters.role ? { role: filters.role } : {}),
         ...(filters.deptId ? { departmentId: filters.deptId } : {}),
+        // HOD sees only their sub-department members
+        ...(hodSubDeptIds !== undefined
+          ? { subDepartmentId: { in: hodSubDeptIds } }
+          : {}),
+        // HR sees only their company's employees
+        ...(actorRole === "hr" && actorCompanyId
+          ? { companyMap: { some: { companyId: actorCompanyId } } }
+          : {}),
         ...(filters.search
           ? {
               OR: [
