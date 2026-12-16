@@ -18,7 +18,7 @@ async function main() {
     create: { name: "Production", companyId: company.id },
   });
 
-  const hr = await prisma.department.upsert({
+  const hrDept = await prisma.department.upsert({
     where: { companyId_name: { companyId: company.id, name: "Human Resources" } },
     update: {},
     create: { name: "Human Resources", companyId: company.id },
@@ -31,6 +31,57 @@ async function main() {
   });
 
   const pw = await argon2.hash("Test@1234");
+
+  // helper: create user + map to company
+  async function createUser(data: {
+    username: string;
+    name: string;
+    role: "super_admin" | "director" | "hr" | "hod" | "sub_hod" | "employee";
+    designation?: string;
+    departmentId?: number;
+    firstName: string;
+    lastName: string;
+    gender: string;
+    contactNumber: string;
+    employeeId: string;
+  }) {
+    const user = await prisma.user.upsert({
+      where: { username: data.username },
+      update: {},
+      create: {
+        name: data.name,
+        username: data.username,
+        passwordHash: pw,
+        role: data.role,
+        status: "active",
+        designation: data.designation,
+        departmentId: data.departmentId,
+      },
+    });
+
+    // map to company
+    await prisma.companyUserMap.upsert({
+      where: { companyId_userId: { companyId: company.id, userId: user.id } },
+      update: {},
+      create: { companyId: company.id, userId: user.id },
+    });
+
+    // employee profile
+    await prisma.employeeProfile.upsert({
+      where: { userId: user.id },
+      update: {},
+      create: {
+        userId: user.id,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        gender: data.gender,
+        contactNumber: data.contactNumber,
+        employeeId: data.employeeId,
+      },
+    });
+
+    return user;
+  }
 
   // ── Super Admin ──────────────────────────────────────────────────────────
   await prisma.user.upsert({
@@ -46,114 +97,58 @@ async function main() {
   });
 
   // ── Director ─────────────────────────────────────────────────────────────
-  const director = await prisma.user.upsert({
-    where: { username: "test.director" },
-    update: {},
-    create: {
-      name: "Rajesh Mehta",
-      username: "test.director",
-      passwordHash: pw,
-      role: "director",
-      status: "active",
-      companyId: company.id,
-    },
-  });
-  await prisma.employeeProfile.upsert({
-    where: { userId: director.id },
-    update: {},
-    create: {
-      userId: director.id,
-      firstName: "Rajesh",
-      lastName: "Mehta",
-      gender: "male",
-      contactNumber: "9000000001",
-      employeeId: "EMP001",
-      designation: "Director",
-    },
+  await createUser({
+    username: "test.director",
+    name: "Rajesh Mehta",
+    role: "director",
+    designation: "Director",
+    firstName: "Rajesh",
+    lastName: "Mehta",
+    gender: "male",
+    contactNumber: "9000000001",
+    employeeId: "EMP001",
   });
 
   // ── HR ───────────────────────────────────────────────────────────────────
-  const hrUser = await prisma.user.upsert({
-    where: { username: "test.hr" },
-    update: {},
-    create: {
-      name: "Priya Sharma",
-      username: "test.hr",
-      passwordHash: pw,
-      role: "hr",
-      status: "active",
-      companyId: company.id,
-      departmentId: hr.id,
-    },
-  });
-  await prisma.employeeProfile.upsert({
-    where: { userId: hrUser.id },
-    update: {},
-    create: {
-      userId: hrUser.id,
-      firstName: "Priya",
-      lastName: "Sharma",
-      gender: "female",
-      contactNumber: "9000000002",
-      employeeId: "EMP002",
-      designation: "HR Manager",
-    },
+  await createUser({
+    username: "test.hr",
+    name: "Priya Sharma",
+    role: "hr",
+    designation: "HR Manager",
+    departmentId: hrDept.id,
+    firstName: "Priya",
+    lastName: "Sharma",
+    gender: "female",
+    contactNumber: "9000000002",
+    employeeId: "EMP002",
   });
 
   // ── HOD ──────────────────────────────────────────────────────────────────
-  const hodUser = await prisma.user.upsert({
-    where: { username: "test.hod" },
-    update: {},
-    create: {
-      name: "Amit Verma",
-      username: "test.hod",
-      passwordHash: pw,
-      role: "hod",
-      status: "active",
-      companyId: company.id,
-      departmentId: prod.id,
-    },
-  });
-  await prisma.employeeProfile.upsert({
-    where: { userId: hodUser.id },
-    update: {},
-    create: {
-      userId: hodUser.id,
-      firstName: "Amit",
-      lastName: "Verma",
-      gender: "male",
-      contactNumber: "9000000003",
-      employeeId: "EMP003",
-      designation: "Head of Department - Production",
-    },
+  await createUser({
+    username: "test.hod",
+    name: "Amit Verma",
+    role: "hod",
+    designation: "Head of Department",
+    departmentId: prod.id,
+    firstName: "Amit",
+    lastName: "Verma",
+    gender: "male",
+    contactNumber: "9000000003",
+    employeeId: "EMP003",
   });
 
   // ── Employee ─────────────────────────────────────────────────────────────
-  const emp = await prisma.user.upsert({
-    where: { username: "test.employee" },
-    update: {},
-    create: {
-      name: "Sunita Patil",
-      username: "test.employee",
-      passwordHash: pw,
-      role: "employee",
-      status: "active",
-      companyId: company.id,
-      departmentId: prod.id,
-    },
-  });
-  await prisma.employeeProfile.upsert({
-    where: { userId: emp.id },
-    update: {},
-    create: {
-      userId: emp.id,
-      firstName: "Sunita",
-      lastName: "Patil",
-      gender: "female",
-      contactNumber: "9000000004",
-      employeeId: "EMP004",
-      designation: "Production Operator",
-    },
+  await createUser({
+    username: "test.employee",
+    name: "Sunita Patil",
+    role: "employee",
+    designation: "Production Operator",
+    departmentId: prod.id,
+    firstName: "Sunita",
+    lastName: "Patil",
+    gender: "female",
+    contactNumber: "9000000004",
+    employeeId: "EMP004",
   });
 
   console.log(`
