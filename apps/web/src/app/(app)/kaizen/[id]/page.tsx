@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { apiJson } from "@/lib/api";
-import { useAuth } from "@/hooks/useAuth";
 
 interface KaizenDetail {
   id: number; refId: string; ideaTitle: string; descriptionOfIdea: string;
@@ -39,8 +38,8 @@ const STATUS_LABELS: Record<string, string> = {
 
 export default function KaizenDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const { user } = useAuth();
   const [kaizen, setKaizen] = useState<KaizenDetail | null>(null);
+  const [myRole, setMyRole] = useState("");
   const [loading, setLoading] = useState(true);
   const [remark, setRemark] = useState("");
   const [busy, setBusy] = useState(false);
@@ -52,6 +51,14 @@ export default function KaizenDetailPage() {
       setKaizen(data);
     } catch { /* ignore */ } finally { setLoading(false); }
   }
+
+  useEffect(() => {
+    try {
+      const token = localStorage.getItem("token") ?? "";
+      const payload = JSON.parse(atob(token.split(".")[1]));
+      setMyRole((payload.role as string) ?? "");
+    } catch { /* ignore */ }
+  }, []);
 
   useEffect(() => { load(); }, [id]);
 
@@ -76,8 +83,8 @@ export default function KaizenDetailPage() {
   if (loading) return <div className="py-20 text-center text-ink-muted">Loading…</div>;
   if (!kaizen) return <div className="py-20 text-center text-ink-muted">Kaizen not found</div>;
 
-  const isHod = user?.role === "hod" || user?.role === "sub_hod";
-  const isDirector = user?.role === "director" || user?.role === "super_admin";
+  const isHod = myRole === "hod" || myRole === "sub_hod";
+  const isDirector = myRole === "director" || myRole === "super_admin";
 
   return (
     <div className="p-6 max-w-3xl space-y-4">
