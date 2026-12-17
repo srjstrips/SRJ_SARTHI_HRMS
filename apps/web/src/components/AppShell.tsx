@@ -8,12 +8,6 @@ import {
   ReportIcon, SettingsIcon, LogoutIcon, MenuIcon, BellIcon,
 } from "./icons";
 
-function pageTitleFor(pathname: string, items: NavItem[]): string {
-  const match = items
-    .filter((n) => pathname === n.href || pathname.startsWith(n.href + "/"))
-    .sort((a, b) => b.href.length - a.href.length)[0];
-  return match?.label ?? "";
-}
 
 type Role = "super_admin" | "director" | "hr" | "hod" | "sub_hod" | "employee" | null;
 
@@ -183,9 +177,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             >
               <MenuIcon size={22} />
             </button>
-            <span className="md:hidden truncate text-[15px] font-medium text-ink">
-              {pageTitleFor(pathname, items)}
-            </span>
           </div>
           <div className="flex items-center gap-4">
             <button className="relative text-ink-secondary hover:text-ink" aria-label="Notifications">
