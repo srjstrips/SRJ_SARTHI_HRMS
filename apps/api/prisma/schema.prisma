@@ -153,6 +153,7 @@ model User {
   projectUpdates       ProjectUpdate[]
   projectDecisions     ProjectDecision[]
   attendances          Attendance[]
+  selfRatings          SelfRating[]      @relation("SelfRatingUser")
 
   @@index([status])
   @@index([role])
@@ -355,6 +356,7 @@ model SelfRating {
   hodRemark       String?
   createdAt       DateTime  @default(now())
   kraPoint        KraPoint  @relation(fields: [kraPointId], references: [id])
+  empUser         User      @relation("SelfRatingUser", fields: [empUserId], references: [id])
 
   @@unique([empUserId, kraPointId, ratingMonth])
   @@index([ratingMonth])
