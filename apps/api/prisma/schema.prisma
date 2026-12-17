@@ -135,6 +135,8 @@ model User {
   sopsAsHod            SopSubmission[]   @relation("SopHod")
   sopsAsDirector       SopSubmission[]   @relation("SopDirector")
   kaizens              KaizenSubmission[]
+  kaizenHodDecisions   KaizenSubmission[]    @relation("KaizenHod")
+  kaizenDirectorDecisions KaizenSubmission[] @relation("KaizenDirector")
   tasksAssigned        Task[]            @relation("TaskAssignee")
   tasksCreated         Task[]            @relation("TaskCreator")
   notices              Notice[]
@@ -289,10 +291,15 @@ model KaizenSubmission {
   contactNumber             String
   isOriginal                Boolean
   teamVisibility            String   @default("team")
-  status                    String   @default("submitted") // submitted | hod_approved | hod_rejected
+  status                    String   @default("submitted") // submitted | hod_approved | hod_rejected | director_approved | director_rejected
   hodId                     Int?
+  hod                       User?    @relation("KaizenHod", fields: [hodId], references: [id])
   hodRemark                 String?
   hodDecidedAt              DateTime?
+  directorId                Int?
+  director                  User?    @relation("KaizenDirector", fields: [directorId], references: [id])
+  directorRemark            String?
+  directorDecidedAt         DateTime?
   createdAt                 DateTime @default(now())
   updatedAt                 DateTime @updatedAt
 

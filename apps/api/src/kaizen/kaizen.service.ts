@@ -32,13 +32,8 @@ export class KaizenService {
   private async generateRefId(): Promise<string> {
     const year = new Date().getFullYear();
     const prefix = `KZN-${year}-`;
-    const last = await this.prisma.kaizenSubmission.findFirst({
-      where: { ideaTitle: { startsWith: prefix } }, // stored in a dedicated field below
-      orderBy: { id: "desc" },
-    });
-    // Count submissions this year for sequence
     const count = await this.prisma.kaizenSubmission.count({
-      where: { createdAt: { gte: new Date(`${year}-01-01`) } },
+      where: { refId: { startsWith: prefix } },
     });
     return `${prefix}${String(count + 1).padStart(5, "0")}`;
   }
@@ -237,6 +232,24 @@ export class KaizenService {
     return this.prisma.kaizenSubmission.update({
       where: { id },
       data: { status: action, hodId: hodUserId, hodRemark: remark ?? null, hodDecidedAt: new Date() },
+    });
+  }
+
+  async directorDecide(user: JwtPayload, id: number, approved: boolean, remark?: string) {
+    if (user.role !== Role.DIRECTOR && user.role !== Role.SUPER_ADMIN) {
+      throw new ForbiddenException("Director only");
+    }
+    const k = await this.prisma.kaizenSubmission.findUnique({ where: { id } });
+    if (!k) throw new NotFoundException();
+    if (k.status !== "hod_approved") throw new BadRequestException("Must be hod_approved first");
+    return this.prisma.kaizenSubmission.update({
+      where: { id },
+      data: {
+        status: approved ? "director_approved" : "director_rejected",
+        directorId: user.sub,
+        directorRemark: remark ?? null,
+        directorDecidedAt: new Date(),
+      },
     });
   }
 

@@ -7,11 +7,25 @@ import { PlusIcon, KaizenIcon } from "@/components/icons";
 
 type Kaizen = {
   id: number; ideaTitle: string; descriptionOfIdea: string;
-  teamVisibility: string; createdAt: string;
+  teamVisibility: string; status: string; createdAt: string;
   owner: { id: number; name: string };
 };
 const VIS_TONE: Record<string, "neutral" | "brand" | "success"> = {
   private: "neutral", team: "brand", public: "success",
+};
+const STATUS_TONE: Record<string, "neutral" | "brand" | "success" | "danger" | "warning"> = {
+  submitted: "warning",
+  hod_approved: "brand",
+  hod_rejected: "danger",
+  director_approved: "success",
+  director_rejected: "danger",
+};
+const STATUS_LABELS: Record<string, string> = {
+  submitted: "Submitted",
+  hod_approved: "HOD Approved",
+  hod_rejected: "HOD Rejected",
+  director_approved: "Approved",
+  director_rejected: "Rejected",
 };
 
 export default function KaizenPage() {
@@ -36,7 +50,8 @@ export default function KaizenPage() {
       ) : (
         <div className="space-y-3">
           {list.map((k) => (
-            <Card key={k.id} className="p-5">
+            <Link key={k.id} href={`/kaizen/${k.id}`} className="block hover:opacity-90">
+            <Card className="p-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <h3 className="font-display text-[16px] font-medium text-ink">{k.ideaTitle}</h3>
@@ -45,9 +60,13 @@ export default function KaizenPage() {
                     By {k.owner.name} · {new Date(k.createdAt).toLocaleDateString()}
                   </p>
                 </div>
-                <Badge tone={VIS_TONE[k.teamVisibility]}>{k.teamVisibility}</Badge>
+                <div className="flex flex-col items-end gap-1 shrink-0">
+                  <Badge tone={STATUS_TONE[k.status] ?? "neutral"}>{STATUS_LABELS[k.status] ?? k.status}</Badge>
+                  <Badge tone={VIS_TONE[k.teamVisibility]}>{k.teamVisibility}</Badge>
+                </div>
               </div>
             </Card>
+            </Link>
           ))}
         </div>
       )}
