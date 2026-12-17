@@ -123,7 +123,7 @@ export class MastersService {
 
   async assignHodToSubDepartment(hodUserId: number, subDepartmentId: number) {
     return this.prisma.hodSubDepartment.upsert({
-      where: { hodUserId_subDepartmentId: { hodUserId, subDepartmentId } },
+      where: { subDepartmentId_hodUserId: { hodUserId, subDepartmentId } },
       create: { hodUserId, subDepartmentId },
       update: {},
     });
@@ -131,7 +131,7 @@ export class MastersService {
 
   async removeHodFromSubDepartment(hodUserId: number, subDepartmentId: number) {
     await this.prisma.hodSubDepartment.delete({
-      where: { hodUserId_subDepartmentId: { hodUserId, subDepartmentId } },
+      where: { subDepartmentId_hodUserId: { hodUserId, subDepartmentId } },
     });
     return { success: true };
   }
