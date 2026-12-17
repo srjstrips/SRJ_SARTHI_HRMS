@@ -30,6 +30,15 @@ interface EmployeeDetail {
   hodOfSubDepartments?: { subDepartment: { id: number; name: string } }[];
 }
 
+interface ChangeLog {
+  id: number;
+  field: string;
+  oldValue: string;
+  newValue: string;
+  createdAt: string;
+  changedById: number;
+}
+
 const ROLE_LABEL: Record<string, string> = {
   super_admin: "Super Admin",
   director: "Director",
@@ -39,11 +48,30 @@ const ROLE_LABEL: Record<string, string> = {
   employee: "Employee",
 };
 
+const FIELD_LABEL: Record<string, string> = {
+  name: "Name",
+  email: "Email",
+  role: "Role",
+  status: "Status",
+  designation: "Designation",
+  departmentId: "Department",
+  subDepartmentId: "Sub-Department",
+  profilePicture: "Profile Picture",
+};
+
+type Tab = "overview" | "history";
+
 export default function EmployeeProfilePage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const [emp, setEmp] = useState<EmployeeDetail | null>(null);
   const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState<Tab>("overview");
+  const [history, setHistory] = useState<ChangeLog[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyLoaded, setHistoryLoaded] = useState(false);
+  const myRole = typeof window !== "undefined" ? localStorage.getItem("role") ?? "" : "";
+  const canSeeHistory = ["super_admin", "director", "hr"].includes(myRole);
 
   useEffect(() => {
     apiJson<EmployeeDetail>(`/users/${id}`)
@@ -52,13 +80,28 @@ export default function EmployeeProfilePage() {
       .finally(() => setLoading(false));
   }, [id]);
 
+  async function loadHistory() {
+    if (historyLoaded) return;
+    setHistoryLoading(true);
+    try {
+      const data = await apiJson<ChangeLog[]>(`/users/${id}/change-history`);
+      setHistory(data ?? []);
+      setHistoryLoaded(true);
+    } catch { } finally { setHistoryLoading(false); }
+  }
+
+  function switchTab(t: Tab) {
+    setTab(t);
+    if (t === "history") loadHistory();
+  }
+
   if (loading) return <div className="p-8 text-center text-ink-muted">Loading…</div>;
   if (!emp) return null;
 
   const company = emp.companyMap?.[0]?.company;
 
   return (
-    <div className="p-6 max-w-3xl mx-auto space-y-6">
+    <div className="p-6 max-w-3xl mx-auto space-y-5">
       {/* Back */}
       <button onClick={() => router.push("/employees")} className="text-sm text-brand-500 hover:underline">
         ← Back to Employees
@@ -92,56 +135,114 @@ export default function EmployeeProfilePage() {
         </div>
       </div>
 
-      {/* Info grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {/* Company */}
-        <InfoCard title="Company">
-          {company ? (
-            <InfoRow label="Company Name" value={company.name} highlight />
-          ) : (
-            <p className="text-sm text-ink-muted">Not assigned to any company</p>
-          )}
-        </InfoCard>
-
-        {/* Department */}
-        <InfoCard title="Department">
-          <InfoRow label="Department" value={emp.department?.name} />
-          <InfoRow label="Sub-Department" value={emp.subDepartment?.name} />
-          {emp.role === "hod" && emp.hodOfSubDepartments && emp.hodOfSubDepartments.length > 0 && (
-            <div className="mt-2">
-              <p className="text-xs font-medium text-ink-secondary mb-1">HOD of Sub-Departments:</p>
-              <div className="flex flex-wrap gap-1">
-                {emp.hodOfSubDepartments.map((h) => (
-                  <span key={h.subDepartment.id} className="rounded bg-orange-50 border border-orange-200 px-2 py-0.5 text-xs text-orange-700">
-                    {h.subDepartment.name}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-          {emp.role === "hr" && company && (
-            <div className="mt-2">
-              <span className="rounded bg-blue-50 border border-blue-200 px-2 py-0.5 text-xs text-blue-700">
-                HR of {company.name}
-              </span>
-            </div>
-          )}
-        </InfoCard>
-
-        {/* Contact */}
-        <InfoCard title="Contact Info">
-          <InfoRow label="Email" value={emp.email} />
-          <InfoRow label="Phone" value={emp.profile?.contactNumber} />
-          <InfoRow label="Employee ID" value={emp.profile?.employeeId} />
-        </InfoCard>
-
-        {/* Employment */}
-        <InfoCard title="Employment">
-          <InfoRow label="Date of Joining" value={emp.profile?.doj ? new Date(emp.profile.doj).toLocaleDateString("en-IN") : undefined} />
-          <InfoRow label="Created At" value={new Date(emp.createdAt).toLocaleDateString("en-IN")} />
-          <InfoRow label="Last Login" value={emp.lastLoginAt ? new Date(emp.lastLoginAt).toLocaleString("en-IN") : undefined} />
-        </InfoCard>
+      {/* Tabs */}
+      <div className="flex border-b border-line">
+        <button onClick={() => switchTab("overview")}
+          className={`px-5 py-2 text-sm font-medium transition-colors ${tab === "overview" ? "border-b-2 border-brand-500 text-brand-500" : "text-ink-secondary hover:text-ink"}`}>
+          Overview
+        </button>
+        {canSeeHistory && (
+          <button onClick={() => switchTab("history")}
+            className={`px-5 py-2 text-sm font-medium transition-colors ${tab === "history" ? "border-b-2 border-brand-500 text-brand-500" : "text-ink-secondary hover:text-ink"}`}>
+            Change History
+            {historyLoaded && history.length > 0 && (
+              <span className="ml-1.5 rounded-full bg-brand-100 px-1.5 py-0.5 text-[10px] font-semibold text-brand-700">{history.length}</span>
+            )}
+          </button>
+        )}
       </div>
+
+      {/* Tab content */}
+      {tab === "overview" && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <InfoCard title="Company">
+            {company ? (
+              <InfoRow label="Company Name" value={company.name} highlight />
+            ) : (
+              <p className="text-sm text-ink-muted">Not assigned to any company</p>
+            )}
+          </InfoCard>
+
+          <InfoCard title="Department">
+            <InfoRow label="Department" value={emp.department?.name} />
+            <InfoRow label="Sub-Department" value={emp.subDepartment?.name} />
+            {emp.role === "hod" && emp.hodOfSubDepartments && emp.hodOfSubDepartments.length > 0 && (
+              <div className="mt-2">
+                <p className="text-xs font-medium text-ink-secondary mb-1">HOD of Sub-Departments:</p>
+                <div className="flex flex-wrap gap-1">
+                  {emp.hodOfSubDepartments.map((h) => (
+                    <span key={h.subDepartment.id} className="rounded bg-orange-50 border border-orange-200 px-2 py-0.5 text-xs text-orange-700">
+                      {h.subDepartment.name}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {emp.role === "hr" && company && (
+              <div className="mt-2">
+                <span className="rounded bg-blue-50 border border-blue-200 px-2 py-0.5 text-xs text-blue-700">
+                  HR of {company.name}
+                </span>
+              </div>
+            )}
+          </InfoCard>
+
+          <InfoCard title="Contact Info">
+            <InfoRow label="Email" value={emp.email} />
+            <InfoRow label="Phone" value={emp.profile?.contactNumber} />
+            <InfoRow label="Employee ID" value={emp.profile?.employeeId} />
+          </InfoCard>
+
+          <InfoCard title="Employment">
+            <InfoRow label="Date of Joining" value={emp.profile?.doj ? new Date(emp.profile.doj).toLocaleDateString("en-IN") : undefined} />
+            <InfoRow label="Created At" value={new Date(emp.createdAt).toLocaleDateString("en-IN")} />
+            <InfoRow label="Last Login" value={emp.lastLoginAt ? new Date(emp.lastLoginAt).toLocaleString("en-IN") : undefined} />
+          </InfoCard>
+        </div>
+      )}
+
+      {tab === "history" && (
+        <div className="rounded-card border border-line bg-card overflow-hidden">
+          {historyLoading ? (
+            <div className="py-12 text-center text-ink-muted">Loading…</div>
+          ) : history.length === 0 ? (
+            <div className="py-12 text-center text-ink-muted text-sm">Koi change record nahi mila</div>
+          ) : (
+            <div className="divide-y divide-line">
+              {history.map((log) => (
+                <div key={log.id} className="px-5 py-4 flex gap-4 items-start hover:bg-surface-hover">
+                  {/* Timeline dot */}
+                  <div className="mt-1 flex-shrink-0 w-2.5 h-2.5 rounded-full bg-brand-400 ring-4 ring-brand-50" />
+
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-semibold text-ink">
+                        {FIELD_LABEL[log.field] ?? log.field}
+                      </span>
+                      <span className="text-xs text-ink-muted">
+                        {new Date(log.createdAt).toLocaleString("en-IN", {
+                          day: "2-digit", month: "short", year: "numeric",
+                          hour: "2-digit", minute: "2-digit",
+                        })}
+                      </span>
+                    </div>
+
+                    <div className="mt-1.5 flex items-center gap-2 flex-wrap text-sm">
+                      <span className="rounded bg-red-50 border border-red-100 px-2 py-0.5 text-red-600 line-through text-xs">
+                        {log.oldValue || "—"}
+                      </span>
+                      <span className="text-ink-muted text-xs">→</span>
+                      <span className="rounded bg-green-50 border border-green-100 px-2 py-0.5 text-green-700 font-medium text-xs">
+                        {log.newValue || "—"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
