@@ -132,6 +132,7 @@ export class KraService {
       } as any,
       include: {
         kraPoint: true,
+        empUser: { select: { id: true, name: true } },
       },
     });
   }

@@ -9,6 +9,7 @@ type Pending = {
   id: number; empUserId: number; kraPointId: number; ratingMonth: string;
   achievement: string | null; selfRating: string | null;
   kraPoint: { pointText: string };
+  empUser: { id: number; name: string };
 };
 
 export default function TeamKraPage() {
@@ -55,7 +56,7 @@ function PendingRow({ row, busy, onRate }: { row: Pending; busy: boolean; onRate
   return (
     <Card className="p-5">
       <p className="font-medium text-ink">{row.kraPoint.pointText}</p>
-      <p className="mt-1 text-[12px] text-ink-muted">Employee #{row.empUserId} · self {Number(row.selfRating)}/100</p>
+      <p className="mt-1 text-[12px] text-ink-muted">{row.empUser?.name ?? `Employee #${row.empUserId}`} · self {Number(row.selfRating)}/100</p>
       {row.achievement && <p className="mt-2 rounded-lg bg-kpi px-3 py-2 text-[13px]">{row.achievement}</p>}
       <div className="mt-3 flex items-end gap-3">
         <Field label="HOD rating">
