@@ -15,7 +15,7 @@ function pageTitleFor(pathname: string, items: NavItem[]): string {
   return match?.label ?? "";
 }
 
-type Role = "super_admin" | "director" | "hr" | "hod" | "employee" | null;
+type Role = "super_admin" | "director" | "hr" | "hod" | "sub_hod" | "employee" | null;
 
 type NavItem = {
   href: string;
@@ -38,6 +38,7 @@ const NAV: NavItem[] = [
   { href: "/complaints", label: "Complaints", icon: ComplaintIcon },
   { href: "/projects", label: "Projects", icon: ReportIcon, roles: ["super_admin", "director", "hr", "hod"] },
   { href: "/employees", label: "Employees", icon: UsersIcon, roles: ["super_admin", "director", "hr", "hod"] },
+  { href: "/kra/hod-self", label: "My HOD KRA", icon: KraIcon, roles: ["hod", "sub_hod"] },
   { href: "/kra/insights", label: "KRA Insights", icon: ReportIcon, roles: ["super_admin", "director", "hr", "hod"] },
   { href: "/kra/director", label: "HOD Ratings", icon: KraIcon, roles: ["super_admin", "director"] },
   { href: "/reports", label: "Reports", icon: ReportIcon, roles: ["super_admin", "director", "hr", "hod"] },

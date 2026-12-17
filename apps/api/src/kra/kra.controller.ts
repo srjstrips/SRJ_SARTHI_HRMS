@@ -91,6 +91,59 @@ export class KraController {
     return this.kra.submitDirectorRating(req.user, body);
   }
 
+  // HOD Self KRA (Level 3) -----------------------------------------------
+
+  @Get("hod-self")
+  @UseGuards(RolesGuard)
+  @Roles(Role.HOD, "sub_hod" as any, Role.SUPER_ADMIN)
+  hodSelfRatings(@Req() req: AuthedRequest, @Query("month") month?: string) {
+    return this.kra.hodSelfRatings(req.user.sub, month ?? currentMonth());
+  }
+
+  @Post("hod-self")
+  @UseGuards(RolesGuard)
+  @Roles(Role.HOD, "sub_hod" as any, Role.SUPER_ADMIN)
+  submitHodSelf(
+    @Req() req: AuthedRequest,
+    @Body() body: { kraPointId: number; ratingMonth: string; selfRating: number },
+  ) {
+    return this.kra.submitHodSelfRating(req.user.sub, req.user.role, body);
+  }
+
+  @Get("hod-self/score")
+  @UseGuards(RolesGuard)
+  @Roles(Role.HOD, "sub_hod" as any, Role.SUPER_ADMIN, Role.DIRECTOR)
+  hodCompositeScore(@Req() req: AuthedRequest, @Query("month") month?: string, @Query("hodId") hodId?: string) {
+    const id = hodId ? Number(hodId) : req.user.sub;
+    return this.kra.hodCompositeScore(id, month ?? currentMonth());
+  }
+
+  // Director rates HOD KRA points (Level 4) ------------------------------
+
+  @Post("director-hod-rating")
+  @UseGuards(RolesGuard)
+  @Roles(Role.DIRECTOR, Role.SUPER_ADMIN)
+  submitDirectorHodRating(
+    @Req() req: AuthedRequest,
+    @Body() body: { hodUserId: number; kraPointId: number; ratingMonth: string; directorRating: number },
+  ) {
+    return this.kra.submitDirectorHodRating(req.user.role, body);
+  }
+
+  @Get("director-hod-view")
+  @UseGuards(RolesGuard)
+  @Roles(Role.DIRECTOR, Role.SUPER_ADMIN)
+  allHodRatings(@Query("month") month?: string) {
+    return this.kra.allHodRatingsForDirector(month ?? currentMonth());
+  }
+
+  // Composite score for employee ------------------------------------------
+
+  @Get("score")
+  myScore(@Req() req: AuthedRequest, @Query("month") month?: string) {
+    return this.kra.compositeScore(req.user.sub, month ?? currentMonth());
+  }
+
   // Insights ---------------------------------------------------------
 
   @Get("insights/top")

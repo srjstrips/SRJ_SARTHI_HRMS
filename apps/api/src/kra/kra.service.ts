@@ -14,6 +14,13 @@ import {
 } from "@sarthi/shared";
 import type { JwtPayload } from "../auth/token.service";
 
+function gradeFromScore(score: number): string {
+  if (score >= 90) return "Excellent";
+  if (score >= 75) return "Good";
+  if (score >= 60) return "Average";
+  return "Needs Improvement";
+}
+
 @Injectable()
 export class KraService {
   constructor(private prisma: PrismaService) {}
@@ -137,7 +144,7 @@ export class KraService {
       include: { kraPoint: { select: { weight: true } } },
     });
 
-    if (!ratings.length) return { empUserId, ratingMonth, selfScore: null, hodScore: null };
+    if (!ratings.length) return { empUserId, ratingMonth, selfScore: null, hodScore: null, finalScore: null, grade: null };
 
     let totalWeight = 0;
     let selfWeighted = 0;
@@ -154,7 +161,14 @@ export class KraService {
     const selfScore = totalWeight > 0 ? +(selfWeighted / totalWeight).toFixed(2) : null;
     const hodScore = hodCount > 0 ? +(hodWeighted / totalWeight).toFixed(2) : null;
 
-    return { empUserId, ratingMonth, selfScore, hodScore, totalPoints: ratings.length };
+    // 30% self + 70% HOD (PHP logic match)
+    const finalScore = selfScore !== null && hodScore !== null
+      ? +(selfScore * 0.3 + hodScore * 0.7).toFixed(2)
+      : selfScore !== null ? selfScore : null;
+
+    const grade = finalScore === null ? null : gradeFromScore(finalScore);
+
+    return { empUserId, ratingMonth, selfScore, hodScore, finalScore, grade, totalPoints: ratings.length };
   }
 
   async teamCompositeScores(hodUserId: number, ratingMonth: string) {
@@ -175,6 +189,112 @@ export class KraService {
         return { ...m, ...score };
       }),
     );
+  }
+
+  // -- HOD Self KRA (Level 3) ---------------------------------------------
+
+  async hodSelfRatings(hodUserId: number, ratingMonth: string) {
+    return this.prisma.hodKraSelfRating.findMany({
+      where: { hodUserId, ratingMonth },
+      include: { kraPoint: true },
+    });
+  }
+
+  async submitHodSelfRating(hodUserId: number, hodRole: string, input: {
+    kraPointId: number;
+    ratingMonth: string;
+    selfRating: number;
+  }) {
+    if (!["hod", "sub_hod", "super_admin"].includes(hodRole)) {
+      throw new ForbiddenException("HOD only");
+    }
+    if (!isMonthEditable(input.ratingMonth)) {
+      throw new ForbiddenException("Month is locked");
+    }
+    return this.prisma.hodKraSelfRating.upsert({
+      where: {
+        hodUserId_kraPointId_ratingMonth: {
+          hodUserId,
+          kraPointId: input.kraPointId,
+          ratingMonth: input.ratingMonth,
+        },
+      },
+      update: { selfRating: input.selfRating },
+      create: { hodUserId, kraPointId: input.kraPointId, ratingMonth: input.ratingMonth, selfRating: input.selfRating },
+    });
+  }
+
+  async hodCompositeScore(hodUserId: number, ratingMonth: string) {
+    const ratings = await this.prisma.hodKraSelfRating.findMany({
+      where: { hodUserId, ratingMonth },
+      include: { kraPoint: { select: { weight: true } } },
+    });
+    if (!ratings.length) return { hodUserId, ratingMonth, selfScore: null, directorScore: null, finalScore: null, grade: null };
+
+    let totalWeight = 0, selfWeighted = 0, dirWeighted = 0, dirCount = 0;
+    for (const r of ratings) {
+      const w = Number(r.kraPoint.weight);
+      totalWeight += w;
+      if (r.selfRating != null) selfWeighted += Number(r.selfRating) * w;
+      if (r.directorRating != null) { dirWeighted += Number(r.directorRating) * w; dirCount++; }
+    }
+
+    const selfScore = totalWeight > 0 ? +(selfWeighted / totalWeight).toFixed(2) : null;
+    const directorScore = dirCount > 0 ? +(dirWeighted / totalWeight).toFixed(2) : null;
+    const finalScore = selfScore !== null && directorScore !== null
+      ? +(selfScore * 0.3 + directorScore * 0.7).toFixed(2)
+      : selfScore;
+    const grade = finalScore !== null ? gradeFromScore(finalScore) : null;
+
+    return { hodUserId, ratingMonth, selfScore, directorScore, finalScore, grade, totalPoints: ratings.length };
+  }
+
+  // Director rates HOD KRA points (Level 4)
+  async submitDirectorHodRating(directorRole: string, input: {
+    hodUserId: number;
+    kraPointId: number;
+    ratingMonth: string;
+    directorRating: number;
+  }) {
+    if (!["director", "super_admin"].includes(directorRole)) {
+      throw new ForbiddenException("Director only");
+    }
+    if (!isMonthEditable(input.ratingMonth)) {
+      throw new ForbiddenException("Month is locked");
+    }
+    return this.prisma.hodKraSelfRating.upsert({
+      where: {
+        hodUserId_kraPointId_ratingMonth: {
+          hodUserId: input.hodUserId,
+          kraPointId: input.kraPointId,
+          ratingMonth: input.ratingMonth,
+        },
+      },
+      update: { directorRating: input.directorRating },
+      create: {
+        hodUserId: input.hodUserId,
+        kraPointId: input.kraPointId,
+        ratingMonth: input.ratingMonth,
+        directorRating: input.directorRating,
+      },
+    });
+  }
+
+  // Director view: all HODs' self ratings for a month
+  async allHodRatingsForDirector(ratingMonth: string) {
+    const hods = await this.prisma.user.findMany({
+      where: { role: "hod", status: "active" },
+      select: { id: true, name: true, department: { select: { name: true } } },
+    });
+
+    return Promise.all(hods.map(async (hod) => {
+      const ratings = await this.prisma.hodKraSelfRating.findMany({
+        where: { hodUserId: hod.id, ratingMonth },
+        include: { kraPoint: true },
+      });
+      const score = await this.hodCompositeScore(hod.id, ratingMonth);
+      return { hod, ratings, score };
+    }));
   }
 
   // Fixed KRA points (admin-set, not role-specific)
