@@ -10,8 +10,8 @@ import { TokenService } from "./token.service";
 import { OtpService } from "../otp/otp.service";
 import { UserStatus, type Role } from "@sarthi/shared";
 
-const LOGIN_WINDOW_MS = 15 * 60_000; // 15 minutes
-const MAX_FAILED_LOGINS = 5;
+const LOGIN_WINDOW_MS = 5 * 60_000; // 5 minutes
+const MAX_FAILED_LOGINS = 20;
 
 @Injectable()
 export class AuthService {
