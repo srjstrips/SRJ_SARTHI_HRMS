@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   Query,
   Req,
@@ -14,6 +15,7 @@ import { LeaveService } from "./leave.service";
 import { LeaveApplySchema, LeaveDecisionSchema } from "@sarthi/shared";
 import { JwtAuthGuard, type AuthedRequest } from "../auth/jwt.guard";
 import { ZodValidationPipe } from "../common/zod.pipe";
+import { Roles, RolesGuard } from "../auth/roles.guard";
 
 @Controller("leave")
 @UseGuards(JwtAuthGuard)
@@ -76,5 +78,26 @@ export class LeaveController {
   @Post(":id/cancel")
   cancel(@Req() req: AuthedRequest, @Param("id", ParseIntPipe) id: number) {
     return this.leave.cancel(req.user.sub, id);
+  }
+
+  @Get("admin/balances")
+  @UseGuards(RolesGuard)
+  @Roles("super_admin", "director", "hr")
+  listBalances(@Req() req: AuthedRequest, @Query("year") year?: string) {
+    const y = year ? Number(year) : new Date().getFullYear();
+    return this.leave.listBalances(y, (req.user as any).companyId);
+  }
+
+  @Patch("admin/balances/:userId")
+  @UseGuards(RolesGuard)
+  @Roles("super_admin", "director", "hr")
+  setBalance(
+    @Req() req: AuthedRequest,
+    @Param("userId", ParseIntPipe) userId: number,
+    @Query("year") year: string,
+    @Body() body: { casual?: number; sick?: number; earned?: number },
+  ) {
+    const y = year ? Number(year) : new Date().getFullYear();
+    return this.leave.setBalance(req.user.role, userId, y, body);
   }
 }

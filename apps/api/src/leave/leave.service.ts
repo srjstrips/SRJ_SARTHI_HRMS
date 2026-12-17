@@ -178,6 +178,45 @@ export class LeaveService {
     return this.getOrCreateBalance(userId, year);
   }
 
+  async listBalances(year: number, companyId?: number) {
+    const users = await this.prisma.user.findMany({
+      where: {
+        status: "active",
+        ...(companyId ? { companyMap: { some: { companyId } } } : {}),
+      },
+      select: { id: true, name: true, username: true, role: true, designation: true,
+        department: { select: { name: true } } },
+      orderBy: { name: "asc" },
+    });
+
+    const balances = await this.prisma.leaveBalance.findMany({
+      where: { year, userId: { in: users.map((u) => u.id) } },
+    });
+    const balMap = new Map(balances.map((b) => [b.userId, b]));
+
+    return users.map((u) => ({
+      ...u,
+      balance: balMap.get(u.id) ?? null,
+    }));
+  }
+
+  async setBalance(actorRole: string, userId: number, year: number, dto: {
+    casual?: number; sick?: number; earned?: number;
+  }) {
+    if (!["super_admin", "director", "hr"].includes(actorRole)) {
+      throw new ForbiddenException("Not allowed");
+    }
+    return this.prisma.leaveBalance.upsert({
+      where: { userId_year: { userId, year } },
+      create: { userId, year, casual: dto.casual ?? 12, sick: dto.sick ?? 10, earned: dto.earned ?? 15 },
+      update: {
+        ...(dto.casual !== undefined ? { casual: dto.casual } : {}),
+        ...(dto.sick !== undefined ? { sick: dto.sick } : {}),
+        ...(dto.earned !== undefined ? { earned: dto.earned } : {}),
+      },
+    });
+  }
+
   async listAll(role: string, deptId?: number, year?: number) {
     return this.prisma.leaveApplication.findMany({
       where: {
