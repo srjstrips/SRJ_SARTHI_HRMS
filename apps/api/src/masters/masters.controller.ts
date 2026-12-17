@@ -99,4 +99,48 @@ export class MastersController {
   hod(@Param("id", ParseIntPipe) id: number) {
     return this.masters.hodForSubDepartment(id);
   }
+
+  // ── Company assignments ───────────────────────────────────────────────────
+  @Get("company-assignments")
+  @UseGuards(RolesGuard)
+  @Roles("super_admin", "director", "hr")
+  listCompanyAssignments(@Query("companyId", ParseIntPipe) companyId: number) {
+    return this.masters.listCompanyAssignments(companyId);
+  }
+
+  @Post("company-assignments")
+  @UseGuards(RolesGuard)
+  @Roles("super_admin", "director", "hr")
+  assignUserToCompany(@Body() body: { userId: number; companyId: number }) {
+    return this.masters.assignUserToCompany(body.userId, body.companyId);
+  }
+
+  @Delete("company-assignments")
+  @UseGuards(RolesGuard)
+  @Roles("super_admin", "director", "hr")
+  removeUserFromCompany(@Body() body: { userId: number; companyId: number }) {
+    return this.masters.removeUserFromCompany(body.userId, body.companyId);
+  }
+
+  // ── HOD sub-department assignments ───────────────────────────────────────
+  @Get("hod-assignments")
+  @UseGuards(RolesGuard)
+  @Roles("super_admin", "director", "hr")
+  listHodAssignments() {
+    return this.masters.listHodAssignments();
+  }
+
+  @Post("hod-assignments")
+  @UseGuards(RolesGuard)
+  @Roles("super_admin", "director", "hr")
+  assignHodToSubDept(@Body() body: { hodUserId: number; subDepartmentId: number }) {
+    return this.masters.assignHodToSubDepartment(body.hodUserId, body.subDepartmentId);
+  }
+
+  @Delete("hod-assignments")
+  @UseGuards(RolesGuard)
+  @Roles("super_admin", "director", "hr")
+  removeHodFromSubDept(@Body() body: { hodUserId: number; subDepartmentId: number }) {
+    return this.masters.removeHodFromSubDepartment(body.hodUserId, body.subDepartmentId);
+  }
 }

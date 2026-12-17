@@ -85,4 +85,54 @@ export class MastersService {
     });
     return rows.map((r) => r.hodUser);
   }
+
+  // ── Company assignments ───────────────────────────────────────────────────
+  listCompanyAssignments(companyId: number) {
+    return this.prisma.companyUserMap.findMany({
+      where: { companyId },
+      include: { user: { select: { id: true, name: true, username: true, role: true } } },
+      orderBy: { userId: "asc" },
+    });
+  }
+
+  async assignUserToCompany(userId: number, companyId: number) {
+    return this.prisma.companyUserMap.upsert({
+      where: { companyId_userId: { companyId, userId } },
+      create: { companyId, userId },
+      update: {},
+    });
+  }
+
+  async removeUserFromCompany(userId: number, companyId: number) {
+    await this.prisma.companyUserMap.delete({
+      where: { companyId_userId: { companyId, userId } },
+    });
+    return { success: true };
+  }
+
+  // ── HOD sub-department assignments ───────────────────────────────────────
+  listHodAssignments() {
+    return this.prisma.hodSubDepartment.findMany({
+      include: {
+        hodUser: { select: { id: true, name: true, username: true } },
+        subDepartment: { select: { id: true, name: true, department: { select: { id: true, name: true } } } },
+      },
+      orderBy: { hodUserId: "asc" },
+    });
+  }
+
+  async assignHodToSubDepartment(hodUserId: number, subDepartmentId: number) {
+    return this.prisma.hodSubDepartment.upsert({
+      where: { hodUserId_subDepartmentId: { hodUserId, subDepartmentId } },
+      create: { hodUserId, subDepartmentId },
+      update: {},
+    });
+  }
+
+  async removeHodFromSubDepartment(hodUserId: number, subDepartmentId: number) {
+    await this.prisma.hodSubDepartment.delete({
+      where: { hodUserId_subDepartmentId: { hodUserId, subDepartmentId } },
+    });
+    return { success: true };
+  }
 }
