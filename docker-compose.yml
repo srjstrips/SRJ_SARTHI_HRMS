@@ -29,6 +29,10 @@ services:
       REDIS_URL: redis://redis:6379
       JWT_SECRET: ${JWT_SECRET:-sarthi_super_secret_change_in_prod}
       PORT: 4000
+      WABA_PHONE_ID: ${WABA_PHONE_ID:-}
+      WABA_TOKEN: ${WABA_TOKEN:-}
+      WABA_TEMPLATE: ${WABA_TEMPLATE:-srj_connect_varification}
+      WABA_TEMPLATE_LANG: ${WABA_TEMPLATE_LANG:-en}
     depends_on:
       postgres:
         condition: service_healthy
