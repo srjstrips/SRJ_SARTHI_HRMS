@@ -183,7 +183,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             >
               <MenuIcon size={22} />
             </button>
-            <span className="hidden md:block truncate text-[15px] font-medium text-ink">
+            <span className="md:hidden truncate text-[15px] font-medium text-ink">
               {pageTitleFor(pathname, items)}
             </span>
           </div>
