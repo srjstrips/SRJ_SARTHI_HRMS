@@ -7,10 +7,48 @@ services:
       POSTGRES_DB: sarthi_hrms
     ports: ["5434:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sarthi -d sarthi_hrms"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   redis:
     image: redis:7-alpine
     ports: ["6379:6379"]
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      args:
+        DEPS_CACHE_BUST: "8"
+    ports: ["8000:4000"]
+    environment:
+      DATABASE_URL: postgresql://sarthi:sarthi@postgres:5432/sarthi_hrms
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-sarthi_super_secret_change_in_prod}
+      PORT: 4000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://187.53.130.173:8000}
+        DEPS_CACHE_BUST: "6"
+    ports: ["8080:3000"]
+    environment:
+      API_URL: http://api:4000
+    depends_on:
+      - api
+    restart: unless-stopped
 
   # minio: temporarily disabled — login required; enable when needed
   #   image: bitnami/minio:latest
