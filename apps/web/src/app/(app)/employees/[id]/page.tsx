@@ -30,6 +30,13 @@ interface EmployeeDetail {
   hodOfSubDepartments?: { subDepartment: { id: number; name: string } }[];
 }
 
+interface LeaveBalance {
+  casual: number;
+  sick: number;
+  earned: number;
+  year: number;
+}
+
 interface ChangeLog {
   id: number;
   field: string;
@@ -70,13 +77,21 @@ export default function EmployeeProfilePage() {
   const [history, setHistory] = useState<ChangeLog[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyLoaded, setHistoryLoaded] = useState(false);
+  const [leaveBalance, setLeaveBalance] = useState<LeaveBalance | null>(null);
   const myRole = typeof window !== "undefined" ? localStorage.getItem("role") ?? "" : "";
   const canSeeHistory = ["super_admin", "director", "hr"].includes(myRole);
 
   useEffect(() => {
-    apiJson<EmployeeDetail>(`/users/${id}`)
-      .then(setEmp)
-      .catch(() => router.push("/employees"))
+    const year = new Date().getFullYear();
+    Promise.all([
+      apiJson<EmployeeDetail>(`/users/${id}`),
+      canSeeHistory
+        ? apiJson<LeaveBalance>(`/leave/admin/balance/${id}?year=${year}`).catch(() => null)
+        : Promise.resolve(null),
+    ]).then(([empData, bal]) => {
+      setEmp(empData);
+      setLeaveBalance(bal);
+    }).catch(() => router.push("/employees"))
       .finally(() => setLoading(false));
   }, [id]);
 
@@ -198,6 +213,31 @@ export default function EmployeeProfilePage() {
             <InfoRow label="Created At" value={new Date(emp.createdAt).toLocaleDateString("en-IN")} />
             <InfoRow label="Last Login" value={emp.lastLoginAt ? new Date(emp.lastLoginAt).toLocaleString("en-IN") : undefined} />
           </InfoCard>
+
+          {leaveBalance && (
+            <div className="sm:col-span-2 rounded-card border border-line bg-card p-4">
+              <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                Leave Balance — {leaveBalance.year}
+              </h2>
+              <div className="grid grid-cols-3 gap-3">
+                <div className="rounded-lg bg-blue-50 border border-blue-100 p-3 text-center">
+                  <div className="text-2xl font-bold text-blue-600">{leaveBalance.casual}</div>
+                  <div className="mt-0.5 text-xs text-blue-500 font-medium">Casual</div>
+                </div>
+                <div className="rounded-lg bg-red-50 border border-red-100 p-3 text-center">
+                  <div className="text-2xl font-bold text-red-500">{leaveBalance.sick}</div>
+                  <div className="mt-0.5 text-xs text-red-400 font-medium">Sick</div>
+                </div>
+                <div className="rounded-lg bg-green-50 border border-green-100 p-3 text-center">
+                  <div className="text-2xl font-bold text-green-600">{leaveBalance.earned}</div>
+                  <div className="mt-0.5 text-xs text-green-500 font-medium">Earned</div>
+                </div>
+              </div>
+              <div className="mt-2 text-right text-xs text-ink-muted">
+                Total: <span className="font-semibold text-ink">{leaveBalance.casual + leaveBalance.sick + leaveBalance.earned}</span> days remaining
+              </div>
+            </div>
+          )}
         </div>
       )}
 

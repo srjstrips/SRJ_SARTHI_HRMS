@@ -80,6 +80,17 @@ export class LeaveController {
     return this.leave.cancel(req.user.sub, id);
   }
 
+  @Get("admin/balance/:userId")
+  @UseGuards(RolesGuard)
+  @Roles("super_admin", "director", "hr")
+  getBalanceForUser(
+    @Param("userId", ParseIntPipe) userId: number,
+    @Query("year") year?: string,
+  ) {
+    const y = year ? Number(year) : new Date().getFullYear();
+    return this.leave.getBalance(userId, y);
+  }
+
   @Get("admin/balances")
   @UseGuards(RolesGuard)
   @Roles("super_admin", "director", "hr")
