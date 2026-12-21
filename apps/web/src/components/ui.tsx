@@ -152,7 +152,7 @@ export function StatusDot({ tone = "brand" }: { tone?: "brand" | "success" | "wa
 /* ------------ Table ------------ */
 export function Table({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cx("overflow-hidden rounded-card border border-line bg-card", className)}>
+    <div className={cx("overflow-x-auto rounded-card border border-line bg-card", className)}>
       <table className="w-full text-[14px]">{children}</table>
     </div>
   );
@@ -161,7 +161,7 @@ export function Thead({ children }: { children: React.ReactNode }) {
   return <thead className="bg-[#FAFAFA] text-[12px] uppercase tracking-wide text-ink-muted">{children}</thead>;
 }
 export function Th({ children, className, align = "left" }: { children?: React.ReactNode; className?: string; align?: "left" | "right" | "center" }) {
-  return <th className={cx("px-4 py-3 font-medium", align === "right" && "text-right", align === "center" && "text-center", className)}>{children}</th>;
+  return <th className={cx("px-4 py-3 font-medium", align === "left" && "text-left", align === "right" && "text-right", align === "center" && "text-center", className)}>{children}</th>;
 }
 export function Tr({ children, className }: { children: React.ReactNode; className?: string }) {
   return <tr className={cx("border-t border-divider hover:bg-kpi/60", className)}>{children}</tr>;

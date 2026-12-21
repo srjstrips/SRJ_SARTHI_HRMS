@@ -1,5 +1,8 @@
 ﻿import type { Config } from "tailwindcss";
 
+// Tokens are hex CSS vars, which Tailwind can't add alpha to; color-mix makes `bg-success/10` etc. work.
+const withAlpha = (cssVar: string) => `color-mix(in srgb, var(${cssVar}) calc(<alpha-value> * 100%), transparent)`;
+
 export default {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
@@ -10,7 +13,7 @@ export default {
         card: "var(--card-bg)",
         kpi: "var(--kpi-bg)",
         brand: {
-          DEFAULT: "var(--brand)",
+          DEFAULT: withAlpha("--brand"),
           hover: "var(--brand-hover)",
           light: "var(--brand-light)",
           50: "var(--brand-50)",
@@ -29,9 +32,9 @@ export default {
         surface: "var(--surface)",
         line: "var(--border)",
         divider: "var(--divider)",
-        success: "var(--success)",
-        danger: "var(--danger)",
-        warning: "var(--warning)",
+        success: withAlpha("--success"),
+        danger: withAlpha("--danger"),
+        warning: withAlpha("--warning"),
       },
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
