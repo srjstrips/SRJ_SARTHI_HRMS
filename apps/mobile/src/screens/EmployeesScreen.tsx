@@ -4,6 +4,7 @@ import {
   StyleSheet, ActivityIndicator, Modal, Dimensions, Alert,
 } from "react-native";
 import { api } from "../api/client";
+import Sheet from "../components/Sheet";
 
 const { width } = Dimensions.get("window");
 const sc = (n: number) => Math.round((width / 375) * n);
@@ -87,7 +88,7 @@ export default function EmployeesScreen({ navigation }: any) {
       </ScrollView>
 
       {loading ? (
-        <View style={styles.center}><ActivityIndicator color="#EA580C" size="large" /></View>
+        <View style={styles.center}><ActivityIndicator color="#FF8703" size="large" /></View>
       ) : employees.length === 0 ? (
         <View style={styles.center}><Text style={styles.emptyText}>No employees found</Text></View>
       ) : (
@@ -153,8 +154,8 @@ function AddEmployeeModal({ visible, onClose, onDone }: { visible: boolean; onCl
   ];
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <View style={styles.modal}>
+    <Sheet visible={visible} onClose={onClose}>
+      <View>
         <View style={styles.modalHeader}>
           <Text style={styles.modalTitle}>Add Employee</Text>
           <TouchableOpacity onPress={onClose}><Text style={styles.modalClose}>✕</Text></TouchableOpacity>
@@ -189,7 +190,7 @@ function AddEmployeeModal({ visible, onClose, onDone }: { visible: boolean; onCl
           </TouchableOpacity>
         </ScrollView>
       </View>
-    </Modal>
+    </Sheet>
   );
 }
 
@@ -204,14 +205,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: sc(14), paddingVertical: sc(9),
     fontSize: sc(14), color: "#111827",
   },
-  addBtn: { backgroundColor: "#EA580C", borderRadius: sc(20), paddingHorizontal: sc(14), paddingVertical: sc(9) },
+  addBtn: { backgroundColor: "#FF8703", borderRadius: sc(20), paddingHorizontal: sc(14), paddingVertical: sc(9) },
   addBtnText: { color: "#fff", fontWeight: "600", fontSize: sc(13) },
   filterBar: { backgroundColor: "#fff", paddingVertical: sc(10), borderBottomWidth: 1, borderBottomColor: "#F3F4F6", maxHeight: sc(50) },
   filterChip: {
     borderRadius: sc(16), paddingHorizontal: sc(12), paddingVertical: sc(5),
     backgroundColor: "#F3F4F6", borderWidth: 1, borderColor: "#E5E7EB",
   },
-  filterChipActive: { backgroundColor: "#EA580C", borderColor: "#EA580C" },
+  filterChipActive: { backgroundColor: "#FF8703", borderColor: "#FF8703" },
   filterChipText: { fontSize: sc(12), color: "#374151", fontWeight: "500" },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   emptyText: { fontSize: sc(14), color: "#6B7280" },
@@ -223,7 +224,7 @@ const styles = StyleSheet.create({
   },
   avatar: {
     width: sc(44), height: sc(44), borderRadius: sc(22),
-    backgroundColor: "#EA580C", alignItems: "center", justifyContent: "center",
+    backgroundColor: "#FF8703", alignItems: "center", justifyContent: "center",
   },
   avatarText: { color: "#fff", fontSize: sc(18), fontWeight: "700" },
   nameRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
@@ -258,7 +259,7 @@ const styles = StyleSheet.create({
   },
   errText: { color: "#DC2626", fontSize: sc(13), marginBottom: sc(8) },
   submitBtn: {
-    backgroundColor: "#EA580C", borderRadius: sc(26), paddingVertical: sc(14),
+    backgroundColor: "#FF8703", borderRadius: sc(26), paddingVertical: sc(14),
     alignItems: "center", marginTop: sc(8),
   },
   submitBtnText: { color: "#fff", fontWeight: "700", fontSize: sc(15) },

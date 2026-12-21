@@ -51,7 +51,7 @@ export default function TaskDetailScreen({ route, navigation }: any) {
   if (!task) return <Text style={{ textAlign: "center", marginTop: 40 }}>Loading…</Text>;
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: "#f5f5f5" }}
+    <ScrollView style={{ flex: 1, backgroundColor: "#FAF7F2" }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
       <Card style={styles.card}>
         <Card.Content>

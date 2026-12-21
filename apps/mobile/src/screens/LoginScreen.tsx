@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   View, StyleSheet, KeyboardAvoidingView, Platform,
-  ScrollView, TextInput, TouchableOpacity, Text, Dimensions, PixelRatio,
+  ScrollView, TextInput, TouchableOpacity, Text, Dimensions,
 } from "react-native";
 import { useAuth } from "../auth/AuthContext";
 import { api } from "../api/client";
@@ -22,9 +22,8 @@ const CARD_W = isTablet ? Math.min(width * 0.6, 480) : width - scale(32);
 const CARD_PH = isTablet ? scale(40) : scale(24);
 const CARD_PV = isTablet ? vs(36) : vs(28);
 
-type StepOneResp =
-  | { otpRequired: true; phone: string }
-  | { accessToken: string; refreshToken: string; user: { id: number; name: string; username: string; role: Role } };
+type AuthResp = { accessToken: string; refreshToken: string; user: { id: number; name: string; username: string; role: Role } };
+type Tab = "password" | "otp";
 
 function UserSvg() {
   const s = scale(20);
@@ -61,7 +60,7 @@ function InputField({ icon, placeholder, value, onChangeText, secureTextEntry, k
   const [hide, setHide] = useState(!!secureTextEntry);
   return (
     <View style={styles.inputWrap}>
-      <View style={{ marginRight: scale(10) }}>{icon}</View>
+      {icon && <View style={{ marginRight: scale(10) }}>{icon}</View>}
       <TextInput
         style={styles.inputText}
         placeholder={placeholder}
@@ -94,81 +93,115 @@ function Checkbox({ checked, onPress }: { checked: boolean; onPress: () => void 
   );
 }
 
+function TabSwitcher({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
+  return (
+    <View style={styles.tabRow}>
+      <TouchableOpacity
+        style={[styles.tabBtn, tab === "password" && styles.tabBtnActive]}
+        onPress={() => onChange("password")}
+      >
+        <Text style={[styles.tabText, tab === "password" && styles.tabTextActive]}>Password</Text>
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={[styles.tabBtn, tab === "otp" && styles.tabBtnActive]}
+        onPress={() => onChange("otp")}
+      >
+        <Text style={[styles.tabText, tab === "otp" && styles.tabTextActive]}>WhatsApp OTP</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
 export default function LoginScreen({ navigation }: any) {
   const { signIn } = useAuth();
-  const [stage, setStage] = useState<"credentials" | "otp">("credentials");
+  const [tab, setTab] = useState<Tab>("password");
+
+  // password tab state
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [otp, setOtp] = useState("");
-  const [maskedPhone, setMaskedPhone] = useState("");
   const [remember, setRemember] = useState(false);
+
+  // otp tab state
+  const [otpStage, setOtpStage] = useState<"phone" | "code">("phone");
+  const [phone, setPhone] = useState("");
+  const [otp, setOtp] = useState("");
+  const [resend, setResend] = useState(30);
+
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (otpStage !== "code") return;
+    setResend(30);
+    const id = setInterval(() => setResend(r => (r > 0 ? r - 1 : 0)), 1000);
+    return () => clearInterval(id);
+  }, [otpStage]);
+
+  function switchTab(t: Tab) {
+    setTab(t);
+    setErr(null);
+    setOtpStage("phone");
+    setOtp("");
+  }
 
   async function submitCredentials() {
     if (!username.trim() || !password) { setErr("Username and password required"); return; }
     setErr(null); setBusy(true);
     try {
-      const data = await api<StepOneResp>("/auth/login", {
+      const data = await api<AuthResp>("/auth/login", {
         method: "POST",
         body: JSON.stringify({ username, password }),
       });
-      if ("otpRequired" in data) {
-        setMaskedPhone(data.phone ?? "");
-        setStage("otp");
-      } else {
-        await signIn(data.accessToken, data.refreshToken, data.user);
-        navigation.replace("Main");
-      }
-    } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
-  }
-
-  async function requestOtp() {
-    if (!username.trim()) { setErr("Enter username first"); return; }
-    setErr(null); setBusy(true);
-    try {
-      const data = await api<StepOneResp>("/auth/login", {
-        method: "POST",
-        body: JSON.stringify({ username, password: "__otp_request__" }),
-      });
-      if ("otpRequired" in data) {
-        setMaskedPhone(data.phone ?? "");
-        setStage("otp");
-      } else {
-        setErr("OTP not available. Use password login.");
-      }
-    } catch {
-      setStage("otp");
-    } finally { setBusy(false); }
-  }
-
-  async function verifyOtp() {
-    if (otp.length !== 6) { setErr("Enter 6-digit OTP"); return; }
-    setErr(null); setBusy(true);
-    try {
-      const data = await api<{ accessToken: string; refreshToken: string; user: { id: number; name: string; username: string; role: Role } }>(
-        "/auth/login/verify-otp",
-        { method: "POST", body: JSON.stringify({ username, otp }) }
-      );
       await signIn(data.accessToken, data.refreshToken, data.user);
       navigation.replace("Main");
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   }
 
+  async function sendOtp() {
+    if (!/^\d{10}$/.test(phone)) { setErr("Enter a valid 10-digit mobile number"); return; }
+    setErr(null); setBusy(true);
+    try {
+      await api("/auth/otp/send", { method: "POST", body: JSON.stringify({ phone }) });
+      setOtpStage("code");
+    } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+  }
+
+  async function resendOtp() {
+    setBusy(true);
+    try {
+      await api("/auth/otp/send", { method: "POST", body: JSON.stringify({ phone }) });
+      setResend(30);
+    } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+  }
+
+  async function verifyOtp() {
+    if (otp.length !== 6) { setErr("Enter the 6-digit code"); return; }
+    setErr(null); setBusy(true);
+    try {
+      const data = await api<AuthResp>("/auth/otp/verify", {
+        method: "POST", body: JSON.stringify({ phone, otp }),
+      });
+      await signIn(data.accessToken, data.refreshToken, data.user);
+      navigation.replace("Main");
+    } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+  }
+
+  const masked = phone.length === 10 ? `+91 ${phone.slice(0, 2)}●●●●● ${phone.slice(-3)}` : phone;
+
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
-    >
-      {/* Background */}
+    <View style={styles.screenRoot}>
+      {/* Background: sits outside KeyboardAvoidingView so it always fills the screen */}
       <View style={StyleSheet.absoluteFill}>
         <View style={styles.bgBase} />
         <View style={styles.blob1} />
         <View style={styles.blob2} />
-        <View style={styles.blob3} />
       </View>
 
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
+      >
       <ScrollView
         contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"
@@ -191,11 +224,13 @@ export default function LoginScreen({ navigation }: any) {
             <View style={styles.divLine} />
           </View>
 
-          {stage === "credentials" ? (
-            <>
-              <Text style={styles.heading}>Log into{"\n"}your account</Text>
-              <Text style={styles.headingSub}>Access your HRMS dashboard</Text>
+          <Text style={styles.heading}>Welcome back</Text>
+          <Text style={styles.headingSub}>Sign in to access your HRMS dashboard</Text>
 
+          <TabSwitcher tab={tab} onChange={switchTab} />
+
+          {tab === "password" ? (
+            <>
               <View style={styles.fields}>
                 <InputField icon={<UserSvg />} placeholder="Username" value={username} onChangeText={setUsername} />
                 <InputField icon={<LockSvg />} placeholder="Password" value={password} onChangeText={setPassword} secureTextEntry />
@@ -213,29 +248,42 @@ export default function LoginScreen({ navigation }: any) {
               <TouchableOpacity style={[styles.btnPrimary, busy && { opacity: 0.75 }]} onPress={submitCredentials} disabled={busy}>
                 <Text style={styles.btnPrimaryText}>{busy ? "Please wait…" : "Log in  →"}</Text>
               </TouchableOpacity>
-
-              <TouchableOpacity style={styles.btnSecondary} onPress={requestOtp} disabled={busy}>
-                <PhoneSvg />
-                <Text style={styles.btnSecondaryText}>  Log in with OTP</Text>
-              </TouchableOpacity>
-
-              <View style={styles.signupRow}>
-                <View style={styles.divLine} />
-                <Text style={styles.signupMuted}>  Don't have an account?  </Text>
-                <View style={styles.divLine} />
+            </>
+          ) : otpStage === "phone" ? (
+            <>
+              <View style={styles.fields}>
+                <InputField icon={<PhoneSvg />} placeholder="WhatsApp Number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={10} />
               </View>
-              <TouchableOpacity onPress={() => navigation.navigate("Signup")} style={{ paddingVertical: scale(4) }}>
-                <Text style={styles.signupLink}>Sign up</Text>
+              <Text style={styles.hintText}>We'll send a 6-digit OTP on WhatsApp</Text>
+
+              {err && <Text style={styles.err}>{err}</Text>}
+
+              <TouchableOpacity style={[styles.btnPrimary, (busy || phone.length !== 10) && { opacity: 0.5 }]} onPress={sendOtp} disabled={busy || phone.length !== 10}>
+                <Text style={styles.btnPrimaryText}>{busy ? "Sending…" : "Send OTP  →"}</Text>
               </TouchableOpacity>
             </>
           ) : (
             <>
-              <Text style={styles.heading}>Verify OTP</Text>
-              <Text style={styles.headingSub}>{maskedPhone ? `Sent to ${maskedPhone}` : "Enter the 6-digit OTP"}</Text>
+              <View style={styles.otpSentRow}>
+                <Text style={styles.hintText}>OTP sent to {masked}</Text>
+                <TouchableOpacity onPress={() => { setOtpStage("phone"); setOtp(""); }}>
+                  <Text style={styles.forgotText}>Change number</Text>
+                </TouchableOpacity>
+              </View>
 
               <View style={styles.fields}>
                 <InputField icon={<PhoneSvg />} placeholder="6-digit OTP" value={otp} onChangeText={setOtp}
                   keyboardType="number-pad" maxLength={6} />
+              </View>
+
+              <View style={{ marginTop: vs(10) }}>
+                {resend > 0 ? (
+                  <Text style={styles.signupMuted}>Resend OTP in {resend}s</Text>
+                ) : (
+                  <TouchableOpacity onPress={resendOtp} disabled={busy}>
+                    <Text style={styles.linkText}>Resend OTP</Text>
+                  </TouchableOpacity>
+                )}
               </View>
 
               {err && <Text style={styles.err}>{err}</Text>}
@@ -244,76 +292,72 @@ export default function LoginScreen({ navigation }: any) {
                 onPress={verifyOtp} disabled={busy || otp.length !== 6}>
                 <Text style={styles.btnPrimaryText}>{busy ? "Verifying…" : "Verify & Sign In  →"}</Text>
               </TouchableOpacity>
-
-              <TouchableOpacity style={styles.btnSecondary} onPress={() => { setStage("credentials"); setOtp(""); setErr(null); }}>
-                <Text style={styles.btnSecondaryText}>← Back to Login</Text>
-              </TouchableOpacity>
             </>
           )}
+
+          <View style={styles.signupRow}>
+            <View style={styles.divLine} />
+            <Text style={styles.signupMuted}>  Don't have an account?  </Text>
+            <View style={styles.divLine} />
+          </View>
+          <TouchableOpacity onPress={() => navigation.navigate("Signup")} style={{ paddingVertical: scale(4) }}>
+            <Text style={styles.signupLink}>Sign up</Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </View>
   );
 }
 
-const BLOB = width * (isTablet ? 0.55 : 0.82);
+const BLOB = width * (isTablet ? 0.45 : 0.6);
 
 const styles = StyleSheet.create({
+  screenRoot: {
+    flex: 1,
+    ...(Platform.OS === "web" ? { position: "fixed", top: 0, left: 0, right: 0, bottom: 0 } as any : {}),
+  },
   bgBase: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: "#F5EEE8",
   },
   blob1: {
-    position: "absolute", top: -BLOB * 0.4, right: -BLOB * 0.3,
+    position: "absolute", top: -BLOB * 0.45, right: -BLOB * 0.35,
     width: BLOB, height: BLOB, borderRadius: BLOB / 2,
-    backgroundColor: "#F4874B", opacity: 0.65,
+    backgroundColor: "#F4874B", opacity: 0.22,
   },
   blob2: {
-    position: "absolute", top: vs(60), right: -BLOB * 0.4,
+    position: "absolute", bottom: -BLOB * 0.5, left: -BLOB * 0.4,
     width: BLOB * 0.9, height: BLOB * 0.9, borderRadius: BLOB * 0.45,
-    backgroundColor: "#F4A26B", opacity: 0.45,
-  },
-  blob3: {
-    position: "absolute", bottom: -BLOB * 0.4, left: -BLOB * 0.3,
-    width: BLOB * 0.95, height: BLOB * 0.95, borderRadius: BLOB * 0.475,
-    backgroundColor: "#F4874B", opacity: 0.38,
+    backgroundColor: "#F4A26B", opacity: 0.16,
   },
   scroll: {
     flexGrow: 1,
     alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: vs(40),
+    paddingTop: vs(20),
+    paddingBottom: vs(40),
     paddingHorizontal: scale(16),
   },
   glass: {
     width: CARD_W,
-    backgroundColor: "rgba(255,255,255,0.62)",
-    borderRadius: scale(28),
     paddingHorizontal: CARD_PH,
     paddingTop: CARD_PV,
     paddingBottom: CARD_PV,
     alignItems: "center",
-    borderWidth: 1.5,
-    borderColor: "rgba(255,255,255,0.88)",
-    shadowColor: "#C2651A",
-    shadowOpacity: 0.14,
-    shadowRadius: scale(32),
-    shadowOffset: { width: 0, height: scale(8) },
-    elevation: 10,
   },
   logoBox: {
     width: scale(60), height: scale(60),
     borderRadius: scale(16),
-    backgroundColor: "#EA580C",
+    backgroundColor: "#FF8703",
     alignItems: "center", justifyContent: "center",
     marginBottom: vs(12),
-    shadowColor: "#EA580C", shadowOpacity: 0.45, shadowRadius: scale(10), shadowOffset: { width: 0, height: scale(4) },
+    shadowColor: "#FF8703", shadowOpacity: 0.45, shadowRadius: scale(10), shadowOffset: { width: 0, height: scale(4) },
     elevation: 8,
   },
   logoText: { color: "#fff", fontSize: ms(20), fontWeight: "800", letterSpacing: 1 },
   titleRow: { flexDirection: "row", alignItems: "baseline", marginBottom: vs(5) },
   titleBlack: { fontSize: ms(24), fontWeight: "800", color: "#1A1A1A" },
-  titleOrange: { fontSize: ms(24), fontWeight: "800", color: "#EA580C" },
+  titleOrange: { fontSize: ms(24), fontWeight: "800", color: "#FF8703" },
   subtitleRow: {
     flexDirection: "row", alignItems: "center",
     gap: scale(8), marginBottom: vs(20), width: "100%",
@@ -321,25 +365,53 @@ const styles = StyleSheet.create({
   divLine: { flex: 1, height: 1, backgroundColor: "rgba(0,0,0,0.1)" },
   subtitle: { fontSize: ms(11), color: "#6B7280", fontWeight: "500", letterSpacing: 0.3 },
   heading: {
-    fontSize: ms(isSmall ? 17 : 20),
-    fontWeight: "400", color: "#1A1A1A",
-    alignSelf: "flex-start", lineHeight: ms(isSmall ? 24 : 28),
+    fontSize: ms(isSmall ? 22 : 25),
+    fontWeight: "800", color: "#111827",
+    letterSpacing: -0.3,
+    alignSelf: "flex-start", lineHeight: ms(isSmall ? 28 : 31),
   },
   headingSub: {
-    fontSize: ms(13), color: "#7A7068",
-    alignSelf: "flex-start", marginTop: vs(5), marginBottom: vs(18),
+    fontSize: ms(13.5), color: "#6B7280",
+    alignSelf: "flex-start", marginTop: vs(4), marginBottom: vs(18),
   },
+  tabRow: {
+    flexDirection: "row", width: "100%",
+    backgroundColor: "rgba(0,0,0,0.05)",
+    borderRadius: scale(14),
+    padding: scale(4),
+    marginBottom: vs(16),
+  },
+  tabBtn: {
+    flex: 1, paddingVertical: vs(9),
+    borderRadius: scale(11),
+    alignItems: "center",
+  },
+  tabBtnActive: {
+    backgroundColor: "#fff",
+    shadowColor: "#000", shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 },
+    elevation: 2,
+  },
+  tabText: { fontSize: ms(13), fontWeight: "600", color: "#6B7280" },
+  tabTextActive: { color: "#1A1A1A" },
   fields: { width: "100%", gap: vs(12) },
   inputWrap: {
     flexDirection: "row", alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.75)",
+    backgroundColor: "rgba(255,255,255,0.9)",
     borderRadius: scale(14),
-    borderWidth: 1.5, borderColor: "rgba(255,255,255,0.95)",
+    borderWidth: 1.5, borderColor: "rgba(0,0,0,0.06)",
     paddingHorizontal: scale(14),
     paddingVertical: vs(isSmall ? 12 : 14),
-    shadowColor: "#000", shadowOpacity: 0.05, shadowRadius: scale(6), shadowOffset: { width: 0, height: 2 },
+    shadowColor: "#000", shadowOpacity: 0.04, shadowRadius: scale(6), shadowOffset: { width: 0, height: 2 },
   },
-  inputText: { flex: 1, fontSize: ms(15), color: "#1A1A1A", padding: 0 },
+  inputText: {
+    flex: 1, fontSize: ms(15), color: "#1A1A1A", padding: 0,
+    ...(Platform.OS === "web" ? { outlineStyle: "none", borderWidth: 0, backgroundColor: "transparent" } as any : {}),
+  },
+  hintText: { fontSize: ms(12), color: "#6B7280", marginTop: vs(8), alignSelf: "flex-start" },
+  otpSentRow: {
+    flexDirection: "row", justifyContent: "space-between", alignItems: "center",
+    width: "100%", marginBottom: vs(10),
+  },
   optionsRow: {
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
     width: "100%", marginTop: vs(14), marginBottom: vs(2),
@@ -347,12 +419,13 @@ const styles = StyleSheet.create({
   checkboxRow: { flexDirection: "row", alignItems: "center", gap: scale(7) },
   checkbox: {
     width: scale(18), height: scale(18), borderRadius: scale(5),
-    borderWidth: 1.5, borderColor: "#EA580C",
+    borderWidth: 1.5, borderColor: "#FF8703",
     alignItems: "center", justifyContent: "center",
   },
-  checkboxChecked: { backgroundColor: "#EA580C" },
+  checkboxChecked: { backgroundColor: "#FF8703" },
   checkboxLabel: { fontSize: ms(13), color: "#4B5563" },
-  forgotText: { fontSize: ms(13), color: "#EA580C", fontWeight: "600" },
+  forgotText: { fontSize: ms(13), color: "#FF8703", fontWeight: "600" },
+  linkText: { fontSize: ms(13), color: "#FF8703", fontWeight: "600" },
   err: { color: "#DC2626", marginTop: vs(6), fontSize: ms(12), alignSelf: "flex-start" },
   btnPrimary: {
     marginTop: vs(18), width: "100%",
@@ -364,20 +437,10 @@ const styles = StyleSheet.create({
     elevation: 7,
   },
   btnPrimaryText: { color: "#fff", fontSize: ms(16), fontWeight: "700" },
-  btnSecondary: {
-    marginTop: vs(10), width: "100%",
-    height: vs(isSmall ? 46 : 50),
-    borderRadius: scale(26),
-    backgroundColor: "rgba(255,255,255,0.72)",
-    borderWidth: 1.5, borderColor: "rgba(255,255,255,0.95)",
-    flexDirection: "row", alignItems: "center", justifyContent: "center",
-    shadowColor: "#000", shadowOpacity: 0.05, shadowRadius: scale(8), shadowOffset: { width: 0, height: 2 },
-  },
-  btnSecondaryText: { fontSize: ms(15), color: "#1A1A1A", fontWeight: "600" },
   signupRow: {
     flexDirection: "row", alignItems: "center",
     width: "100%", marginTop: vs(20), marginBottom: vs(10),
   },
   signupMuted: { fontSize: ms(11), color: "#9CA3AF", textAlign: "center", paddingHorizontal: scale(6) },
-  signupLink: { fontSize: ms(16), color: "#EA580C", fontWeight: "700" },
+  signupLink: { fontSize: ms(16), color: "#FF8703", fontWeight: "700" },
 });

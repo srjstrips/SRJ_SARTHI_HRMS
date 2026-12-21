@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
@@ -42,20 +43,30 @@ import PendingSignupsScreen from "./screens/PendingSignupsScreen";
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
+const BRAND = "#FF8703";
+
 const theme = {
   ...MD3LightTheme,
   colors: {
     ...MD3LightTheme.colors,
-    primary: "#1d4ed8",
+    primary: BRAND,
     secondary: "#64748b",
-    background: "#f5f5f5",
+    background: "#FAF7F2",
+    primaryContainer: "#FFF4E6",
+    onPrimaryContainer: "#C2410C",
+    secondaryContainer: "#FFF4E6",
+    onSecondaryContainer: "#C2410C",
+    surfaceVariant: "#FAF7F2",
+    outline: "#CBD5E1",
+    elevation: { ...MD3LightTheme.colors.elevation, level1: "#FFFFFF", level2: "#FFFFFF", level3: "#FFFFFF" },
   },
 };
 
 const HEADER = {
-  headerStyle: { backgroundColor: "#1d4ed8" },
-  headerTintColor: "#fff",
-  headerTitleStyle: { fontWeight: "600" as const },
+  headerStyle: { backgroundColor: "#FFFFFF", borderBottomWidth: 1, borderBottomColor: "#E5E7EB" },
+  headerTintColor: "#0F1419",
+  headerTitleStyle: { fontWeight: "800" as const, color: "#0F1419" },
+  headerShadowVisible: false,
 };
 
 // Bottom tab navigator
@@ -64,13 +75,18 @@ function MainTabs() {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         ...HEADER,
-        tabBarActiveTintColor: "#1d4ed8",
+        headerShown: false,
+        sceneStyle: Platform.OS === "web" || route.name === "Home" ? undefined : { paddingTop: 40 },
+        tabBarActiveTintColor: BRAND,
         tabBarInactiveTintColor: "#9ca3af",
-        tabBarStyle: { paddingBottom: 4 },
+        tabBarStyle: Platform.OS === "web" ? { height: 74, paddingTop: 8, paddingBottom: 14 } : { paddingBottom: 4 },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: "600", marginBottom: 2 },
         tabBarIcon: ({ focused, color, size }) => {
           const icons: Record<string, { active: any; inactive: any }> = {
             Home: { active: "home", inactive: "home-outline" },
-            Attendance: { active: "time", inactive: "time-outline" },
+            TasksTab: { active: "checkbox", inactive: "checkbox-outline" },
+            NoticesTab: { active: "megaphone", inactive: "megaphone-outline" },
+            ChatTab: { active: "chatbubble-ellipses", inactive: "chatbubble-ellipses-outline" },
             Profile: { active: "person", inactive: "person-outline" },
           };
           const icon = icons[route.name];
@@ -78,8 +94,11 @@ function MainTabs() {
         },
       })}
     >
-      <Tab.Screen name="Home" component={HomeScreen} options={{ title: "Dashboard" }} />
-      <Tab.Screen name="Attendance" component={AttendanceScreen} options={{ title: "Attendance" }} />
+      {/* Home renders its own full header (logo + avatar), so hide the native tab header here */}
+      <Tab.Screen name="Home" component={HomeScreen} options={{ title: "Dashboard", headerShown: false }} />
+      <Tab.Screen name="TasksTab" component={TasksScreen} options={{ title: "Tasks" }} />
+      <Tab.Screen name="NoticesTab" component={NoticesScreen} options={{ title: "Announcements", tabBarLabel: "Notices" }} />
+      <Tab.Screen name="ChatTab" component={ChatScreen} options={{ title: "Chat" }} />
       <Tab.Screen name="Profile" component={ProfileScreen} options={{ title: "My Profile" }} />
     </Tab.Navigator>
   );
@@ -102,6 +121,7 @@ function AppNavigator() {
         // App stack — MainTabs is root
         <>
           <Stack.Screen name="Main" component={MainTabs} options={{ headerShown: false }} />
+          <Stack.Screen name="Attendance" component={AttendanceScreen} options={{ title: "Attendance" }} />
           <Stack.Screen name="Leaves" component={LeavesScreen} options={{ title: "My Leaves" }} />
           <Stack.Screen name="ApplyLeave" component={ApplyLeaveScreen} options={{ title: "Apply for Leave" }} />
           <Stack.Screen name="Tasks" component={TasksScreen} options={{ title: "My Tasks" }} />

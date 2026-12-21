@@ -33,7 +33,7 @@ export default function TasksScreen({ navigation }: any) {
     : tasks;
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#f5f5f5" }}>
+    <View style={{ flex: 1, backgroundColor: "#FAF7F2" }}>
       <Searchbar placeholder="Search tasks…" value={search} onChangeText={setSearch} style={styles.search} />
       <FlatList
         data={filtered}

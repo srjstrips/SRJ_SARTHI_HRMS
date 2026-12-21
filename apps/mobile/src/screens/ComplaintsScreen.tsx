@@ -4,6 +4,7 @@ import {
   StyleSheet, ActivityIndicator, Modal, Dimensions, Switch,
 } from "react-native";
 import { api } from "../api/client";
+import Sheet from "../components/Sheet";
 
 const { width } = Dimensions.get("window");
 const sc = (n: number) => Math.round((width / 375) * n);
@@ -62,7 +63,7 @@ export default function ComplaintsScreen() {
       </View>
 
       {loading ? (
-        <View style={styles.center}><ActivityIndicator color="#EA580C" size="large" /></View>
+        <View style={styles.center}><ActivityIndicator color="#FF8703" size="large" /></View>
       ) : err ? (
         <View style={styles.center}>
           <Text style={styles.errText}>{err}</Text>
@@ -127,8 +128,8 @@ function NewComplaintModal({ visible, onClose, onCreated }: { visible: boolean; 
   }
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <View style={styles.modal}>
+    <Sheet visible={visible} onClose={onClose}>
+      <View>
         <View style={styles.modalHeader}>
           <Text style={styles.modalTitle}>Raise a Complaint</Text>
           <TouchableOpacity onPress={onClose}><Text style={styles.modalClose}>✕</Text></TouchableOpacity>
@@ -158,7 +159,7 @@ function NewComplaintModal({ visible, onClose, onCreated }: { visible: boolean; 
             <Switch
               value={form.isAnonymous}
               onValueChange={(v) => setForm({ ...form, isAnonymous: v })}
-              trackColor={{ false: "#E5E7EB", true: "#EA580C" }}
+              trackColor={{ false: "#E5E7EB", true: "#FF8703" }}
               thumbColor="#fff"
             />
           </View>
@@ -169,7 +170,7 @@ function NewComplaintModal({ visible, onClose, onCreated }: { visible: boolean; 
           </TouchableOpacity>
         </ScrollView>
       </View>
-    </Modal>
+    </Sheet>
   );
 }
 
@@ -181,11 +182,11 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: "#F3F4F6",
   },
   topTitle: { fontSize: sc(17), fontWeight: "700", color: "#111827" },
-  newBtn: { backgroundColor: "#EA580C", borderRadius: sc(20), paddingHorizontal: sc(16), paddingVertical: sc(7) },
+  newBtn: { backgroundColor: "#FF8703", borderRadius: sc(20), paddingHorizontal: sc(16), paddingVertical: sc(7) },
   newBtnText: { color: "#fff", fontWeight: "600", fontSize: sc(13) },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: sc(24) },
   errText: { color: "#DC2626", fontSize: sc(13), textAlign: "center", marginBottom: sc(8) },
-  retryBtn: { backgroundColor: "#EA580C", paddingHorizontal: sc(20), paddingVertical: sc(10), borderRadius: sc(20) },
+  retryBtn: { backgroundColor: "#FF8703", paddingHorizontal: sc(20), paddingVertical: sc(10), borderRadius: sc(20) },
   retryText: { color: "#fff", fontWeight: "600" },
   emptyText: { fontSize: sc(14), color: "#6B7280", textAlign: "center" },
   card: {
@@ -201,10 +202,10 @@ const styles = StyleSheet.create({
   desc: { fontSize: sc(13), color: "#374151", lineHeight: sc(20) },
   actionRow: { flexDirection: "row", gap: sc(8), marginTop: sc(12) },
   actionBtn: {
-    borderWidth: 1, borderColor: "#EA580C", borderRadius: sc(16),
+    borderWidth: 1, borderColor: "#FF8703", borderRadius: sc(16),
     paddingHorizontal: sc(12), paddingVertical: sc(6),
   },
-  actionBtnText: { fontSize: sc(12), color: "#EA580C", fontWeight: "600", textTransform: "capitalize" },
+  actionBtnText: { fontSize: sc(12), color: "#FF8703", fontWeight: "600", textTransform: "capitalize" },
   modal: { flex: 1, backgroundColor: "#fff" },
   modalHeader: {
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
@@ -223,7 +224,7 @@ const styles = StyleSheet.create({
   switchLabel: { fontSize: sc(14), color: "#111827", fontWeight: "500" },
   switchHint: { fontSize: sc(12), color: "#6B7280", marginBottom: sc(20) },
   submitBtn: {
-    backgroundColor: "#EA580C", borderRadius: sc(26), paddingVertical: sc(14),
+    backgroundColor: "#FF8703", borderRadius: sc(26), paddingVertical: sc(14),
     alignItems: "center", marginTop: sc(8),
   },
   submitBtnText: { color: "#fff", fontWeight: "700", fontSize: sc(15) },

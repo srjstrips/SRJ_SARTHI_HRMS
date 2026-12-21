@@ -132,7 +132,7 @@ export default function ChatScreen() {
   return (
     <View style={styles.container}>
       {loading ? (
-        <View style={styles.center}><ActivityIndicator color="#EA580C" size="large" /></View>
+        <View style={styles.center}><ActivityIndicator color="#FF8703" size="large" /></View>
       ) : rooms.length === 0 ? (
         <View style={styles.center}><Text style={styles.emptyText}>No conversations yet</Text></View>
       ) : (
@@ -174,11 +174,11 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: "#F3F4F6",
   },
   backBtn: { padding: sc(8), marginRight: sc(4) },
-  backBtnText: { fontSize: sc(24), color: "#EA580C", fontWeight: "600" },
+  backBtnText: { fontSize: sc(24), color: "#FF8703", fontWeight: "600" },
   chatHeaderInfo: { flexDirection: "row", alignItems: "center", gap: sc(10) },
   chatAvatar: {
     width: sc(36), height: sc(36), borderRadius: sc(18),
-    backgroundColor: "#EA580C", alignItems: "center", justifyContent: "center",
+    backgroundColor: "#FF8703", alignItems: "center", justifyContent: "center",
   },
   chatAvatarText: { color: "#fff", fontWeight: "700", fontSize: sc(15) },
   chatHeaderName: { fontSize: sc(16), fontWeight: "600", color: "#111827" },
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
   msgRowMine: { alignItems: "flex-end" },
   msgSender: { fontSize: sc(11), color: "#6B7280", marginBottom: sc(2), marginLeft: sc(4) },
   msgBubble: { maxWidth: width * 0.72, borderRadius: sc(16), padding: sc(10) },
-  msgBubbleMine: { backgroundColor: "#EA580C", borderBottomRightRadius: sc(4) },
+  msgBubbleMine: { backgroundColor: "#FF8703", borderBottomRightRadius: sc(4) },
   msgBubbleOther: { backgroundColor: "#fff", borderBottomLeftRadius: sc(4), borderWidth: 1, borderColor: "#F3F4F6" },
   msgText: { fontSize: sc(14), color: "#111827", lineHeight: sc(20) },
   msgTime: { fontSize: sc(10), color: "#6B7280", marginTop: sc(2), textAlign: "right" },
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   },
   sendBtn: {
     width: sc(42), height: sc(42), borderRadius: sc(21),
-    backgroundColor: "#EA580C", alignItems: "center", justifyContent: "center",
+    backgroundColor: "#FF8703", alignItems: "center", justifyContent: "center",
   },
   sendBtnText: { color: "#fff", fontSize: sc(16) },
   roomCard: {
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
   },
   roomAvatar: {
     width: sc(44), height: sc(44), borderRadius: sc(22),
-    backgroundColor: "#EA580C", alignItems: "center", justifyContent: "center",
+    backgroundColor: "#FF8703", alignItems: "center", justifyContent: "center",
   },
   roomAvatarText: { color: "#fff", fontWeight: "700", fontSize: sc(18) },
   roomName: { fontSize: sc(15), fontWeight: "600", color: "#111827" },

@@ -4,6 +4,7 @@ import {
   StyleSheet, ActivityIndicator, Modal, Dimensions, Alert,
 } from "react-native";
 import { api } from "../api/client";
+import Sheet from "../components/Sheet";
 
 const { width } = Dimensions.get("window");
 const sc = (n: number) => Math.round((width / 375) * n);
@@ -66,7 +67,7 @@ export default function SopsScreen({ navigation }: any) {
       </View>
 
       {loading ? (
-        <View style={styles.center}><ActivityIndicator color="#EA580C" size="large" /></View>
+        <View style={styles.center}><ActivityIndicator color="#FF8703" size="large" /></View>
       ) : sops.length === 0 ? (
         <View style={styles.center}><Text style={styles.emptyText}>No SOPs yet</Text></View>
       ) : (
@@ -141,8 +142,8 @@ function NewSopModal({ visible, onClose, onCreated }: { visible: boolean; onClos
   }
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <View style={styles.modal}>
+    <Sheet visible={visible} onClose={onClose}>
+      <View>
         <View style={styles.modalHeader}>
           <Text style={styles.modalTitle}>New SOP</Text>
           <TouchableOpacity onPress={onClose}><Text style={styles.modalClose}>✕</Text></TouchableOpacity>
@@ -179,7 +180,7 @@ function NewSopModal({ visible, onClose, onCreated }: { visible: boolean; onClos
           </TouchableOpacity>
         </ScrollView>
       </View>
-    </Modal>
+    </Sheet>
   );
 }
 
@@ -190,7 +191,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff", padding: sc(16), borderBottomWidth: 1, borderBottomColor: "#F3F4F6",
   },
   topTitle: { fontSize: sc(17), fontWeight: "700", color: "#111827" },
-  addBtn: { backgroundColor: "#EA580C", borderRadius: sc(20), paddingHorizontal: sc(16), paddingVertical: sc(7) },
+  addBtn: { backgroundColor: "#FF8703", borderRadius: sc(20), paddingHorizontal: sc(16), paddingVertical: sc(7) },
   addBtnText: { color: "#fff", fontWeight: "600", fontSize: sc(13) },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   emptyText: { fontSize: sc(14), color: "#6B7280" },
@@ -226,6 +227,6 @@ const styles = StyleSheet.create({
     borderColor: "#E5E7EB", padding: sc(12), fontSize: sc(14), color: "#111827", marginBottom: sc(14),
   },
   errText: { color: "#DC2626", fontSize: sc(13), marginBottom: sc(8) },
-  submitBtn: { backgroundColor: "#EA580C", borderRadius: sc(26), paddingVertical: sc(14), alignItems: "center", marginTop: sc(8) },
+  submitBtn: { backgroundColor: "#FF8703", borderRadius: sc(26), paddingVertical: sc(14), alignItems: "center", marginTop: sc(8) },
   submitBtnText: { color: "#fff", fontWeight: "700", fontSize: sc(15) },
 });

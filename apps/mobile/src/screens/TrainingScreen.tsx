@@ -38,7 +38,7 @@ export default function TrainingScreen() {
 
   useEffect(() => { load(); }, []);
 
-  if (loading) return <View style={styles.center}><ActivityIndicator color="#EA580C" size="large" /></View>;
+  if (loading) return <View style={styles.center}><ActivityIndicator color="#FF8703" size="large" /></View>;
   if (err) return <View style={styles.center}><Text style={styles.errText}>{err}</Text></View>;
 
   return (

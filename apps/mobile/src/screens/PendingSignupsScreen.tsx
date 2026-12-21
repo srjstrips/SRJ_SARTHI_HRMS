@@ -64,7 +64,7 @@ export default function PendingSignupsScreen() {
       </View>
 
       {loading ? (
-        <View style={styles.center}><ActivityIndicator color="#EA580C" size="large" /></View>
+        <View style={styles.center}><ActivityIndicator color="#FF8703" size="large" /></View>
       ) : signups.length === 0 ? (
         <View style={styles.center}>
           <Text style={{ fontSize: sc(32) }}>✅</Text>
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   cardHeader: { flexDirection: "row", alignItems: "center", gap: sc(12), marginBottom: sc(12) },
   avatar: {
     width: sc(44), height: sc(44), borderRadius: sc(22),
-    backgroundColor: "#EA580C", alignItems: "center", justifyContent: "center",
+    backgroundColor: "#FF8703", alignItems: "center", justifyContent: "center",
   },
   avatarText: { color: "#fff", fontWeight: "700", fontSize: sc(18) },
   name: { fontSize: sc(15), fontWeight: "600", color: "#111827" },

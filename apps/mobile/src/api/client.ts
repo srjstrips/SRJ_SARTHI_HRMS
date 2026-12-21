@@ -1,7 +1,10 @@
 import { Platform } from "react-native";
 
-// Loaded from app.json extra.apiUrl at build time
+// EXPO_PUBLIC_API_URL (from .env) is inlined at bundle time and works on every
+// platform, including web — unlike app.json's extra.apiUrl, which expo-constants
+// cannot read on web unless the dev server injects a manifest into the page.
 const getBaseUrl = () => {
+  if (process.env.EXPO_PUBLIC_API_URL) return process.env.EXPO_PUBLIC_API_URL;
   try {
     const Constants = require("expo-constants").default;
     return (Constants.expoConfig?.extra as { apiUrl?: string })?.apiUrl ?? "http://187.53.130.173:8000";

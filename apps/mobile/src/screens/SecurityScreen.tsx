@@ -50,7 +50,7 @@ export default function SecurityScreen() {
   return (
     <View style={styles.container}>
       {loading ? (
-        <View style={styles.center}><ActivityIndicator color="#EA580C" size="large" /></View>
+        <View style={styles.center}><ActivityIndicator color="#FF8703" size="large" /></View>
       ) : (
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: sc(16), paddingBottom: sc(32) }}>
           {/* Summary cards */}
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     borderRadius: sc(16), paddingHorizontal: sc(12), paddingVertical: sc(6),
     backgroundColor: "#F3F4F6", marginRight: sc(8), borderWidth: 1, borderColor: "#E5E7EB",
   },
-  filterChipActive: { backgroundColor: "#EA580C", borderColor: "#EA580C" },
+  filterChipActive: { backgroundColor: "#FF8703", borderColor: "#FF8703" },
   filterChipText: { fontSize: sc(12), color: "#374151", fontWeight: "500" },
   logCard: {
     backgroundColor: "#fff", borderRadius: sc(14), padding: sc(14),

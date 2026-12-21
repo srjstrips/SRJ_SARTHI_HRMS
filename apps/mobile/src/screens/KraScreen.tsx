@@ -156,7 +156,7 @@ export default function KraScreen() {
       </View>
 
       {loading ? (
-        <View style={styles.center}><ActivityIndicator color="#EA580C" size="large" /></View>
+        <View style={styles.center}><ActivityIndicator color="#FF8703" size="large" /></View>
       ) : err ? (
         <View style={styles.center}>
           <Text style={styles.errText}>{err}</Text>
@@ -168,7 +168,7 @@ export default function KraScreen() {
           {score && (score.selfScore != null || score.finalScore != null) && (
             <View style={styles.scoreSummary}>
               {score.selfScore != null && <ScoreCard label="Self Score" value={score.selfScore} color="#374151" />}
-              {score.hodScore != null && <ScoreCard label="HOD Score" value={score.hodScore} color="#EA580C" />}
+              {score.hodScore != null && <ScoreCard label="HOD Score" value={score.hodScore} color="#FF8703" />}
               {score.finalScore != null && <ScoreCard label="Final (30/70)" value={score.finalScore} color="#16a34a" />}
               {score.grade && (
                 <View style={[styles.gradeBadge, { borderColor: GRADE_COLOR[score.grade] ?? "#6B7280" }]}>
@@ -206,11 +206,11 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: "#F3F4F6",
   },
   monthArrow: { padding: sc(8) },
-  monthArrowText: { fontSize: sc(22), color: "#EA580C", fontWeight: "600" },
+  monthArrowText: { fontSize: sc(22), color: "#FF8703", fontWeight: "600" },
   monthLabel: { fontSize: sc(15), fontWeight: "600", color: "#111827" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: sc(24) },
   errText: { color: "#DC2626", fontSize: sc(14), textAlign: "center", marginBottom: sc(12) },
-  retryBtn: { backgroundColor: "#EA580C", paddingHorizontal: sc(20), paddingVertical: sc(10), borderRadius: sc(20) },
+  retryBtn: { backgroundColor: "#FF8703", paddingHorizontal: sc(20), paddingVertical: sc(10), borderRadius: sc(20) },
   retryText: { color: "#fff", fontWeight: "600" },
   scoreSummary: {
     flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: sc(16),
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
     padding: sc(10), fontSize: sc(14), color: "#111827", width: sc(80),
   },
   saveBtn: {
-    backgroundColor: "#EA580C", borderRadius: sc(20),
+    backgroundColor: "#FF8703", borderRadius: sc(20),
     paddingHorizontal: sc(20), paddingVertical: sc(10), marginBottom: sc(2),
   },
   saveBtnText: { color: "#fff", fontWeight: "600", fontSize: sc(14) },

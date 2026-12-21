@@ -144,7 +144,7 @@ export default function AttendanceScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f5f5f5" },
+  container: { flex: 1, backgroundColor: "#FAF7F2" },
   card: { margin: 12, marginBottom: 0 },
   statsRow: { flexDirection: "row", padding: 12, gap: 8 },
   statCard: { flex: 1 },

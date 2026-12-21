@@ -35,7 +35,7 @@ export default function LeavesScreen({ navigation }: any) {
   useEffect(() => { load(); }, []);
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#f5f5f5" }}>
+    <View style={{ flex: 1, backgroundColor: "#FAF7F2" }}>
       <FlatList
         data={leaves}
         keyExtractor={(i) => String(i.id)}
