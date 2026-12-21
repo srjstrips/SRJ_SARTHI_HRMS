@@ -109,6 +109,16 @@ export function readTable(sql: string, table: string): Obj[] {
   return extractInsertTuples(sql, table).map((r) => rowToObj(cols, r));
 }
 
+// The PHP app stored user text HTML-escaped; React escapes on render, so store plain text.
+export function decodeEntities(s: string): string {
+  return s
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+
 export function toDate(v: string | number | null): Date | null {
   if (!v) return null;
   const d = new Date(v as string);

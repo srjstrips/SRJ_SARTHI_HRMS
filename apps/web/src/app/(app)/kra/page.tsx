@@ -5,7 +5,7 @@ import { currentMonth } from "@sarthi/shared";
 import { Button, Card, Input, Textarea, Field, PageHeader, EmptyState, Badge } from "@/components/ui";
 import { KraIcon } from "@/components/icons";
 
-type Point = { id: number; pointText: string; weight: string | number };
+type Point = { id: number; pointText: string; weight: string | number; matrix?: string | null; target?: string | null };
 type Rating = {
   kraPointId: number; achievement: string | null;
   selfRating: string | null; hodRating: string | null; hodRemark: string | null;
@@ -107,6 +107,13 @@ function KraRow({ point, rating, saving, onSave }: { point: Point; rating?: Rati
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="font-medium text-ink">{point.pointText}</p>
+          {(point.matrix || point.target) && (
+            <p className="text-[12px] text-ink-muted">
+              {point.matrix && <>Measure: {point.matrix}</>}
+              {point.matrix && point.target && " · "}
+              {point.target && <>Target: {point.target}</>}
+            </p>
+          )}
           <p className="text-[12px] text-ink-muted">Weight {Number(point.weight)}</p>
         </div>
         {rating?.hodRating != null && <Badge tone="success">HOD: {Number(rating.hodRating)}/100</Badge>}

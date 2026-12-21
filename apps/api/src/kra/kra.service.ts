@@ -25,16 +25,22 @@ function gradeFromScore(score: number): string {
 export class KraService {
   constructor(private prisma: PrismaService) {}
 
-  /** List KRA points assigned to the user's role (and dept, if set). */
+  /** A user's own KRA points if they have any, otherwise the shared points for their role (and dept). */
   async pointsForUser(userId: number) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { role: true, departmentId: true },
     });
     if (!user) throw new NotFoundException();
+    const personal = await this.prisma.kraPoint.findMany({
+      where: { active: true, userId },
+      orderBy: [{ pointNo: "asc" }, { id: "asc" }],
+    });
+    if (personal.length) return personal;
     return this.prisma.kraPoint.findMany({
       where: {
         active: true,
+        userId: null,
         role: user.role,
         OR: [{ departmentId: null }, { departmentId: user.departmentId }],
       },

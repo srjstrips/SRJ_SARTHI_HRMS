@@ -13,7 +13,7 @@
 import { PrismaClient, SopStatus } from "@prisma/client";
 import * as fs from "fs";
 import * as path from "path";
-import { readTable, toDate, type Obj } from "./legacy-dump";
+import { decodeEntities, readTable, toDate, type Obj } from "./legacy-dump";
 
 const args = process.argv.slice(2);
 const real = args.includes("--real");
@@ -42,15 +42,9 @@ const STATUS: Record<string, SopStatus> = {
   rejected: SopStatus.hod_rejected,
 };
 
-// The PHP app stored text HTML-escaped; React escapes on render, so store plain text.
 let decodedCount = 0;
 function decode(s: string): string {
-  const out = s
-    .replace(/&quot;/g, '"')
-    .replace(/&#0?39;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&");
+  const out = decodeEntities(s);
   if (out !== s) decodedCount++;
   return out;
 }

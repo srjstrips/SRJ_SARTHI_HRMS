@@ -5,7 +5,7 @@ import { currentMonth } from "@sarthi/shared";
 import { Button, Card, Input, Field, PageHeader, EmptyState, Badge } from "@/components/ui";
 import { KraIcon } from "@/components/icons";
 
-type Point = { id: number; pointText: string; weight: string | number };
+type Point = { id: number; pointText: string; weight: string | number; matrix?: string | null; target?: string | null };
 type HodRating = { kraPointId: number; selfRating: string | null; directorRating: string | null };
 type Score = { selfScore: number | null; directorScore: number | null; finalScore: number | null; grade: string | null };
 
@@ -121,6 +121,13 @@ function HodKraRow({ point, rating, saving, onSave }: {
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="font-medium text-ink">{point.pointText}</p>
+          {(point.matrix || point.target) && (
+            <p className="text-[12px] text-ink-muted">
+              {point.matrix && <>Measure: {point.matrix}</>}
+              {point.matrix && point.target && " · "}
+              {point.target && <>Target: {point.target}</>}
+            </p>
+          )}
           <p className="text-xs text-ink-muted">Weight {Number(point.weight)}</p>
         </div>
         {rating?.directorRating != null && (

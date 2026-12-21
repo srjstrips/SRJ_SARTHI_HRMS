@@ -154,6 +154,7 @@ model User {
   projectDecisions     ProjectDecision[]
   attendances          Attendance[]
   selfRatings          SelfRating[]      @relation("SelfRatingUser")
+  personalKraPoints    KraPoint[]        @relation("KraPointOwner")
 
   @@index([status])
   @@index([role])
@@ -335,13 +336,22 @@ model KraPoint {
   id           Int       @id @default(autoincrement())
   role         Role
   departmentId Int?
+  // Set for a person's own KRA points; null means shared by role + department.
+  userId       Int?
+  user         User?     @relation("KraPointOwner", fields: [userId], references: [id], onDelete: Restrict)
+  pointNo      Int?
   pointText    String
+  matrix       String?
+  target       String?
   weight       Decimal   @default(1)
   active       Boolean   @default(true)
+  legacyKey    String?   @unique
   createdAt    DateTime  @default(now())
 
   selfRatings       SelfRating[]
   hodSelfRatings    HodKraSelfRating[]
+
+  @@index([userId])
 }
 
 model SelfRating {
@@ -355,6 +365,9 @@ model SelfRating {
   totalPercentage Decimal?
   hodPercentage   Decimal?
   hodRemark       String?
+  timeline        String?
+  comments        String?
+  legacyId        Int?
   createdAt       DateTime  @default(now())
   kraPoint        KraPoint  @relation(fields: [kraPointId], references: [id])
   empUser         User      @relation("SelfRatingUser", fields: [empUserId], references: [id])
@@ -370,6 +383,11 @@ model HodKraSelfRating {
   ratingMonth     String
   selfRating      Decimal?
   directorRating  Decimal?
+  achieved        String?
+  timeline        String?
+  comments        String?
+  directorComments String?
+  legacyId        Int?
   createdAt       DateTime  @default(now())
   kraPoint        KraPoint  @relation(fields: [kraPointId], references: [id])
 

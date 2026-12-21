@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { apiJson } from "@/lib/api";
 import { currentMonth } from "@sarthi/shared";
 
-interface KraPoint { id: number; pointText: string; weight: string | number; }
+interface KraPoint { id: number; pointText: string; weight: string | number; target?: string | null; }
 interface HodRating { kraPointId: number; selfRating: string | null; directorRating: string | null; }
 interface HodEntry {
   hod: { id: number; name: string; department: { name: string } | null };
@@ -138,6 +138,7 @@ export default function KraDirectorPage() {
                   <div key={pt.id}>
                     <div className="flex justify-between text-sm mb-1">
                       <span className="text-ink">{pt.pointText}</span>
+                      {pt.target && <span className="ml-2 text-[12px] text-ink-muted">Target: {pt.target}</span>}
                       <div className="flex gap-3 text-xs text-ink-muted">
                         {existing?.selfRating != null && <span>Self: {Number(existing.selfRating)}</span>}
                         <span className="font-semibold text-brand-500">{val}/100</span>
