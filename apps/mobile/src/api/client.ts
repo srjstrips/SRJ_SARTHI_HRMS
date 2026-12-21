@@ -1,4 +1,4 @@
-import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
 
 // Loaded from app.json extra.apiUrl at build time
 const getBaseUrl = () => {
@@ -10,9 +10,22 @@ const getBaseUrl = () => {
   }
 };
 
+const storage = {
+  async get(key: string): Promise<string | null> {
+    if (Platform.OS === "web") return localStorage.getItem(key);
+    const SS = await import("expo-secure-store");
+    return SS.getItemAsync(key);
+  },
+  async set(key: string, value: string): Promise<void> {
+    if (Platform.OS === "web") { localStorage.setItem(key, value); return; }
+    const SS = await import("expo-secure-store");
+    return SS.setItemAsync(key, value);
+  },
+};
+
 async function refreshAccessToken(): Promise<string | null> {
   try {
-    const refreshToken = await SecureStore.getItemAsync("refreshToken");
+    const refreshToken = await storage.get("refreshToken");
     if (!refreshToken) return null;
     const baseUrl = getBaseUrl();
     const res = await fetch(`${baseUrl}/api/auth/refresh`, {
@@ -22,8 +35,8 @@ async function refreshAccessToken(): Promise<string | null> {
     });
     if (!res.ok) return null;
     const data = await res.json();
-    await SecureStore.setItemAsync("accessToken", data.accessToken);
-    if (data.refreshToken) await SecureStore.setItemAsync("refreshToken", data.refreshToken);
+    await storage.set("accessToken", data.accessToken);
+    if (data.refreshToken) await storage.set("refreshToken", data.refreshToken);
     return data.accessToken;
   } catch {
     return null;
@@ -32,7 +45,7 @@ async function refreshAccessToken(): Promise<string | null> {
 
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const baseUrl = getBaseUrl();
-  let token = await SecureStore.getItemAsync("accessToken");
+  let token = await storage.get("accessToken");
 
   const doFetch = async (t: string | null) =>
     fetch(`${baseUrl}/api${path}`, {

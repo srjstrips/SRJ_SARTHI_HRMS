@@ -28,6 +28,16 @@ import NoticeDetailScreen from "./screens/notices/NoticeDetailScreen";
 import KaizenScreen from "./screens/kaizen/KaizenScreen";
 import KaizenSubmitScreen from "./screens/kaizen/KaizenSubmitScreen";
 import ChecklistScreen from "./screens/checklist/ChecklistScreen";
+import KraScreen from "./screens/KraScreen";
+import ComplaintsScreen from "./screens/ComplaintsScreen";
+import ReportsScreen from "./screens/ReportsScreen";
+import EmployeesScreen from "./screens/EmployeesScreen";
+import ProjectsScreen from "./screens/ProjectsScreen";
+import SopsScreen from "./screens/SopsScreen";
+import TrainingScreen from "./screens/TrainingScreen";
+import ChatScreen from "./screens/ChatScreen";
+import SecurityScreen from "./screens/SecurityScreen";
+import PendingSignupsScreen from "./screens/PendingSignupsScreen";
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -85,8 +95,8 @@ function AppNavigator() {
         // Auth stack
         <>
           <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
-          <Stack.Screen name="Signup" component={SignupScreen} options={{ title: "Create Account" }} />
-          <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} options={{ title: "Reset Password" }} />
+          <Stack.Screen name="Signup" component={SignupScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} options={{ headerShown: false }} />
         </>
       ) : (
         // App stack — MainTabs is root
@@ -101,6 +111,16 @@ function AppNavigator() {
           <Stack.Screen name="Kaizen" component={KaizenScreen} options={{ title: "Kaizen" }} />
           <Stack.Screen name="KaizenSubmit" component={KaizenSubmitScreen} options={{ title: "Submit Kaizen" }} />
           <Stack.Screen name="Checklist" component={ChecklistScreen} options={{ title: "Daily Checklist" }} />
+          <Stack.Screen name="KRA" component={KraScreen} options={{ title: "My KRA" }} />
+          <Stack.Screen name="Complaints" component={ComplaintsScreen} options={{ title: "Complaints" }} />
+          <Stack.Screen name="Reports" component={ReportsScreen} options={{ title: "Reports" }} />
+          <Stack.Screen name="Employees" component={EmployeesScreen} options={{ title: "Employees" }} />
+          <Stack.Screen name="Projects" component={ProjectsScreen} options={{ title: "Projects" }} />
+          <Stack.Screen name="SOPs" component={SopsScreen} options={{ title: "SOPs" }} />
+          <Stack.Screen name="Training" component={TrainingScreen} options={{ title: "Training" }} />
+          <Stack.Screen name="Chat" component={ChatScreen} options={{ title: "Chat" }} />
+          <Stack.Screen name="Security" component={SecurityScreen} options={{ title: "Security Logs" }} />
+          <Stack.Screen name="PendingSignups" component={PendingSignupsScreen} options={{ title: "Pending Signups" }} />
         </>
       )}
     </Stack.Navigator>

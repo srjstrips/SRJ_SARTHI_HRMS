@@ -1,0 +1,84 @@
+import { useEffect, useState } from "react";
+import {
+  View, Text, ScrollView, StyleSheet, ActivityIndicator, Dimensions,
+} from "react-native";
+import { api } from "../api/client";
+
+const { width } = Dimensions.get("window");
+const sc = (n: number) => Math.round((width / 375) * n);
+
+interface TrainingFeedback {
+  id: number; employeeName: string; trainingTitle: string;
+  rating: number; feedback: string; completedAt: string; source: string;
+  employee?: { name: string };
+}
+
+function Stars({ rating }: { rating: number }) {
+  return (
+    <View style={{ flexDirection: "row", gap: 2 }}>
+      {[1, 2, 3, 4, 5].map((s) => (
+        <Text key={s} style={{ fontSize: sc(14), color: s <= rating ? "#F59E0B" : "#D1D5DB" }}>★</Text>
+      ))}
+    </View>
+  );
+}
+
+export default function TrainingScreen() {
+  const [feedbacks, setFeedbacks] = useState<TrainingFeedback[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function load() {
+    setLoading(true); setErr(null);
+    try {
+      const data = await api<{ items: TrainingFeedback[] }>("/training");
+      setFeedbacks(data.items ?? []);
+    } catch (e) { setErr((e as Error).message); } finally { setLoading(false); }
+  }
+
+  useEffect(() => { load(); }, []);
+
+  if (loading) return <View style={styles.center}><ActivityIndicator color="#EA580C" size="large" /></View>;
+  if (err) return <View style={styles.center}><Text style={styles.errText}>{err}</Text></View>;
+
+  return (
+    <ScrollView style={styles.container} contentContainerStyle={{ padding: sc(16), paddingBottom: sc(32) }} showsVerticalScrollIndicator={false}>
+      {feedbacks.length === 0 ? (
+        <View style={styles.center}><Text style={styles.emptyText}>No training records yet</Text></View>
+      ) : feedbacks.map((f) => (
+        <View key={f.id} style={styles.card}>
+          <View style={styles.cardHeader}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.trainingTitle}>{f.trainingTitle}</Text>
+              <Text style={styles.empName}>{f.employee?.name ?? f.employeeName}</Text>
+            </View>
+            <Stars rating={f.rating} />
+          </View>
+          {f.feedback ? <Text style={styles.feedbackText}>{f.feedback}</Text> : null}
+          <View style={styles.metaRow}>
+            <Text style={styles.meta}>📅 {new Date(f.completedAt).toLocaleDateString("en-IN")}</Text>
+            {f.source && <Text style={styles.meta}>📌 {f.source}</Text>}
+          </View>
+        </View>
+      ))}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: "#F9FAFB" },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: sc(24) },
+  emptyText: { fontSize: sc(14), color: "#6B7280" },
+  errText: { fontSize: sc(14), color: "#DC2626", textAlign: "center" },
+  card: {
+    backgroundColor: "#fff", borderRadius: sc(16), padding: sc(16),
+    marginBottom: sc(12), borderWidth: 1, borderColor: "#F3F4F6",
+    shadowColor: "#000", shadowOpacity: 0.04, shadowRadius: sc(8), elevation: 2,
+  },
+  cardHeader: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", marginBottom: sc(8) },
+  trainingTitle: { fontSize: sc(15), fontWeight: "600", color: "#111827", flex: 1, marginRight: sc(8) },
+  empName: { fontSize: sc(12), color: "#6B7280", marginTop: 2 },
+  feedbackText: { fontSize: sc(13), color: "#374151", lineHeight: sc(19), marginBottom: sc(10) },
+  metaRow: { flexDirection: "row", gap: sc(12) },
+  meta: { fontSize: sc(12), color: "#6B7280" },
+});

@@ -1,7 +1,26 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
 import type { Role } from "@sarthi/shared";
 import { api } from "../api/client";
+
+// Web fallback: use localStorage instead of SecureStore
+const storage = {
+  async get(key: string): Promise<string | null> {
+    if (Platform.OS === "web") return localStorage.getItem(key);
+    const SS = await import("expo-secure-store");
+    return SS.getItemAsync(key);
+  },
+  async set(key: string, value: string): Promise<void> {
+    if (Platform.OS === "web") { localStorage.setItem(key, value); return; }
+    const SS = await import("expo-secure-store");
+    return SS.setItemAsync(key, value);
+  },
+  async del(key: string): Promise<void> {
+    if (Platform.OS === "web") { localStorage.removeItem(key); return; }
+    const SS = await import("expo-secure-store");
+    return SS.deleteItemAsync(key);
+  },
+};
 
 type User = { id: number; name: string; username: string; role: Role };
 type Ctx = {
@@ -16,6 +35,7 @@ export const useAuth = () => useContext(AuthCtx);
 
 async function registerExpoPushToken() {
   try {
+    if (Platform.OS === "web") return;
     const Notifications = await import("expo-notifications") as any;
     if (!Notifications) return;
     const { status } = await Notifications.requestPermissionsAsync();
@@ -34,26 +54,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     (async () => {
-      const raw = await SecureStore.getItemAsync("user");
+      const raw = await storage.get("user");
       if (raw) setUser(JSON.parse(raw));
       setLoading(false);
     })();
   }, []);
 
   const signIn: Ctx["signIn"] = async (access, refresh, u) => {
-    await SecureStore.setItemAsync("accessToken", access);
-    await SecureStore.setItemAsync("refreshToken", refresh);
-    await SecureStore.setItemAsync("user", JSON.stringify(u));
+    await storage.set("accessToken", access);
+    await storage.set("refreshToken", refresh);
+    await storage.set("user", JSON.stringify(u));
     setUser(u);
-    // Register push token in background
     registerExpoPushToken();
   };
 
   const signOut = async () => {
     try { await api("/auth/logout", { method: "POST" }); } catch { /* ignore */ }
-    await SecureStore.deleteItemAsync("accessToken");
-    await SecureStore.deleteItemAsync("refreshToken");
-    await SecureStore.deleteItemAsync("user");
+    await storage.del("accessToken");
+    await storage.del("refreshToken");
+    await storage.del("user");
     setUser(null);
   };
 

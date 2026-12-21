@@ -14,7 +14,6 @@ type OtpStage = "phone" | "code";
 
 const TABS = [
   { value: "password" as const, label: "Password" },
-  { value: "otp" as const, label: "WhatsApp OTP" },
 ];
 
 export default function LoginPage() {

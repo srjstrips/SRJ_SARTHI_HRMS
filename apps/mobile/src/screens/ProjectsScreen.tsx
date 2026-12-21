@@ -1,0 +1,183 @@
+import { useEffect, useState } from "react";
+import {
+  View, Text, ScrollView, TouchableOpacity, TextInput,
+  StyleSheet, ActivityIndicator, Modal, Dimensions,
+} from "react-native";
+import { api } from "../api/client";
+
+const { width } = Dimensions.get("window");
+const sc = (n: number) => Math.round((width / 375) * n);
+
+interface Project {
+  id: number; name: string; description: string; status: string;
+  startDate: string; endDate: string; progress: number;
+  owner: { name: string }; _count?: { members: number };
+}
+
+const STATUS_COLOR: Record<string, string> = {
+  active: "#16a34a", completed: "#2563eb", on_hold: "#d97706", cancelled: "#dc2626",
+};
+const STATUS_BG: Record<string, string> = {
+  active: "#DCFCE7", completed: "#DBEAFE", on_hold: "#FEF3C7", cancelled: "#FEE2E2",
+};
+
+export default function ProjectsScreen({ navigation }: any) {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showAdd, setShowAdd] = useState(false);
+
+  async function load() {
+    setLoading(true);
+    try {
+      const data = await api<{ items: Project[] }>("/projects");
+      setProjects(data.items ?? []);
+    } catch { } finally { setLoading(false); }
+  }
+
+  useEffect(() => { load(); }, []);
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.topBar}>
+        <Text style={styles.topTitle}>Projects</Text>
+        <TouchableOpacity style={styles.addBtn} onPress={() => setShowAdd(true)}>
+          <Text style={styles.addBtnText}>+ New</Text>
+        </TouchableOpacity>
+      </View>
+
+      {loading ? (
+        <View style={styles.center}><ActivityIndicator color="#EA580C" size="large" /></View>
+      ) : projects.length === 0 ? (
+        <View style={styles.center}><Text style={styles.emptyText}>No projects yet</Text></View>
+      ) : (
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: sc(16), paddingBottom: sc(32) }}>
+          {projects.map((p) => (
+            <TouchableOpacity key={p.id} style={styles.card} onPress={() => navigation.navigate("ProjectDetail", { id: p.id })}>
+              <View style={styles.cardHeader}>
+                <Text style={styles.cardTitle} numberOfLines={1}>{p.name}</Text>
+                <View style={[styles.statusBadge, { backgroundColor: STATUS_BG[p.status] ?? "#F3F4F6" }]}>
+                  <Text style={[styles.statusText, { color: STATUS_COLOR[p.status] ?? "#6B7280" }]}>
+                    {p.status.replace("_", " ")}
+                  </Text>
+                </View>
+              </View>
+              {p.description ? <Text style={styles.desc} numberOfLines={2}>{p.description}</Text> : null}
+
+              {/* Progress bar */}
+              <View style={styles.progressRow}>
+                <View style={styles.progressTrack}>
+                  <View style={[styles.progressFill, { width: `${Math.min(100, p.progress ?? 0)}%` as any }]} />
+                </View>
+                <Text style={styles.progressText}>{p.progress ?? 0}%</Text>
+              </View>
+
+              <View style={styles.metaRow}>
+                <Text style={styles.meta}>👤 {p.owner?.name}</Text>
+                {p._count?.members != null && <Text style={styles.meta}>👥 {p._count.members} members</Text>}
+                {p.endDate && <Text style={styles.meta}>📅 {new Date(p.endDate).toLocaleDateString("en-IN")}</Text>}
+              </View>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      )}
+
+      <NewProjectModal visible={showAdd} onClose={() => setShowAdd(false)} onCreated={() => { setShowAdd(false); load(); }} />
+    </View>
+  );
+}
+
+function NewProjectModal({ visible, onClose, onCreated }: { visible: boolean; onClose: () => void; onCreated: () => void }) {
+  const [form, setForm] = useState({ name: "", description: "", startDate: "", endDate: "" });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function submit() {
+    if (!form.name.trim()) return setErr("Project name required");
+    setBusy(true); setErr(null);
+    try {
+      await api("/projects", { method: "POST", body: JSON.stringify(form) });
+      setForm({ name: "", description: "", startDate: "", endDate: "" });
+      onCreated();
+    } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+  }
+
+  return (
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+      <View style={styles.modal}>
+        <View style={styles.modalHeader}>
+          <Text style={styles.modalTitle}>New Project</Text>
+          <TouchableOpacity onPress={onClose}><Text style={styles.modalClose}>✕</Text></TouchableOpacity>
+        </View>
+        <ScrollView contentContainerStyle={styles.modalBody} keyboardShouldPersistTaps="handled">
+          {[
+            { label: "Project Name *", key: "name" },
+            { label: "Description", key: "description" },
+            { label: "Start Date (YYYY-MM-DD)", key: "startDate" },
+            { label: "End Date (YYYY-MM-DD)", key: "endDate" },
+          ].map(({ label, key }) => (
+            <View key={key}>
+              <Text style={styles.fieldLabel}>{label}</Text>
+              <TextInput
+                style={[styles.input, key === "description" && { minHeight: sc(80), textAlignVertical: "top" }]}
+                value={(form as any)[key]}
+                onChangeText={(v) => setForm((f) => ({ ...f, [key]: v }))}
+                placeholder={label}
+                placeholderTextColor="#9CA3AF"
+                multiline={key === "description"}
+              />
+            </View>
+          ))}
+          {err && <Text style={styles.errText}>{err}</Text>}
+          <TouchableOpacity style={[styles.submitBtn, busy && { opacity: 0.7 }]} onPress={submit} disabled={busy}>
+            <Text style={styles.submitBtnText}>{busy ? "Creating…" : "Create Project"}</Text>
+          </TouchableOpacity>
+        </ScrollView>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: "#F9FAFB" },
+  topBar: {
+    flexDirection: "row", justifyContent: "space-between", alignItems: "center",
+    backgroundColor: "#fff", padding: sc(16), borderBottomWidth: 1, borderBottomColor: "#F3F4F6",
+  },
+  topTitle: { fontSize: sc(17), fontWeight: "700", color: "#111827" },
+  addBtn: { backgroundColor: "#EA580C", borderRadius: sc(20), paddingHorizontal: sc(16), paddingVertical: sc(7) },
+  addBtnText: { color: "#fff", fontWeight: "600", fontSize: sc(13) },
+  center: { flex: 1, alignItems: "center", justifyContent: "center" },
+  emptyText: { fontSize: sc(14), color: "#6B7280" },
+  card: {
+    backgroundColor: "#fff", borderRadius: sc(16), padding: sc(16),
+    marginBottom: sc(12), borderWidth: 1, borderColor: "#F3F4F6",
+    shadowColor: "#000", shadowOpacity: 0.04, shadowRadius: sc(8), elevation: 2,
+  },
+  cardHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: sc(6) },
+  cardTitle: { fontSize: sc(15), fontWeight: "600", color: "#111827", flex: 1, marginRight: sc(8) },
+  statusBadge: { borderRadius: sc(12), paddingHorizontal: sc(10), paddingVertical: sc(3) },
+  statusText: { fontSize: sc(11), fontWeight: "600", textTransform: "capitalize" },
+  desc: { fontSize: sc(13), color: "#6B7280", lineHeight: sc(19), marginBottom: sc(10) },
+  progressRow: { flexDirection: "row", alignItems: "center", gap: sc(8), marginBottom: sc(10) },
+  progressTrack: { flex: 1, height: sc(6), backgroundColor: "#F3F4F6", borderRadius: sc(3), overflow: "hidden" },
+  progressFill: { height: "100%", backgroundColor: "#EA580C", borderRadius: sc(3) },
+  progressText: { fontSize: sc(12), color: "#6B7280", fontWeight: "600", width: sc(32) },
+  metaRow: { flexDirection: "row", flexWrap: "wrap", gap: sc(10) },
+  meta: { fontSize: sc(12), color: "#6B7280" },
+  modal: { flex: 1, backgroundColor: "#fff" },
+  modalHeader: {
+    flexDirection: "row", justifyContent: "space-between", alignItems: "center",
+    padding: sc(20), borderBottomWidth: 1, borderBottomColor: "#F3F4F6",
+  },
+  modalTitle: { fontSize: sc(18), fontWeight: "700", color: "#111827" },
+  modalClose: { fontSize: sc(18), color: "#6B7280", padding: sc(4) },
+  modalBody: { padding: sc(20), paddingBottom: sc(40) },
+  fieldLabel: { fontSize: sc(13), color: "#374151", fontWeight: "500", marginBottom: sc(6) },
+  input: {
+    backgroundColor: "#F9FAFB", borderRadius: sc(12), borderWidth: 1,
+    borderColor: "#E5E7EB", padding: sc(12), fontSize: sc(14), color: "#111827", marginBottom: sc(14),
+  },
+  errText: { color: "#DC2626", fontSize: sc(13), marginBottom: sc(8) },
+  submitBtn: { backgroundColor: "#EA580C", borderRadius: sc(26), paddingVertical: sc(14), alignItems: "center", marginTop: sc(8) },
+  submitBtnText: { color: "#fff", fontWeight: "700", fontSize: sc(15) },
+});

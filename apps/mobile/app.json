@@ -1,6 +1,7 @@
 {
   "expo": {
     "name": "Sarthi HRMS",
+    "entryPoint": "./index.ts",
     "slug": "sarthi-hrms",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -15,6 +16,9 @@
     "extra": {
       "apiUrl": "http://187.53.130.173:8000"
     },
-    "plugins": ["expo-secure-store"]
+    "plugins": ["expo-secure-store"],
+    "web": {
+      "bundler": "metro"
+    }
   }
 }
