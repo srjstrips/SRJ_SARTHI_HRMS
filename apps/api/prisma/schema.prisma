@@ -581,6 +581,13 @@ model ChatMention {
   @@unique([messageId, mentionedId])
 }
 
+// Simple key/value switches that Super admin can change from the app.
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
 model ChatRoomSettings {
   roomId        Int      @id
   isMuted       Boolean  @default(false)

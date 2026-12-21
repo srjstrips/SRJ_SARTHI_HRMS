@@ -13,6 +13,7 @@ import {
 } from "@nestjs/common";
 import { TasksService } from "./tasks.service";
 import { JwtAuthGuard, type AuthedRequest } from "../auth/jwt.guard";
+import { Roles, RolesGuard } from "../auth/roles.guard";
 
 @Controller("tasks")
 @UseGuards(JwtAuthGuard)
@@ -35,6 +36,24 @@ export class TasksController {
   @Get("stats")
   stats(@Req() req: AuthedRequest) {
     return this.tasks.getStats(req.user.sub);
+  }
+
+  /** People the logged-in user may assign a task to (empty for employees). */
+  @Get("assignees")
+  assignees(@Req() req: AuthedRequest) {
+    return this.tasks.listAssignees(req.user.sub, req.user.role);
+  }
+
+  @Get("settings")
+  settings() {
+    return this.tasks.getSettings();
+  }
+
+  @Patch("settings")
+  @UseGuards(RolesGuard)
+  @Roles("super_admin")
+  updateSettings(@Body() body: { hodAssignScope?: string }) {
+    return this.tasks.setSettings(body);
   }
 
   @Get()

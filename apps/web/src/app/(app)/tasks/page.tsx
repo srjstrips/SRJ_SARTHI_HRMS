@@ -21,6 +21,10 @@ const STATUS_LABEL: Record<Task["status"], string> = {
   pending: "Pending", in_progress: "In progress", completed: "Completed", cancelled: "Cancelled",
 };
 
+/** Roles that may hand out tasks. Employees cannot. */
+const CAN_ASSIGN = ["super_admin", "director", "hr", "hod", "sub_hod"];
+type Scope = "own_department" | "any_department";
+
 const SCOPES = [
   { v: "mine", label: "My tasks" },
   { v: "assigned_by_me", label: "Assigned by me" },
@@ -59,7 +63,7 @@ export default function TasksPage() {
       <PageHeader
         title="Tasks"
         subtitle="Manage work assigned to you and your team"
-        action={role && ["super_admin", "director", "hr", "hod"].includes(role) && (
+        action={role && CAN_ASSIGN.includes(role) && (
           <Button onClick={() => setShowNew(true)}><PlusIcon size={16} /> New task</Button>
         )}
       />
@@ -69,6 +73,8 @@ export default function TasksPage() {
         <Kpi label="Overdue" value={stats.overdue} icon={<TasksIcon size={20} />} />
         <Kpi label="Done this week" value={stats.doneThisWeek} icon={<TasksIcon size={20} />} />
       </div>
+
+      {role === "super_admin" && <AssignRuleCard />}
 
       <div className="flex flex-wrap gap-2">
         {SCOPES.filter((s) => s.v !== "team" || ["hod", "super_admin", "director", "hr"].includes(role ?? "")).map((s) => (
@@ -151,17 +157,55 @@ export default function TasksPage() {
   );
 }
 
+/** Super admin only: whether HODs may assign outside their own department. */
+function AssignRuleCard() {
+  const [scope, setScope] = useState<Scope | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    apiJson<{ hodAssignScope: Scope }>("/tasks/settings").then((s) => setScope(s.hodAssignScope)).catch(() => {});
+  }, []);
+
+  async function change(next: Scope) {
+    setBusy(true);
+    try {
+      const s = await apiJson<{ hodAssignScope: Scope }>("/tasks/settings", {
+        method: "PATCH", body: JSON.stringify({ hodAssignScope: next }),
+      });
+      setScope(s.hodAssignScope);
+    } catch (e) { alert((e as Error).message); } finally { setBusy(false); }
+  }
+
+  if (!scope) return null;
+  return (
+    <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
+      <div>
+        <div className="text-sm font-medium text-ink">HODs can assign tasks to</div>
+        <div className="text-[12px] text-ink-muted">Directors, HR and Super admin can always assign to anyone. Employees cannot assign tasks.</div>
+      </div>
+      <div className="flex gap-2">
+        <Button size="sm" disabled={busy} variant={scope === "own_department" ? "primary" : "secondary"} onClick={() => change("own_department")}>Own department</Button>
+        <Button size="sm" disabled={busy} variant={scope === "any_department" ? "primary" : "secondary"} onClick={() => change("any_department")}>Any department</Button>
+      </div>
+    </Card>
+  );
+}
+
+type Assignee = { id: number; name: string; designation: string | null; department: { name: string } | null };
+
 function NewTaskModal({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: () => void }) {
-  const [form, setForm] = useState({ title: "", description: "", assignedToId: 0, dueDate: "", priority: "medium" as "low" | "medium" | "high", taskType: "regular" });
+  const empty = { title: "", description: "", assignedToId: 0, dueDate: "", priority: "medium" as "low" | "medium" | "high" };
+  const [form, setForm] = useState(empty);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [employees, setEmployees] = useState<{ id: number; name: string; department?: { name: string } | null }[]>([]);
+  const [employees, setEmployees] = useState<Assignee[]>([]);
 
   useEffect(() => {
     if (!open) return;
-    apiJson<{ items: { id: number; name: string; department?: { name: string } | null }[] }>("/users?status=active")
-      .then((r) => setEmployees(r.items ?? []))
-      .catch(() => {});
+    setForm(empty);
+    setErr(null);
+    // The server only returns people this login is allowed to assign to.
+    apiJson<Assignee[]>("/tasks/assignees").then(setEmployees).catch((e) => setErr((e as Error).message));
   }, [open]);
 
   async function submit() {
@@ -177,7 +221,6 @@ function NewTaskModal({ open, onClose, onCreated }: { open: boolean; onClose: ()
           assignedToId: form.assignedToId,
           dueDate: form.dueDate || undefined,
           priority: form.priority,
-          taskType: form.taskType,
         }),
       });
       onClose();
@@ -202,6 +245,7 @@ function NewTaskModal({ open, onClose, onCreated }: { open: boolean; onClose: ()
               <option key={emp.id} value={emp.id}>{emp.name}{emp.department ? ` (${emp.department.name})` : ""}</option>
             ))}
           </Select>
+          <p className="mt-1 text-[12px] text-ink-muted">{employees.length} people you can assign to</p>
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Due date"><Input type="date" value={form.dueDate} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} /></Field>
@@ -211,14 +255,6 @@ function NewTaskModal({ open, onClose, onCreated }: { open: boolean; onClose: ()
             </Select>
           </Field>
         </div>
-        <Field label="Task type">
-          <Select value={form.taskType} onChange={(e) => setForm({ ...form, taskType: e.target.value })}>
-            <option value="regular">Regular</option>
-            <option value="kra">KRA</option>
-            <option value="project">Project</option>
-            <option value="checklist">Checklist</option>
-          </Select>
-        </Field>
         {err && <p className="text-[13px] text-danger">{err}</p>}
       </div>
     </Modal>

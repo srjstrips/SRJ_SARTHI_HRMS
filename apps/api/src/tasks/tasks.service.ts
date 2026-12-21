@@ -10,7 +10,7 @@ import type { TaskType, TaskStatus, TaskPriority } from "@prisma/client";
 export interface CreateTaskDto {
   title: string;
   description?: string;
-  taskType: TaskType;
+  taskType?: TaskType;
   assignedToId: number;
   deptId?: number;
   subDeptId?: number;
@@ -29,23 +29,89 @@ export interface UpdateTaskDto {
   reason?: string;
 }
 
+/** Who may hand out tasks. Employees cannot. */
+const ASSIGN_ANYONE = ["super_admin", "director", "hr"];
+const ASSIGN_DEPT = ["hod", "sub_hod"];
+/** Task type stamped on a task, based on who created it. */
+const TYPE_FOR_ROLE: Record<string, TaskType> = {
+  director: "director", hod: "hod", sub_hod: "team", super_admin: "regular", hr: "regular",
+};
+
+export type HodAssignScope = "own_department" | "any_department";
+const HOD_SCOPE_KEY = "tasks.hodAssignScope";
+
 @Injectable()
 export class TasksService {
   constructor(private prisma: PrismaService) {}
 
+  // ─── Assignment rules ────────────────────────────────────────────────────────
+
+  async getSettings(): Promise<{ hodAssignScope: HodAssignScope }> {
+    const row = await this.prisma.appSetting.findUnique({ where: { key: HOD_SCOPE_KEY } });
+    return { hodAssignScope: row?.value === "any_department" ? "any_department" : "own_department" };
+  }
+
+  async setSettings(body: { hodAssignScope?: string }) {
+    if (body.hodAssignScope !== "own_department" && body.hodAssignScope !== "any_department") {
+      throw new BadRequestException("hodAssignScope must be own_department or any_department");
+    }
+    await this.prisma.appSetting.upsert({
+      where: { key: HOD_SCOPE_KEY },
+      create: { key: HOD_SCOPE_KEY, value: body.hodAssignScope },
+      update: { value: body.hodAssignScope },
+    });
+    return this.getSettings();
+  }
+
+  /** Filter for the people this user may assign tasks to; null = may not assign at all. */
+  private async assigneeFilter(userId: number, role: string) {
+    if (ASSIGN_ANYONE.includes(role)) return { status: "active" as const };
+    if (!ASSIGN_DEPT.includes(role)) return null;
+    const { hodAssignScope } = await this.getSettings();
+    if (hodAssignScope === "any_department") return { status: "active" as const };
+    const me = await this.prisma.user.findUnique({ where: { id: userId }, select: { departmentId: true } });
+    // No department on file: they can only give tasks to themselves.
+    return me?.departmentId
+      ? { status: "active" as const, departmentId: me.departmentId }
+      : { status: "active" as const, id: userId };
+  }
+
+  async listAssignees(userId: number, role: string) {
+    const where = await this.assigneeFilter(userId, role);
+    if (!where) return [];
+    return this.prisma.user.findMany({
+      where,
+      select: { id: true, name: true, designation: true, department: { select: { name: true } } },
+      orderBy: { name: "asc" },
+    });
+  }
+
   // ─── Create ──────────────────────────────────────────────────────────────────
 
   async create(creatorId: number, creatorRole: string, dto: CreateTaskDto) {
-    // Role-based task type validation
-    this.validateTaskTypeForRole(creatorRole, dto.taskType);
+    const where = await this.assigneeFilter(creatorId, creatorRole);
+    if (!where) throw new ForbiddenException("Employees cannot assign tasks");
+    if (!dto.title?.trim()) throw new BadRequestException("Title is required");
+    const assignedToId = Number(dto.assignedToId);
+    const allowed = await this.prisma.user.findFirst({ where: { ...where, id: assignedToId }, select: { id: true } });
+    if (!allowed) {
+      throw new ForbiddenException(
+        ASSIGN_DEPT.includes(creatorRole)
+          ? "You can only assign tasks to people in your department"
+          : "That person is not an active employee",
+      );
+    }
+
+    const taskType = dto.taskType ?? TYPE_FOR_ROLE[creatorRole] ?? "regular";
+    this.validateTaskTypeForRole(creatorRole, taskType);
 
     return this.prisma.task.create({
       data: {
-        title: dto.title,
+        title: dto.title.trim(),
         description: dto.description,
-        taskType: dto.taskType,
+        taskType,
         assignedById: creatorId,
-        assignedToId: dto.assignedToId,
+        assignedToId,
         deptId: dto.deptId,
         subDeptId: dto.subDeptId,
         dueDate: dto.dueDate,
@@ -255,9 +321,8 @@ export class TasksService {
       hr: ["regular", "team", "my_task"],
       hod: ["hod", "team", "sub_dept", "regular", "my_task"],
       sub_hod: ["regular", "team", "my_task"],
-      employee: ["my_task", "regular"],
     };
-    const permittedTypes = allowed[role] ?? ["my_task", "regular"];
+    const permittedTypes = allowed[role] ?? [];
     if (!permittedTypes.includes(taskType)) {
       throw new BadRequestException(`Role '${role}' cannot create task type '${taskType}'`);
     }
