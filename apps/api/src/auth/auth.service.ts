@@ -77,7 +77,7 @@ export class AuthService {
       throw new UnauthorizedException("Invalid credentials");
     }
 
-    // Issue tokens directly — OTP step disabled
+    // Issue tokens directly -- OTP step disabled
     return this.issueSession(user, ip);
   }
 
@@ -152,38 +152,38 @@ export class AuthService {
     await this.tokens.revokeAllForUser(userId);
   }
 
-  // WhatsApp OTP login: step 1 — send OTP to phone
+  // WhatsApp OTP login: step 1 -- send OTP to phone
   async phoneLoginSend(phone: string) {
     const profile = await this.prisma.employeeProfile.findFirst({
       where: { contactNumber: phone },
       include: { user: { select: { id: true, status: true } } },
     });
     if (!profile || profile.user.status !== UserStatus.ACTIVE) {
-      // Don't reveal if phone exists — return same response
+      // Don't reveal if phone exists -- return same response
       return { sent: true };
     }
-    return this.otp.send(phone, “login”);
+    return this.otp.send(phone, "login");
   }
 
-  // WhatsApp OTP login: step 2 — verify OTP and issue tokens
+  // WhatsApp OTP login: step 2 -- verify OTP and issue tokens
   async phoneLoginVerify(phone: string, otp: string, ip?: string) {
     const profile = await this.prisma.employeeProfile.findFirst({
       where: { contactNumber: phone },
       include: { user: true },
     });
     if (!profile || profile.user.status !== UserStatus.ACTIVE) {
-      throw new UnauthorizedException(“Invalid credentials”);
+      throw new UnauthorizedException("Invalid credentials");
     }
     try {
-      await this.otp.verify(phone, otp, “login”);
+      await this.otp.verify(phone, otp, "login");
     } catch {
-      await this.logSecurity(“failed_login”, { ip, detail: “Wrong WhatsApp OTP” });
-      throw new UnauthorizedException(“Invalid or expired OTP”);
+      await this.logSecurity("failed_login", { ip, detail: "Wrong WhatsApp OTP" });
+      throw new UnauthorizedException("Invalid or expired OTP");
     }
     return this.issueSession(profile.user, ip);
   }
 
-  // Forgot password: step 1 — send OTP to phone
+  // Forgot password: step 1 -- send OTP to phone
   async forgotPasswordSend(phone: string) {
     const profile = await this.prisma.employeeProfile.findFirst({
       where: { contactNumber: phone },
@@ -197,7 +197,7 @@ export class AuthService {
     return { sent: true };
   }
 
-  // Forgot password: step 2 â€” verify OTP + set new password
+  // Forgot password: step 2 â€" verify OTP + set new password
   async forgotPasswordReset(phone: string, otp: string, newPassword: string) {
     const profile = await this.prisma.employeeProfile.findFirst({
       where: { contactNumber: phone },
@@ -223,11 +223,11 @@ export class AuthService {
       try {
         if (await argon2.verify(user.passwordHash, password)) return true;
       } catch {
-        // not an argon2 hash â€” fall through to legacy
+        // not an argon2 hash â€" fall through to legacy
       }
     }
     if (user.legacyPasswordHash) {
-      // PHP uses $2y$; bcryptjs understands $2a$/$2b$ natively â€” normalize prefix.
+      // PHP uses $2y$; bcryptjs understands $2a$/$2b$ natively â€" normalize prefix.
       const normalized = user.legacyPasswordHash.replace(/^\$2y\$/, "$2a$");
       if (await bcrypt.compare(password, normalized)) {
         const newHash = await argon2.hash(password);
