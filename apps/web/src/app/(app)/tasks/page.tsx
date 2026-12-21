@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
+import Link from "next/link";
 import { apiJson } from "@/lib/api";
 import { Button, Kpi, Card, Input, Select, Badge, Modal, Table, Thead, Tr, Th, Td, Field, Textarea, PageHeader, EmptyState } from "@/components/ui";
 import { TasksIcon, PlusIcon, InboxIcon } from "@/components/icons";
@@ -15,6 +16,10 @@ type Task = {
   assignedTo: { id: number; name: string };
 };
 type Stats = { myOpen: number; overdue: number; doneThisWeek: number };
+
+const STATUS_LABEL: Record<Task["status"], string> = {
+  pending: "Pending", in_progress: "In progress", completed: "Completed", cancelled: "Cancelled",
+};
 
 const SCOPES = [
   { v: "mine", label: "My tasks" },
@@ -66,7 +71,7 @@ export default function TasksPage() {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {SCOPES.filter((s) => s.v !== "team" || role === "hod" || role === "super_admin").map((s) => (
+        {SCOPES.filter((s) => s.v !== "team" || ["hod", "super_admin", "director", "hr"].includes(role ?? "")).map((s) => (
           <Button key={s.v} variant={scope === s.v ? "primary" : "secondary"} size="sm" onClick={() => setScope(s.v)}>
             {s.label}
           </Button>
@@ -85,23 +90,24 @@ export default function TasksPage() {
           <tbody>
             {tasks.map((t) => (
               <Tr key={t.id}>
-                <Td>
-                  <div className="font-medium text-ink">{t.title}</div>
-                  {t.description && <div className="text-[12px] text-ink-muted">{t.description}</div>}
+                <Td className="min-w-[16rem]">
+                  <Link href={`/tasks/${t.id}`} className="font-medium text-ink hover:text-brand">{t.title}</Link>
+                  {t.description && <div className="line-clamp-2 text-[12px] text-ink-muted">{t.description}</div>}
                 </Td>
-                <Td>{t.assignedTo.name}</Td>
-                <Td><Badge tone={priorityTone(t.priority)}>{t.priority}</Badge></Td>
-                <Td>{t.dueDate ? new Date(t.dueDate).toLocaleDateString() : "—"}</Td>
-                <Td><Badge tone={statusTone(t.status)}>{t.status}</Badge></Td>
+                <Td className="whitespace-nowrap">{t.assignedTo.name}</Td>
+                <Td><Badge tone={priorityTone(t.priority)} className="capitalize">{t.priority}</Badge></Td>
+                <Td className="whitespace-nowrap">{t.dueDate ? new Date(t.dueDate).toLocaleDateString("en-IN") : "—"}</Td>
+                <Td className="whitespace-nowrap"><Badge tone={statusTone(t.status)}>{STATUS_LABEL[t.status] ?? t.status}</Badge></Td>
                 <Td align="right">
-                  {t.status !== "completed" && t.status !== "cancelled" && (
-                    <div className="flex justify-end gap-2">
-                      {t.status === "pending" && (
-                        <button onClick={() => setStatus(t.id, "in_progress")} className="text-[13px] text-brand hover:text-brand-hover">Start</button>
-                      )}
+                  <div className="flex justify-end gap-3 whitespace-nowrap">
+                    <Link href={`/tasks/${t.id}`} className="text-[13px] text-ink-secondary hover:text-ink">View</Link>
+                    {t.status === "pending" && (
+                      <button onClick={() => setStatus(t.id, "in_progress")} className="text-[13px] text-brand hover:text-brand-hover">Start</button>
+                    )}
+                    {t.status !== "completed" && t.status !== "cancelled" && (
                       <button onClick={() => setStatus(t.id, "completed")} className="text-[13px] text-success">Complete</button>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </Td>
               </Tr>
             ))}
