@@ -234,7 +234,7 @@ export default function EmployeeProfilePage() {
                 </div>
               </div>
               <div className="mt-2 text-right text-xs text-ink-muted">
-                Total: <span className="font-semibold text-ink">{leaveBalance.casual + leaveBalance.sick + leaveBalance.earned}</span> days remaining
+                Total: <span className="font-semibold text-ink">{Number(leaveBalance.casual) + Number(leaveBalance.sick) + Number(leaveBalance.earned)}</span> days remaining
               </div>
             </div>
           )}

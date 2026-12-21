@@ -45,9 +45,9 @@ export default function LeaveBalanceAdminPage() {
   function startEdit(emp: EmployeeBalance) {
     setEditing(emp.id);
     setEditVals({
-      casual: emp.balance?.casual ?? DEFAULT_BAL.casual,
-      sick: emp.balance?.sick ?? DEFAULT_BAL.sick,
-      earned: emp.balance?.earned ?? DEFAULT_BAL.earned,
+      casual: Number(emp.balance?.casual ?? DEFAULT_BAL.casual),
+      sick: Number(emp.balance?.sick ?? DEFAULT_BAL.sick),
+      earned: Number(emp.balance?.earned ?? DEFAULT_BAL.earned),
     });
   }
 
@@ -174,7 +174,8 @@ export default function LeaveBalanceAdminPage() {
               {filtered.map((emp) => {
                 const isEditing = editing === emp.id;
                 const bal = isEditing ? editVals : (emp.balance ?? DEFAULT_BAL);
-                const total = bal.casual + bal.sick + bal.earned;
+                // Balances arrive as strings (Prisma Decimal); add them as numbers.
+                const total = Number(bal.casual) + Number(bal.sick) + Number(bal.earned);
                 const isDefault = emp.balance === null;
 
                 return (
