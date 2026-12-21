@@ -30,6 +30,12 @@ export class WhatsAppService {
             language: { code: process.env.WABA_TEMPLATE_LANG ?? "en" },
             components: [
               { type: "body", parameters: [{ type: "text", text: otp }] },
+              {
+                type: "button",
+                sub_type: "url",
+                index: "0",
+                parameters: [{ type: "text", text: otp }],
+              },
             ],
           },
         }),
