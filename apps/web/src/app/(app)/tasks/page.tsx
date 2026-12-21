@@ -81,6 +81,35 @@ export default function TasksPage() {
       {tasks.length === 0 ? (
         <Card className="py-6"><EmptyState icon={<InboxIcon size={38} />} title="No tasks" /></Card>
       ) : (
+        <>
+        {/* Phones: one card per task */}
+        <div className="space-y-3 md:hidden">
+          {tasks.map((t) => (
+            <Card key={t.id} className="space-y-2 p-4">
+              <div className="flex items-start justify-between gap-2">
+                <Link href={`/tasks/${t.id}`} className="font-medium text-ink hover:text-brand">{t.title}</Link>
+                <Badge tone={statusTone(t.status)} className="shrink-0">{STATUS_LABEL[t.status] ?? t.status}</Badge>
+              </div>
+              {t.description && <div className="line-clamp-2 text-[12px] text-ink-muted">{t.description}</div>}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-secondary">
+                <span>{t.assignedTo.name}</span>
+                <span>Due {t.dueDate ? new Date(t.dueDate).toLocaleDateString("en-IN") : "—"}</span>
+                <Badge tone={priorityTone(t.priority)} className="capitalize">{t.priority}</Badge>
+              </div>
+              <div className="flex gap-4 border-t border-line pt-2">
+                <Link href={`/tasks/${t.id}`} className="text-[13px] text-ink-secondary hover:text-ink">View</Link>
+                {t.status === "pending" && (
+                  <button onClick={() => setStatus(t.id, "in_progress")} className="text-[13px] text-brand">Start</button>
+                )}
+                {t.status !== "completed" && t.status !== "cancelled" && (
+                  <button onClick={() => setStatus(t.id, "completed")} className="text-[13px] text-success">Complete</button>
+                )}
+              </div>
+            </Card>
+          ))}
+        </div>
+        {/* Tablets and desktops: table */}
+        <div className="hidden md:block">
         <Table>
           <Thead>
             <tr>
@@ -113,6 +142,8 @@ export default function TasksPage() {
             ))}
           </tbody>
         </Table>
+        </div>
+        </>
       )}
 
       <NewTaskModal open={showNew} onClose={() => setShowNew(false)} onCreated={load} />
