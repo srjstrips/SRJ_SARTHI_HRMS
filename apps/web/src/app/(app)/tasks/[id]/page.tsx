@@ -39,7 +39,7 @@ export default function TaskDetailPage() {
 
   async function changeStatus(status: string) {
     try {
-      await apiJson(`/tasks/${id}`, { method: "PATCH", body: JSON.stringify({ status }) });
+      await apiJson(`/tasks/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) });
       setTask((t) => t ? { ...t, status } : t);
     } catch { /* ignore */ }
   }

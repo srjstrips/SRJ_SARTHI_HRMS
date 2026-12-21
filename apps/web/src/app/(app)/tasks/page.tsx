@@ -41,7 +41,7 @@ export default function TasksPage() {
 
   async function setStatus(id: number, status: Task["status"]) {
     try {
-      await apiJson(`/tasks/${id}`, { method: "PATCH", body: JSON.stringify({ status }) });
+      await apiJson(`/tasks/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) });
       await load();
     } catch (e) { alert((e as Error).message); }
   }

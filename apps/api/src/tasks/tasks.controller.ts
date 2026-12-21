@@ -72,7 +72,7 @@ export class TasksController {
     @Param("id", ParseIntPipe) id: number,
     @Body("status") status: any,
   ) {
-    return this.tasks.updateStatus(req.user.sub, id, status);
+    return this.tasks.updateStatus(req.user.sub, req.user.role, id, status);
   }
 
   @Delete(":id")

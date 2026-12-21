@@ -59,9 +59,9 @@ export class TasksService {
 
   // ─── Update status (Kanban) ──────────────────────────────────────────────────
 
-  async updateStatus(userId: number, taskId: number, status: TaskStatus) {
+  async updateStatus(userId: number, userRole: string, taskId: number, status: TaskStatus) {
     const task = await this.findOrFail(taskId);
-    this.assertCanEdit(userId, task);
+    if (!["super_admin", "hr"].includes(userRole)) this.assertCanEdit(userId, task);
 
     const data: any = { status };
     // Auto-stamp completedAt on first completion
@@ -127,14 +127,13 @@ export class TasksService {
     scope?: "mine" | "assigned_by_me" | "team";
     role?: string;
   }) {
-    // Admin/Director/HR see all tasks
+    // Admin/Director/HR see every task on the Team tab; the other tabs mean the same for everyone.
     const isAdmin = ["super_admin", "director", "hr"].includes(filters.role ?? "");
-    const scopeWhere = isAdmin
-      ? {}
-      : filters.scope === "assigned_by_me"
+    const scopeWhere =
+      filters.scope === "assigned_by_me"
         ? { assignedById: userId }
         : filters.scope === "team"
-          ? { OR: [{ assignedToId: userId }, { assignedById: userId }] }
+          ? isAdmin ? {} : { OR: [{ assignedToId: userId }, { assignedById: userId }] }
           : { assignedToId: userId }; // "mine" is the default
 
     return this.prisma.task.findMany({
