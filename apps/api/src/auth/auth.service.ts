@@ -152,7 +152,38 @@ export class AuthService {
     await this.tokens.revokeAllForUser(userId);
   }
 
-  // Forgot password: step 1 â€” send OTP to phone
+  // WhatsApp OTP login: step 1 — send OTP to phone
+  async phoneLoginSend(phone: string) {
+    const profile = await this.prisma.employeeProfile.findFirst({
+      where: { contactNumber: phone },
+      include: { user: { select: { id: true, status: true } } },
+    });
+    if (!profile || profile.user.status !== UserStatus.ACTIVE) {
+      // Don't reveal if phone exists — return same response
+      return { sent: true };
+    }
+    return this.otp.send(phone, “login”);
+  }
+
+  // WhatsApp OTP login: step 2 — verify OTP and issue tokens
+  async phoneLoginVerify(phone: string, otp: string, ip?: string) {
+    const profile = await this.prisma.employeeProfile.findFirst({
+      where: { contactNumber: phone },
+      include: { user: true },
+    });
+    if (!profile || profile.user.status !== UserStatus.ACTIVE) {
+      throw new UnauthorizedException(“Invalid credentials”);
+    }
+    try {
+      await this.otp.verify(phone, otp, “login”);
+    } catch {
+      await this.logSecurity(“failed_login”, { ip, detail: “Wrong WhatsApp OTP” });
+      throw new UnauthorizedException(“Invalid or expired OTP”);
+    }
+    return this.issueSession(profile.user, ip);
+  }
+
+  // Forgot password: step 1 — send OTP to phone
   async forgotPasswordSend(phone: string) {
     const profile = await this.prisma.employeeProfile.findFirst({
       where: { contactNumber: phone },

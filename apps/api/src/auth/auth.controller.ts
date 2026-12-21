@@ -8,6 +8,8 @@ import { JwtAuthGuard, type AuthedRequest } from "./jwt.guard";
 import { z } from "zod";
 
 const OtpVerifySchema = z.object({ username: z.string(), otp: z.string().length(6) });
+const PhoneSendSchema = z.object({ phone: z.string().regex(/^\d{10}$/) });
+const PhoneVerifySchema = z.object({ phone: z.string().regex(/^\d{10}$/), otp: z.string().length(6) });
 const ForgotSendSchema = z.object({ phone: z.string().regex(/^\d{10}$/) });
 const ForgotResetSchema = z.object({ phone: z.string().regex(/^\d{10}$/), otp: z.string().length(6), newPassword: z.string().min(6) });
 
@@ -47,6 +49,22 @@ export class AuthController {
   async logout(@Req() req: AuthedRequest) {
     await this.auth.logout(req.user.sub);
     return { success: true };
+  }
+
+  @Post("otp/send")
+  @Throttle({ default: { limit: 3, ttl: 300_000 } })
+  phoneSend(@Body(new ZodValidationPipe(PhoneSendSchema)) body: { phone: string }) {
+    return this.auth.phoneLoginSend(body.phone);
+  }
+
+  @Post("otp/verify")
+  @Throttle({ default: { limit: 5, ttl: 300_000 } })
+  async phoneVerify(
+    @Body(new ZodValidationPipe(PhoneVerifySchema)) body: { phone: string; otp: string },
+    @Req() req: Request,
+  ) {
+    const ip = (req.headers["x-forwarded-for"] as string)?.split(",")[0] ?? req.ip;
+    return this.auth.phoneLoginVerify(body.phone, body.otp, ip);
   }
 
   @Post("forgot-password/send")

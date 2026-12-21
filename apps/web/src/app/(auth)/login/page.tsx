@@ -14,6 +14,7 @@ type OtpStage = "phone" | "code";
 
 const TABS = [
   { value: "password" as const, label: "Password" },
+  { value: "otp" as const, label: "WhatsApp OTP" },
 ];
 
 export default function LoginPage() {
@@ -208,15 +209,11 @@ function OtpForm({
     if (!/^\d{10}$/.test(phone)) { setErrPhone("Enter a valid 10-digit mobile number"); return; }
     setBusy(true);
     try {
-      const res = await fetch("/api/mobile/login_otp", {
+      const res = await fetch("/api/auth/otp/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phone }),
-      }).catch(() => fetch("/api/auth/otp/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone }),
-      }));
+      });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.message ?? data?.error ?? "Could not send OTP");
       if (typeof data.user_id === "number") setUserId(data.user_id);
@@ -232,15 +229,11 @@ function OtpForm({
       const body: Record<string, unknown> = { otp };
       if (userId != null) body.user_id = userId;
       else body.phone = phone;
-      const res = await fetch("/api/mobile/verify_otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      }).catch(() => fetch("/api/auth/otp/verify", {
+      const res = await fetch("/api/auth/otp/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phone, otp }),
-      }));
+      });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.message ?? data?.error ?? "Could not verify OTP");
       const access = data.token ?? data.accessToken;
