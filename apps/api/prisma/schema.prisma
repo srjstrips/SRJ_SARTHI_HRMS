@@ -231,6 +231,7 @@ model OtpToken {
 
 model SopSubmission {
   id                Int        @id @default(autoincrement())
+  legacyId          Int?       @unique
   ownerId           Int
   owner             User       @relation("SopOwner", fields: [ownerId], references: [id])
   title             String

@@ -10,8 +10,7 @@
 import { PrismaClient, Role } from "@prisma/client";
 import * as fs from "fs";
 import * as path from "path";
-
-type Row = Array<string | number | null>;
+import { extractColumns, extractInsertTuples, rowToObj, toDate } from "./legacy-dump";
 
 // -------------------------- CLI --------------------------
 const args = process.argv.slice(2);
@@ -25,120 +24,6 @@ function log(...a: unknown[]) {
   console.log(...a);
 }
 
-// --------------------- MySQL dump parser ---------------------
-// Extracts the single multi-row INSERT for a given table and returns its tuples.
-// Handles: NULL, quoted strings with escaped quotes (\'), escaped backslashes (\\),
-// nested parens inside strings. Not a full SQL parser — tuned for mysqldump output.
-function extractInsertTuples(sql: string, table: string): Row[] {
-  const marker = `INSERT INTO \`${table}\` VALUES `;
-  const start = sql.indexOf(marker);
-  if (start < 0) return [];
-  const bodyStart = start + marker.length;
-  // Line ends at the next `;\n` that is NOT inside a string literal.
-  let i = bodyStart;
-  let inStr = false;
-  while (i < sql.length) {
-    const c = sql[i];
-    if (inStr) {
-      if (c === "\\") {
-        i += 2;
-        continue;
-      }
-      if (c === "'") inStr = false;
-      i++;
-      continue;
-    }
-    if (c === "'") {
-      inStr = true;
-      i++;
-      continue;
-    }
-    if (c === ";" && (sql[i + 1] === "\n" || sql[i + 1] === "\r")) break;
-    i++;
-  }
-  const body = sql.slice(bodyStart, i);
-  return parseTupleList(body);
-}
-
-function parseTupleList(body: string): Row[] {
-  const rows: Row[] = [];
-  let i = 0;
-  while (i < body.length) {
-    // skip whitespace / comma between tuples
-    while (i < body.length && /[\s,]/.test(body[i])) i++;
-    if (body[i] !== "(") break;
-    i++; // past (
-    const row: Row = [];
-    while (i < body.length && body[i] !== ")") {
-      // parse one value
-      while (i < body.length && /\s/.test(body[i])) i++;
-      if (body[i] === "'") {
-        // quoted string
-        i++;
-        let s = "";
-        while (i < body.length) {
-          const c = body[i];
-          if (c === "\\") {
-            const esc = body[i + 1];
-            if (esc === "n") s += "\n";
-            else if (esc === "r") s += "\r";
-            else if (esc === "t") s += "\t";
-            else if (esc === "0") s += "\0";
-            else s += esc;
-            i += 2;
-            continue;
-          }
-          if (c === "'") {
-            i++;
-            break;
-          }
-          s += c;
-          i++;
-        }
-        row.push(s);
-      } else {
-        // NULL or number
-        let tok = "";
-        while (i < body.length && body[i] !== "," && body[i] !== ")") {
-          tok += body[i];
-          i++;
-        }
-        tok = tok.trim();
-        if (tok.toUpperCase() === "NULL") row.push(null);
-        else if (/^-?\d+(\.\d+)?$/.test(tok)) row.push(Number(tok));
-        else row.push(tok);
-      }
-      while (i < body.length && /\s/.test(body[i])) i++;
-      if (body[i] === ",") i++;
-    }
-    i++; // past )
-    rows.push(row);
-  }
-  return rows;
-}
-
-// Extracts column names for a table from its CREATE TABLE block.
-function extractColumns(sql: string, table: string): string[] {
-  const m = new RegExp(
-    `CREATE TABLE \`${table}\` \\(([\\s\\S]*?)\\) ENGINE`,
-    "m",
-  ).exec(sql);
-  if (!m) return [];
-  const body = m[1];
-  const cols: string[] = [];
-  for (const line of body.split("\n")) {
-    const mm = line.match(/^\s*`([a-zA-Z0-9_]+)`\s/);
-    if (mm) cols.push(mm[1]);
-  }
-  return cols;
-}
-
-function rowToObj(cols: string[], row: Row): Record<string, string | number | null> {
-  const o: Record<string, string | number | null> = {};
-  cols.forEach((c, idx) => (o[c] = row[idx] ?? null));
-  return o;
-}
-
 // --------------------- role mapping ---------------------
 function mapRole(raw: string | null): Role {
   if (!raw) return Role.employee;
@@ -150,12 +35,6 @@ function mapRole(raw: string | null): Role {
   if (r === "hr") return Role.hr;
   if (r === "sub_hod" || r === "sub hod") return Role.sub_hod;
   return Role.employee;
-}
-
-function toDate(v: string | number | null): Date | null {
-  if (!v) return null;
-  const d = new Date(v as string);
-  return isNaN(d.getTime()) ? null : d;
 }
 
 // --------------------- main ---------------------
