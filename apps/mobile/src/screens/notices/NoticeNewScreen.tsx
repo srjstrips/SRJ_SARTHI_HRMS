@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { View, Text, ScrollView, TextInput, TouchableOpacity, StyleSheet } from "react-native";
 import { api } from "../../api/client";
+import DateField from "../../components/DateField";
 
 const ROLES = ["", "employee", "hod", "hr", "director", "super_admin"];
 const ROLE_LABEL: Record<string, string> = { "": "All", employee: "Employees", hod: "HODs", hr: "HR", director: "Directors", super_admin: "Admins" };
@@ -43,8 +44,8 @@ export default function NoticeNewScreen({ navigation }: any) {
           </TouchableOpacity>
         ))}
       </View>
-      <Text style={s.label}>Expires (YYYY-MM-DD, optional)</Text>
-      <TextInput style={s.input} value={expires} onChangeText={setExpires} placeholder="2026-12-31" placeholderTextColor="#9CA3AF" />
+      <Text style={s.label}>Expires (optional)</Text>
+      <DateField value={expires} onChange={setExpires} clearable placeholder="Expiry date (optional)" />
       {err ? <Text style={s.err}>{err}</Text> : null}
       <TouchableOpacity style={[s.btn, busy && { opacity: 0.6 }]} disabled={busy} onPress={post}>
         <Text style={s.btnText}>{busy ? "Posting…" : "Post notice"}</Text>

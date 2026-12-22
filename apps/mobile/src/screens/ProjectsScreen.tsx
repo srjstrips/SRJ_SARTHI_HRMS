@@ -5,6 +5,7 @@ import {
 } from "react-native";
 import { api } from "../api/client";
 import Sheet from "../components/Sheet";
+import DateField from "../components/DateField";
 
 // Capped so the UI does not blow up on wide web/tablet screens.
 const width = Math.min(Dimensions.get("window").width, 480);
@@ -114,11 +115,14 @@ function NewProjectModal({ visible, onClose, onCreated }: { visible: boolean; on
           {[
             { label: "Project Title *", key: "title" },
             { label: "Description", key: "description" },
-            { label: "Start Date (YYYY-MM-DD)", key: "startDate" },
-            { label: "End Date (YYYY-MM-DD)", key: "endDate" },
+            { label: "Start Date", key: "startDate" },
+            { label: "End Date", key: "endDate" },
           ].map(({ label, key }) => (
             <View key={key}>
               <Text style={styles.fieldLabel}>{label}</Text>
+              {key === "startDate" || key === "endDate" ? (
+                <DateField value={(form as any)[key]} onChange={(v) => setForm((f) => ({ ...f, [key]: v }))} clearable placeholder={label} />
+              ) : (
               <TextInput
                 style={[styles.input, key === "description" && { minHeight: sc(80), textAlignVertical: "top" }]}
                 value={(form as any)[key]}
@@ -127,6 +131,7 @@ function NewProjectModal({ visible, onClose, onCreated }: { visible: boolean; on
                 placeholderTextColor="#9CA3AF"
                 multiline={key === "description"}
               />
+              )}
             </View>
           ))}
           {err && <Text style={styles.errText}>{err}</Text>}

@@ -373,9 +373,43 @@ function HodDashboard({ data, nav }: { data: DashData; nav: any }) {
   );
 }
 
+const BIG_ACTIONS: { label: string; hint: string; screen: string; icon: string; color: string }[] = [
+  { label: "Attendance", hint: "Hazri", screen: "Attendance", icon: "finger-print-outline", color: "#0EA5E9" },
+  { label: "Leave", hint: "Chhutti", screen: "Leaves", icon: "calendar-outline", color: "#F59E0B" },
+  { label: "My Tasks", hint: "Mere kaam", screen: "Tasks", icon: "checkbox-outline", color: "#10B981" },
+  { label: "Notices", hint: "Suchna", screen: "Notices", icon: "megaphone-outline", color: "#8B5CF6" },
+  { label: "Chat", hint: "Baat-cheet", screen: "Chat", icon: "chatbubble-ellipses-outline", color: "#EC4899" },
+  { label: "My KRA", hint: "Meri KRA", screen: "KRA", icon: "trending-up-outline", color: "#FF8703" },
+];
+
+/** Large, simple buttons for the most common employee tasks. */
+function BigActions({ nav }: { nav: any }) {
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", marginBottom: 8 }}>
+      {BIG_ACTIONS.map((a) => (
+        <TouchableOpacity
+          key={a.screen}
+          activeOpacity={0.8}
+          onPress={() => nav.navigate(a.screen)}
+          accessibilityRole="button"
+          accessibilityLabel={`${a.label} (${a.hint})`}
+          style={{ width: "48%", minHeight: 112, marginBottom: 12, borderRadius: 18, backgroundColor: "#fff", borderWidth: 1, borderColor: "#E5E7EB", alignItems: "center", justifyContent: "center", paddingVertical: 14 }}
+        >
+          <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: a.color + "22", alignItems: "center", justifyContent: "center", marginBottom: 8 }}>
+            <Ionicons name={a.icon as any} size={30} color={a.color} />
+          </View>
+          <Text style={{ fontSize: 18, fontWeight: "700", color: "#111827" }}>{a.label}</Text>
+          <Text style={{ fontSize: 14, color: "#6B7280", marginTop: 2 }}>{a.hint}</Text>
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+}
+
 function EmployeeDashboard({ data, nav }: { data: DashData; nav: any }) {
   return (
     <>
+      <BigActions nav={nav} />
       <Text style={s.dashTitle}>My Dashboard</Text>
       <Text style={s.dashSub}>Your work summary</Text>
       <KpiGrid>

@@ -3,6 +3,7 @@ import {
   ScrollView, StyleSheet, View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform,
 } from "react-native";
 import { api } from "../../api/client";
+import DateField from "../../components/DateField";
 
 const BRAND = "#FF8703";
 const BRAND_LIGHT = "#FFF4E6";
@@ -81,7 +82,7 @@ export default function NewTaskScreen({ navigation }: any) {
           </ScrollView>
 
           <Text style={s.label}>Due date (optional)</Text>
-          <TextInput value={dueDate} onChangeText={setDueDate} placeholder="YYYY-MM-DD" placeholderTextColor="#94A3B8" style={[s.input, webReset]} />
+          <DateField value={dueDate} onChange={setDueDate} clearable placeholder="Due date (optional)" />
 
           <Text style={s.label}>Priority</Text>
           <View style={s.chips}>

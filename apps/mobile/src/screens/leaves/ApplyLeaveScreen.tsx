@@ -4,6 +4,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "../../api/client";
+import DateField from "../../components/DateField";
 
 const BRAND = "#FF8703";
 const BRAND_LIGHT = "#FFF4E6";
@@ -61,11 +62,11 @@ export default function ApplyLeaveScreen({ navigation }: any) {
           <View style={s.row2}>
             <View style={{ flex: 1 }}>
               <Text style={s.label}>Start date</Text>
-              <TextInput value={startDate} onChangeText={setStartDate} placeholder="YYYY-MM-DD" placeholderTextColor="#94A3B8" style={[s.input, webReset]} />
+              <DateField value={startDate} onChange={(v) => { setStartDate(v); if (endDate && v > endDate) setEndDate(v); }} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={s.label}>End date</Text>
-              <TextInput value={endDate} onChangeText={setEndDate} placeholder="YYYY-MM-DD" placeholderTextColor="#94A3B8" style={[s.input, webReset]} />
+              <DateField value={endDate} onChange={setEndDate} minDate={startDate || undefined} />
             </View>
           </View>
 
