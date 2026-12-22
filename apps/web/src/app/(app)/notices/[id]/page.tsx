@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { apiJson } from "@/lib/api";
+import { toast } from "@/lib/toast";
 
 interface Notice {
   id: number; title: string; content: string; createdAt: string;
@@ -25,7 +26,7 @@ export default function NoticeDetailPage() {
     try {
       const data = await apiJson<Notice>(`/notices/${id}`);
       setNotice(data);
-    } catch { /* ignore */ } finally { setLoading(false); }
+    } catch (e) { toast.error((e as Error).message); } finally { setLoading(false); }
   }
 
   useEffect(() => {
@@ -39,7 +40,7 @@ export default function NoticeDetailPage() {
     try {
       await apiJson(`/notices/${id}/like`, { method: "POST" });
       setNotice(await apiJson<Notice>(`/notices/${id}`));
-    } catch { /* ignore */ } finally { setLikeBusy(false); }
+    } catch (e) { toast.error((e as Error).message); } finally { setLikeBusy(false); }
   }
 
   async function postComment() {
@@ -49,7 +50,7 @@ export default function NoticeDetailPage() {
       await apiJson(`/notices/${id}/comments`, { method: "POST", body: JSON.stringify({ content: comment }) });
       setComment("");
       await load();
-    } catch { /* ignore */ } finally { setPostBusy(false); }
+    } catch (e) { toast.error((e as Error).message); } finally { setPostBusy(false); }
   }
 
   if (loading) return <div className="py-20 text-center text-ink-muted">Loading…</div>;

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { apiJson } from "@/lib/api";
 import { Button, Card, Input, Select, Textarea, Modal, Badge, Field, PageHeader, EmptyState } from "@/components/ui";
 import { PlusIcon, ChecklistIcon } from "@/components/icons";
+import { toast } from "@/lib/toast";
 
 type Item = { id: number; position: number; text: string };
 type Template = { id: number; title: string; frequency: "daily" | "weekly" | "monthly"; items: Item[] };
@@ -30,13 +31,13 @@ export default function ChecklistsPage() {
     setSelected(data.template); setRun(data.run);
   }
 
-  useEffect(() => { setRole(localStorage.getItem("role")); load().catch((e) => alert(e.message)); }, []);
-  useEffect(() => { if (selected) loadRun(selected).catch(() => {}); }, [selected?.id]);
+  useEffect(() => { setRole(localStorage.getItem("role")); load().catch((e) => toast.error(e.message)); }, []);
+  useEffect(() => { if (selected) loadRun(selected).catch((e) => toast.error(e.message)); }, [selected?.id]);
 
   async function tick(itemId: number, checked: boolean) {
     if (!selected) return;
     try { setRun(await apiJson<Run>(`/checklists/${selected.id}/tick`, { method: "POST", body: JSON.stringify({ itemId, checked }) })); }
-    catch (e) { alert((e as Error).message); }
+    catch (e) { toast.error((e as Error).message); }
   }
   const isChecked = (itemId: number) => run?.completions.some((c) => c.itemId === itemId && c.checked) ?? false;
 

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { apiJson } from "@/lib/api";
+import { toast } from "@/lib/toast";
 
 interface EmployeeDetail {
   id: number;
@@ -102,7 +103,7 @@ export default function EmployeeProfilePage() {
       const data = await apiJson<ChangeLog[]>(`/users/${id}/change-history`);
       setHistory(data ?? []);
       setHistoryLoaded(true);
-    } catch { } finally { setHistoryLoading(false); }
+    } catch (e) { toast.error((e as Error).message); } finally { setHistoryLoading(false); }
   }
 
   function switchTab(t: Tab) {

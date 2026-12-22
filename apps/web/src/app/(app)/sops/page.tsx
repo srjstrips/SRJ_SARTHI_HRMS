@@ -4,6 +4,7 @@ import Link from "next/link";
 import { apiJson, authFetch } from "@/lib/api";
 import { Button, Card, Table, Thead, Tr, Th, Td, Badge, PageHeader, EmptyState } from "@/components/ui";
 import { PlusIcon, SopIcon } from "@/components/icons";
+import { toast } from "@/lib/toast";
 
 type Sop = {
   id: number; title: string; sopNo: string; sopDepartment: string;
@@ -28,13 +29,13 @@ export default function SopsPage() {
   const [busy, setBusy] = useState<number | null>(null);
 
   async function load() { setSops(await apiJson<Sop[]>("/sops")); }
-  useEffect(() => { setRole(localStorage.getItem("role")); load().catch((e) => alert(e.message)); }, []);
+  useEffect(() => { setRole(localStorage.getItem("role")); load().catch((e) => toast.error(e.message)); }, []);
 
   async function decide(id: number, kind: "hod" | "director", decision: "approve" | "reject") {
     const remark = decision === "reject" ? prompt("Rejection reason?") ?? "" : undefined;
     setBusy(id);
     try { await apiJson(`/sops/${id}/${kind}-decision`, { method: "POST", body: JSON.stringify({ decision, remark }) }); await load(); }
-    catch (e) { alert((e as Error).message); } finally { setBusy(null); }
+    catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
   }
 
   async function openPdf(id: number) {

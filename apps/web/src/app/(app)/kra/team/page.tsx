@@ -4,6 +4,7 @@ import { apiJson } from "@/lib/api";
 import { currentMonth } from "@sarthi/shared";
 import { Button, Card, Input, Field, PageHeader, EmptyState } from "@/components/ui";
 import { KraIcon } from "@/components/icons";
+import { toast } from "@/lib/toast";
 
 type Pending = {
   id: number; empUserId: number; kraPointId: number; ratingMonth: string;
@@ -18,7 +19,7 @@ export default function TeamKraPage() {
   const [busy, setBusy] = useState<number | null>(null);
 
   async function load() { setRows(await apiJson<Pending[]>(`/kra/team-pending?month=${month}`)); }
-  useEffect(() => { load().catch((e) => alert(e.message)); }, [month]);
+  useEffect(() => { load().catch((e) => toast.error(e.message)); }, [month]);
 
   async function rate(row: Pending, score: number, remark: string) {
     setBusy(row.id);
@@ -27,7 +28,7 @@ export default function TeamKraPage() {
         empUserId: row.empUserId, kraPointId: row.kraPointId, ratingMonth: row.ratingMonth, hodRating: score, hodRemark: remark,
       })});
       await load();
-    } catch (e) { alert((e as Error).message); } finally { setBusy(null); }
+    } catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
   }
 
   return (

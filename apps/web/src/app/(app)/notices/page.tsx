@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { apiJson } from "@/lib/api";
 import { Button, Card, Input, Select, Textarea, Modal, Badge, Field, PageHeader, EmptyState } from "@/components/ui";
 import { PlusIcon, NoticeIcon } from "@/components/icons";
+import { toast } from "@/lib/toast";
 
 type Notice = {
   id: number; title: string; content: string;
@@ -25,12 +26,12 @@ export default function NoticesPage() {
   useEffect(() => {
     setRole(localStorage.getItem("role"));
     apiJson<{ id: number }>("/users/me").then((u) => setUserId(u.id)).catch(() => {});
-    load().catch((e) => alert(e.message));
+    load().catch((e) => toast.error(e.message));
   }, []);
 
   async function remove(id: number) {
     if (!confirm("Delete this notice?")) return;
-    try { await apiJson(`/notices/${id}`, { method: "DELETE" }); await load(); } catch (e) { alert((e as Error).message); }
+    try { await apiJson(`/notices/${id}`, { method: "DELETE" }); await load(); } catch (e) { toast.error((e as Error).message); }
   }
 
   return (

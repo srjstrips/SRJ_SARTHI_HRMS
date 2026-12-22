@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { apiJson } from "@/lib/api";
+import { toast } from "@/lib/toast";
 
 interface EmployeeBalance {
   id: number;
@@ -37,7 +38,7 @@ export default function LeaveBalanceAdminPage() {
     try {
       const data = await apiJson<EmployeeBalance[]>(`/leave/admin/balances?year=${year}`);
       setEmployees(data ?? []);
-    } catch { } finally { setLoading(false); }
+    } catch (e) { toast.error((e as Error).message); } finally { setLoading(false); }
   }
 
   useEffect(() => { load(); }, [year]);
@@ -62,7 +63,7 @@ export default function LeaveBalanceAdminPage() {
         e.id === userId ? { ...e, balance: updated } : e
       ));
       setEditing(null);
-    } catch (e) { alert((e as Error).message); } finally { setSaveBusy(false); }
+    } catch (e) { toast.error((e as Error).message); } finally { setSaveBusy(false); }
   }
 
   async function applyBulk() {
@@ -78,7 +79,7 @@ export default function LeaveBalanceAdminPage() {
       ));
       await load();
       setShowBulk(false);
-    } catch (e) { alert((e as Error).message); } finally { setBulkBusy(false); }
+    } catch (e) { toast.error((e as Error).message); } finally { setBulkBusy(false); }
   }
 
   const filtered = employees.filter((e) =>

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { apiJson } from "@/lib/api";
 import { Button, Card, Input, Textarea, Modal, Badge, Field, PageHeader, EmptyState } from "@/components/ui";
 import { PlusIcon, ComplaintIcon } from "@/components/icons";
+import { toast } from "@/lib/toast";
 
 type Complaint = {
   id: number; title: string; description: string;
@@ -25,11 +26,11 @@ export default function ComplaintsPage() {
   const [showNew, setShowNew] = useState(false);
 
   async function load() { setList(await apiJson<Complaint[]>("/complaints")); }
-  useEffect(() => { setRole(localStorage.getItem("role")); load().catch((e) => alert(e.message)); }, []);
+  useEffect(() => { setRole(localStorage.getItem("role")); load().catch((e) => toast.error(e.message)); }, []);
 
   async function setStatus(id: number, status: Complaint["status"]) {
     try { await apiJson(`/complaints/${id}/status`, { method: "POST", body: JSON.stringify({ status }) }); await load(); }
-    catch (e) { alert((e as Error).message); }
+    catch (e) { toast.error((e as Error).message); }
   }
 
   return (

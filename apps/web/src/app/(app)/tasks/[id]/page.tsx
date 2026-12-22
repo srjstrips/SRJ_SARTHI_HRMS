@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { apiJson } from "@/lib/api";
 import { Badge, Button, Card, Input } from "@/components/ui";
+import { toast } from "@/lib/toast";
 
 type Status = "pending" | "in_progress" | "completed" | "cancelled";
 interface Subtask { id: number; title: string; status: Status; completedAt: string | null }
@@ -39,7 +40,7 @@ export default function TaskDetailPage() {
   async function run(fn: () => Promise<unknown>) {
     setBusy(true);
     try { await fn(); await load(); }
-    catch (e) { alert((e as Error).message); }
+    catch (e) { toast.error((e as Error).message); }
     finally { setBusy(false); }
   }
 

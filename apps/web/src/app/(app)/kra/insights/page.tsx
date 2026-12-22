@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { apiJson } from "@/lib/api";
 import { Card, CardHeader, Table, Thead, Tr, Th, Td, Badge, PageHeader } from "@/components/ui";
+import { toast } from "@/lib/toast";
 
 type Scored = {
   user: { id: number; name: string; department?: { name: string } | null } | undefined;
@@ -28,10 +29,10 @@ export default function InsightsPage() {
   useEffect(() => {
     const r = localStorage.getItem("role");
     setRole(r);
-    apiJson<Scored[]>("/kra/insights/top").then(setTop).catch(() => {});
-    apiJson<Scored[]>("/kra/insights/attention").then(setAttn).catch(() => {});
+    apiJson<Scored[]>("/kra/insights/top").then(setTop).catch((e) => toast.error(e.message));
+    apiJson<Scored[]>("/kra/insights/attention").then(setAttn).catch((e) => toast.error(e.message));
     if (r && ["super_admin", "director"].includes(r)) {
-      apiJson<HodRow[]>("/kra/insights/hods").then(setHods).catch(() => {});
+      apiJson<HodRow[]>("/kra/insights/hods").then(setHods).catch((e) => toast.error(e.message));
     }
   }, []);
 

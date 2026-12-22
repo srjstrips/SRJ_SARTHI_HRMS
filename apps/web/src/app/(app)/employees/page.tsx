@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { apiJson } from "@/lib/api";
+import { toast } from "@/lib/toast";
 
 interface Employee {
   id: number;
@@ -37,7 +38,7 @@ export default function EmployeesPage() {
       if (roleFilter) params.set("role", roleFilter);
       const data = await apiJson<{ items: Employee[] }>(`/users?${params}`);
       setEmployees(data.items ?? []);
-    } catch { /* ignore */ } finally { setLoading(false); }
+    } catch (e) { toast.error((e as Error).message); } finally { setLoading(false); }
   }
 
   useEffect(() => { load(); }, [search, roleFilter]);
@@ -56,7 +57,7 @@ export default function EmployeesPage() {
       });
       if (!res.ok) throw new Error("Import failed");
       await load();
-    } catch (err) { alert((err as Error).message); } finally {
+    } catch (err) { toast.error((err as Error).message); } finally {
       setImportBusy(false);
       if (fileRef.current) fileRef.current.value = "";
     }
@@ -67,7 +68,7 @@ export default function EmployeesPage() {
       if (current) await apiJson(`/users/${id}/deactivate`, { method: "POST" });
       else await apiJson(`/users/${id}`, { method: "PATCH", body: JSON.stringify({ status: "active" }) });
       setEmployees((prev) => prev.map((e) => (e.id === id ? { ...e, status: current ? "inactive" : "active" } : e)));
-    } catch { /* ignore */ }
+    } catch (e) { toast.error((e as Error).message); }
   }
 
   async function deleteEmployee(id: number, name: string) {
@@ -75,7 +76,7 @@ export default function EmployeesPage() {
     try {
       await apiJson(`/users/${id}`, { method: "DELETE" });
       setEmployees((prev) => prev.filter((e) => e.id !== id));
-    } catch (err) { alert((err as Error).message); }
+    } catch (err) { toast.error((err as Error).message); }
   }
 
   const canDelete = ["super_admin", "director", "hr"].includes(myRole);

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { apiJson } from "@/lib/api";
 import { Button, Card, Badge, PageHeader, EmptyState } from "@/components/ui";
 import { PlusIcon, KaizenIcon } from "@/components/icons";
+import { toast } from "@/lib/toast";
 
 type Kaizen = {
   id: number; ideaTitle: string; descriptionOfIdea: string;
@@ -33,7 +34,7 @@ export default function KaizenPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    apiJson<Kaizen[]>("/kaizen").then(setList).catch((e) => alert(e.message)).finally(() => setLoading(false));
+    apiJson<Kaizen[]>("/kaizen").then(setList).catch((e) => toast.error(e.message)).finally(() => setLoading(false));
   }, []);
 
   return (

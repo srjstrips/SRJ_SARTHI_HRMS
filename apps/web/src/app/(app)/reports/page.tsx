@@ -3,6 +3,7 @@ import { useState } from "react";
 import { apiJson } from "@/lib/api";
 import { PageHeader, Card, Button, Field, Select, Input } from "@/components/ui";
 import { ReportIcon } from "@/components/icons";
+import { toast } from "@/lib/toast";
 
 function toCSV(rows: Record<string, any>[], cols: string[]): string {
   const escape = (v: any) => `"${String(v ?? "").replace(/"/g, '""')}"`;
@@ -48,7 +49,7 @@ export default function ReportsPage() {
         hrRemark: l.hrRemark ?? "",
       }));
       download(`leave-report-${year}.csv`, toCSV(rows, cols));
-    } catch (e) { alert((e as Error).message); } finally { setBusy(null); }
+    } catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
   }
 
   async function exportTasks() {
@@ -69,7 +70,7 @@ export default function ReportsPage() {
         taskType: t.taskType ?? "",
       }));
       download(`tasks-report${taskStatus ? `-${taskStatus}` : ""}.csv`, toCSV(rows, cols));
-    } catch (e) { alert((e as Error).message); } finally { setBusy(null); }
+    } catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
   }
 
   async function exportAttendance() {
@@ -91,7 +92,7 @@ export default function ReportsPage() {
         };
       });
       download(`attendance-${attMonth}.csv`, toCSV(rows, cols));
-    } catch (e) { alert((e as Error).message); } finally { setBusy(null); }
+    } catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
   }
 
   async function exportEmployees() {
@@ -111,7 +112,7 @@ export default function ReportsPage() {
         status: u.status,
       }));
       download("employees.csv", toCSV(rows, cols));
-    } catch (e) { alert((e as Error).message); } finally { setBusy(null); }
+    } catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
   }
 
   const ReportCard = ({ title, desc, children, onExport, busyKey }: { title: string; desc: string; children?: React.ReactNode; onExport: () => void; busyKey: string }) => (

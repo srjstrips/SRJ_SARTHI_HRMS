@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { apiJson, authFetch } from "@/lib/api";
+import { toast } from "@/lib/toast";
 
 interface TrainingFeedback {
   id: number;
@@ -43,7 +44,7 @@ export default function TrainingPage() {
       const res = await authFetch("/training/import", { method: "POST", body: form });
       if (!res.ok) throw new Error((await res.json().catch(() => null))?.message ?? "Import failed");
       await load();
-    } catch (err) { alert((err as Error).message); } finally {
+    } catch (err) { toast.error((err as Error).message); } finally {
       setImportBusy(false);
       if (fileRef.current) fileRef.current.value = "";
     }

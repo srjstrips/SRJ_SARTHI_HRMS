@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { apiJson } from "@/lib/api";
+import { toast } from "@/lib/toast";
 
 interface MasterItem { id: number; name: string; shortName?: string | null; }
 
@@ -36,7 +37,7 @@ export default function MastersPage() {
       }
       const data = await apiJson<MasterItem[]>(path);
       setItems(data ?? []);
-    } catch { /* ignore */ } finally { setLoading(false); }
+    } catch (e) { toast.error((e as Error).message); } finally { setLoading(false); }
   }
 
   useEffect(() => { load(); }, [tab, companyId]);

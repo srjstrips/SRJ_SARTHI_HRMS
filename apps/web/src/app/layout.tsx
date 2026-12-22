@@ -1,4 +1,5 @@
 import "./globals.css";
+import Toaster from "@/components/Toaster";
 
 export const metadata = {
   title: "Sarthi HRMS",
@@ -10,6 +11,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className="min-h-screen bg-background text-ink antialiased">
         {children}
+        <Toaster />
       </body>
     </html>
   );

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { apiJson } from "@/lib/api";
+import { toast } from "@/lib/toast";
 
 interface Signup {
   id: number;
@@ -26,7 +27,7 @@ export default function PendingSignupsPage() {
     try {
       const data = await apiJson<Signup[]>("/signup/pending");
       setSignups(data ?? []);
-    } catch { /* ignore */ } finally { setLoading(false); }
+    } catch (e) { toast.error((e as Error).message); } finally { setLoading(false); }
   }
 
   useEffect(() => { load(); }, []);
@@ -36,7 +37,7 @@ export default function PendingSignupsPage() {
     try {
       await apiJson(`/signup/${id}/approve`, { method: "POST" });
       setSignups((prev) => prev.filter((s) => s.id !== id));
-    } catch (e) { alert((e as Error).message); } finally { setBusy(null); }
+    } catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
   }
 
   async function confirmReject() {
@@ -46,7 +47,7 @@ export default function PendingSignupsPage() {
       await apiJson(`/signup/${rejectId}/reject`, { method: "POST", body: JSON.stringify({ reason: rejectReason }) });
       setSignups((prev) => prev.filter((s) => s.id !== rejectId));
       setRejectId(null); setRejectReason("");
-    } catch (e) { alert((e as Error).message); } finally { setBusy(null); }
+    } catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
   }
 
   return (

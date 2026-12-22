@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { apiJson } from "@/lib/api";
 import { PageHeader, Card, Badge, EmptyState } from "@/components/ui";
+import { toast } from "@/lib/toast";
 
 interface AttRecord {
   id: number; date: string; checkIn: string | null; checkOut: string | null; status: string; note: string | null;
@@ -54,13 +55,13 @@ export default function AttendancePage() {
   async function checkIn() {
     setBusy(true);
     try { await apiJson("/attendance/check-in", { method: "POST", body: JSON.stringify({}) }); await loadToday(); }
-    catch (e) { alert((e as Error).message); } finally { setBusy(false); }
+    catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   }
 
   async function checkOut() {
     setBusy(true);
     try { await apiJson("/attendance/check-out", { method: "POST", body: JSON.stringify({}) }); await loadToday(); }
-    catch (e) { alert((e as Error).message); } finally { setBusy(false); }
+    catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   }
 
   const rec = today === "none" ? null : today;

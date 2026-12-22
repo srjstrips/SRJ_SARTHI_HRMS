@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { apiJson, authFetch } from "@/lib/api";
+import { toast } from "@/lib/toast";
 
 interface Sop {
   id: number; title: string; sopNo: string; sopDepartment: string; hodApproval: string;
@@ -39,7 +40,7 @@ export default function SopDetailPage() {
       const res = await authFetch(`/sops/${id}/pdf`);
       if (!res.ok) throw new Error("Download failed");
       window.open(URL.createObjectURL(await res.blob()), "_blank");
-    } catch (e) { alert((e as Error).message); } finally { setDownloading(false); }
+    } catch (e) { toast.error((e as Error).message); } finally { setDownloading(false); }
   }
 
   if (loading) return <div className="py-20 text-center text-ink-muted">Loading…</div>;

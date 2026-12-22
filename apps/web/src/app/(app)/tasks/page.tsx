@@ -4,6 +4,7 @@ import Link from "next/link";
 import { apiJson } from "@/lib/api";
 import { Button, Kpi, Card, Input, Select, Badge, Modal, Table, Thead, Tr, Th, Td, Field, Textarea, PageHeader, EmptyState } from "@/components/ui";
 import { TasksIcon, PlusIcon, InboxIcon } from "@/components/icons";
+import { toast } from "@/lib/toast";
 
 type Task = {
   id: number;
@@ -46,13 +47,13 @@ export default function TasksPage() {
     setTasks(t);
     setStats(s);
   }
-  useEffect(() => { setRole(localStorage.getItem("role")); load().catch((e) => alert(e.message)); }, [scope]);
+  useEffect(() => { setRole(localStorage.getItem("role")); load().catch((e) => toast.error(e.message)); }, [scope]);
 
   async function setStatus(id: number, status: Task["status"]) {
     try {
       await apiJson(`/tasks/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) });
       await load();
-    } catch (e) { alert((e as Error).message); }
+    } catch (e) { toast.error((e as Error).message); }
   }
 
   const priorityTone = (p: Task["priority"]) => p === "high" ? "danger" : p === "medium" ? "warning" : "neutral";
@@ -173,7 +174,7 @@ function AssignRuleCard() {
         method: "PATCH", body: JSON.stringify({ hodAssignScope: next }),
       });
       setScope(s.hodAssignScope);
-    } catch (e) { alert((e as Error).message); } finally { setBusy(false); }
+    } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   }
 
   if (!scope) return null;

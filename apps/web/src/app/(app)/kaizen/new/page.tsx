@@ -46,7 +46,7 @@ export default function NewKaizenPage() {
     try {
       const uploaded = [];
       for (const f of files) {
-        uploaded.push(await uploadWithPresign(f, f.name, f.type || "application/octet-stream", f.size, "kaizen", (p, i) => authFetch(p, i)));
+        uploaded.push(await uploadWithPresign(f, f.name, f.type || "application/octet-stream", f.size, "kaizen", (p: string, i?: RequestInit) => authFetch(p, i)));
       }
       await apiJson("/kaizen", { method: "POST", body: JSON.stringify({ ...parsed.data, attachments: uploaded, externals: [] }) });
       router.push("/kaizen");

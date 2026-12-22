@@ -31,7 +31,7 @@ export default function NewSopPage() {
     if (!form.sopDepartment || !form.sopNo) return setErr("Department and SOP No are required");
     setBusy(true);
     try {
-      const uploaded = await uploadWithPresign(file, file.name, file.type || "application/octet-stream", file.size, "sop", (p, i) => authFetch(p, i));
+      const uploaded = await uploadWithPresign(file, file.name, file.type || "application/octet-stream", file.size, "sop", (p: string, i?: RequestInit) => authFetch(p, i));
       await apiJson("/sops/import", { method: "POST", body: JSON.stringify({ title: file.name, department: form.sopDepartment, sopNo: form.sopNo, pdfKey: uploaded.key }) });
       router.push("/sops");
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }

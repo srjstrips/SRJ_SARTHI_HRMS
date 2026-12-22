@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { apiJson } from "@/lib/api";
+import { toast } from "@/lib/toast";
 
 interface Project {
   id: number;
@@ -31,7 +32,7 @@ export default function ProjectsPage() {
     try {
       const data = await apiJson<Project[]>("/projects");
       setProjects(data ?? []);
-    } catch { /* ignore */ } finally { setLoading(false); }
+    } catch (e) { toast.error((e as Error).message); } finally { setLoading(false); }
   }
 
   useEffect(() => { load(); }, []);

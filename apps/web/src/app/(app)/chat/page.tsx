@@ -5,6 +5,7 @@ import { getSocket } from "@/lib/socket";
 import { SocketEvents } from "@sarthi/shared";
 import { Button, Input, Modal, Field, PageHeader, EmptyState } from "@/components/ui";
 import { ChatIcon, PlusIcon } from "@/components/icons";
+import { toast } from "@/lib/toast";
 
 type Room = {
   id: number; name: string | null; isGroup: boolean;
@@ -29,7 +30,7 @@ export default function ChatPage() {
 
   useEffect(() => {
     apiJson<{ id: number; name: string }>("/users/me").then(setMe).catch(() => {});
-    apiJson<Room[]>("/chat/rooms").then(setRooms).catch((e) => alert(e.message));
+    apiJson<Room[]>("/chat/rooms").then(setRooms).catch((e) => toast.error(e.message));
     const sock = getSocket();
     const onNew = (m: Message) => {
       setRooms((rs) => rs.map((r) => r.id === m.roomId ? { ...r, lastMessage: m as any } : r));

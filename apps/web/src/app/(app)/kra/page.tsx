@@ -4,6 +4,7 @@ import { apiJson } from "@/lib/api";
 import { currentMonth } from "@sarthi/shared";
 import { Button, Card, Input, Textarea, Field, PageHeader, EmptyState, Badge } from "@/components/ui";
 import { KraIcon } from "@/components/icons";
+import { toast } from "@/lib/toast";
 
 type Point = { id: number; pointText: string; weight: string | number; matrix?: string | null; target?: string | null };
 type Rating = {
@@ -38,14 +39,14 @@ export default function MyKraPage() {
     setRatings(map);
     setScore(sc);
   }
-  useEffect(() => { load().catch((e) => alert(e.message)); }, [month]);
+  useEffect(() => { load().catch((e) => toast.error(e.message)); }, [month]);
 
   async function save(pointId: number, achievement: string, selfRating: number) {
     setSaving(pointId);
     try {
       await apiJson("/kra/self", { method: "POST", body: JSON.stringify({ kraPointId: pointId, ratingMonth: month, achievement, selfRating }) });
       await load();
-    } catch (e) { alert((e as Error).message); } finally { setSaving(null); }
+    } catch (e) { toast.error((e as Error).message); } finally { setSaving(null); }
   }
 
   return (

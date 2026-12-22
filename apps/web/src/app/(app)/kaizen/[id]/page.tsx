@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { apiJson } from "@/lib/api";
+import { toast } from "@/lib/toast";
 
 interface KaizenDetail {
   id: number; refId: string; ideaTitle: string; descriptionOfIdea: string;
@@ -49,15 +50,12 @@ export default function KaizenDetailPage() {
     try {
       const data = await apiJson<KaizenDetail>(`/kaizen/${id}`);
       setKaizen(data);
-    } catch { /* ignore */ } finally { setLoading(false); }
+    } catch (e) { toast.error((e as Error).message); } finally { setLoading(false); }
   }
 
   useEffect(() => {
-    try {
-      const token = localStorage.getItem("token") ?? "";
-      const payload = JSON.parse(atob(token.split(".")[1]));
-      setMyRole((payload.role as string) ?? "");
-    } catch { /* ignore */ }
+    // Role is stored at login under "role" (there is no "token" key).
+    setMyRole(localStorage.getItem("role") ?? "");
   }, []);
 
   useEffect(() => { load(); }, [id]);
@@ -68,7 +66,7 @@ export default function KaizenDetailPage() {
       await apiJson(`/kaizen/${id}/hod-decide`, { method: "POST", body: JSON.stringify({ approved, remark }) });
       await load();
       setRemark("");
-    } catch (e) { alert((e as Error).message); } finally { setBusy(false); }
+    } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   }
 
   async function directorDecide(approved: boolean) {
@@ -77,7 +75,7 @@ export default function KaizenDetailPage() {
       await apiJson(`/kaizen/${id}/director-approve`, { method: "POST", body: JSON.stringify({ approved, remark }) });
       await load();
       setRemark("");
-    } catch (e) { alert((e as Error).message); } finally { setBusy(false); }
+    } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   }
 
   if (loading) return <div className="py-20 text-center text-ink-muted">Loading…</div>;

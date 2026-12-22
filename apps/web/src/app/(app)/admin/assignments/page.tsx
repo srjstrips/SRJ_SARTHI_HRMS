@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { apiJson } from "@/lib/api";
+import { toast } from "@/lib/toast";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -52,15 +53,15 @@ function CompanyAssignTab() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    apiJson<Company[]>("/masters/companies").then(setCompanies).catch(() => {});
-    apiJson<{ items: UserBasic[] }>("/users").then((d) => setAllUsers(d.items ?? [])).catch(() => {});
+    apiJson<Company[]>("/masters/companies").then(setCompanies).catch((e) => toast.error(e.message));
+    apiJson<{ items: UserBasic[] }>("/users").then((d) => setAllUsers(d.items ?? [])).catch((e) => toast.error(e.message));
   }, []);
 
   useEffect(() => {
     if (!selectedCompany) { setAssignments([]); return; }
     setLoading(true);
     apiJson<CompanyAssignment[]>(`/masters/company-assignments?companyId=${selectedCompany}`)
-      .then(setAssignments).catch(() => {}).finally(() => setLoading(false));
+      .then(setAssignments).catch((e) => toast.error(e.message)).finally(() => setLoading(false));
   }, [selectedCompany]);
 
   const assignedUserIds = new Set(assignments.map((a) => a.userId));
@@ -77,7 +78,7 @@ function CompanyAssignTab() {
       const user = allUsers.find((u) => u.id === selectedUser)!;
       setAssignments((prev) => [...prev, { userId: Number(selectedUser), companyId: Number(selectedCompany), user }]);
       setSelectedUser("");
-    } catch (e) { alert((e as Error).message); } finally { setBusy(false); }
+    } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   }
 
   async function remove(userId: number) {
@@ -88,7 +89,7 @@ function CompanyAssignTab() {
         body: JSON.stringify({ userId, companyId: selectedCompany }),
       });
       setAssignments((prev) => prev.filter((a) => a.userId !== userId));
-    } catch (e) { alert((e as Error).message); }
+    } catch (e) { toast.error((e as Error).message); }
   }
 
   return (
@@ -190,13 +191,13 @@ function HodAssignTab() {
       setAssignments(a);
       setHodUsers(u.items ?? []);
       setCompanies(c);
-    }).catch(() => {}).finally(() => setLoading(false));
+    }).catch((e) => toast.error(e.message)).finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
     if (!selectedCompany) { setDepts([]); return; }
     apiJson<typeof depts>(`/masters/departments?companyId=${selectedCompany}`)
-      .then(setDepts).catch(() => {});
+      .then(setDepts).catch((e) => toast.error(e.message));
   }, [selectedCompany]);
 
   const subDepts = depts.flatMap((d) => d.subDepartments.map((s) => ({ ...s, deptName: d.name })));
@@ -219,7 +220,7 @@ function HodAssignTab() {
         subDepartment: { id: sub.id, name: sub.name, department: { id: dept.id, name: dept.name } },
       }]);
       setSelectedHod(""); setSelectedSubDept("");
-    } catch (e) { alert((e as Error).message); } finally { setBusy(false); }
+    } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   }
 
   async function remove(hodUserId: number, subDepartmentId: number) {
@@ -231,7 +232,7 @@ function HodAssignTab() {
       setAssignments((prev) => prev.filter(
         (a) => !(a.hodUserId === hodUserId && a.subDepartmentId === subDepartmentId)
       ));
-    } catch (e) { alert((e as Error).message); }
+    } catch (e) { toast.error((e as Error).message); }
   }
 
   // Group assignments by HOD

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { apiJson } from "@/lib/api";
 import { Button, Kpi, Card, Input, Select, Textarea, Modal, Badge, Field, Table, Thead, Tr, Th, Td, PageHeader, EmptyState } from "@/components/ui";
 import { PlusIcon, LeaveIcon } from "@/components/icons";
+import { toast } from "@/lib/toast";
 
 const LEAVE_COLORS: Record<string, string> = {
   casual: "bg-blue-100 text-blue-800 border-blue-200",
@@ -117,19 +118,19 @@ export default function LeavePage() {
           setHodQueue(q.filter((l) => l.status === "pending"));
           setHrQueue(q.filter((l) => l.status === "hod_approved"));
         })
-        .catch(() => {});
+        .catch((e) => toast.error(e.message));
     }
   }
-  useEffect(() => { setRole(localStorage.getItem("role")); load().catch((e) => alert(e.message)); }, []);
+  useEffect(() => { setRole(localStorage.getItem("role")); load().catch((e) => toast.error(e.message)); }, []);
 
   async function decide(id: number, who: "hod" | "hr", decision: "approve" | "reject") {
     const remark = decision === "reject" ? prompt("Reason?") ?? "" : undefined;
     try { await apiJson(`/leave/${id}/${who}-decide`, { method: "POST", body: JSON.stringify({ decision, remark }) }); await load(); }
-    catch (e) { alert((e as Error).message); }
+    catch (e) { toast.error((e as Error).message); }
   }
   async function cancel(id: number) {
     if (!confirm("Cancel this request?")) return;
-    try { await apiJson(`/leave/${id}/cancel`, { method: "POST" }); await load(); } catch (e) { alert((e as Error).message); }
+    try { await apiJson(`/leave/${id}/cancel`, { method: "POST" }); await load(); } catch (e) { toast.error((e as Error).message); }
   }
 
   return (

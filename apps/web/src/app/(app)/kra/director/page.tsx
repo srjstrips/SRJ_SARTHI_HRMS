@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { apiJson } from "@/lib/api";
 import { currentMonth } from "@sarthi/shared";
+import { toast } from "@/lib/toast";
 
 interface KraPoint { id: number; pointText: string; weight: string | number; target?: string | null; }
 interface HodRating { kraPointId: number; selfRating: string | null; directorRating: string | null; }
@@ -36,7 +37,7 @@ export default function KraDirectorPage() {
       ]);
       setHods(data ?? []);
       setPoints(pts ?? []);
-    } catch { } finally { setLoading(false); }
+    } catch (e) { toast.error((e as Error).message); } finally { setLoading(false); }
   }
 
   useEffect(() => { load(); }, [month]);
@@ -70,7 +71,7 @@ export default function KraDirectorPage() {
       );
       await load();
       setSelected(null);
-    } catch (e) { alert((e as Error).message); } finally { setBusy(false); }
+    } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   }
 
   return (
