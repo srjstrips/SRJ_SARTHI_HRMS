@@ -12,17 +12,35 @@ const width = Math.min(Dimensions.get("window").width, 480);
 const sc = (n: number) => Math.round((width / 375) * n);
 
 const PAGE = 50;
+const EMOJIS = ["👍", "❤️", "😂", "😮", "🙏"];
+const EDIT_MS = 10 * 60 * 1000;
+type Peer = { id: number; online: boolean; lastSeenAt: string | null };
 type Room = {
   id: number; name: string | null; isGroup: boolean;
   members: { id: number; name: string }[];
-  unreadCount?: number;
+  unreadCount?: number; isMuted?: boolean; peer?: Peer | null;
   lastMessage: { id: number; message: string | null; createdAt: string; senderId?: number; senderName?: string } | null;
 };
 type Message = {
   id: number; roomId: number; message: string | null;
   createdAt: string; deleted: boolean;
+  isEdited?: boolean; isPinned?: boolean; starred?: boolean; attachmentPath?: string | null;
+  reactions?: { emoji: string; userId: number }[];
+  replyTo?: { id: number; message: string | null; deleted: boolean; sender: { id: number; name: string } } | null;
   sender: { id: number; name: string };
 };
+
+function lastSeenText(p?: Peer | null): string {
+  if (!p) return "";
+  if (p.online) return "online";
+  if (!p.lastSeenAt) return "";
+  const d = new Date(p.lastSeenAt), t = new Date(), y = new Date(); y.setDate(t.getDate() - 1);
+  const time = d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+  if (d.toDateString() === t.toDateString()) return `last seen today at ${time}`;
+  if (d.toDateString() === y.toDateString()) return `last seen yesterday at ${time}`;
+  return `last seen ${d.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`;
+}
+const sigOf = (list: Message[]) => list.map((m) => `${m.id}:${m.isEdited ? 1 : 0}:${m.deleted ? 1 : 0}:${m.isPinned ? 1 : 0}:${m.starred ? 1 : 0}:${(m.reactions ?? []).map((r) => r.emoji + r.userId).join("")}`).join("|");
 
 export default function ChatScreen() {
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -41,6 +59,12 @@ export default function ChatScreen() {
   const [newBusy, setNewBusy] = useState(false);
   const [newErr, setNewErr] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(false);
+  const [pinned, setPinned] = useState<Message | null>(null);
+  const [replyTo, setReplyTo] = useState<Message | null>(null);
+  const [editing, setEditing] = useState<Message | null>(null);
+  const [menuMsg, setMenuMsg] = useState<Message | null>(null);
+  const [showStarred, setShowStarred] = useState(false);
+  const [starredItems, setStarredItems] = useState<{ id: number; message: string | null; createdAt: string; roomId: number; sender: { id: number; name: string } }[] | null>(null);
   const activeIdRef = useRef<number | null>(null);
   const meIdRef = useRef<number | null>(null);
   activeIdRef.current = active?.id ?? null;
@@ -64,14 +88,24 @@ export default function ChatScreen() {
         try {
           const id = activeIdRef.current;
           if (id) {
-            const hist = await api<Message[]>(`/chat/rooms/${id}/messages`);
+            const [hist, pins, roomsNow] = await Promise.all([
+              api<Message[]>(`/chat/rooms/${id}/messages`),
+              api<Message[]>(`/chat/rooms/${id}/pinned`).catch(() => [] as Message[]),
+              api<Room[]>("/chat/rooms").catch(() => null),
+            ]);
             if (stop || activeIdRef.current !== id) return;
+            // Replace the newest page when anything changed (new, edited, deleted, reactions, pin, star).
             setMessages((prev) => {
-              if (hist.length && prev[0]?.id === hist[0].id) return prev;
-              if (hist.length < PAGE) return hist;
-              const oldest = hist[hist.length - 1].id;
-              return [...hist, ...prev.filter((m) => m.id < oldest)];
+              const oldest = hist.length >= PAGE ? hist[hist.length - 1].id : 0;
+              const head = prev.filter((m) => m.id >= oldest || !oldest).slice(0, hist.length);
+              if (sigOf(head) === sigOf(hist)) return prev;
+              return hist.length < PAGE ? hist : [...hist, ...prev.filter((m) => m.id < oldest)];
             });
+            setPinned(pins[0] ?? null);
+            if (roomsNow) {
+              const cur = roomsNow.find((r) => r.id === id);
+              if (cur) setActive((a) => (a && a.id === id ? { ...a, peer: cur.peer, isMuted: cur.isMuted } : a));
+            }
             if (hist[0] && hist[0].sender.id !== meIdRef.current) markRead(id);
           } else {
             const list = await api<Room[]>("/chat/rooms");
@@ -117,10 +151,14 @@ export default function ChatScreen() {
   }, []);
 
   async function openRoom(r: Room) {
-    setActive(r); setMessages([]); setHasMore(false);
+    setActive(r); setMessages([]); setHasMore(false); setPinned(null); setReplyTo(null); setEditing(null); setMenuMsg(null); setDraft("");
     try {
-      const hist = await api<Message[]>(`/chat/rooms/${r.id}/messages`);
+      const [hist, pins] = await Promise.all([
+        api<Message[]>(`/chat/rooms/${r.id}/messages`),
+        api<Message[]>(`/chat/rooms/${r.id}/pinned`).catch(() => [] as Message[]),
+      ]);
       setMessages(hist);
+      setPinned(pins[0] ?? null);
       setHasMore(hist.length >= PAGE);
       setErr(null);
       markRead(r.id);
@@ -137,17 +175,66 @@ export default function ChatScreen() {
   }
 
   async function send() {
-    if (!active || !draft.trim()) return;
+    const text = draft.trim();
+    if (!active || !text) return;
     setSending(true);
     try {
-      const msg = await api<Message>(`/chat/rooms/${active.id}/messages`, {
-        method: "POST",
-        body: JSON.stringify({ message: draft.trim() }),
-      });
+      if (editing) {
+        const msg = await api<Message>(`/chat/messages/${editing.id}`, { method: "PATCH", body: JSON.stringify({ message: text }) });
+        setMessages((prev) => prev.map((m) => (m.id === msg.id ? { ...msg } : m)));
+        setEditing(null);
+      } else {
+        const msg = await api<Message>(`/chat/rooms/${active.id}/messages`, {
+          method: "POST",
+          body: JSON.stringify({ message: text, ...(replyTo ? { replyToId: replyTo.id } : {}) }),
+        });
+        setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [msg, ...prev]));
+        setReplyTo(null);
+      }
       setDraft("");
       setErr(null);
-      setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [msg, ...prev]));
     } catch (e) { setErr((e as Error).message); } finally { setSending(false); }
+  }
+
+  // ── message actions (bottom sheet) ──
+  const canEdit = (m: Message) => m.sender.id === me?.id && !m.deleted && !m.attachmentPath && Date.now() - new Date(m.createdAt).getTime() < EDIT_MS;
+  async function act(fn: () => Promise<void>) {
+    setMenuMsg(null);
+    try { await fn(); setErr(null); } catch (e) { setErr((e as Error).message); }
+  }
+  const replaceMsg = (m: Message) => setMessages((prev) => prev.map((x) => (x.id === m.id ? { ...m, starred: x.starred } : x)));
+  const doReact = (m: Message, emoji: string) => act(async () => {
+    const res = await api<{ message: Message }>(`/chat/messages/${m.id}/react`, { method: "POST", body: JSON.stringify({ emoji }) });
+    setMessages((prev) => prev.map((x) => (x.id === m.id ? res.message : x)));
+  });
+  const doStar = (m: Message) => act(async () => {
+    await api(`/chat/messages/${m.id}/star`, { method: "POST", body: JSON.stringify({ starred: !m.starred }) });
+    setMessages((prev) => prev.map((x) => (x.id === m.id ? { ...x, starred: !m.starred } : x)));
+  });
+  const doPin = (m: Message) => act(async () => {
+    const res = await api<Message>(`/chat/messages/${m.id}/pin`, { method: "POST", body: JSON.stringify({ pinned: !m.isPinned }) });
+    setMessages((prev) => prev.map((x) => (x.id === res.id ? { ...res, starred: x.starred } : res.isPinned ? { ...x, isPinned: false } : x)));
+    setPinned(res.isPinned ? res : null);
+  });
+  const doDelete = (m: Message, mode: "me" | "everyone") => act(async () => {
+    await api(`/chat/messages/${m.id}?mode=${mode}`, { method: "DELETE" });
+    if (mode === "me") setMessages((prev) => prev.filter((x) => x.id !== m.id));
+    else replaceMsg({ ...m, deleted: true, message: null, isPinned: false });
+    if (pinned?.id === m.id) setPinned(null);
+  });
+  async function toggleMute() {
+    if (!active) return;
+    const next = !active.isMuted;
+    try {
+      await api(`/chat/rooms/${active.id}/preferences`, { method: "POST", body: JSON.stringify({ isMuted: next }) });
+      setActive({ ...active, isMuted: next });
+      setRooms((rs) => rs.map((r) => (r.id === active.id ? { ...r, isMuted: next } : r)));
+    } catch (e) { setErr((e as Error).message); }
+  }
+  async function openStarred() {
+    setShowStarred(true); setStarredItems(null);
+    try { setStarredItems((await api<NonNullable<typeof starredItems>>("/chat/starred")) ?? []); }
+    catch (e) { setErr((e as Error).message); setStarredItems([]); }
   }
 
   function roomLabel(r: Room): string {
@@ -169,9 +256,24 @@ export default function ChatScreen() {
               <View style={styles.chatAvatar}>
                 <Text style={styles.chatAvatarText}>{roomLabel(active).charAt(0).toUpperCase()}</Text>
               </View>
-              <Text style={styles.chatHeaderName}>{roomLabel(active)}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.chatHeaderName} numberOfLines={1}>{roomLabel(active)}</Text>
+                {!active.isGroup && !!lastSeenText(active.peer) && (
+                  <Text style={{ fontSize: 12, color: active.peer?.online ? "#16A34A" : "#6B7280" }}>{lastSeenText(active.peer)}</Text>
+                )}
+              </View>
             </View>
+            <TouchableOpacity onPress={toggleMute} style={{ padding: 10 }} accessibilityRole="button" accessibilityLabel={active.isMuted ? "Unmute chat" : "Mute chat"}>
+              <Text style={{ fontSize: 20 }}>{active.isMuted ? "🔕" : "🔔"}</Text>
+            </TouchableOpacity>
           </View>
+          {pinned && (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: "#FFF4E6", borderBottomWidth: 1, borderBottomColor: "#F0E6D8" }}>
+              <Text>📌</Text>
+              <Text style={{ flex: 1, fontSize: 14, color: "#1F2933" }} numberOfLines={1}><Text style={{ fontWeight: "700" }}>{pinned.sender.name}: </Text>{pinned.message}</Text>
+              <TouchableOpacity onPress={() => doPin(pinned)} style={{ padding: 6 }} accessibilityLabel="Unpin message"><Text style={{ color: "#6B7280" }}>✕</Text></TouchableOpacity>
+            </View>
+          )}
 
           {/* Messages */}
           <FlatList
@@ -184,23 +286,84 @@ export default function ChatScreen() {
             contentContainerStyle={{ padding: sc(12) }}
             renderItem={({ item: m }) => {
               const isMine = m.sender.id === me?.id;
+              const grouped = new Map<string, { n: number; mine: boolean }>();
+              for (const r of m.reactions ?? []) {
+                const c = grouped.get(r.emoji) ?? { n: 0, mine: false };
+                c.n++; if (r.userId === me?.id) c.mine = true;
+                grouped.set(r.emoji, c);
+              }
+              const fg = isMine ? "#fff" : "#111827";
               return (
                 <View style={[styles.msgRow, isMine && styles.msgRowMine]}>
-                  {!isMine && <Text style={styles.msgSender}>{m.sender.name}</Text>}
-                  <View style={[styles.msgBubble, isMine ? styles.msgBubbleMine : styles.msgBubbleOther]}>
-                    <Text style={[styles.msgText, isMine && { color: "#fff" }]}>
-                      {m.deleted ? <Text style={{ fontStyle: "italic", opacity: 0.6 }}>Message deleted</Text> : m.message}
-                    </Text>
-                    <Text style={[styles.msgTime, isMine && { color: "rgba(255,255,255,0.7)" }]}>
-                      {new Date(m.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
-                    </Text>
-                  </View>
+                  {!isMine && active.isGroup && <Text style={styles.msgSender}>{m.sender.name}</Text>}
+                  <TouchableOpacity activeOpacity={0.85} onPress={() => setMenuMsg(m)} onLongPress={() => setMenuMsg(m)} accessibilityRole="button" accessibilityLabel="Message options">
+                    <View style={[styles.msgBubble, isMine ? styles.msgBubbleMine : styles.msgBubbleOther]}>
+                      {m.replyTo && !m.deleted && (
+                        <View style={{ borderLeftWidth: 4, borderLeftColor: isMine ? "rgba(255,255,255,0.7)" : "#FF8703", backgroundColor: isMine ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.05)", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4, marginBottom: 6 }}>
+                          <Text style={{ fontSize: 13, fontWeight: "700", color: fg }}>{m.replyTo.sender.name}</Text>
+                          <Text style={{ fontSize: 13, color: fg, opacity: 0.8 }} numberOfLines={2}>{m.replyTo.deleted ? "This message was deleted" : m.replyTo.message}</Text>
+                        </View>
+                      )}
+                      <Text style={[styles.msgText, isMine && { color: "#fff" }]}>
+                        {m.deleted ? <Text style={{ fontStyle: "italic", opacity: 0.7 }}>This message was deleted</Text> : m.message}
+                      </Text>
+                      {grouped.size > 0 && (
+                        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4, marginTop: 6 }}>
+                          {[...grouped.entries()].map(([emoji, c]) => (
+                            <TouchableOpacity key={emoji} onPress={() => doReact(m, emoji)} style={{ borderRadius: 12, borderWidth: 1, borderColor: c.mine ? "#FF8703" : "#E5E7EB", backgroundColor: "#fff", paddingHorizontal: 8, paddingVertical: 2 }}>
+                              <Text style={{ fontSize: 14, color: "#111827" }}>{emoji} {c.n}</Text>
+                            </TouchableOpacity>
+                          ))}
+                        </View>
+                      )}
+                      <Text style={[styles.msgTime, isMine && { color: "rgba(255,255,255,0.8)" }]}>
+                        {m.isPinned ? "📌 " : ""}{m.starred ? "★ " : ""}{m.isEdited && !m.deleted ? "edited · " : ""}{new Date(m.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
                 </View>
               );
             }}
           />
 
           {err ? <Text style={{ color: "#DC2626", textAlign: "center", paddingVertical: 4 }}>{err}</Text> : null}
+          {(replyTo || editing) && (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: "#F3F4F6" }}>
+              <View style={{ flex: 1, borderLeftWidth: 4, borderLeftColor: "#FF8703", paddingLeft: 8 }}>
+                <Text style={{ fontSize: 13, fontWeight: "700", color: "#111827" }}>{editing ? "Editing message" : `Replying to ${replyTo!.sender.name}`}</Text>
+                <Text style={{ fontSize: 13, color: "#6B7280" }} numberOfLines={1}>{(editing ?? replyTo)!.message}</Text>
+              </View>
+              <TouchableOpacity onPress={() => { setReplyTo(null); setEditing(null); setDraft(""); }} style={{ padding: 8 }} accessibilityLabel="Cancel"><Text style={{ color: "#6B7280", fontSize: 16 }}>✕</Text></TouchableOpacity>
+            </View>
+          )}
+          <Sheet visible={!!menuMsg} onClose={() => setMenuMsg(null)}>
+            {menuMsg && (
+              <View style={{ padding: 16, paddingBottom: 28 }}>
+                {!menuMsg.deleted && (
+                  <View style={{ flexDirection: "row", justifyContent: "space-around", marginBottom: 8 }}>
+                    {EMOJIS.map((e) => (
+                      <TouchableOpacity key={e} onPress={() => doReact(menuMsg, e)} style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: "#F3F4F6", alignItems: "center", justifyContent: "center" }} accessibilityLabel={`React ${e}`}>
+                        <Text style={{ fontSize: 26 }}>{e}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                )}
+                {([
+                  !menuMsg.deleted && { label: "↩  Reply", run: () => { setEditing(null); setReplyTo(menuMsg); setMenuMsg(null); } },
+                  !menuMsg.deleted && Platform.OS === "web" && !!menuMsg.message && { label: "⧉  Copy", run: () => { (navigator as any).clipboard?.writeText(menuMsg.message ?? ""); setMenuMsg(null); } },
+                  !menuMsg.deleted && { label: menuMsg.starred ? "☆  Unstar" : "★  Star", run: () => doStar(menuMsg) },
+                  !menuMsg.deleted && { label: menuMsg.isPinned ? "📌  Unpin" : "📌  Pin", run: () => doPin(menuMsg) },
+                  canEdit(menuMsg) && { label: "✎  Edit", run: () => { setReplyTo(null); setEditing(menuMsg); setDraft(menuMsg.message ?? ""); setMenuMsg(null); } },
+                  { label: "🗑  Delete for me", run: () => doDelete(menuMsg, "me") },
+                  menuMsg.sender.id === me?.id && !menuMsg.deleted && { label: "🗑  Delete for everyone", danger: true, run: () => doDelete(menuMsg, "everyone") },
+                ].filter(Boolean) as { label: string; danger?: boolean; run: () => void }[]).map((it) => (
+                  <TouchableOpacity key={it.label} onPress={it.run} style={{ minHeight: 52, justifyContent: "center", paddingHorizontal: 8 }} accessibilityRole="button">
+                    <Text style={{ fontSize: 17, color: it.danger ? "#DC2626" : "#111827" }}>{it.label}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
+          </Sheet>
           {/* Input */}
           <View style={styles.inputRow}>
             <TextInput
@@ -208,7 +371,7 @@ export default function ChatScreen() {
               value={draft}
               onChangeText={setDraft}
               maxLength={4000}
-              placeholder="Type a message…"
+              placeholder={editing ? "Edit message…" : "Type a message…"}
               placeholderTextColor="#9CA3AF"
               multiline
             />
@@ -227,9 +390,14 @@ export default function ChatScreen() {
     <View style={styles.container}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", padding: sc(12), paddingBottom: 0 }}>
         <Text style={{ fontSize: sc(16), fontWeight: "700", color: "#111827" }}>Chats</Text>
-        <TouchableOpacity onPress={openNew} style={{ backgroundColor: "#FF8703", borderRadius: 20, paddingHorizontal: 16, paddingVertical: 7 }}>
-          <Text style={{ color: "#fff", fontWeight: "700", fontSize: sc(13) }}>+ New chat</Text>
-        </TouchableOpacity>
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          <TouchableOpacity onPress={openStarred} style={{ borderRadius: 20, borderWidth: 1, borderColor: "#FF8703", paddingHorizontal: 14, paddingVertical: 7 }} accessibilityRole="button" accessibilityLabel="Starred messages">
+            <Text style={{ color: "#FF8703", fontWeight: "700", fontSize: sc(13) }}>★ Starred</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={openNew} style={{ backgroundColor: "#FF8703", borderRadius: 20, paddingHorizontal: 16, paddingVertical: 7 }}>
+            <Text style={{ color: "#fff", fontWeight: "700", fontSize: sc(13) }}>+ New chat</Text>
+          </TouchableOpacity>
+        </View>
       </View>
       {err ? <Text style={{ color: "#DC2626", textAlign: "center", marginTop: 8 }}>{err}</Text> : null}
       {loading ? (
@@ -247,7 +415,7 @@ export default function ChatScreen() {
                 <Text style={styles.roomAvatarText}>{roomLabel(r).charAt(0).toUpperCase()}</Text>
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.roomName, !!r.unreadCount && { fontWeight: "800" }]} numberOfLines={1}>{roomLabel(r)}</Text>
+                <Text style={[styles.roomName, !!r.unreadCount && { fontWeight: "800" }]} numberOfLines={1}>{r.peer?.online ? "🟢 " : ""}{roomLabel(r)}{r.isMuted ? " 🔕" : ""}</Text>
                 {r.lastMessage?.message && (
                   <Text style={styles.roomPreview} numberOfLines={1}>
                     {r.isGroup && r.lastMessage.senderName ? `${r.lastMessage.senderId === me?.id ? "You" : r.lastMessage.senderName}: ` : ""}{r.lastMessage.message}
@@ -269,6 +437,33 @@ export default function ChatScreen() {
         />
       )}
 
+      <Sheet visible={showStarred} onClose={() => setShowStarred(false)}>
+        <View style={{ padding: 16, paddingBottom: 28, maxHeight: 520 }}>
+          <Text style={{ fontSize: 18, fontWeight: "800", color: "#111827", marginBottom: 8 }}>Starred messages</Text>
+          {starredItems === null ? (
+            <ActivityIndicator color="#FF8703" style={{ marginVertical: 20 }} />
+          ) : starredItems.length === 0 ? (
+            <Text style={{ fontSize: 15, color: "#6B7280", paddingVertical: 12 }}>No starred messages yet. Tap a message and choose Star.</Text>
+          ) : (
+            <FlatList
+              data={starredItems}
+              keyExtractor={(m) => String(m.id)}
+              renderItem={({ item: m }) => {
+                const r = rooms.find((x) => x.id === m.roomId);
+                return (
+                  <TouchableOpacity
+                    style={{ paddingVertical: 12, borderTopWidth: 1, borderTopColor: "#F1F5F9" }}
+                    onPress={() => { setShowStarred(false); if (r) openRoom(r); }}
+                  >
+                    <Text style={{ fontSize: 12, color: "#6B7280" }}>{r ? roomLabel(r) : "Chat"} · {m.sender.name}</Text>
+                    <Text style={{ fontSize: 16, color: "#111827" }}>{m.message}</Text>
+                  </TouchableOpacity>
+                );
+              }}
+            />
+          )}
+        </View>
+      </Sheet>
       <Sheet visible={showNew} onClose={() => setShowNew(false)}>
         <View style={{ padding: sc(16) }}>
           <Text style={{ fontSize: sc(17), fontWeight: "700", color: "#111827", marginBottom: 4 }}>New chat</Text>

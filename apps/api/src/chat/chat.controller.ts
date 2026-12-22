@@ -1,5 +1,5 @@
 import {
-  Body, Controller, Delete, Get, Param, ParseIntPipe,
+  Body, Controller, Delete, Get, Param, ParseIntPipe, Patch,
   Post, Query, Req, UseGuards,
 } from "@nestjs/common";
 import { ChatService } from "./chat.service";
@@ -30,8 +30,14 @@ export class ChatController {
   }
 
   @Get("rooms")
-  listRooms(@Req() req: AuthedRequest) {
+  async listRooms(@Req() req: AuthedRequest) {
+    this.chat.touch(req.user.sub);
     return this.chat.listRooms(req.user.sub);
+  }
+
+  @Get("starred")
+  starred(@Req() req: AuthedRequest) {
+    return this.chat.listStarred(req.user.sub);
   }
 
   @Get("rooms/admin")
@@ -63,6 +69,7 @@ export class ChatController {
     const msg = await this.chat.sendMessage(req.user.sub, roomId, {
       message: body?.message,
       parentId: body?.parentId ? Number(body.parentId) : undefined,
+      replyToId: body?.replyToId ? Number(body.replyToId) : undefined,
     });
     await this.gateway.deliver(msg);
     return msg;
@@ -90,29 +97,62 @@ export class ChatController {
     return this.chat.getThread(req.user.sub, messageId);
   }
 
-  @Delete("messages/:messageId")
-  deleteMessage(
+  @Patch("messages/:messageId")
+  async edit(
     @Req() req: AuthedRequest,
     @Param("messageId", ParseIntPipe) messageId: number,
+    @Body("message") message: string,
   ) {
-    return this.chat.deleteMessage(req.user.sub, messageId, req.user.role);
+    const msg = await this.chat.editMessage(req.user.sub, messageId, message);
+    await this.gateway.emitUpdated(msg);
+    return msg;
+  }
+
+  /** ?mode=me hides it for you only; ?mode=everyone (default) removes it for all. */
+  @Delete("messages/:messageId")
+  async deleteMessage(
+    @Req() req: AuthedRequest,
+    @Param("messageId", ParseIntPipe) messageId: number,
+    @Query("mode") mode?: string,
+  ) {
+    const res = await this.chat.deleteMessage(req.user.sub, messageId, req.user.role, mode === "me" ? "me" : "everyone");
+    if (res.mode === "everyone" && res.message) await this.gateway.emitUpdated(res.message);
+    return { ok: true, mode: res.mode, id: res.id };
   }
 
   @Post("messages/:messageId/react")
-  react(
+  async react(
     @Req() req: AuthedRequest,
     @Param("messageId", ParseIntPipe) messageId: number,
     @Body("emoji") emoji: string,
   ) {
-    return this.chat.toggleReaction(req.user.sub, messageId, emoji);
+    const res = await this.chat.toggleReaction(req.user.sub, messageId, emoji);
+    await this.gateway.emitUpdated(res.message);
+    return res;
   }
 
   @Post("messages/:messageId/pin")
-  pin(
+  async pin(
     @Req() req: AuthedRequest,
     @Param("messageId", ParseIntPipe) messageId: number,
     @Body("pinned") pinned: boolean,
   ) {
-    return this.chat.pinMessage(req.user.sub, messageId, pinned);
+    const res = await this.chat.pinMessage(req.user.sub, messageId, pinned !== false);
+    await this.gateway.emitUpdated(res.message);
+    // The previously pinned message (if any) just got un-pinned: tell clients about it too.
+    for (const id of res.replacedIds) {
+      const old = await this.chat.getMessageForBroadcast(id, req.user.sub).catch(() => null);
+      if (old) await this.gateway.emitUpdated(old);
+    }
+    return res.message;
+  }
+
+  @Post("messages/:messageId/star")
+  star(
+    @Req() req: AuthedRequest,
+    @Param("messageId", ParseIntPipe) messageId: number,
+    @Body("starred") starred: boolean,
+  ) {
+    return this.chat.starMessage(req.user.sub, messageId, starred !== false);
   }
 }

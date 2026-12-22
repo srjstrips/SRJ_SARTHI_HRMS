@@ -23,6 +23,7 @@ export const SocketEvents = {
   // Messages
   MESSAGE: "chat:message",
   MESSAGE_NEW: "chat:message:new",
+  MESSAGE_UPDATED: "chat:message:updated", // edit, delete-for-everyone, reaction, pin
   TYPING: "chat:typing",
   READ: "chat:read",
   // Presence

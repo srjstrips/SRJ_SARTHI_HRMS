@@ -12,12 +12,11 @@ import {
 import type { Server, Socket } from "socket.io";
 import { ChatService } from "./chat.service";
 import { PushService } from "../notifications/push.service";
+import { presence } from "./presence";
 import { SocketEvents } from "@sarthi/shared";
 import type { JwtPayload } from "../auth/token.service";
 
 type AuthedSocket = Socket & { data: { user: JwtPayload } };
-
-const online = new Map<number, Set<string>>();
 
 @WebSocketGateway({ cors: { origin: "*" } })
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
@@ -40,7 +39,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     try {
       const { memberIds, mutedIds } = await this.chat.roomAudience(msg.roomId);
       this.server.to(memberIds.map((id) => `u:${id}`)).emit(SocketEvents.MESSAGE_NEW, msg);
-      const targets = memberIds.filter((id) => id !== msg.sender.id && !mutedIds.has(id) && !online.has(id));
+      const targets = memberIds.filter((id) => id !== msg.sender.id && !mutedIds.has(id) && !presence.has(id));
       if (targets.length) {
         const title = await this.chat.roomTitleFor(msg.roomId, msg.sender.name);
         const body = msg.message ? (msg.message.length > 100 ? msg.message.slice(0, 100) + "…" : msg.message) : "Sent an attachment";
@@ -48,6 +47,16 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       }
     } catch (e) {
       this.log.warn(`deliver failed: ${(e as Error).message}`);
+    }
+  }
+
+  /** Tell every member that a message changed (edit, delete-for-everyone, reaction, pin). */
+  async emitUpdated(msg: { roomId: number }) {
+    try {
+      const { memberIds } = await this.chat.roomAudience(msg.roomId);
+      this.server.to(memberIds.map((id) => `u:${id}`)).emit(SocketEvents.MESSAGE_UPDATED, msg);
+    } catch (e) {
+      this.log.warn(`emitUpdated failed: ${(e as Error).message}`);
     }
   }
 
@@ -61,9 +70,8 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         secret: process.env.JWT_ACCESS_SECRET,
       });
       (client as AuthedSocket).data.user = payload;
-      const set = online.get(payload.sub) ?? new Set<string>();
-      set.add(client.id);
-      online.set(payload.sub, set);
+      presence.add(payload.sub, client.id);
+      this.chat.touch(payload.sub, true);
       // Personal room used for direct events (calls, invites)
       client.join(`u:${payload.sub}`);
       this.server.emit(SocketEvents.PRESENCE, { userId: payload.sub, online: true });
@@ -76,13 +84,9 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   handleDisconnect(client: Socket) {
     const user = (client as AuthedSocket).data?.user;
     if (!user) return;
-    const set = online.get(user.sub);
-    if (set) {
-      set.delete(client.id);
-      if (set.size === 0) {
-        online.delete(user.sub);
-        this.server.emit(SocketEvents.PRESENCE, { userId: user.sub, online: false });
-      }
+    if (presence.remove(user.sub, client.id)) {
+      this.chat.touch(user.sub, true);
+      this.server.emit(SocketEvents.PRESENCE, { userId: user.sub, online: false, lastSeenAt: new Date().toISOString() });
     }
   }
 

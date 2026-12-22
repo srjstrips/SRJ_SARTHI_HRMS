@@ -148,6 +148,9 @@ model User {
   noticeLikes          NoticeLike[]
   noticeComments       NoticeComment[]
   chatReactions        ChatReaction[]
+  chatHides            ChatMessageHide[]
+  chatStars            ChatStarredMessage[]
+  lastSeenAt           DateTime?
   leaveApplications    LeaveApplication[]
   projectMemberships   ProjectMember[]
   projectUpdates       ProjectUpdate[]
@@ -549,15 +552,47 @@ model ChatMessage {
   parent         ChatMessage?    @relation("ChatThread", fields: [parentId], references: [id])
   replies        ChatMessage[]   @relation("ChatThread")
   isPinned       Boolean         @default(false)
+  isEdited       Boolean         @default(false)
+  editedAt       DateTime?
+  replyToId      Int?            // quoted message shown above this one (WhatsApp-style reply)
+  replyTo        ChatMessage?    @relation("ChatReplyTo", fields: [replyToId], references: [id], onDelete: SetNull)
+  replyFrom      ChatMessage[]   @relation("ChatReplyTo")
   createdAt      DateTime        @default(now())
   room           ChatRoom        @relation(fields: [roomId], references: [id], onDelete: Cascade)
   sender         User            @relation(fields: [senderId], references: [id], onDelete: Cascade)
 
   reactions  ChatReaction[]
   mentions   ChatMention[]
+  hides      ChatMessageHide[]
+  stars      ChatStarredMessage[]
 
   @@index([roomId, createdAt])
   @@index([parentId])
+  @@index([replyToId])
+}
+
+// "Delete for me": hides a message from one user's view only.
+model ChatMessageHide {
+  messageId Int
+  userId    Int
+  createdAt DateTime    @default(now())
+  message   ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, userId])
+  @@index([userId])
+}
+
+// Personal bookmarks.
+model ChatStarredMessage {
+  messageId Int
+  userId    Int
+  createdAt DateTime    @default(now())
+  message   ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, userId])
+  @@index([userId])
 }
 
 model ChatReaction {
