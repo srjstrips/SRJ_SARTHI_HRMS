@@ -7,11 +7,13 @@ import type { Response } from "express";
 import { ChatService } from "./chat.service";
 import { ChatGateway } from "./chat.gateway";
 import { JwtAuthGuard, type AuthedRequest } from "../auth/jwt.guard";
+import { Roles, RolesGuard } from "../auth/roles.guard";
+import { ChatAdminService } from "./chat.admin";
 
 @Controller("chat")
 @UseGuards(JwtAuthGuard)
 export class ChatController {
-  constructor(private chat: ChatService, private gateway: ChatGateway) {}
+  constructor(private chat: ChatService, private gateway: ChatGateway, private admin: ChatAdminService) {}
 
   @Get("contacts")
   contacts(@Req() req: AuthedRequest) {
@@ -42,10 +44,62 @@ export class ChatController {
     return this.chat.listStarred(req.user.sub);
   }
 
-  @Get("rooms/admin")
-  adminRooms(@Req() req: AuthedRequest) {
-    return this.chat.adminListRooms(req.user.role);
+  /** Lets clients show "chat is turned off" before the user types. */
+  @Get("status")
+  async status() {
+    const s = await this.admin.getSettings();
+    return { enabled: s.enabled };
   }
+
+  // ── admin (metadata only — message text of private chats is never exposed) ──
+  @Get("admin/overview")
+  @UseGuards(RolesGuard) @Roles("super_admin", "director", "hr")
+  adminOverview() { return this.admin.overview(); }
+
+  @Get("admin/rooms")
+  @UseGuards(RolesGuard) @Roles("super_admin", "director", "hr")
+  adminRooms() { return this.admin.listRooms(); }
+
+  @Get("admin/settings")
+  @UseGuards(RolesGuard) @Roles("super_admin", "director", "hr")
+  adminGetSettings() { return this.admin.getSettings().then((s) => ({ enabled: s.enabled, retentionDays: s.retentionDays })); }
+
+  @Patch("admin/settings")
+  @UseGuards(RolesGuard) @Roles("super_admin")
+  async adminSetSettings(@Req() req: AuthedRequest, @Body() body: { enabled?: boolean; retentionDays?: number }) {
+    return this.admin.setSettings(await this.admin.actor(req.user.sub), body ?? {});
+  }
+
+  @Post("admin/purge")
+  @UseGuards(RolesGuard) @Roles("super_admin")
+  async adminPurge(@Req() req: AuthedRequest) {
+    const actor = await this.admin.actor(req.user.sub);
+    const res = await this.admin.purge();
+    await this.admin.audit(actor, "purge_run_manually", null, `${res.deleted} messages, ${res.files} files`);
+    return res;
+  }
+
+  @Post("admin/rooms/:roomId/wipe")
+  @UseGuards(RolesGuard) @Roles("super_admin")
+  async adminWipe(@Req() req: AuthedRequest, @Param("roomId", ParseIntPipe) roomId: number) {
+    const res = await this.admin.wipeRoom(await this.admin.actor(req.user.sub), roomId);
+    const { memberIds } = await this.chat.roomAudience(roomId);
+    await this.gateway.emitRoomUpdated(roomId, memberIds);
+    return res;
+  }
+
+  @Delete("admin/rooms/:roomId")
+  @UseGuards(RolesGuard) @Roles("super_admin")
+  async adminDeleteRoom(@Req() req: AuthedRequest, @Param("roomId", ParseIntPipe) roomId: number) {
+    const { memberIds } = await this.chat.roomAudience(roomId);
+    const res = await this.admin.deleteRoom(await this.admin.actor(req.user.sub), roomId);
+    await this.gateway.emitRoomUpdated(roomId, memberIds);
+    return res;
+  }
+
+  @Get("admin/audit")
+  @UseGuards(RolesGuard) @Roles("super_admin", "director", "hr")
+  adminAudit() { return this.admin.auditLog(100); }
 
   @Get("rooms/:roomId/messages")
   getMessages(

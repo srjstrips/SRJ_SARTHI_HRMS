@@ -40,6 +40,7 @@ const NAV: NavItem[] = [
   { href: "/training", label: "Training", icon: ReportIcon, roles: ["super_admin", "director", "hr"] },
   { href: "/masters", label: "Masters", icon: SettingsIcon, roles: ["super_admin", "hr"] },
   { href: "/admin/assignments", label: "Assignments", icon: UsersIcon, roles: ["super_admin", "director", "hr"] },
+  { href: "/admin/chat", label: "Chat Admin", icon: ChatIcon, roles: ["super_admin", "director", "hr"] },
   { href: "/leave/admin", label: "Leave Balances", icon: LeaveIcon, roles: ["super_admin", "director", "hr"] },
   { href: "/security", label: "Security", icon: SettingsIcon, roles: ["super_admin", "director", "hr"] },
   { href: "/signups/pending", label: "Pending Signups", icon: UsersIcon, roles: ["super_admin", "director", "hr", "hod"] },

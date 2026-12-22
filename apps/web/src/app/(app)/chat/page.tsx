@@ -121,6 +121,7 @@ export default function ChatPage() {
   const [uploading, setUploading] = useState(false);
   const [typing, setTyping] = useState<Record<number, number>>({}); // roomId -> userId
   const [connected, setConnected] = useState(true);
+  const [chatOff, setChatOff] = useState(false);
   const [me, setMe] = useState<{ id: number; name: string } | null>(null);
   const activeRef = useRef<Room | null>(null);
   const meRef = useRef<{ id: number; name: string } | null>(null);
@@ -161,6 +162,7 @@ export default function ChatPage() {
   useEffect(() => {
     apiJson<{ id: number; name: string }>("/users/me").then(setMe).catch(() => {});
     loadRooms();
+    apiJson<{ enabled: boolean }>("/chat/status").then((s) => setChatOff(!s.enabled)).catch(() => {});
     const sock = getSocket();
     setConnected(sock.connected);
 
@@ -407,6 +409,11 @@ export default function ChatPage() {
         </div>
       } />
 
+      {chatOff && (
+        <div role="status" className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-[14px] text-red-900">
+          Chat is turned off by the administrator. You can read old messages, but sending is disabled.
+        </div>
+      )}
       {!connected && (
         <div role="status" className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[14px] text-amber-900">
           Connection lost — reconnecting… Messages you send still go through; new messages may be delayed.

@@ -7,6 +7,7 @@ import {
 import { PrismaService } from "../prisma/prisma.service";
 import type { ChatMessageType } from "@prisma/client";
 import { isOnline } from "./presence";
+import { ChatAdminService } from "./chat.admin";
 import { mkdir, writeFile, readFile } from "fs/promises";
 import * as path from "path";
 import { randomBytes } from "crypto";
@@ -18,10 +19,11 @@ const uploadRoot = () => path.resolve(process.env.UPLOAD_DIR ?? path.join(proces
 
 const EDIT_WINDOW_MS = 10 * 60 * 1000;
 const lastTouch = new Map<number, number>();
+const sendLog = new Map<number, number[]>();
 
 @Injectable()
 export class ChatService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService, private admin: ChatAdminService) {}
 
   // ─── Presence ────────────────────────────────────────────────────────────────
 
@@ -203,6 +205,8 @@ export class ChatService {
     mentionedUserIds?: number[];
   }) {
     await this.assertMember(senderId, roomId);
+    await this.admin.assertEnabled();
+    this.rateLimit(senderId);
 
     const text = typeof dto.message === "string" ? dto.message.trim() : "";
     if (!text && !dto.attachmentPath) throw new BadRequestException("Message cannot be empty");
@@ -259,6 +263,15 @@ export class ChatService {
     this.touch(senderId);
 
     return this.shape(msg);
+  }
+
+  /** Max 20 messages per 10 seconds per user. */
+  private rateLimit(userId: number) {
+    const now = Date.now();
+    const hits = (sendLog.get(userId) ?? []).filter((t) => now - t < 10_000);
+    if (hits.length >= 20) throw new BadRequestException("You are sending too fast — please slow down");
+    hits.push(now);
+    sendLog.set(userId, hits);
   }
 
   async getMessages(userId: number, roomId: number, cursor?: number, limit = 50) {
@@ -435,18 +448,6 @@ export class ChatService {
     return this.prisma.chatRoomMember.update({
       where: { roomId_userId: { roomId, userId } },
       data: { lastReadAt: new Date() },
-    });
-  }
-
-  // ─── Admin monitoring ────────────────────────────────────────────────────────
-
-  async adminListRooms(viewerRole: string) {
-    if (!["super_admin", "hr", "director"].includes(viewerRole)) throw new ForbiddenException();
-    return this.prisma.chatRoom.findMany({
-      include: {
-        _count: { select: { members: true, messages: true } },
-      },
-      orderBy: { createdAt: "desc" },
     });
   }
 
