@@ -35,7 +35,10 @@ export default function KaizenScreen({ navigation }: any) {
   }
 
   async function onRefresh() { setRefreshing(true); await load(); setRefreshing(false); }
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    return navigation.addListener("focus", load);
+  }, []);
 
   return (
     <View style={{ flex: 1, backgroundColor: "#FAF7F2" }}>
@@ -46,7 +49,7 @@ export default function KaizenScreen({ navigation }: any) {
         contentContainerStyle={styles.list}
         ListEmptyComponent={<Text style={[styles.empty, err ? { color: "#DC2626" } : null]}>{err ?? "No kaizen submissions"}</Text>}
         renderItem={({ item }) => (
-          <Card style={styles.card}>
+          <Card style={styles.card} onPress={() => navigation.navigate("KaizenDetail", { id: item.id })}>
             <Card.Content>
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                 <Text variant="labelSmall" style={{ color: "#888" }}>{item.teamVisibility}</Text>

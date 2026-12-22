@@ -94,7 +94,7 @@ export class KaizenController {
     body: { approved: boolean; remark?: string },
   ) {
     const action = body.approved ? "hod_approved" : "hod_rejected";
-    return this.kaizen.hodDecide(req.user.sub, id, action, body.remark);
+    return this.kaizen.hodDecide(req.user, id, action, body.remark);
   }
 
   @Post(":id/director-approve")

@@ -150,6 +150,8 @@ export class KaizenService {
       where: { id },
       include: {
         owner: { select: { id: true, name: true, departmentId: true } },
+        hod: { select: { id: true, name: true } },
+        director: { select: { id: true, name: true } },
         attachments: true,
         externalContributors: true,
       },
@@ -225,9 +227,22 @@ export class KaizenService {
     });
   }
 
-  async hodDecide(hodUserId: number, id: number, action: "hod_approved" | "hod_rejected", remark?: string) {
-    const k = await this.prisma.kaizenSubmission.findUnique({ where: { id } });
+  async hodDecide(user: JwtPayload, id: number, action: "hod_approved" | "hod_rejected", remark?: string) {
+    const hodUserId = user.sub;
+    if (user.role !== Role.HOD && user.role !== Role.SUPER_ADMIN) {
+      throw new ForbiddenException("HOD only");
+    }
+    const k = await this.prisma.kaizenSubmission.findUnique({
+      where: { id },
+      include: { owner: { select: { departmentId: true } } },
+    });
     if (!k) throw new NotFoundException();
+    if (k.ownerId === hodUserId && user.role !== Role.SUPER_ADMIN) {
+      throw new ForbiddenException("Cannot decide your own kaizen");
+    }
+    if (user.role === Role.HOD && !(await this.sameDept(hodUserId, k.owner.departmentId))) {
+      throw new ForbiddenException("Not your department");
+    }
     if (k.status !== "submitted") throw new BadRequestException("Already decided");
     return this.prisma.kaizenSubmission.update({
       where: { id },
