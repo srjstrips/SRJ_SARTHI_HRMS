@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { FlatList, StyleSheet, View, RefreshControl } from "react-native";
-import { Text, Card, Chip, FAB, Button } from "react-native-paper";
+import { ScrollView, StyleSheet, View, RefreshControl } from "react-native";
+import { Text, Card, Chip, FAB, Button, TextInput } from "react-native-paper";
 import { api } from "../../api/client";
+import { useAuth } from "../../auth/AuthContext";
 
 interface Leave {
   id: number;
@@ -10,67 +11,167 @@ interface Leave {
   endDate: string;
   status: string;
   reason: string;
-  totalDays: number;
+  days: string | number;
+  user?: { id: number; name: string };
 }
+interface Balance { casual: string; sick: string; earned: string; year: number }
 
 const STATUS_COLORS: Record<string, string> = {
   pending: "#f59e0b",
+  hod_approved: "#3b82f6",
   approved: "#10b981",
   rejected: "#ef4444",
   cancelled: "#9ca3af",
 };
 
+function LeaveCard({ item, showUser, actions }: { item: Leave; showUser?: boolean; actions?: React.ReactNode }) {
+  const color = STATUS_COLORS[item.status] ?? "#666";
+  return (
+    <Card style={styles.card}>
+      <Card.Content>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+          <Text variant="titleSmall" style={{ fontWeight: "600", textTransform: "capitalize" }}>
+            {showUser && item.user ? `${item.user.name} · ` : ""}{item.type.replace("_", " ")}
+          </Text>
+          <Chip compact textStyle={{ fontSize: 11, color }} style={{ backgroundColor: `${color}22` }}>
+            {item.status.replace("_", " ")}
+          </Chip>
+        </View>
+        <Text variant="bodySmall" style={{ color: "#555", marginTop: 4 }}>
+          {new Date(item.startDate).toLocaleDateString()} — {new Date(item.endDate).toLocaleDateString()} · {Number(item.days)} day(s)
+        </Text>
+        <Text variant="bodySmall" style={{ color: "#888", marginTop: 2 }} numberOfLines={3}>{item.reason}</Text>
+      </Card.Content>
+      {actions ? <Card.Actions>{actions}</Card.Actions> : null}
+    </Card>
+  );
+}
+
 export default function LeavesScreen({ navigation }: any) {
-  const [leaves, setLeaves] = useState<Leave[]>([]);
+  const { user } = useAuth();
+  const role = user?.role as string | undefined;
+  const isHodQueue = role === "hod" || role === "super_admin";
+  const isHrQueue = role === "hr" || role === "director" || role === "super_admin";
+
+  const [balance, setBalance] = useState<Balance | null>(null);
+  const [mine, setMine] = useState<Leave[]>([]);
+  const [hodQueue, setHodQueue] = useState<Leave[]>([]);
+  const [hrQueue, setHrQueue] = useState<Leave[]>([]);
+  const [remark, setRemark] = useState("");
   const [refreshing, setRefreshing] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
 
   async function load() {
     try {
-      const data = await api<Leave[]>("/leave/me");
-      setLeaves(data ?? []);
-    } catch { /* ignore */ }
+      const [b, m] = await Promise.all([api<Balance>("/leave/balance"), api<Leave[]>("/leave/me")]);
+      setBalance(b); setMine(m ?? []); setErr(null);
+    } catch (e) { setErr((e as Error).message); }
+    if (isHodQueue || isHrQueue) {
+      try {
+        const q = (await api<Leave[]>("/leave/pending")) ?? [];
+        setHodQueue(q.filter((l) => l.status === "pending"));
+        setHrQueue(q.filter((l) => l.status === "hod_approved"));
+      } catch { /* queue is optional */ }
+    }
   }
 
   async function onRefresh() { setRefreshing(true); await load(); setRefreshing(false); }
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); }, [role]);
+
+  async function decide(id: number, who: "hod" | "hr", decision: "approve" | "reject") {
+    try {
+      await api(`/leave/${id}/${who}-decide`, {
+        method: "POST",
+        body: JSON.stringify({ decision, remark: remark.trim() || undefined }),
+      });
+      setRemark("");
+      await load();
+    } catch (e) { setErr((e as Error).message); }
+  }
+
+  async function cancel(id: number) {
+    try { await api(`/leave/${id}/cancel`, { method: "POST" }); await load(); }
+    catch (e) { setErr((e as Error).message); }
+  }
+
+  const queueActions = (id: number, who: "hod" | "hr") => (
+    <>
+      <Button compact onPress={() => decide(id, who, "approve")}>Approve</Button>
+      <Button compact textColor="#ef4444" onPress={() => decide(id, who, "reject")}>Reject</Button>
+    </>
+  );
 
   return (
     <View style={{ flex: 1, backgroundColor: "#FAF7F2" }}>
-      <FlatList
-        data={leaves}
-        keyExtractor={(i) => String(i.id)}
+      <ScrollView
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         contentContainerStyle={styles.list}
-        ListEmptyComponent={
-          <Text style={{ textAlign: "center", marginTop: 40, color: "#888" }}>No leave applications</Text>
-        }
-        renderItem={({ item }) => (
-          <Card style={styles.card}>
-            <Card.Content>
-              <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                <Text variant="titleSmall" style={{ fontWeight: "600", textTransform: "capitalize" }}>
-                  {item.type.replace("_", " ")}
-                </Text>
-                <Chip compact textStyle={{ fontSize: 11 }}
-                  style={{ backgroundColor: `${STATUS_COLORS[item.status]}22` }}>
-                  <Text style={{ color: STATUS_COLORS[item.status], fontSize: 11 }}>{item.status}</Text>
-                </Chip>
-              </View>
-              <Text variant="bodySmall" style={{ color: "#555", marginTop: 4 }}>
-                {new Date(item.startDate).toLocaleDateString()} — {new Date(item.endDate).toLocaleDateString()} · {item.totalDays} day(s)
-              </Text>
-              <Text variant="bodySmall" style={{ color: "#888", marginTop: 2 }} numberOfLines={2}>{item.reason}</Text>
-            </Card.Content>
-          </Card>
+      >
+        {err ? <Text style={styles.err}>{err}</Text> : null}
+
+        {balance && (
+          <View style={styles.balRow}>
+            {(["casual", "sick", "earned"] as const).map((k) => (
+              <Card key={k} style={styles.balCard}>
+                <Card.Content style={{ alignItems: "center" }}>
+                  <Text variant="headlineSmall" style={{ fontWeight: "700" }}>{Number(balance[k])}</Text>
+                  <Text variant="labelSmall" style={{ color: "#888", textTransform: "capitalize" }}>{k}</Text>
+                </Card.Content>
+              </Card>
+            ))}
+          </View>
         )}
-      />
+
+        <Text variant="titleSmall" style={styles.section}>My applications</Text>
+        {mine.length === 0 && <Text style={styles.empty}>No leave applications</Text>}
+        {mine.map((l) => (
+          <LeaveCard
+            key={l.id}
+            item={l}
+            actions={
+              ["pending", "hod_approved"].includes(l.status)
+                ? <Button compact onPress={() => cancel(l.id)}>Cancel request</Button>
+                : undefined
+            }
+          />
+        ))}
+
+        {(isHodQueue || isHrQueue) && (
+          <TextInput
+            dense mode="outlined" value={remark} onChangeText={setRemark}
+            label="Remark (optional, saved with your decision)"
+            style={{ marginTop: 20 }}
+          />
+        )}
+
+        {isHodQueue && (
+          <>
+            <Text variant="titleSmall" style={styles.section}>Pending — HOD review</Text>
+            {hodQueue.length === 0 && <Text style={styles.empty}>Nothing to review</Text>}
+            {hodQueue.map((l) => <LeaveCard key={l.id} item={l} showUser actions={queueActions(l.id, "hod")} />)}
+          </>
+        )}
+
+        {isHrQueue && (
+          <>
+            <Text variant="titleSmall" style={styles.section}>Pending — HR final</Text>
+            {hrQueue.length === 0 && <Text style={styles.empty}>Nothing to review</Text>}
+            {hrQueue.map((l) => <LeaveCard key={l.id} item={l} showUser actions={queueActions(l.id, "hr")} />)}
+          </>
+        )}
+      </ScrollView>
       <FAB icon="plus" style={styles.fab} onPress={() => navigation.navigate("ApplyLeave")} label="Apply" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { padding: 12 },
+  list: { padding: 12, paddingBottom: 90 },
   card: { marginBottom: 10 },
+  section: { marginTop: 16, marginBottom: 8, fontWeight: "600", color: "#555" },
+  empty: { textAlign: "center", marginVertical: 16, color: "#888" },
+  err: { color: "#DC2626", textAlign: "center", marginBottom: 8 },
+  balRow: { flexDirection: "row", gap: 8 },
+  balCard: { flex: 1 },
   fab: { position: "absolute", right: 16, bottom: 24 },
 });

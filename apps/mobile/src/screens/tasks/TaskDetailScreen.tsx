@@ -3,91 +3,107 @@ import { ScrollView, StyleSheet, View, RefreshControl } from "react-native";
 import { Text, Card, Chip, Button, Checkbox, TextInput } from "react-native-paper";
 import { api } from "../../api/client";
 
+type Status = "pending" | "in_progress" | "completed" | "cancelled";
+
 interface Task {
-  id: number; title: string; description: string; status: string;
-  priority: string; type: string; dueDate: string | null;
-  assignee?: { name: string }; creator?: { name: string };
-  subtasks: { id: number; title: string; completed: boolean }[];
+  id: number; title: string; description: string | null; status: Status;
+  priority: string; taskType: string | null; dueDate: string | null;
+  assignedTo?: { id: number; name: string }; assignedBy?: { id: number; name: string };
+  subtasks: { id: number; title: string; status: Status }[];
 }
 
-export default function TaskDetailScreen({ route, navigation }: any) {
+const label = (s: string | null | undefined) => (s ?? "").replace(/_/g, " ");
+
+export default function TaskDetailScreen({ route }: any) {
   const { id } = route.params;
   const [task, setTask] = useState<Task | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [newSub, setNewSub] = useState("");
   const [addBusy, setAddBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
 
   async function load() {
-    try { setTask(await api<Task>(`/tasks/${id}`)); } catch { /* ignore */ }
+    try { setTask(await api<Task>(`/tasks/${id}`)); setErr(null); }
+    catch (e) { setErr((e as Error).message); }
   }
 
   async function onRefresh() { setRefreshing(true); await load(); setRefreshing(false); }
   useEffect(() => { load(); }, [id]);
 
-  async function toggleSub(subId: number, completed: boolean) {
+  async function toggleSub(subId: number, status: Status) {
     try {
-      await api(`/tasks/${id}/subtasks/${subId}`, { method: "PATCH", body: JSON.stringify({ completed: !completed }) });
-      setTask((t) => t ? { ...t, subtasks: t.subtasks.map((s) => s.id === subId ? { ...s, completed: !completed } : s) } : t);
-    } catch { /* ignore */ }
+      await api(`/tasks/subtasks/${subId}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: status === "completed" ? "pending" : "completed" }),
+      });
+      await load();
+    } catch (e) { setErr((e as Error).message); }
   }
 
   async function addSubtask() {
     if (!newSub.trim()) return;
     setAddBusy(true);
     try {
-      await api(`/tasks/${id}/subtasks`, { method: "POST", body: JSON.stringify({ title: newSub }) });
+      await api(`/tasks/${id}/subtasks`, { method: "POST", body: JSON.stringify({ title: newSub.trim() }) });
       setNewSub("");
       await load();
-    } catch { /* ignore */ } finally { setAddBusy(false); }
+    } catch (e) { setErr((e as Error).message); } finally { setAddBusy(false); }
   }
 
-  async function updateStatus(status: string) {
+  async function updateStatus(status: Status) {
     try {
-      await api(`/tasks/${id}`, { method: "PATCH", body: JSON.stringify({ status }) });
-      setTask((t) => t ? { ...t, status } : t);
-    } catch { /* ignore */ }
+      await api(`/tasks/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) });
+      await load();
+    } catch (e) { setErr((e as Error).message); }
   }
 
-  if (!task) return <Text style={{ textAlign: "center", marginTop: 40 }}>Loading…</Text>;
+  if (!task) {
+    return <Text style={{ textAlign: "center", marginTop: 40, color: err ? "#DC2626" : undefined }}>{err ?? "Loading…"}</Text>;
+  }
+
+  const open = task.status === "pending" || task.status === "in_progress";
+  const done = task.subtasks.filter((s) => s.status === "completed").length;
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: "#FAF7F2" }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
+      {err ? <Text style={styles.err}>{err}</Text> : null}
       <Card style={styles.card}>
         <Card.Content>
           <Text variant="titleMedium" style={{ fontWeight: "bold" }}>{task.title}</Text>
-          <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
-            <Chip compact>{task.status.replace("_", " ")}</Chip>
+          <View style={{ flexDirection: "row", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
+            <Chip compact>{label(task.status)}</Chip>
             <Chip compact>{task.priority}</Chip>
-            <Chip compact style={{ backgroundColor: "#e5e7eb" }}>{task.type.replace("_", " ")}</Chip>
+            {task.taskType ? <Chip compact style={{ backgroundColor: "#e5e7eb" }}>{label(task.taskType)}</Chip> : null}
           </View>
           {task.description ? (
             <Text variant="bodyMedium" style={{ marginTop: 12, color: "#555" }}>{task.description}</Text>
           ) : null}
           <View style={{ marginTop: 12, gap: 4 }}>
-            {task.assignee && <Text variant="bodySmall" style={{ color: "#888" }}>Assignee: {task.assignee.name}</Text>}
+            {task.assignedTo && <Text variant="bodySmall" style={{ color: "#888" }}>Assigned to: {task.assignedTo.name}</Text>}
+            {task.assignedBy && <Text variant="bodySmall" style={{ color: "#888" }}>Assigned by: {task.assignedBy.name}</Text>}
             {task.dueDate && <Text variant="bodySmall" style={{ color: "#888" }}>Due: {new Date(task.dueDate).toLocaleDateString()}</Text>}
           </View>
         </Card.Content>
-        <Card.Actions>
-          {task.status !== "done" && (
-            <Button compact onPress={() => updateStatus("done")}>Mark Done</Button>
-          )}
-          {task.status === "todo" && (
-            <Button compact onPress={() => updateStatus("in_progress")}>Start</Button>
-          )}
-        </Card.Actions>
+        {open && (
+          <Card.Actions>
+            {task.status === "pending" && (
+              <Button compact onPress={() => updateStatus("in_progress")}>Start</Button>
+            )}
+            <Button compact onPress={() => updateStatus("completed")}>Mark Done</Button>
+          </Card.Actions>
+        )}
       </Card>
 
       <Text variant="titleSmall" style={styles.sectionTitle}>
-        Subtasks ({task.subtasks.filter((s) => s.completed).length}/{task.subtasks.length})
+        Subtasks ({done}/{task.subtasks.length})
       </Text>
       <Card style={styles.card}>
         <Card.Content>
           {task.subtasks.map((s) => (
             <View key={s.id} style={{ flexDirection: "row", alignItems: "center", paddingVertical: 4 }}>
-              <Checkbox status={s.completed ? "checked" : "unchecked"} onPress={() => toggleSub(s.id, s.completed)} />
-              <Text variant="bodyMedium" style={{ flex: 1, textDecorationLine: s.completed ? "line-through" : "none", color: s.completed ? "#aaa" : "#333" }}>
+              <Checkbox status={s.status === "completed" ? "checked" : "unchecked"} onPress={() => toggleSub(s.id, s.status)} />
+              <Text variant="bodyMedium" style={{ flex: 1, textDecorationLine: s.status === "completed" ? "line-through" : "none", color: s.status === "completed" ? "#aaa" : "#333" }}>
                 {s.title}
               </Text>
             </View>
@@ -106,4 +122,5 @@ export default function TaskDetailScreen({ route, navigation }: any) {
 const styles = StyleSheet.create({
   card: { margin: 12, marginBottom: 0 },
   sectionTitle: { marginLeft: 12, marginTop: 16, marginBottom: 4, fontWeight: "600", color: "#555" },
+  err: { color: "#DC2626", textAlign: "center", marginTop: 12, marginHorizontal: 12 },
 });

@@ -153,7 +153,6 @@ export default function LoginScreen({ navigation }: any) {
         body: JSON.stringify({ username, password }),
       });
       await signIn(data.accessToken, data.refreshToken, data.user);
-      navigation.replace("Main");
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   }
 
@@ -182,7 +181,6 @@ export default function LoginScreen({ navigation }: any) {
         method: "POST", body: JSON.stringify({ phone, otp }),
       });
       await signIn(data.accessToken, data.refreshToken, data.user);
-      navigation.replace("Main");
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   }
 

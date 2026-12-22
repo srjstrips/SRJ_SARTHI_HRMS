@@ -47,6 +47,8 @@ export class LeaveController {
   }
 
   @Get("pending")
+  @UseGuards(RolesGuard)
+  @Roles("hod", "hr", "director", "super_admin")
   pendingForApproval(@Req() req: AuthedRequest) {
     return this.leave.listForApproval(req.user.sub, req.user.role, (req.user as any).companyId);
   }
@@ -57,6 +59,8 @@ export class LeaveController {
   }
 
   @Post(":id/hod-decide")
+  @UseGuards(RolesGuard)
+  @Roles("hod", "super_admin")
   hodDecide(
     @Req() req: AuthedRequest,
     @Param("id", ParseIntPipe) id: number,
@@ -67,6 +71,8 @@ export class LeaveController {
   }
 
   @Post(":id/hr-decide")
+  @UseGuards(RolesGuard)
+  @Roles("hr", "director", "super_admin")
   hrDecide(
     @Req() req: AuthedRequest,
     @Param("id", ParseIntPipe) id: number,

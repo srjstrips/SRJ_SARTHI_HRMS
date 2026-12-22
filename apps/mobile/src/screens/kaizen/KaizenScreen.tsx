@@ -4,22 +4,34 @@ import { Text, Card, Chip, FAB } from "react-native-paper";
 import { api } from "../../api/client";
 
 interface Kaizen {
-  id: number; refId: string; title: string; status: string;
-  category: string; createdAt: string;
-  submittedBy: { name: string };
+  id: number; ideaTitle: string; descriptionOfIdea: string;
+  teamVisibility: string; status: string; createdAt: string;
+  owner: { id: number; name: string };
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: "#f59e0b", approved: "#10b981", rejected: "#ef4444", implemented: "#3b82f6",
+  submitted: "#f59e0b",
+  hod_approved: "#3b82f6",
+  hod_rejected: "#ef4444",
+  director_approved: "#10b981",
+  director_rejected: "#ef4444",
+};
+const STATUS_LABELS: Record<string, string> = {
+  submitted: "Submitted",
+  hod_approved: "HOD Approved",
+  hod_rejected: "HOD Rejected",
+  director_approved: "Approved",
+  director_rejected: "Rejected",
 };
 
 export default function KaizenScreen({ navigation }: any) {
   const [items, setItems] = useState<Kaizen[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
 
   async function load() {
-    try { const d = await api<{ items: Kaizen[] }>("/kaizen"); setItems(d.items ?? []); }
-    catch { /* ignore */ }
+    try { setItems((await api<Kaizen[]>("/kaizen")) ?? []); setErr(null); }
+    catch (e) { setErr((e as Error).message); }
   }
 
   async function onRefresh() { setRefreshing(true); await load(); setRefreshing(false); }
@@ -32,20 +44,21 @@ export default function KaizenScreen({ navigation }: any) {
         keyExtractor={(i) => String(i.id)}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         contentContainerStyle={styles.list}
-        ListEmptyComponent={<Text style={styles.empty}>No kaizen submissions</Text>}
+        ListEmptyComponent={<Text style={[styles.empty, err ? { color: "#DC2626" } : null]}>{err ?? "No kaizen submissions"}</Text>}
         renderItem={({ item }) => (
-          <Card style={styles.card} onPress={() => navigation.navigate("KaizenDetail", { id: item.id })}>
+          <Card style={styles.card}>
             <Card.Content>
-              <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                <Text variant="labelSmall" style={{ color: "#888" }}>{item.refId}</Text>
+              <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                <Text variant="labelSmall" style={{ color: "#888" }}>{item.teamVisibility}</Text>
                 <Chip compact textStyle={{ fontSize: 11, color: STATUS_COLORS[item.status] ?? "#666" }}
                   style={{ backgroundColor: `${STATUS_COLORS[item.status] ?? "#666"}22` }}>
-                  {item.status}
+                  {STATUS_LABELS[item.status] ?? item.status}
                 </Chip>
               </View>
-              <Text variant="titleSmall" style={{ fontWeight: "600", marginTop: 4 }}>{item.title}</Text>
-              <Text variant="bodySmall" style={{ color: "#888", marginTop: 2 }}>
-                {item.category} · {item.submittedBy?.name} · {new Date(item.createdAt).toLocaleDateString()}
+              <Text variant="titleSmall" style={{ fontWeight: "600", marginTop: 4 }}>{item.ideaTitle}</Text>
+              <Text variant="bodySmall" style={{ color: "#555", marginTop: 2 }} numberOfLines={2}>{item.descriptionOfIdea}</Text>
+              <Text variant="bodySmall" style={{ color: "#888", marginTop: 4 }}>
+                {item.owner?.name} · {new Date(item.createdAt).toLocaleDateString()}
               </Text>
             </Card.Content>
           </Card>

@@ -152,12 +152,24 @@ export class AuthService {
     await this.tokens.revokeAllForUser(userId);
   }
 
+  private async findProfileByPhone(phone: string) {
+    const digits = phone.replace(/\D/g, "").slice(-10);
+    if (digits.length !== 10) return null;
+    const rows = await this.prisma.$queryRaw<{ id: number }[]>`
+      SELECT id FROM "EmployeeProfile"
+      WHERE right(regexp_replace("contactNumber", '[^0-9]', '', 'g'), 10) = ${digits}
+      ORDER BY id
+      LIMIT 1`;
+    if (rows.length === 0) return null;
+    return this.prisma.employeeProfile.findUnique({
+      where: { id: rows[0].id },
+      include: { user: true },
+    });
+  }
+
   // WhatsApp OTP login: step 1 -- send OTP to phone
   async phoneLoginSend(phone: string) {
-    const profile = await this.prisma.employeeProfile.findFirst({
-      where: { contactNumber: phone },
-      include: { user: { select: { id: true, status: true } } },
-    });
+    const profile = await this.findProfileByPhone(phone);
     if (!profile || profile.user.status !== UserStatus.ACTIVE) {
       // Don't reveal if phone exists -- return same response
       return { sent: true };
@@ -167,10 +179,7 @@ export class AuthService {
 
   // WhatsApp OTP login: step 2 -- verify OTP and issue tokens
   async phoneLoginVerify(phone: string, otp: string, ip?: string) {
-    const profile = await this.prisma.employeeProfile.findFirst({
-      where: { contactNumber: phone },
-      include: { user: true },
-    });
+    const profile = await this.findProfileByPhone(phone);
     if (!profile || profile.user.status !== UserStatus.ACTIVE) {
       throw new UnauthorizedException("Invalid credentials");
     }
@@ -185,10 +194,7 @@ export class AuthService {
 
   // Forgot password: step 1 -- send OTP to phone
   async forgotPasswordSend(phone: string) {
-    const profile = await this.prisma.employeeProfile.findFirst({
-      where: { contactNumber: phone },
-      include: { user: { select: { id: true, status: true } } },
-    });
+    const profile = await this.findProfileByPhone(phone);
     if (!profile || profile.user.status !== UserStatus.ACTIVE) {
       // Don't reveal if phone exists
       return { sent: true };
@@ -199,10 +205,7 @@ export class AuthService {
 
   // Forgot password: step 2 â€" verify OTP + set new password
   async forgotPasswordReset(phone: string, otp: string, newPassword: string) {
-    const profile = await this.prisma.employeeProfile.findFirst({
-      where: { contactNumber: phone },
-      include: { user: true },
-    });
+    const profile = await this.findProfileByPhone(phone);
     if (!profile || profile.user.status !== UserStatus.ACTIVE) {
       throw new UnauthorizedException("Invalid request");
     }

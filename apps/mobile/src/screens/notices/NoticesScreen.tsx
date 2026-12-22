@@ -5,7 +5,7 @@ import { api } from "../../api/client";
 
 interface Notice {
   id: number; title: string; content: string; createdAt: string;
-  author: { name: string };
+  user: { name: string };
   _count: { likes: number; comments: number };
 }
 
@@ -14,7 +14,7 @@ export default function NoticesScreen({ navigation }: any) {
   const [refreshing, setRefreshing] = useState(false);
 
   async function load() {
-    try { const d = await api<{ items: Notice[] }>("/notices"); setNotices(d.items ?? []); }
+    try { const d = await api<Notice[]>("/notices"); setNotices(d ?? []); }
     catch { /* ignore */ }
   }
 
@@ -34,7 +34,7 @@ export default function NoticesScreen({ navigation }: any) {
             <Text variant="titleSmall" style={{ fontWeight: "600" }}>{item.title}</Text>
             <Text variant="bodySmall" style={{ color: "#555", marginTop: 4 }} numberOfLines={2}>{item.content}</Text>
             <Text variant="bodySmall" style={styles.meta}>
-              {item.author?.name} · {new Date(item.createdAt).toLocaleDateString()} · ❤️ {item._count.likes} · 💬 {item._count.comments}
+              {item.user?.name} · {new Date(item.createdAt).toLocaleDateString()} · ❤️ {item._count.likes} · 💬 {item._count.comments}
             </Text>
           </Card.Content>
         </Card>

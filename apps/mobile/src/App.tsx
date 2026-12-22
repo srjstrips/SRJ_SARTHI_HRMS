@@ -24,6 +24,7 @@ import LeavesScreen from "./screens/leaves/LeavesScreen";
 import ApplyLeaveScreen from "./screens/leaves/ApplyLeaveScreen";
 import TasksScreen from "./screens/tasks/TasksScreen";
 import TaskDetailScreen from "./screens/tasks/TaskDetailScreen";
+import NewTaskScreen from "./screens/tasks/NewTaskScreen";
 import NoticesScreen from "./screens/notices/NoticesScreen";
 import NoticeDetailScreen from "./screens/notices/NoticeDetailScreen";
 import KaizenScreen from "./screens/kaizen/KaizenScreen";
@@ -126,6 +127,7 @@ function AppNavigator() {
           <Stack.Screen name="ApplyLeave" component={ApplyLeaveScreen} options={{ title: "Apply for Leave" }} />
           <Stack.Screen name="Tasks" component={TasksScreen} options={{ title: "My Tasks" }} />
           <Stack.Screen name="TaskDetail" component={TaskDetailScreen} options={{ title: "Task Details" }} />
+          <Stack.Screen name="NewTask" component={NewTaskScreen} options={{ title: "New Task" }} />
           <Stack.Screen name="Notices" component={NoticesScreen} options={{ title: "Notices" }} />
           <Stack.Screen name="NoticeDetail" component={NoticeDetailScreen} options={{ title: "Notice" }} />
           <Stack.Screen name="Kaizen" component={KaizenScreen} options={{ title: "Kaizen" }} />

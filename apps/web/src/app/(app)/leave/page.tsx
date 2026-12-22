@@ -111,8 +111,14 @@ export default function LeavePage() {
     const [b, m] = await Promise.all([ apiJson<Balance>("/leave/balance"), apiJson<LeaveApp[]>("/leave/me") ]);
     setBalance(b); setMine(m);
     const r = localStorage.getItem("role");
-    if (r === "hod" || r === "super_admin") apiJson<LeaveApp[]>("/leave/pending/hod").then(setHodQueue).catch(() => {});
-    if (r === "hr" || r === "super_admin")  apiJson<LeaveApp[]>("/leave/pending/hr").then(setHrQueue).catch(() => {});
+    if (r && ["hod", "hr", "director", "super_admin"].includes(r)) {
+      apiJson<LeaveApp[]>("/leave/pending")
+        .then((q) => {
+          setHodQueue(q.filter((l) => l.status === "pending"));
+          setHrQueue(q.filter((l) => l.status === "hod_approved"));
+        })
+        .catch(() => {});
+    }
   }
   useEffect(() => { setRole(localStorage.getItem("role")); load().catch((e) => alert(e.message)); }, []);
 
@@ -171,7 +177,7 @@ export default function LeavePage() {
             </section>
           )}
 
-          {(role === "hr" || role === "super_admin") && (
+          {(role === "hr" || role === "director" || role === "super_admin") && (
             <section>
               <h2 className="mb-3 font-display text-[18px] font-medium">Pending — HR final</h2>
               <List items={hrQueue} showUser action={(id) => (

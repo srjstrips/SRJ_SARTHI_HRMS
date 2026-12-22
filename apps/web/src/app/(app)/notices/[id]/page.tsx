@@ -5,11 +5,10 @@ import { apiJson } from "@/lib/api";
 
 interface Notice {
   id: number; title: string; content: string; createdAt: string;
-  author: { name: string };
+  user: { id: number; name: string };
   attachments: { id: number; fileName: string; fileUrl: string }[];
-  _count: { likes: number; comments: number };
-  likedByMe: boolean;
-  comments: { id: number; content: string; createdAt: string; author: { name: string } }[];
+  likes: { userId: number }[];
+  comments: { id: number; content: string; createdAt: string; user: { name: string } }[];
 }
 
 export default function NoticeDetailPage() {
@@ -19,6 +18,7 @@ export default function NoticeDetailPage() {
   const [comment, setComment] = useState("");
   const [postBusy, setPostBusy] = useState(false);
   const [likeBusy, setLikeBusy] = useState(false);
+  const [meId, setMeId] = useState<number | null>(null);
 
   async function load() {
     setLoading(true);
@@ -28,14 +28,17 @@ export default function NoticeDetailPage() {
     } catch { /* ignore */ } finally { setLoading(false); }
   }
 
-  useEffect(() => { load(); }, [id]);
+  useEffect(() => {
+    load();
+    apiJson<{ id: number }>("/users/me").then((u) => setMeId(u.id)).catch(() => {});
+  }, [id]);
 
   async function toggleLike() {
     if (!notice) return;
     setLikeBusy(true);
     try {
       await apiJson(`/notices/${id}/like`, { method: "POST" });
-      setNotice((n) => n ? { ...n, likedByMe: !n.likedByMe, _count: { ...n._count, likes: n._count.likes + (n.likedByMe ? -1 : 1) } } : n);
+      setNotice(await apiJson<Notice>(`/notices/${id}`));
     } catch { /* ignore */ } finally { setLikeBusy(false); }
   }
 
@@ -51,6 +54,7 @@ export default function NoticeDetailPage() {
 
   if (loading) return <div className="py-20 text-center text-ink-muted">Loading…</div>;
   if (!notice) return <div className="py-20 text-center text-ink-muted">Notice not found</div>;
+  const likedByMe = meId != null && notice.likes.some((l) => l.userId === meId);
 
   return (
     <div className="p-6 max-w-3xl space-y-4">
@@ -59,7 +63,7 @@ export default function NoticeDetailPage() {
       <div className="rounded-card border border-line bg-card p-6">
         <h1 className="text-xl font-semibold text-ink">{notice.title}</h1>
         <div className="mt-1 flex gap-3 text-xs text-ink-muted">
-          <span>{notice.author?.name}</span>
+          <span>{notice.user?.name}</span>
           <span>{new Date(notice.createdAt).toLocaleDateString()}</span>
         </div>
         <div className="mt-4 text-sm text-ink-secondary whitespace-pre-wrap">{notice.content}</div>
@@ -78,10 +82,10 @@ export default function NoticeDetailPage() {
 
         <div className="mt-4 flex items-center gap-4">
           <button onClick={toggleLike} disabled={likeBusy}
-            className={`flex items-center gap-1 text-sm font-medium ${notice.likedByMe ? "text-brand-500" : "text-ink-muted hover:text-ink"}`}>
-            {notice.likedByMe ? "❤️" : "🤍"} {notice._count.likes}
+            className={`flex items-center gap-1 text-sm font-medium ${likedByMe ? "text-brand-500" : "text-ink-muted hover:text-ink"}`}>
+            {likedByMe ? "❤️" : "🤍"} {notice.likes.length}
           </button>
-          <span className="text-sm text-ink-muted">💬 {notice._count.comments}</span>
+          <span className="text-sm text-ink-muted">💬 {notice.comments.length}</span>
         </div>
       </div>
 
@@ -90,7 +94,7 @@ export default function NoticeDetailPage() {
         {notice.comments?.map((c) => (
           <div key={c.id} className="border-b border-line pb-3 last:border-0 last:pb-0">
             <div className="flex justify-between text-xs text-ink-muted mb-1">
-              <span className="font-medium text-ink-secondary">{c.author?.name}</span>
+              <span className="font-medium text-ink-secondary">{c.user?.name}</span>
               <span>{new Date(c.createdAt).toLocaleDateString()}</span>
             </div>
             <p className="text-sm text-ink">{c.content}</p>

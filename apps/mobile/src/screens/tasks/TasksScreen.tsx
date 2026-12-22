@@ -17,6 +17,7 @@ export default function TasksScreen({ navigation }: any) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [search, setSearch] = useState("");
   const [refreshing, setRefreshing] = useState(false);
+  const [canAssign, setCanAssign] = useState(false);
 
   async function load() {
     try {
@@ -26,7 +27,11 @@ export default function TasksScreen({ navigation }: any) {
   }
 
   async function onRefresh() { setRefreshing(true); await load(); setRefreshing(false); }
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    api<unknown[]>("/tasks/assignees").then((a) => setCanAssign((a ?? []).length > 0)).catch(() => {});
+    return navigation.addListener("focus", load);
+  }, []);
 
   const filtered = search
     ? tasks.filter((t) => t.title.toLowerCase().includes(search.toLowerCase()))
@@ -67,6 +72,9 @@ export default function TasksScreen({ navigation }: any) {
           </Card>
         )}
       />
+      {canAssign && (
+        <FAB icon="plus" style={styles.fab} label="New task" onPress={() => navigation.navigate("NewTask")} />
+      )}
     </View>
   );
 }
@@ -75,4 +83,5 @@ const styles = StyleSheet.create({
   search: { margin: 12, borderRadius: 8 },
   list: { paddingHorizontal: 12, paddingBottom: 16 },
   card: { marginBottom: 8 },
+  fab: { position: "absolute", right: 16, bottom: 24 },
 });
