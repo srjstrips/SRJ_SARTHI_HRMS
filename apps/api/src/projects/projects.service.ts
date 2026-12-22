@@ -73,7 +73,13 @@ export class ProjectsService {
   }) {
     const project = await this.findOrFail(projectId);
     this.assertIsLead(project, userId, userRole);
-    return this.prisma.project.update({ where: { id: projectId }, data: dto });
+    const data: Record<string, unknown> = {};
+    if (dto.title !== undefined) data.title = dto.title;
+    if (dto.description !== undefined) data.description = dto.description;
+    if (dto.status !== undefined) data.status = dto.status;
+    if (dto.startDate) data.startDate = new Date(dto.startDate);
+    if (dto.endDate) data.endDate = new Date(dto.endDate);
+    return this.prisma.project.update({ where: { id: projectId }, data });
   }
 
   async delete(projectId: number, userId: number, userRole: string) {

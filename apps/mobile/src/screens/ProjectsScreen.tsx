@@ -10,32 +10,39 @@ const { width } = Dimensions.get("window");
 const sc = (n: number) => Math.round((width / 375) * n);
 
 interface Project {
-  id: number; name: string; description: string; status: string;
-  startDate: string; endDate: string; progress: number;
-  owner: { name: string }; _count?: { members: number };
+  id: number; title: string; description: string | null; status: string;
+  startDate: string | null; endDate: string | null;
+  members: { userId: number; projectRole: string; user: { id: number; name: string } }[];
+  _count?: { updates: number };
 }
 
 const STATUS_COLOR: Record<string, string> = {
-  active: "#16a34a", completed: "#2563eb", on_hold: "#d97706", cancelled: "#dc2626",
+  planning: "#6B7280", in_progress: "#16a34a", completed: "#2563eb", on_hold: "#d97706", cancelled: "#dc2626",
 };
 const STATUS_BG: Record<string, string> = {
-  active: "#DCFCE7", completed: "#DBEAFE", on_hold: "#FEF3C7", cancelled: "#FEE2E2",
+  planning: "#F3F4F6", in_progress: "#DCFCE7", completed: "#DBEAFE", on_hold: "#FEF3C7", cancelled: "#FEE2E2",
 };
 
 export default function ProjectsScreen({ navigation }: any) {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
 
   async function load() {
     setLoading(true);
     try {
-      const data = await api<{ items: Project[] }>("/projects");
-      setProjects(data.items ?? []);
-    } catch { } finally { setLoading(false); }
+      const data = await api<Project[]>("/projects");
+      setProjects(data ?? []);
+      setErr(null);
+    } catch (e) { setErr((e as Error).message); } finally { setLoading(false); }
   }
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    const unsub = navigation.addListener("focus", load);
+    return unsub;
+  }, []);
 
   return (
     <View style={styles.container}>
@@ -49,13 +56,13 @@ export default function ProjectsScreen({ navigation }: any) {
       {loading ? (
         <View style={styles.center}><ActivityIndicator color="#FF8703" size="large" /></View>
       ) : projects.length === 0 ? (
-        <View style={styles.center}><Text style={styles.emptyText}>No projects yet</Text></View>
+        <View style={styles.center}><Text style={err ? styles.errText : styles.emptyText}>{err ?? "No projects yet"}</Text></View>
       ) : (
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: sc(16), paddingBottom: sc(32) }}>
           {projects.map((p) => (
             <TouchableOpacity key={p.id} style={styles.card} onPress={() => navigation.navigate("ProjectDetail", { id: p.id })}>
               <View style={styles.cardHeader}>
-                <Text style={styles.cardTitle} numberOfLines={1}>{p.name}</Text>
+                <Text style={styles.cardTitle} numberOfLines={1}>{p.title}</Text>
                 <View style={[styles.statusBadge, { backgroundColor: STATUS_BG[p.status] ?? "#F3F4F6" }]}>
                   <Text style={[styles.statusText, { color: STATUS_COLOR[p.status] ?? "#6B7280" }]}>
                     {p.status.replace("_", " ")}
@@ -64,17 +71,10 @@ export default function ProjectsScreen({ navigation }: any) {
               </View>
               {p.description ? <Text style={styles.desc} numberOfLines={2}>{p.description}</Text> : null}
 
-              {/* Progress bar */}
-              <View style={styles.progressRow}>
-                <View style={styles.progressTrack}>
-                  <View style={[styles.progressFill, { width: `${Math.min(100, p.progress ?? 0)}%` as any }]} />
-                </View>
-                <Text style={styles.progressText}>{p.progress ?? 0}%</Text>
-              </View>
-
               <View style={styles.metaRow}>
-                <Text style={styles.meta}>👤 {p.owner?.name}</Text>
-                {p._count?.members != null && <Text style={styles.meta}>👥 {p._count.members} members</Text>}
+                <Text style={styles.meta}>👤 {p.members.find((m) => m.projectRole === "lead")?.user.name ?? "—"}</Text>
+                <Text style={styles.meta}>👥 {p.members.length} members</Text>
+                {p._count?.updates ? <Text style={styles.meta}>📝 {p._count.updates} updates</Text> : null}
                 {p.endDate && <Text style={styles.meta}>📅 {new Date(p.endDate).toLocaleDateString("en-IN")}</Text>}
               </View>
             </TouchableOpacity>
@@ -88,16 +88,16 @@ export default function ProjectsScreen({ navigation }: any) {
 }
 
 function NewProjectModal({ visible, onClose, onCreated }: { visible: boolean; onClose: () => void; onCreated: () => void }) {
-  const [form, setForm] = useState({ name: "", description: "", startDate: "", endDate: "" });
+  const [form, setForm] = useState({ title: "", description: "", startDate: "", endDate: "" });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
   async function submit() {
-    if (!form.name.trim()) return setErr("Project name required");
+    if (!form.title.trim()) return setErr("Project name required");
     setBusy(true); setErr(null);
     try {
       await api("/projects", { method: "POST", body: JSON.stringify(form) });
-      setForm({ name: "", description: "", startDate: "", endDate: "" });
+      setForm({ title: "", description: "", startDate: "", endDate: "" });
       onCreated();
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   }
@@ -111,7 +111,7 @@ function NewProjectModal({ visible, onClose, onCreated }: { visible: boolean; on
         </View>
         <ScrollView contentContainerStyle={styles.modalBody} keyboardShouldPersistTaps="handled">
           {[
-            { label: "Project Name *", key: "name" },
+            { label: "Project Title *", key: "title" },
             { label: "Description", key: "description" },
             { label: "Start Date (YYYY-MM-DD)", key: "startDate" },
             { label: "End Date (YYYY-MM-DD)", key: "endDate" },

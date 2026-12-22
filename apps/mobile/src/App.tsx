@@ -37,6 +37,7 @@ import ComplaintsScreen from "./screens/ComplaintsScreen";
 import ReportsScreen from "./screens/ReportsScreen";
 import EmployeesScreen from "./screens/EmployeesScreen";
 import ProjectsScreen from "./screens/ProjectsScreen";
+import ProjectDetailScreen from "./screens/ProjectDetailScreen";
 import SopsScreen from "./screens/SopsScreen";
 import TrainingScreen from "./screens/TrainingScreen";
 import ChatScreen from "./screens/ChatScreen";
@@ -142,6 +143,7 @@ function AppNavigator() {
           <Stack.Screen name="Employees" component={EmployeesScreen} options={{ title: "Employees" }} />
           <Stack.Screen name="EmployeeDetail" component={EmployeeDetailScreen} options={{ title: "Employee" }} />
           <Stack.Screen name="Projects" component={ProjectsScreen} options={{ title: "Projects" }} />
+          <Stack.Screen name="ProjectDetail" component={ProjectDetailScreen} options={{ title: "Project" }} />
           <Stack.Screen name="SOPs" component={SopsScreen} options={{ title: "SOPs" }} />
           <Stack.Screen name="Training" component={TrainingScreen} options={{ title: "Training" }} />
           <Stack.Screen name="Chat" component={ChatScreen} options={{ title: "Chat" }} />
