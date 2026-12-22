@@ -32,6 +32,7 @@ import KaizenScreen from "./screens/kaizen/KaizenScreen";
 import KaizenSubmitScreen from "./screens/kaizen/KaizenSubmitScreen";
 import ChecklistScreen from "./screens/checklist/ChecklistScreen";
 import KraScreen from "./screens/KraScreen";
+import KraHub from "./screens/kra/KraHub";
 import ComplaintsScreen from "./screens/ComplaintsScreen";
 import ReportsScreen from "./screens/ReportsScreen";
 import EmployeesScreen from "./screens/EmployeesScreen";
@@ -135,6 +136,7 @@ function AppNavigator() {
           <Stack.Screen name="KaizenSubmit" component={KaizenSubmitScreen} options={{ title: "Submit Kaizen" }} />
           <Stack.Screen name="Checklist" component={ChecklistScreen} options={{ title: "Daily Checklist" }} />
           <Stack.Screen name="KRA" component={KraScreen} options={{ title: "My KRA" }} />
+          <Stack.Screen name="KraHub" component={KraHub} options={{ title: "KRA Team & Insights" }} />
           <Stack.Screen name="Complaints" component={ComplaintsScreen} options={{ title: "Complaints" }} />
           <Stack.Screen name="Reports" component={ReportsScreen} options={{ title: "Reports" }} />
           <Stack.Screen name="Employees" component={EmployeesScreen} options={{ title: "Employees" }} />

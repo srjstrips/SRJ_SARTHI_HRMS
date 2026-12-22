@@ -77,7 +77,7 @@ const NAV_SECTIONS: NavSection[] = [
   { title: "Team", items: [
     { label: "Employees",    screen: "Employees", icon: "people-outline",       tone: "info",    roles: MGMT },
     { label: "Projects",     screen: "Projects",  icon: "folder-open-outline",  tone: "brand",   roles: MGMT },
-    { label: "KRA Insights", screen: "KRA",       icon: "trending-up-outline",  tone: "success", roles: MGMT },
+    { label: "KRA Team & Insights", screen: "KraHub",      icon: "trending-up-outline",  tone: "success", roles: MGMT },
   ]},
   { title: "Compliance", items: [
     { label: "SOPs",       screen: "SOPs",       icon: "document-text-outline", tone: "info" },
