@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { apiJson } from "@/lib/api";
 
-interface MasterItem { id: number; name: string; }
+interface MasterItem { id: number; name: string; shortName?: string | null; }
 
 type MasterType = "departments" | "designations" | "companies";
 
@@ -20,22 +20,34 @@ export default function MastersPage() {
   const [addBusy, setAddBusy] = useState(false);
   const [delBusy, setDelBusy] = useState<number | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [companies, setCompanies] = useState<MasterItem[]>([]);
+  const [companyId, setCompanyId] = useState<number | "">("");
 
   async function load() {
     setLoading(true);
     try {
-      const data = await apiJson<MasterItem[]>(`/masters/${tab}`);
+      let path = `/masters/${tab}`;
+      if (tab === "departments") {
+        const cs = companies.length ? companies : (await apiJson<MasterItem[]>("/masters/companies")) ?? [];
+        if (!companies.length) setCompanies(cs);
+        const cid = companyId || cs[0]?.id || "";
+        if (cid !== companyId) setCompanyId(cid);
+        if (cid) path += `?companyId=${cid}`;
+      }
+      const data = await apiJson<MasterItem[]>(path);
       setItems(data ?? []);
     } catch { /* ignore */ } finally { setLoading(false); }
   }
 
-  useEffect(() => { load(); }, [tab]);
+  useEffect(() => { load(); }, [tab, companyId]);
 
   async function add() {
     if (!newName.trim()) return;
+    if (tab === "departments" && !companyId) { setErr("Select a company first"); return; }
     setAddBusy(true); setErr(null);
     try {
-      const created = await apiJson<MasterItem>(`/masters/${tab}`, { method: "POST", body: JSON.stringify({ name: newName }) });
+      const body = tab === "departments" ? { name: newName.trim(), companyId } : { name: newName.trim() };
+      const created = await apiJson<MasterItem>(`/masters/${tab}`, { method: "POST", body: JSON.stringify(body) });
       setItems((prev) => [...prev, created]);
       setNewName("");
     } catch (e) { setErr((e as Error).message); } finally { setAddBusy(false); }
@@ -46,7 +58,7 @@ export default function MastersPage() {
     try {
       await apiJson(`/masters/${tab}/${id}`, { method: "DELETE" });
       setItems((prev) => prev.filter((i) => i.id !== id));
-    } catch { /* ignore */ } finally { setDelBusy(null); }
+    } catch (e) { setErr((e as Error).message); } finally { setDelBusy(null); }
   }
 
   return (
@@ -61,6 +73,14 @@ export default function MastersPage() {
           </button>
         ))}
       </div>
+
+      {tab === "departments" && (
+        <select value={companyId} onChange={(e) => setCompanyId(e.target.value ? Number(e.target.value) : "")}
+          className="rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink">
+          <option value="">— Select company —</option>
+          {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+      )}
 
       <div className="flex gap-2">
         <input

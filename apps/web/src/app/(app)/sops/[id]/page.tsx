@@ -1,86 +1,120 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { apiJson } from "@/lib/api";
+import { apiJson, authFetch } from "@/lib/api";
 
 interface Sop {
-  id: number; title: string; content: string; version: string;
-  status: string; category: string; createdAt: string; updatedAt: string;
-  author: { name: string };
-  department?: { name: string };
+  id: number; title: string; sopNo: string; sopDepartment: string; hodApproval: string;
+  issueNo?: string | null; revisionNo?: string | null;
+  issueDate?: string | null; reviewDate?: string | null; effectiveDate?: string | null;
+  purposeObjective: string; scopeText: string; referenceStandard?: string | null; flowchartText?: string | null;
+  definitionsJson?: { term: string; meaning: string }[] | null;
+  raciJson?: { activity: string; responsible: string; accountable: string; consulted: string; informed: string }[] | null;
+  procedureJson?: { srNo: number; what: string; why: string; who: string; when: string; where: string; how: string; tools: string }[] | null;
+  hodRemark?: string | null; directorRemark?: string | null;
+  owner: { id: number; name: string }; hod?: { name: string } | null; director?: { name: string } | null;
+  createdAt: string;
 }
+
+const LABEL: Record<string, string> = {
+  draft: "Draft", submitted: "Awaiting HOD", reviewed: "Awaiting Director",
+  approved: "Approved", hod_rejected: "Rejected by HOD", director_rejected: "Rejected by Director",
+};
+const fmt = (d?: string | null) => (d ? new Date(d).toLocaleDateString() : null);
 
 export default function SopDetailPage() {
   const { id } = useParams<{ id: string }>();
   const [sop, setSop] = useState<Sop | null>(null);
   const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
-    (async () => {
-      setLoading(true);
-      try {
-        const data = await apiJson<Sop>(`/sops/${id}`);
-        setSop(data);
-      } catch { /* ignore */ } finally { setLoading(false); }
-    })();
+    apiJson<Sop>(`/sops/${id}`).then(setSop).catch((e) => setErr((e as Error).message)).finally(() => setLoading(false));
   }, [id]);
 
-  async function downloadPdf() {
+  async function openPdf() {
     setDownloading(true);
     try {
-      const res = await fetch(`/api/sops/${id}/pdf`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem("accessToken")}` },
-      });
+      const res = await authFetch(`/sops/${id}/pdf`);
       if (!res.ok) throw new Error("Download failed");
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `SOP-${sop?.title ?? id}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch (err) { alert((err as Error).message); } finally { setDownloading(false); }
+      window.open(URL.createObjectURL(await res.blob()), "_blank");
+    } catch (e) { alert((e as Error).message); } finally { setDownloading(false); }
   }
 
   if (loading) return <div className="py-20 text-center text-ink-muted">Loading…</div>;
-  if (!sop) return <div className="py-20 text-center text-ink-muted">SOP not found</div>;
+  if (!sop) return <div className="py-20 text-center text-ink-muted">{err ?? "SOP not found"}</div>;
+
+  const dates: [string, string | null][] = [
+    ["Issue date", fmt(sop.issueDate) ?? null], ["Review date", fmt(sop.reviewDate) ?? null], ["Effective date", fmt(sop.effectiveDate) ?? null],
+  ];
 
   return (
     <div className="p-6 max-w-3xl space-y-4">
       <a href="/sops" className="text-sm text-ink-muted hover:text-ink">← SOPs</a>
 
-      <div className="rounded-card border border-line bg-card p-6">
+      <div className="rounded-card border border-line bg-card p-6 space-y-4">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-semibold text-ink">{sop.title}</h1>
-              <span className="rounded-full bg-surface px-2 py-0.5 text-xs text-ink-muted">v{sop.version}</span>
-            </div>
-            <div className="mt-1 flex gap-3 text-xs text-ink-muted">
-              <span>{sop.author?.name}</span>
-              <span>{sop.department?.name}</span>
-              <span>Updated {new Date(sop.updatedAt).toLocaleDateString()}</span>
+            <p className="text-xs font-mono text-ink-muted">
+              {sop.sopNo}{sop.issueNo ? ` · Issue ${sop.issueNo}` : ""}{sop.revisionNo ? ` · Rev ${sop.revisionNo}` : ""}
+            </p>
+            <h1 className="mt-1 text-xl font-semibold text-ink">{sop.title}</h1>
+            <p className="mt-1 text-xs text-ink-muted">{sop.sopDepartment} · {sop.owner?.name} · {new Date(sop.createdAt).toLocaleDateString()}</p>
+          </div>
+          <div className="flex flex-col items-end gap-2">
+            <span className="rounded-full bg-surface px-3 py-1 text-xs font-medium text-ink-secondary">{LABEL[sop.hodApproval] ?? sop.hodApproval}</span>
+            <button onClick={openPdf} disabled={downloading}
+              className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink-secondary hover:bg-surface-hover disabled:opacity-50">
+              {downloading ? "Generating…" : "Open PDF"}
+            </button>
+          </div>
+        </div>
+
+        <div><p className="text-xs text-ink-muted mb-1">Purpose / Objective</p><p className="text-sm text-ink-secondary whitespace-pre-wrap">{sop.purposeObjective}</p></div>
+        <div><p className="text-xs text-ink-muted mb-1">Scope</p><p className="text-sm text-ink-secondary whitespace-pre-wrap">{sop.scopeText}</p></div>
+
+        <div className="grid grid-cols-3 gap-3 text-sm">
+          {dates.filter(([, v]) => v).map(([l, v]) => (
+            <div key={l}><p className="text-xs text-ink-muted">{l}</p><p className="text-ink">{v}</p></div>
+          ))}
+        </div>
+        {sop.referenceStandard && <div><p className="text-xs text-ink-muted mb-1">Reference standards</p><p className="text-sm text-ink-secondary">{sop.referenceStandard}</p></div>}
+        {sop.flowchartText && <div><p className="text-xs text-ink-muted mb-1">Flowchart</p><p className="text-sm text-ink-secondary whitespace-pre-wrap">{sop.flowchartText}</p></div>}
+
+        {!!sop.definitionsJson?.length && (
+          <div className="border-t border-line pt-3">
+            <p className="text-xs font-medium text-ink-muted mb-2">Definitions</p>
+            {sop.definitionsJson.map((d, i) => <p key={i} className="text-sm text-ink-secondary"><b>{d.term}:</b> {d.meaning}</p>)}
+          </div>
+        )}
+        {!!sop.procedureJson?.length && (
+          <div className="border-t border-line pt-3">
+            <p className="text-xs font-medium text-ink-muted mb-2">Procedure</p>
+            <div className="space-y-2">
+              {sop.procedureJson.map((p, i) => (
+                <div key={i} className="text-sm">
+                  <p className="font-medium text-ink">{p.srNo}. {p.what}</p>
+                  <p className="text-xs text-ink-muted">Why: {p.why} · Who: {p.who} · When: {p.when} · Where: {p.where} · How: {p.how}{p.tools ? ` · Tools: ${p.tools}` : ""}</p>
+                </div>
+              ))}
             </div>
           </div>
-          <button onClick={downloadPdf} disabled={downloading}
-            className="flex items-center gap-2 rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink-secondary hover:bg-surface-hover disabled:opacity-50">
-            {downloading ? "Generating…" : "⬇ Download PDF"}
-          </button>
-        </div>
-
-        <div className="mt-4 flex gap-2">
-          <span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${sop.status === "published" ? "bg-green-50 text-green-700" : "bg-yellow-50 text-yellow-700"}`}>
-            {sop.status}
-          </span>
-          {sop.category && (
-            <span className="rounded-full bg-surface px-2 py-0.5 text-xs text-ink-secondary">{sop.category}</span>
-          )}
-        </div>
-
-        <div className="mt-6 prose prose-sm max-w-none text-ink">
-          <div className="whitespace-pre-wrap text-sm text-ink-secondary leading-relaxed">{sop.content}</div>
-        </div>
+        )}
+        {!!sop.raciJson?.length && (
+          <div className="border-t border-line pt-3">
+            <p className="text-xs font-medium text-ink-muted mb-2">RACI</p>
+            {sop.raciJson.map((r, i) => (
+              <p key={i} className="text-sm text-ink-secondary"><b>{r.activity}</b> — R: {r.responsible} · A: {r.accountable} · C: {r.consulted} · I: {r.informed}</p>
+            ))}
+          </div>
+        )}
+        {(sop.hod || sop.hodRemark) && (
+          <div className="border-t border-line pt-3"><p className="text-xs font-medium text-ink-muted mb-1">HOD</p><p className="text-sm text-ink">{sop.hod?.name ?? "—"}</p>{sop.hodRemark && <p className="text-sm text-ink-secondary">Remark: {sop.hodRemark}</p>}</div>
+        )}
+        {(sop.director || sop.directorRemark) && (
+          <div className="border-t border-line pt-3"><p className="text-xs font-medium text-ink-muted mb-1">Director</p><p className="text-sm text-ink">{sop.director?.name ?? "—"}</p>{sop.directorRemark && <p className="text-sm text-ink-secondary">Remark: {sop.directorRemark}</p>}</div>
+        )}
       </div>
     </div>
   );

@@ -4,18 +4,18 @@ import { apiJson } from "@/lib/api";
 
 interface Project {
   id: number;
-  name: string;
-  description: string;
+  title: string;
+  description: string | null;
   status: string;
-  startDate: string;
-  endDate: string;
-  progress: number;
-  owner: { name: string };
-  _count?: { members: number };
+  startDate: string | null;
+  endDate: string | null;
+  members: { userId: number; projectRole: string; user: { id: number; name: string } }[];
+  _count?: { updates: number };
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  active: "bg-green-50 text-green-700",
+  planning: "bg-surface text-ink-secondary",
+  in_progress: "bg-green-50 text-green-700",
   completed: "bg-blue-50 text-blue-700",
   on_hold: "bg-yellow-50 text-yellow-700",
   cancelled: "bg-red-50 text-red-600",
@@ -29,8 +29,8 @@ export default function ProjectsPage() {
   async function load() {
     setLoading(true);
     try {
-      const data = await apiJson<{ items: Project[] }>("/projects");
-      setProjects(data.items ?? []);
+      const data = await apiJson<Project[]>("/projects");
+      setProjects(data ?? []);
     } catch { /* ignore */ } finally { setLoading(false); }
   }
 
@@ -54,22 +54,13 @@ export default function ProjectsPage() {
           {projects.map((p) => (
             <a key={p.id} href={`/projects/${p.id}`} className="block rounded-card border border-line bg-card p-5 hover:border-brand-300 transition-colors">
               <div className="flex items-start justify-between">
-                <h2 className="font-semibold text-ink">{p.name}</h2>
-                <span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${STATUS_COLORS[p.status] ?? "bg-surface text-ink-secondary"}`}>{p.status}</span>
+                <h2 className="font-semibold text-ink">{p.title}</h2>
+                <span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${STATUS_COLORS[p.status] ?? "bg-surface text-ink-secondary"}`}>{p.status.replace("_", " ")}</span>
               </div>
               <p className="mt-1 text-sm text-ink-secondary line-clamp-2">{p.description}</p>
-              <div className="mt-3">
-                <div className="flex justify-between text-xs text-ink-muted mb-1">
-                  <span>Progress</span>
-                  <span>{p.progress}%</span>
-                </div>
-                <div className="h-2 rounded-full bg-surface overflow-hidden">
-                  <div className="h-full rounded-full bg-brand-500" style={{ width: `${p.progress}%` }} />
-                </div>
-              </div>
               <div className="mt-3 flex items-center justify-between text-xs text-ink-muted">
-                <span>{p.owner?.name}</span>
-                <span>{p._count?.members ?? 0} members</span>
+                <span>{p.members.find((m) => m.projectRole === "lead")?.user.name ?? "—"}</span>
+                <span>{p.members.length} members · {p._count?.updates ?? 0} updates</span>
               </div>
             </a>
           ))}
@@ -82,7 +73,7 @@ export default function ProjectsPage() {
 }
 
 function AddProjectModal({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
-  const [form, setForm] = useState({ name: "", description: "", startDate: "", endDate: "" });
+  const [form, setForm] = useState({ title: "", description: "", startDate: "", endDate: "" });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -90,6 +81,7 @@ function AddProjectModal({ onClose, onDone }: { onClose: () => void; onDone: () 
     e.preventDefault();
     setBusy(true); setErr(null);
     try {
+      if (!form.title.trim()) { setErr("Project title is required"); setBusy(false); return; }
       await apiJson("/projects", { method: "POST", body: JSON.stringify(form) });
       onDone();
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
@@ -101,7 +93,7 @@ function AddProjectModal({ onClose, onDone }: { onClose: () => void; onDone: () 
         <h2 className="mb-4 text-lg font-semibold text-ink">New Project</h2>
         <form onSubmit={submit} className="space-y-3">
           {[
-            { label: "Project Name", key: "name", type: "text" },
+            { label: "Project Title", key: "title", type: "text" },
             { label: "Start Date", key: "startDate", type: "date" },
             { label: "End Date", key: "endDate", type: "date" },
           ].map(({ label, key, type }) => (
