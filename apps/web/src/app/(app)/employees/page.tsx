@@ -64,7 +64,8 @@ export default function EmployeesPage() {
 
   async function toggleActive(id: number, current: boolean) {
     try {
-      await apiJson(`/users/${id}/deactivate`, { method: current ? "POST" : "DELETE" });
+      if (current) await apiJson(`/users/${id}/deactivate`, { method: "POST" });
+      else await apiJson(`/users/${id}`, { method: "PATCH", body: JSON.stringify({ status: "active" }) });
       setEmployees((prev) => prev.map((e) => (e.id === id ? { ...e, status: current ? "inactive" : "active" } : e)));
     } catch { /* ignore */ }
   }

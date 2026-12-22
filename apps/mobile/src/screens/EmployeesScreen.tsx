@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import {
   View, Text, ScrollView, TouchableOpacity, TextInput,
-  StyleSheet, ActivityIndicator, Modal, Dimensions, Alert,
+  StyleSheet, ActivityIndicator, Modal, Dimensions,
 } from "react-native";
 import { api } from "../api/client";
+import { useAuth } from "../auth/AuthContext";
 import Sheet from "../components/Sheet";
 
 const { width } = Dimensions.get("window");
@@ -17,10 +18,10 @@ interface Employee {
   profile?: { contactNumber: string | null; employeeId: string | null } | null;
 }
 
-const ROLES = ["", "super_admin", "director", "hr", "hod", "sub_hod", "employee"];
+const ROLES = ["", "super_admin", "director", "hr", "hod", "employee"];
 const ROLE_LABELS: Record<string, string> = {
   super_admin: "Super Admin", director: "Director", hr: "HR",
-  hod: "HOD", sub_hod: "Sub HOD", employee: "Employee",
+  hod: "HOD", employee: "Employee",
 };
 
 const STATUS_COLOR: Record<string, string> = { active: "#16a34a", pending: "#d97706", inactive: "#dc2626" };
@@ -32,7 +33,9 @@ export default function EmployeesScreen({ navigation }: any) {
   const [roleFilter, setRoleFilter] = useState(0);
   const [loading, setLoading] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
-  const [myRole, setMyRole] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+  const { user } = useAuth();
+  const myRole = user?.role ?? "";
 
   async function load() {
     setLoading(true);
@@ -42,20 +45,22 @@ export default function EmployeesScreen({ navigation }: any) {
       if (ROLES[roleFilter]) params.set("role", ROLES[roleFilter]);
       const data = await api<{ items: Employee[] }>(`/users?${params}`);
       setEmployees(data.items ?? []);
-      if (typeof window !== "undefined") setMyRole(localStorage.getItem("role") ?? "");
-    } catch { } finally { setLoading(false); }
+      setErr(null);
+    } catch (e) { setErr((e as Error).message); } finally { setLoading(false); }
   }
 
   useEffect(() => { load(); }, [search, roleFilter]);
 
   async function toggleActive(id: number, current: boolean) {
     try {
-      await api(`/users/${id}/deactivate`, { method: current ? "POST" : "DELETE" });
+      if (current) await api(`/users/${id}/deactivate`, { method: "POST" });
+      else await api(`/users/${id}`, { method: "PATCH", body: JSON.stringify({ status: "active" }) });
       setEmployees((prev) => prev.map((e) => e.id === id ? { ...e, status: current ? "inactive" : "active" } : e));
-    } catch (e) { Alert.alert("Error", (e as Error).message); }
+      setErr(null);
+    } catch (e) { setErr((e as Error).message); }
   }
 
-  const canManage = ["super_admin", "director", "hr"].includes(myRole);
+  const canManage = ["super_admin", "hr"].includes(myRole);
 
   return (
     <View style={styles.container}>
@@ -86,6 +91,8 @@ export default function EmployeesScreen({ navigation }: any) {
           </TouchableOpacity>
         ))}
       </ScrollView>
+
+      {err ? <Text style={[styles.errText, { textAlign: "center", marginTop: sc(8) }]}>{err}</Text> : null}
 
       {loading ? (
         <View style={styles.center}><ActivityIndicator color="#FF8703" size="large" /></View>

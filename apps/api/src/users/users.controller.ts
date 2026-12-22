@@ -40,6 +40,8 @@ export class UsersController {
   }
 
   @Get(":id")
+  @UseGuards(RolesGuard)
+  @Roles(Role.SUPER_ADMIN, Role.DIRECTOR, Role.HR, Role.HOD)
   getOne(@Param("id", ParseIntPipe) id: number) {
     return this.users.getOne(id);
   }

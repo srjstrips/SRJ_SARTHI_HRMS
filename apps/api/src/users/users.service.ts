@@ -146,12 +146,20 @@ export class UsersService {
     const before = await this.prisma.user.findUnique({ where: { id: targetId } });
     if (!before) throw new NotFoundException();
 
-    const updated = await this.prisma.user.update({ where: { id: targetId }, data: dto });
+    // Whitelist fields: self-service may only touch cosmetic fields, never role/status/department.
+    const selfFields = ["name", "email", "profilePicture"] as const;
+    const adminFields = [...selfFields, "role", "status", "designation", "departmentId", "subDepartmentId"] as const;
+    const data: Record<string, unknown> = {};
+    for (const key of isAdmin ? adminFields : selfFields) {
+      if (dto[key] !== undefined) data[key] = dto[key];
+    }
 
-    const fields = Object.keys(dto) as Array<keyof typeof dto>;
+    const updated = await this.prisma.user.update({ where: { id: targetId }, data });
+
+    const fields = Object.keys(data) as Array<keyof typeof dto>;
     for (const field of fields) {
       const oldVal = String((before as any)[field] ?? "");
-      const newVal = String(dto[field] ?? "");
+      const newVal = String(data[field] ?? "");
       if (oldVal !== newVal) {
         await this.prisma.employeeChangeLog.create({
           data: { userId: targetId, changedById: actorId, field, oldValue: oldVal, newValue: newVal },
