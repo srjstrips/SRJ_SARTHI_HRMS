@@ -60,7 +60,7 @@ export class UsersController {
 
   @Delete(":id")
   @UseGuards(RolesGuard)
-  @Roles(Role.SUPER_ADMIN, Role.DIRECTOR, Role.HR, Role.HOD)
+  @Roles(Role.SUPER_ADMIN, Role.DIRECTOR, Role.HR)
   deleteEmployee(@Req() req: AuthedRequest, @Param("id", ParseIntPipe) id: number) {
     return this.users.deleteEmployee(req.user.role, req.user.sub, id, (req.user as any).companyId);
   }

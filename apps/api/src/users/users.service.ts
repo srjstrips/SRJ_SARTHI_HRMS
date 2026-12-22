@@ -261,8 +261,8 @@ export class UsersService {
   }
 
   async deleteEmployee(actorRole: string, actorId: number, targetId: number, actorCompanyId?: number) {
-    // Only HR, Director, super_admin can delete
-    if (!["super_admin", "director", "hr", "hod"].includes(actorRole)) {
+    // Only HR, Director, super_admin can delete (HOD can no longer hard-delete)
+    if (!["super_admin", "director", "hr"].includes(actorRole)) {
       throw new ForbiddenException("Not allowed to delete employees");
     }
 

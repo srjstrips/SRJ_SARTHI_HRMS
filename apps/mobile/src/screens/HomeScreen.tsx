@@ -412,12 +412,13 @@ export default function HomeScreen({ navigation }: any) {
   const { user, signOut } = useAuth();
   const [data, setData] = useState<DashData>({});
   const [refreshing, setRefreshing] = useState(false);
+  const [loadErr, setLoadErr] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerX = useRef(new Animated.Value(-DRAWER_W)).current;
   const overlayOpacity = useRef(new Animated.Value(0)).current;
 
   async function load() {
-    try { const d = await api<DashData>("/dashboard"); setData(d); } catch { /* ignore */ }
+    try { const d = await api<DashData>("/dashboard"); setData(d); setLoadErr(null); } catch (e) { setLoadErr((e as Error).message || "Could not load dashboard"); }
   }
   async function onRefresh() { setRefreshing(true); await load(); setRefreshing(false); }
   useEffect(() => { load(); }, []);
@@ -506,6 +507,11 @@ export default function HomeScreen({ navigation }: any) {
         style={s.root}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={BRAND} />}
       >
+        {loadErr && (
+          <Text style={{ margin: 12, padding: 12, borderRadius: 10, backgroundColor: "#FEF2F2", color: "#B91C1C", fontSize: 14 }}>
+            Dashboard load nahi hua: {loadErr}. Neeche kheench kar dobara try karein.
+          </Text>
+        )}
         {/* Greeting */}
         <View style={s.greet}>
           <View style={{ flex: 1 }}>

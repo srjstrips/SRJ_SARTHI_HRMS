@@ -116,7 +116,12 @@ export class DashboardService {
       }),
       this.prisma.task.groupBy({
         by: ["status"],
-        where: { OR: [{ assignedToId: hodUserId }, { deptId }] },
+        where: {
+          OR: [
+            { assignedToId: hodUserId },
+            ...(hod?.departmentId ? [{ deptId: hod.departmentId }] : []),
+          ],
+        },
         _count: { id: true },
       }),
       this.prisma.kaizenSubmission.count({

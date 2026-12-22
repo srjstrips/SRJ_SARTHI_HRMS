@@ -63,6 +63,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       fetch("/api/users/me", { headers: { Authorization: `Bearer ${token}` } })
         .then((res) => (res.ok ? res.json() : null))
         .then((u) => {
+          // Keep role in sync with the server (localStorage can be stale).
+          if (u?.role) {
+            setRole(u.role as Role);
+            localStorage.setItem("role", u.role);
+          }
           if (u?.name) {
             setName(u.name);
             localStorage.setItem("userName", u.name);
@@ -74,6 +79,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   function logout() {
+    const token = localStorage.getItem("accessToken");
+    if (token) {
+      // Best effort: end the session on the server too.
+      fetch("/api/auth/logout", { method: "POST", headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
+    }
     localStorage.clear();
     router.replace("/login");
   }

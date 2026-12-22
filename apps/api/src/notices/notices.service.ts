@@ -34,6 +34,15 @@ export class NoticesService {
 
   async list(viewerId: number, viewerRole: string, viewerDeptId?: number, viewerSubDeptId?: number) {
     const now = new Date();
+    // JWT does not carry department info, so read it from the user record.
+    if (viewerDeptId === undefined || viewerSubDeptId === undefined) {
+      const me = await this.prisma.user.findUnique({
+        where: { id: viewerId },
+        select: { departmentId: true, subDepartmentId: true },
+      });
+      viewerDeptId = viewerDeptId ?? me?.departmentId ?? undefined;
+      viewerSubDeptId = viewerSubDeptId ?? me?.subDepartmentId ?? undefined;
+    }
     return this.prisma.notice.findMany({
       where: {
         AND: [

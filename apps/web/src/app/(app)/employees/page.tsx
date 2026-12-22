@@ -78,7 +78,7 @@ export default function EmployeesPage() {
     } catch (err) { alert((err as Error).message); }
   }
 
-  const canDelete = ["super_admin", "director", "hr", "hod"].includes(myRole);
+  const canDelete = ["super_admin", "director", "hr"].includes(myRole);
 
   return (
     <div className="p-6 space-y-4">

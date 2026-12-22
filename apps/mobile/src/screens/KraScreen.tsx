@@ -10,7 +10,8 @@ function currentMonth() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
-const { width } = Dimensions.get("window");
+// Capped so the UI does not blow up on wide web/tablet screens.
+const width = Math.min(Dimensions.get("window").width, 480);
 const sc = (n: number) => Math.round((width / 375) * n);
 
 type Point = { id: number; pointText: string; weight: string | number };

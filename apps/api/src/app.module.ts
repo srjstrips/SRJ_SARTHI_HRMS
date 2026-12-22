@@ -1,6 +1,8 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { ThrottlerModule } from "@nestjs/throttler";
+import { APP_GUARD } from "@nestjs/core";
+import { AppThrottlerGuard } from "./common/throttler.guard";
 import { PrismaModule } from "./prisma/prisma.module";
 import { NotificationsModule } from "./notifications/notifications.module";
 import { StorageModule } from "./storage/storage.module";
@@ -26,7 +28,7 @@ import { AttendanceModule } from "./attendance/attendance.module";
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 600 }]),
     PrismaModule,
     NotificationsModule,
     StorageModule,
@@ -49,5 +51,6 @@ import { AttendanceModule } from "./attendance/attendance.module";
     DashboardModule,
     AttendanceModule,
   ],
+  providers: [{ provide: APP_GUARD, useClass: AppThrottlerGuard }],
 })
 export class AppModule {}

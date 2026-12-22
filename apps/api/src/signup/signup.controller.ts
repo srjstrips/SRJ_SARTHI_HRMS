@@ -34,14 +34,14 @@ export class SignupController {
   // ── HR/Admin: manage pending signups ─────────────────────────────────────
   @Get("pending")
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles("super_admin", "hr", "hod")
+  @Roles("super_admin", "director", "hr", "hod")
   listPending(@Req() req: AuthedRequest) {
     return this.signup.listPending(req.user.role, req.user.sub, (req.user as any).companyId);
   }
 
   @Post(":id/approve")
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles("super_admin", "hr", "hod")
+  @Roles("super_admin", "director", "hr", "hod")
   approve(
     @Param("id", ParseIntPipe) id: number,
     @Req() req: AuthedRequest,
@@ -51,7 +51,7 @@ export class SignupController {
 
   @Post(":id/reject")
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles("super_admin", "hr", "hod")
+  @Roles("super_admin", "director", "hr", "hod")
   reject(
     @Param("id", ParseIntPipe) id: number,
     @Req() req: AuthedRequest,
