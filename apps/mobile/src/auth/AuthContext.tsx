@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { Platform } from "react-native";
 import type { Role } from "@sarthi/shared";
-import { api } from "../api/client";
+import { api, setSessionExpiredHandler } from "../api/client";
 
 // Web fallback: use localStorage instead of SecureStore
 const storage = {
@@ -51,6 +51,11 @@ async function registerExpoPushToken() {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setSessionExpiredHandler(() => setUser(null));
+    return () => setSessionExpiredHandler(null);
+  }, []);
 
   useEffect(() => {
     (async () => {

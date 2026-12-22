@@ -24,7 +24,17 @@ const storage = {
     const SS = await import("expo-secure-store");
     return SS.setItemAsync(key, value);
   },
+  async del(key: string): Promise<void> {
+    if (Platform.OS === "web") { localStorage.removeItem(key); return; }
+    const SS = await import("expo-secure-store");
+    return SS.deleteItemAsync(key);
+  },
 };
+
+// Called when the refresh token no longer works, so the app can drop the stale
+// session and show the login screen instead of failing silently on every call.
+let sessionExpiredHandler: (() => void) | null = null;
+export function setSessionExpiredHandler(fn: (() => void) | null) { sessionExpiredHandler = fn; }
 
 async function refreshAccessToken(): Promise<string | null> {
   try {
@@ -67,6 +77,11 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     const newToken = await refreshAccessToken();
     if (newToken) {
       res = await doFetch(newToken);
+    } else {
+      await storage.del("accessToken");
+      await storage.del("refreshToken");
+      await storage.del("user");
+      sessionExpiredHandler?.();
     }
   }
 
