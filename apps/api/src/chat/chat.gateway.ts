@@ -35,18 +35,31 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
    * Single delivery path for new messages (used by both REST and socket sends):
    * live event to every member's personal room + push to members who are offline/muted-excluded.
    */
-  async deliver(msg: { id: number; roomId: number; message: string | null; sender: { id: number; name: string } }) {
+  async deliver(msg: { id: number; roomId: number; message: string | null; sender: { id: number; name: string }; messageType?: string; attachmentName?: string | null; isSystem?: boolean; mentions?: { mentionedId: number }[] }) {
     try {
       const { memberIds, mutedIds } = await this.chat.roomAudience(msg.roomId);
       this.server.to(memberIds.map((id) => `u:${id}`)).emit(SocketEvents.MESSAGE_NEW, msg);
-      const targets = memberIds.filter((id) => id !== msg.sender.id && !mutedIds.has(id) && !presence.has(id));
+      if (msg.isSystem) return; // group notices: live only, no push
+      const mentioned = new Set((msg.mentions ?? []).map((m) => m.mentionedId));
+      // A mention pushes even when the group is muted.
+      const targets = memberIds.filter((id) => id !== msg.sender.id && (!mutedIds.has(id) || mentioned.has(id)) && !presence.has(id));
       if (targets.length) {
         const title = await this.chat.roomTitleFor(msg.roomId, msg.sender.name);
-        const body = msg.message ? (msg.message.length > 100 ? msg.message.slice(0, 100) + "…" : msg.message) : "Sent an attachment";
+        const text = msg.message ? (msg.message.length > 100 ? msg.message.slice(0, 100) + "…" : msg.message) : `📎 ${msg.attachmentName ?? "Sent an attachment"}`;
+        const body = mentioned.size ? `(mentioned) ${text}` : text;
         this.push.sendToUsers(targets, { title, body, data: { type: "chat", roomId: msg.roomId } }).catch(() => {});
       }
     } catch (e) {
       this.log.warn(`deliver failed: ${(e as Error).message}`);
+    }
+  }
+
+  /** Group membership / name / admin changed: clients refresh their room list (also tells removed members). */
+  async emitRoomUpdated(roomId: number, userIds: number[]) {
+    try {
+      this.server.to(userIds.map((id) => `u:${id}`)).emit(SocketEvents.ROOM_UPDATED, { roomId });
+    } catch (e) {
+      this.log.warn(`emitRoomUpdated failed: ${(e as Error).message}`);
     }
   }
 
@@ -125,7 +138,14 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     },
   ) {
     try {
-      const msg = await this.chat.sendMessage(client.data.user.sub, Number(body?.roomId), { message: body?.message });
+      const msg = await this.chat.sendMessage(client.data.user.sub, Number(body?.roomId), {
+        message: body?.message,
+        attachmentPath: (body as any)?.attachmentPath,
+        attachmentName: (body as any)?.attachmentName,
+        attachmentSize: (body as any)?.attachmentSize,
+        mimeType: (body as any)?.mimeType,
+        mentionedUserIds: (body as any)?.mentionedUserIds,
+      });
       await this.deliver(msg);
       return msg;
     } catch (e) {

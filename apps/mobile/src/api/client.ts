@@ -64,7 +64,8 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     fetch(`${baseUrl}/api${path}`, {
       ...init,
       headers: {
-        "Content-Type": "application/json",
+        // FormData (file uploads) must set its own multipart boundary.
+        ...(typeof FormData !== "undefined" && init.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
         ...(t ? { Authorization: `Bearer ${t}` } : {}),
         ...(init.headers ?? {}),
       },
@@ -90,4 +91,17 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new Error(err.message ?? "Request failed");
   }
   return res.json() as Promise<T>;
+}
+
+/** Authenticated binary download (chat files). Returns the raw Response so callers can read a blob. */
+export async function apiFile(path: string): Promise<Response> {
+  const baseUrl = getBaseUrl();
+  const go = async (t: string | null) =>
+    fetch(`${baseUrl}/api${path}`, { headers: t ? { Authorization: `Bearer ${t}` } : {} });
+  let res = await go(await storage.get("accessToken"));
+  if (res.status === 401) {
+    const nt = await refreshAccessToken();
+    if (nt) res = await go(nt);
+  }
+  return res;
 }

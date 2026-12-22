@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { apiJson } from "@/lib/api";
+import { apiJson, authFetch } from "@/lib/api";
 import { getSocket } from "@/lib/socket";
 import { SocketEvents } from "@sarthi/shared";
 import { Button, Input, Modal, Field, PageHeader, EmptyState } from "@/components/ui";
@@ -10,7 +10,8 @@ import { toast } from "@/lib/toast";
 type Peer = { id: number; online: boolean; lastSeenAt: string | null };
 type Room = {
   id: number; name: string | null; isGroup: boolean;
-  members: { id: number; name: string }[];
+  members: { id: number; name: string; isAdmin?: boolean }[];
+  isAdmin?: boolean;
   unreadCount: number; isMuted?: boolean; peer?: Peer | null;
   lastMessage: { id: number; message: string | null; createdAt: string; senderId?: number; senderName?: string } | null;
 };
@@ -18,7 +19,9 @@ type Reaction = { emoji: string; userId: number; user?: { id: number; name: stri
 type Message = {
   id: number; roomId: number; message: string | null;
   attachmentPath: string | null; createdAt: string; deleted: boolean;
-  isEdited?: boolean; isPinned?: boolean; starred?: boolean;
+  isEdited?: boolean; isPinned?: boolean; starred?: boolean; isSystem?: boolean;
+  messageType?: string; attachmentName?: string | null; attachmentSize?: number | null; mimeType?: string | null;
+  mentions?: { mentionedId: number }[];
   reactions?: Reaction[];
   replyTo?: { id: number; message: string | null; deleted: boolean; sender: { id: number; name: string } } | null;
   sender: { id: number; name: string };
@@ -48,7 +51,54 @@ function lastSeenText(p?: Peer | null): string {
   if (d.toDateString() === y.toDateString()) return `last seen yesterday at ${time}`;
   return `last seen ${d.toLocaleDateString([], { day: "numeric", month: "short" })}`;
 }
-const preview = (m: { message: string | null; deleted?: boolean }) => (m.deleted ? "This message was deleted" : m.message ?? "");
+const preview = (m: { message: string | null; deleted?: boolean; attachmentName?: string | null }) =>
+  m.deleted ? "This message was deleted" : m.message ?? (m.attachmentName ? `📎 ${m.attachmentName}` : "");
+const MAX_FILE = 25 * 1024 * 1024;
+const sizeText = (n?: number | null) => (!n ? "" : n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
+
+/** Chat file: image preview (fetched with the login token) or a download chip. */
+function Attachment({ m, mine }: { m: Message; mine: boolean }) {
+  const [src, setSrc] = useState<string | null>(null);
+  const isImg = m.messageType === "image" && /^image\/(png|jpe?g|gif|webp)$/.test(m.mimeType ?? "");
+  useEffect(() => {
+    if (!isImg) return;
+    let url: string | null = null, dead = false;
+    authFetch(`/chat/messages/${m.id}/file`).then((r) => (r.ok ? r.blob() : null)).then((b) => {
+      if (b && !dead) { url = URL.createObjectURL(b); setSrc(url); }
+    }).catch(() => {});
+    return () => { dead = true; if (url) URL.revokeObjectURL(url); };
+  }, [m.id, isImg]);
+  async function open(download: boolean) {
+    try {
+      const r = await authFetch(`/chat/messages/${m.id}/file${download ? "?download=1" : ""}`);
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message ?? "File not available");
+      const url = URL.createObjectURL(await r.blob());
+      if (download) { const a = document.createElement("a"); a.href = url; a.download = m.attachmentName ?? "file"; a.click(); }
+      else window.open(url, "_blank");
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (e) { toast.error((e as Error).message); }
+  }
+  return (
+    <div className="mb-1">
+      {isImg && (src
+        ? <button onClick={() => open(false)} aria-label={`Open image ${m.attachmentName ?? ""}`}><img src={src} alt={m.attachmentName ?? "image"} className="max-h-64 max-w-full rounded-md" /></button>
+        : <div className="h-32 w-48 animate-pulse rounded-md bg-black/10" />)}
+      <button onClick={() => open(true)} className={`mt-1 flex max-w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[14px] ${mine ? "bg-white/20" : "bg-black/5"}`}>
+        <span aria-hidden>📎</span>
+        <span className="min-w-0 flex-1 truncate">{m.attachmentName ?? "file"}</span>
+        <span className="shrink-0 text-[12px] opacity-70">{sizeText(m.attachmentSize)} ⬇</span>
+      </button>
+    </div>
+  );
+}
+
+/** Highlight @Name for people who were actually mentioned. */
+function renderText(text: string, names: string[]) {
+  if (!names.length) return text;
+  const esc = names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  const parts = text.split(new RegExp(`(@(?:${esc}))`, "g"));
+  return parts.map((p, i) => (i % 2 ? <b key={i} className="rounded bg-yellow-200/80 px-0.5 text-ink">{p}</b> : p));
+}
 
 export default function ChatPage() {
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -64,6 +114,11 @@ export default function ChatPage() {
   const [menuId, setMenuId] = useState<number | null>(null);
   const [showNew, setShowNew] = useState(false);
   const [showStarred, setShowStarred] = useState(false);
+  const [showInfo, setShowInfo] = useState(false);
+  const [mentionQ, setMentionQ] = useState<string | null>(null);
+  const mentionIds = useRef<Map<string, number>>(new Map()); // "@Name" -> userId
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
   const [typing, setTyping] = useState<Record<number, number>>({}); // roomId -> userId
   const [connected, setConnected] = useState(true);
   const [me, setMe] = useState<{ id: number; name: string } | null>(null);
@@ -122,13 +177,25 @@ export default function ChatPage() {
         if (!known) { loadRooms(); return rs; }
         const updated: Room = {
           ...known,
-          lastMessage: { id: m.id, message: m.message, createdAt: m.createdAt, senderId: m.sender.id, senderName: m.sender.name },
+          lastMessage: { id: m.id, message: preview(m) || null, createdAt: m.createdAt, senderId: m.sender.id, senderName: m.sender.name },
           unreadCount: !mine && !inActive && !known.isMuted ? (known.unreadCount ?? 0) + 1 : known.unreadCount,
         };
         return [updated, ...rs.filter((r) => r.id !== m.roomId)];
       });
     };
     const onUpdated = (m: Message) => applyUpdate(m, false);
+    // Group membership / name / admins changed (or I was removed).
+    const onRoomUpdated = async (e: { roomId: number }) => {
+      const list = (await apiJson<Room[]>("/chat/rooms").catch(() => null)) ?? null;
+      if (!list) return;
+      setRooms(list);
+      const cur = activeRef.current;
+      if (cur && cur.id === e.roomId) {
+        const fresh = list.find((r) => r.id === e.roomId);
+        if (!fresh) { setActive(null); setShowInfo(false); toast.info("You are no longer in this group"); }
+        else setActive(fresh);
+      }
+    };
     const onTyping = (e: { roomId: number; userId: number; isTyping: boolean }) => {
       setTyping((t) => { const n = { ...t }; if (e.isTyping) n[e.roomId] = e.userId; else delete n[e.roomId]; return n; });
       // Safety net: if the "stopped typing" event is lost, clear it ourselves.
@@ -146,6 +213,7 @@ export default function ChatPage() {
 
     sock.on(SocketEvents.MESSAGE_NEW, onNew);
     sock.on(SocketEvents.MESSAGE_UPDATED, onUpdated);
+    sock.on(SocketEvents.ROOM_UPDATED, onRoomUpdated);
     sock.on(SocketEvents.TYPING, onTyping);
     sock.on(SocketEvents.PRESENCE, onPresence);
     sock.on("connect", onConnect);
@@ -153,6 +221,7 @@ export default function ChatPage() {
     return () => {
       sock.off(SocketEvents.MESSAGE_NEW, onNew);
       sock.off(SocketEvents.MESSAGE_UPDATED, onUpdated);
+      sock.off(SocketEvents.ROOM_UPDATED, onRoomUpdated);
       sock.off(SocketEvents.TYPING, onTyping);
       sock.off(SocketEvents.PRESENCE, onPresence);
       sock.off("connect", onConnect);
@@ -198,21 +267,59 @@ export default function ChatPage() {
       } else {
         const msg = await apiJson<Message>(`/chat/rooms/${active.id}/messages`, {
           method: "POST",
-          body: JSON.stringify({ message: text, ...(replyTo ? { replyToId: replyTo.id } : {}) }),
+          body: JSON.stringify({ message: text, mentionedUserIds: mentionedFor(text), ...(replyTo ? { replyToId: replyTo.id } : {}) }),
         });
-        setDraft(""); setReplyTo(null);
+        setDraft(""); setReplyTo(null); mentionIds.current.clear(); setMentionQ(null);
         setMessages((prev) => (prev.some((x) => x.id === msg.id) ? prev : [msg, ...prev]));
         setRooms((rs) => {
           const known = rs.find((r) => r.id === active.id);
           if (!known) return rs;
-          return [{ ...known, lastMessage: { id: msg.id, message: msg.message, createdAt: msg.createdAt, senderId: msg.sender.id, senderName: msg.sender.name } }, ...rs.filter((r) => r.id !== active.id)];
+          return [{ ...known, lastMessage: { id: msg.id, message: preview(msg) || null, createdAt: msg.createdAt, senderId: msg.sender.id, senderName: msg.sender.name } }, ...rs.filter((r) => r.id !== active.id)];
         });
       }
     } catch (e) { toast.error((e as Error).message); } finally { setSending(false); }
   }
 
+  const mentionedFor = (text: string) => [...mentionIds.current.entries()].filter(([tag]) => text.includes(tag)).map(([, id]) => id);
+
+  async function sendFile(file: File | undefined) {
+    if (!file || !active) return;
+    if (file.size > MAX_FILE) { toast.error("File too large (max 25 MB)"); return; }
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      if (draft.trim()) fd.append("message", draft.trim());
+      if (replyTo) fd.append("replyToId", String(replyTo.id));
+      const mids = mentionedFor(draft);
+      if (mids.length) fd.append("mentionedUserIds", JSON.stringify(mids));
+      const res = await authFetch(`/chat/rooms/${active.id}/files`, { method: "POST", body: fd });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message ?? "Upload failed");
+      const msg = (await res.json()) as Message;
+      setDraft(""); setReplyTo(null); mentionIds.current.clear();
+      setMessages((prev) => (prev.some((x) => x.id === msg.id) ? prev : [msg, ...prev]));
+      setRooms((rs) => {
+        const known = rs.find((r) => r.id === active.id);
+        if (!known) return rs;
+        return [{ ...known, lastMessage: { id: msg.id, message: preview(msg) || null, createdAt: msg.createdAt, senderId: msg.sender.id, senderName: msg.sender.name } }, ...rs.filter((r) => r.id !== active.id)];
+      });
+    } catch (e) { toast.error((e as Error).message); }
+    finally { setUploading(false); if (fileRef.current) fileRef.current.value = ""; }
+  }
+
+  function pickMention(name: string, id: number) {
+    const m = /(^|\s)@([^\s@]*)$/.exec(draft);
+    if (!m) return;
+    const tag = `@${name}`;
+    mentionIds.current.set(tag, id);
+    setDraft(draft.slice(0, m.index + m[1].length) + tag + " ");
+    setMentionQ(null);
+  }
+
   function onDraftChange(v: string) {
     setDraft(v);
+    const mm = /(^|\s)@([^\s@]*)$/.exec(v);
+    setMentionQ(active?.isGroup && mm ? mm[2].toLowerCase() : null);
     if (!active || editing) return;
     if (!typingSent.current && v.length > 0) {
       typingSent.current = true;
@@ -345,7 +452,7 @@ export default function ChatPage() {
             <>
               <header className="flex items-center gap-3 border-b border-divider px-3 py-3 md:px-5">
                 <button onClick={() => { stopTyping(active.id); setActive(null); }} aria-label="Back to chats" className="-ml-1 rounded-lg px-2 py-1 text-[22px] leading-none text-ink md:hidden">‹</button>
-                <div className="min-w-0 flex-1">
+                <div className={`min-w-0 flex-1 ${active.isGroup ? "cursor-pointer" : ""}`} onClick={() => active.isGroup && setShowInfo(true)} role={active.isGroup ? "button" : undefined} aria-label={active.isGroup ? "Group info" : undefined}>
                   <div className="truncate font-display text-[16px] font-medium text-ink">{roomLabel(active)}</div>
                   {typingName ? <div className="text-[13px] text-ink-muted">{typingName} is typing…</div>
                     : !active.isGroup ? <div className={`text-[12px] ${rooms.find((r) => r.id === active.id)?.peer?.online ? "text-green-600" : "text-ink-muted"}`}>{lastSeenText(rooms.find((r) => r.id === active.id)?.peer ?? active.peer)}</div>
@@ -370,6 +477,14 @@ export default function ChatPage() {
                   const older = messages[i + 1];
                   const newDay = !older || new Date(older.createdAt).toDateString() !== new Date(m.createdAt).toDateString();
                   const reactions = groupReactions(m);
+                  if (m.isSystem) {
+                    return (
+                      <div key={m.id} className="contents">
+                        <div className="text-center text-[13px] text-ink-muted"><span className="rounded-full bg-kpi px-3 py-1">{m.message}</span></div>
+                        {newDay && <div className="my-1 text-center text-[12px] font-medium text-ink-muted"><span className="rounded-full bg-kpi px-3 py-1">{dayLabel(m.createdAt)}</span></div>}
+                      </div>
+                    );
+                  }
                   return (
                     <div key={m.id} className="contents">
                       <div className={`group relative flex ${mine ? "justify-end" : "justify-start"}`}>
@@ -381,7 +496,8 @@ export default function ChatPage() {
                               <div className="line-clamp-2 opacity-80">{m.replyTo.deleted ? "This message was deleted" : m.replyTo.message}</div>
                             </div>
                           )}
-                          <div className="whitespace-pre-wrap break-words">{m.deleted ? <em className="opacity-70">This message was deleted</em> : m.message}</div>
+                          {!m.deleted && m.attachmentPath && <Attachment m={m} mine={mine} />}
+                          <div className="whitespace-pre-wrap break-words">{m.deleted ? <em className="opacity-70">This message was deleted</em> : m.message ? renderText(m.message, (m.mentions ?? []).map((x) => active.members.find((u) => u.id === x.mentionedId)?.name).filter(Boolean) as string[]) : null}</div>
                           {reactions.length > 0 && (
                             <div className="mt-1 flex flex-wrap gap-1">
                               {reactions.map(([emoji, r]) => (
@@ -438,8 +554,22 @@ export default function ChatPage() {
                   <button onClick={() => { setReplyTo(null); setEditing(null); setDraft(""); }} aria-label="Cancel" className="px-2 text-ink-muted hover:text-ink">✕</button>
                 </div>
               )}
-              <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex gap-2 border-t border-divider p-3">
-                <Input value={draft} maxLength={4000} onChange={(e) => onDraftChange(e.target.value)} placeholder={editing ? "Edit message…" : "Message…"} aria-label="Type a message" />
+              {mentionQ !== null && active.isGroup && (() => {
+                const opts = active.members.filter((u) => u.id !== me?.id && u.name.toLowerCase().includes(mentionQ)).slice(0, 6);
+                return opts.length ? (
+                  <ul role="listbox" aria-label="Mention someone" className="max-h-48 overflow-y-auto border-t border-divider bg-white">
+                    {opts.map((u) => (
+                      <li key={u.id}><button type="button" role="option" aria-selected={false} onClick={() => pickMention(u.name, u.id)} className="block w-full px-4 py-2 text-left text-[15px] text-ink hover:bg-brand-light/50">@{u.name}</button></li>
+                    ))}
+                  </ul>
+                ) : null;
+              })()}
+              <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex items-center gap-2 border-t border-divider p-3">
+                <input ref={fileRef} type="file" className="hidden" onChange={(e) => sendFile(e.target.files?.[0])} />
+                {!editing && (
+                  <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading} aria-label="Attach a file" title="Attach a file (max 25 MB)" className="shrink-0 rounded-lg px-2 py-2 text-[22px] leading-none hover:bg-brand-light/50 disabled:opacity-50">{uploading ? "⏳" : "📎"}</button>
+                )}
+                <Input value={draft} maxLength={4000} onChange={(e) => onDraftChange(e.target.value)} placeholder={editing ? "Edit message…" : active.isGroup ? "Message… (type @ to mention)" : "Message…"} aria-label="Type a message" />
                 <Button type="submit" disabled={sending || !draft.trim()}>{sending ? "Sending…" : editing ? "Save" : "Send"}</Button>
               </form>
             </>
@@ -447,6 +577,20 @@ export default function ChatPage() {
         </section>
       </div>
 
+      {showInfo && active?.isGroup && (
+        <GroupInfoModal
+          room={active} me={me}
+          onClose={() => setShowInfo(false)}
+          onChanged={async () => {
+            const list = (await apiJson<Room[]>("/chat/rooms").catch(() => null)) ?? null;
+            if (!list) return;
+            setRooms(list);
+            const fresh = list.find((r) => r.id === active.id);
+            if (fresh) setActive(fresh);
+          }}
+          onLeft={() => { setShowInfo(false); setActive(null); loadRooms(); }}
+        />
+      )}
       {showStarred && <StarredModal rooms={rooms} me={me} onClose={() => setShowStarred(false)} onOpen={(roomId) => { const r = rooms.find((x) => x.id === roomId); setShowStarred(false); if (r) openRoom(r); }} />}
       {showNew && (
         <NewChatModal
@@ -549,6 +693,86 @@ function NewChatModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
           {shown.length === 0 && <li className="px-3 py-4 text-center text-[13px] text-ink-muted">No people found</li>}
         </ul>
         {err && <p className="text-[13px] text-danger">{err}</p>}
+      </div>
+    </Modal>
+  );
+}
+
+
+function GroupInfoModal({ room, me, onClose, onChanged, onLeft }: {
+  room: Room; me: { id: number } | null; onClose: () => void; onChanged: () => Promise<void>; onLeft: () => void;
+}) {
+  const [name, setName] = useState(room.name ?? "");
+  const [adding, setAdding] = useState(false);
+  const [contacts, setContacts] = useState<{ id: number; name: string }[]>([]);
+  const [picked, setPicked] = useState<number[]>([]);
+  const [q, setQ] = useState("");
+  const [busy, setBusy] = useState(false);
+  const isAdmin = !!room.isAdmin;
+
+  async function run(fn: () => Promise<unknown>, ok?: string) {
+    setBusy(true);
+    try { await fn(); await onChanged(); if (ok) toast.success(ok); }
+    catch (e) { toast.error((e as Error).message); }
+    finally { setBusy(false); }
+  }
+  const call = (path: string, method: string, body?: unknown) => apiJson(`/chat/rooms/${room.id}${path}`, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
+
+  useEffect(() => {
+    if (!adding) return;
+    apiJson<typeof contacts>("/chat/contacts").then(setContacts).catch((e) => toast.error((e as Error).message));
+  }, [adding]);
+  const candidates = contacts.filter((c) => !room.members.some((m) => m.id === c.id) && c.name.toLowerCase().includes(q.toLowerCase()));
+
+  return (
+    <Modal open onClose={onClose} title="Group info" footer={<Button variant="secondary" onClick={() => { if (confirm("Leave this group?")) run(async () => { await call("/leave", "POST"); onLeft(); }); }} disabled={busy}>Leave group</Button>}>
+      <div className="space-y-4">
+        {isAdmin ? (
+          <Field label="Group name">
+            <div className="flex gap-2">
+              <Input value={name} maxLength={100} onChange={(e) => setName(e.target.value)} />
+              <Button disabled={busy || !name.trim() || name.trim() === room.name} onClick={() => run(() => call("", "PATCH", { name: name.trim() }), "Group renamed")}>Save</Button>
+            </div>
+          </Field>
+        ) : <div className="font-display text-[17px] text-ink">{room.name}</div>}
+
+        <div>
+          <div className="mb-1 flex items-center justify-between">
+            <span className="text-[14px] font-semibold text-ink">{room.members.length} members</span>
+            {isAdmin && !adding && <Button variant="secondary" onClick={() => setAdding(true)}><PlusIcon size={14} /> Add</Button>}
+          </div>
+          {adding && (
+            <div className="mb-3 rounded-lg border border-line p-2">
+              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search employees…" aria-label="Search employees" />
+              <ul className="mt-2 max-h-40 overflow-y-auto">
+                {candidates.map((c) => (
+                  <li key={c.id}><label className="flex cursor-pointer items-center gap-2 px-2 py-1.5 text-[15px] text-ink hover:bg-brand-light/50">
+                    <input type="checkbox" className="accent-brand" checked={picked.includes(c.id)} onChange={() => setPicked((p) => (p.includes(c.id) ? p.filter((x) => x !== c.id) : [...p, c.id]))} />{c.name}
+                  </label></li>
+                ))}
+                {candidates.length === 0 && <li className="px-2 py-2 text-[14px] text-ink-muted">No one to add</li>}
+              </ul>
+              <div className="mt-2 flex justify-end gap-2">
+                <Button variant="secondary" onClick={() => { setAdding(false); setPicked([]); }}>Cancel</Button>
+                <Button disabled={busy || picked.length === 0} onClick={() => run(async () => { await call("/members", "POST", { userIds: picked }); setAdding(false); setPicked([]); }, "Members added")}>Add {picked.length || ""}</Button>
+              </div>
+            </div>
+          )}
+          <ul className="max-h-64 divide-y divide-divider overflow-y-auto">
+            {room.members.map((m) => (
+              <li key={m.id} className="flex items-center gap-2 py-2 text-[15px] text-ink">
+                <span className="min-w-0 flex-1 truncate">{m.name}{m.id === me?.id ? " (You)" : ""}</span>
+                {m.isAdmin && <span className="rounded-full bg-brand-light px-2 py-0.5 text-[12px] font-semibold text-brand">Admin</span>}
+                {isAdmin && m.id !== me?.id && (
+                  <>
+                    <button disabled={busy} onClick={() => run(() => call(`/admins/${m.id}`, "POST", { admin: !m.isAdmin }))} className="rounded px-2 py-1 text-[13px] text-ink-muted hover:bg-brand-light/50">{m.isAdmin ? "Remove admin" : "Make admin"}</button>
+                    <button disabled={busy} onClick={() => { if (confirm(`Remove ${m.name} from the group?`)) run(() => call(`/members/${m.id}`, "DELETE")); }} className="rounded px-2 py-1 text-[13px] text-red-600 hover:bg-red-50">Remove</button>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </Modal>
   );

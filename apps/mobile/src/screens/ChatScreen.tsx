@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import {
-  View, Text, FlatList, TouchableOpacity, TextInput,
+  View, Text, FlatList, Image, TouchableOpacity, TextInput,
   StyleSheet, ActivityIndicator, Dimensions, KeyboardAvoidingView, Platform,
 } from "react-native";
-import { api } from "../api/client";
+import { api, apiFile } from "../api/client";
 import Sheet from "../components/Sheet";
 
 // Capped so the UI does not blow up on wide web/tablet screens.
@@ -17,18 +17,66 @@ const EDIT_MS = 10 * 60 * 1000;
 type Peer = { id: number; online: boolean; lastSeenAt: string | null };
 type Room = {
   id: number; name: string | null; isGroup: boolean;
-  members: { id: number; name: string }[];
+  members: { id: number; name: string; isAdmin?: boolean }[];
+  isAdmin?: boolean;
   unreadCount?: number; isMuted?: boolean; peer?: Peer | null;
   lastMessage: { id: number; message: string | null; createdAt: string; senderId?: number; senderName?: string } | null;
 };
 type Message = {
   id: number; roomId: number; message: string | null;
   createdAt: string; deleted: boolean;
-  isEdited?: boolean; isPinned?: boolean; starred?: boolean; attachmentPath?: string | null;
+  isEdited?: boolean; isPinned?: boolean; starred?: boolean; attachmentPath?: string | null; isSystem?: boolean;
+  messageType?: string; attachmentName?: string | null; attachmentSize?: number | null; mimeType?: string | null;
+  mentions?: { mentionedId: number }[];
   reactions?: { emoji: string; userId: number }[];
   replyTo?: { id: number; message: string | null; deleted: boolean; sender: { id: number; name: string } } | null;
   sender: { id: number; name: string };
 };
+
+const MAX_FILE = 25 * 1024 * 1024;
+const sizeText = (n?: number | null) => (!n ? "" : n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
+const previewOf = (m: { message: string | null; attachmentName?: string | null }) => m.message ?? (m.attachmentName ? `📎 ${m.attachmentName}` : "");
+
+/** File in a chat bubble: image preview (web) + tap-to-download chip (web). */
+function Attachment({ m, mine, onError }: { m: Message; mine: boolean; onError: (s: string) => void }) {
+  const [src, setSrc] = useState<string | null>(null);
+  const isImg = m.messageType === "image" && /^image\/(png|jpe?g|gif|webp)$/.test(m.mimeType ?? "");
+  useEffect(() => {
+    if (!isImg || Platform.OS !== "web") return;
+    let url: string | null = null, dead = false;
+    apiFile(`/chat/messages/${m.id}/file`).then((r) => (r.ok ? r.blob() : null)).then((b) => {
+      if (b && !dead) { url = URL.createObjectURL(b); setSrc(url); }
+    }).catch(() => {});
+    return () => { dead = true; if (url) URL.revokeObjectURL(url); };
+  }, [m.id, isImg]);
+  async function download() {
+    if (Platform.OS !== "web") { onError("File download is available in the web app for now."); return; }
+    try {
+      const r = await apiFile(`/chat/messages/${m.id}/file?download=1`);
+      if (!r.ok) throw new Error("File not available");
+      const url = URL.createObjectURL(await r.blob());
+      const a = document.createElement("a"); a.href = url; a.download = m.attachmentName ?? "file"; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (e) { onError((e as Error).message); }
+  }
+  const fg = mine ? "#fff" : "#111827";
+  return (
+    <View style={{ marginBottom: 6 }}>
+      {isImg && (src ? <Image source={{ uri: src }} style={{ width: 220, height: 160, borderRadius: 8 }} resizeMode="cover" /> : <View style={{ width: 220, height: 120, borderRadius: 8, backgroundColor: "rgba(0,0,0,0.08)" }} />)}
+      <TouchableOpacity onPress={download} accessibilityRole="button" accessibilityLabel={`Download ${m.attachmentName ?? "file"}`}
+        style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: isImg ? 6 : 0, paddingHorizontal: 10, minHeight: 44, borderRadius: 8, backgroundColor: mine ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.05)" }}>
+        <Text>📎</Text>
+        <Text style={{ flexShrink: 1, color: fg, fontSize: 14 }} numberOfLines={1}>{m.attachmentName ?? "file"}</Text>
+        <Text style={{ color: fg, opacity: 0.7, fontSize: 12 }}>{sizeText(m.attachmentSize)} ⬇</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+function mentionParts(text: string, names: string[]) {
+  const esc = names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  return text.split(new RegExp(`(@(?:${esc}))`, "g")).map((p, i) => (i % 2 ? <Text key={i} style={{ fontWeight: "800", backgroundColor: "rgba(255,214,0,0.45)", color: "#111827" }}>{p}</Text> : p));
+}
 
 function lastSeenText(p?: Peer | null): string {
   if (!p) return "";
@@ -64,6 +112,10 @@ export default function ChatScreen() {
   const [editing, setEditing] = useState<Message | null>(null);
   const [menuMsg, setMenuMsg] = useState<Message | null>(null);
   const [showStarred, setShowStarred] = useState(false);
+  const [showInfo, setShowInfo] = useState(false);
+  const [mentionQ, setMentionQ] = useState<string | null>(null);
+  const mentionIds = useRef<Map<string, number>>(new Map());
+  const [uploading, setUploading] = useState(false);
   const [starredItems, setStarredItems] = useState<{ id: number; message: string | null; createdAt: string; roomId: number; sender: { id: number; name: string } }[] | null>(null);
   const activeIdRef = useRef<number | null>(null);
   const meIdRef = useRef<number | null>(null);
@@ -104,7 +156,8 @@ export default function ChatScreen() {
             setPinned(pins[0] ?? null);
             if (roomsNow) {
               const cur = roomsNow.find((r) => r.id === id);
-              if (cur) setActive((a) => (a && a.id === id ? { ...a, peer: cur.peer, isMuted: cur.isMuted } : a));
+              if (!cur) { setActive(null); setShowInfo(false); setErr("You are no longer in this group"); return; }
+              setActive((a) => (a && a.id === id ? { ...a, peer: cur.peer, isMuted: cur.isMuted, members: cur.members, isAdmin: cur.isAdmin, name: cur.name } : a));
             }
             if (hist[0] && hist[0].sender.id !== meIdRef.current) markRead(id);
           } else {
@@ -186,14 +239,76 @@ export default function ChatScreen() {
       } else {
         const msg = await api<Message>(`/chat/rooms/${active.id}/messages`, {
           method: "POST",
-          body: JSON.stringify({ message: text, ...(replyTo ? { replyToId: replyTo.id } : {}) }),
+          body: JSON.stringify({ message: text, mentionedUserIds: mentionedFor(text), ...(replyTo ? { replyToId: replyTo.id } : {}) }),
         });
         setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [msg, ...prev]));
         setReplyTo(null);
+        mentionIds.current.clear(); setMentionQ(null);
       }
       setDraft("");
       setErr(null);
     } catch (e) { setErr((e as Error).message); } finally { setSending(false); }
+  }
+
+  const mentionedFor = (text: string) => [...mentionIds.current.entries()].filter(([tag]) => text.includes(tag)).map(([, id]) => id);
+  function onDraft(v: string) {
+    setDraft(v);
+    const mm = /(^|\s)@([^\s@]*)$/.exec(v);
+    setMentionQ(active?.isGroup && !editing && mm ? mm[2].toLowerCase() : null);
+  }
+  function pickMention(name: string, id: number) {
+    const m = /(^|\s)@([^\s@]*)$/.exec(draft);
+    if (!m) return;
+    const tag = `@${name}`;
+    mentionIds.current.set(tag, id);
+    setDraft(draft.slice(0, m.index + m[1].length) + tag + " ");
+    setMentionQ(null);
+  }
+  function attach() {
+    if (Platform.OS !== "web") { setErr("Attaching files works in the web app for now."); return; }
+    const input = document.createElement("input");
+    input.type = "file";
+    input.onchange = () => { const f = input.files?.[0]; if (f) uploadFile(f); };
+    input.click();
+  }
+  async function uploadFile(file: File) {
+    if (!active) return;
+    if (file.size > MAX_FILE) { setErr("File too large (max 25 MB)"); return; }
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      if (draft.trim()) fd.append("message", draft.trim());
+      if (replyTo) fd.append("replyToId", String(replyTo.id));
+      const mids = mentionedFor(draft);
+      if (mids.length) fd.append("mentionedUserIds", JSON.stringify(mids));
+      const msg = await api<Message>(`/chat/rooms/${active.id}/files`, { method: "POST", body: fd });
+      setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [msg, ...prev]));
+      setDraft(""); setReplyTo(null); mentionIds.current.clear(); setErr(null);
+    } catch (e) { setErr((e as Error).message); } finally { setUploading(false); }
+  }
+
+  // ── group management ──
+  const [addMode, setAddMode] = useState(false);
+  const [addPicked, setAddPicked] = useState<number[]>([]);
+  const [renameTo, setRenameTo] = useState("");
+  async function refreshActive() {
+    if (!active) return;
+    const list = await api<Room[]>("/chat/rooms");
+    setRooms(list);
+    const fresh = list.find((r) => r.id === active.id);
+    if (fresh) setActive(fresh);
+  }
+  async function groupCall(fn: () => Promise<unknown>, after?: () => void) {
+    try { await fn(); await refreshActive(); after?.(); setErr(null); } catch (e) { setErr((e as Error).message); }
+  }
+  function openInfo() {
+    if (!active?.isGroup) return;
+    setRenameTo(active.name ?? ""); setAddMode(false); setAddPicked([]); setShowInfo(true);
+  }
+  async function startAdd() {
+    setAddMode(true);
+    if (!contacts.length) { try { setContacts(await api<typeof contacts>("/chat/contacts")); } catch (e) { setErr((e as Error).message); } }
   }
 
   // ── message actions (bottom sheet) ──
@@ -256,12 +371,13 @@ export default function ChatScreen() {
               <View style={styles.chatAvatar}>
                 <Text style={styles.chatAvatarText}>{roomLabel(active).charAt(0).toUpperCase()}</Text>
               </View>
-              <View style={{ flex: 1 }}>
+              <TouchableOpacity style={{ flex: 1 }} activeOpacity={active.isGroup ? 0.6 : 1} onPress={openInfo} accessibilityRole={active.isGroup ? "button" : undefined} accessibilityLabel={active.isGroup ? "Group info" : undefined}>
                 <Text style={styles.chatHeaderName} numberOfLines={1}>{roomLabel(active)}</Text>
+                {active.isGroup && <Text style={{ fontSize: 12, color: "#6B7280" }} numberOfLines={1}>{active.members.length} members · tap for info</Text>}
                 {!active.isGroup && !!lastSeenText(active.peer) && (
                   <Text style={{ fontSize: 12, color: active.peer?.online ? "#16A34A" : "#6B7280" }}>{lastSeenText(active.peer)}</Text>
                 )}
-              </View>
+              </TouchableOpacity>
             </View>
             <TouchableOpacity onPress={toggleMute} style={{ padding: 10 }} accessibilityRole="button" accessibilityLabel={active.isMuted ? "Unmute chat" : "Mute chat"}>
               <Text style={{ fontSize: 20 }}>{active.isMuted ? "🔕" : "🔔"}</Text>
@@ -293,6 +409,14 @@ export default function ChatScreen() {
                 grouped.set(r.emoji, c);
               }
               const fg = isMine ? "#fff" : "#111827";
+              if (m.isSystem) {
+                return (
+                  <View style={{ alignItems: "center", marginVertical: 6 }}>
+                    <Text style={{ fontSize: 13, color: "#6B7280", backgroundColor: "#F3F4F6", borderRadius: 12, paddingHorizontal: 12, paddingVertical: 4, overflow: "hidden", textAlign: "center" }}>{m.message}</Text>
+                  </View>
+                );
+              }
+              const mentioned = (m.mentions ?? []).map((x) => active.members.find((u) => u.id === x.mentionedId)?.name).filter(Boolean) as string[];
               return (
                 <View style={[styles.msgRow, isMine && styles.msgRowMine]}>
                   {!isMine && active.isGroup && <Text style={styles.msgSender}>{m.sender.name}</Text>}
@@ -304,9 +428,13 @@ export default function ChatScreen() {
                           <Text style={{ fontSize: 13, color: fg, opacity: 0.8 }} numberOfLines={2}>{m.replyTo.deleted ? "This message was deleted" : m.replyTo.message}</Text>
                         </View>
                       )}
-                      <Text style={[styles.msgText, isMine && { color: "#fff" }]}>
-                        {m.deleted ? <Text style={{ fontStyle: "italic", opacity: 0.7 }}>This message was deleted</Text> : m.message}
-                      </Text>
+                      {!m.deleted && !!m.attachmentPath && <Attachment m={m} mine={isMine} onError={setErr} />}
+                      {(m.deleted || !!m.message) && (
+                        <Text style={[styles.msgText, isMine && { color: "#fff" }]}>
+                          {m.deleted ? <Text style={{ fontStyle: "italic", opacity: 0.7 }}>This message was deleted</Text>
+                            : mentioned.length ? mentionParts(m.message ?? "", mentioned) : m.message}
+                        </Text>
+                      )}
                       {grouped.size > 0 && (
                         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4, marginTop: 6 }}>
                           {[...grouped.entries()].map(([emoji, c]) => (
@@ -364,14 +492,102 @@ export default function ChatScreen() {
               </View>
             )}
           </Sheet>
+          <Sheet visible={showInfo} onClose={() => setShowInfo(false)}>
+            {active.isGroup && (
+              <View style={{ padding: 16, paddingBottom: 28, maxHeight: 560 }}>
+                <Text style={{ fontSize: 18, fontWeight: "800", color: "#111827", marginBottom: 8 }}>Group info</Text>
+                {active.isAdmin && (
+                  <View style={{ flexDirection: "row", gap: 8, marginBottom: 12 }}>
+                    <TextInput value={renameTo} onChangeText={setRenameTo} maxLength={100} placeholder="Group name" placeholderTextColor="#9CA3AF"
+                      style={{ flex: 1, backgroundColor: "#F9FAFB", borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 10, padding: 10, color: "#111827" }} />
+                    <TouchableOpacity disabled={!renameTo.trim() || renameTo.trim() === active.name}
+                      onPress={() => groupCall(() => api(`/chat/rooms/${active.id}`, { method: "PATCH", body: JSON.stringify({ name: renameTo.trim() }) }))}
+                      style={{ justifyContent: "center", paddingHorizontal: 16, borderRadius: 10, backgroundColor: "#FF8703", opacity: !renameTo.trim() || renameTo.trim() === active.name ? 0.5 : 1 }}>
+                      <Text style={{ color: "#fff", fontWeight: "700" }}>Save</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+                {addMode ? (
+                  <View>
+                    <Text style={{ fontSize: 14, fontWeight: "700", color: "#111827", marginBottom: 4 }}>Add members</Text>
+                    <FlatList
+                      data={contacts.filter((c) => !active.members.some((m) => m.id === c.id))}
+                      keyExtractor={(c) => String(c.id)} style={{ maxHeight: 280 }} keyboardShouldPersistTaps="handled"
+                      ListEmptyComponent={<Text style={{ color: "#9CA3AF", padding: 12 }}>{"No one to add"}</Text>}
+                      renderItem={({ item: c }) => {
+                        const on = addPicked.includes(c.id);
+                        return (
+                          <TouchableOpacity onPress={() => setAddPicked((p) => (on ? p.filter((x) => x !== c.id) : [...p, c.id]))} style={{ flexDirection: "row", alignItems: "center", minHeight: 48, borderBottomWidth: 1, borderBottomColor: "#F3F4F6" }}>
+                            <Text style={{ width: 28, fontSize: 18 }}>{on ? "☑" : "☐"}</Text>
+                            <Text style={{ fontSize: 16, color: "#111827" }}>{c.name}</Text>
+                          </TouchableOpacity>
+                        );
+                      }}
+                    />
+                    <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }}>
+                      <TouchableOpacity onPress={() => { setAddMode(false); setAddPicked([]); }} style={{ flex: 1, minHeight: 48, borderRadius: 10, borderWidth: 1, borderColor: "#E5E7EB", alignItems: "center", justifyContent: "center" }}><Text style={{ color: "#111827", fontWeight: "700" }}>Cancel</Text></TouchableOpacity>
+                      <TouchableOpacity disabled={!addPicked.length} onPress={() => groupCall(() => api(`/chat/rooms/${active.id}/members`, { method: "POST", body: JSON.stringify({ userIds: addPicked }) }), () => { setAddMode(false); setAddPicked([]); })}
+                        style={{ flex: 1, minHeight: 48, borderRadius: 10, backgroundColor: "#FF8703", alignItems: "center", justifyContent: "center", opacity: addPicked.length ? 1 : 0.5 }}><Text style={{ color: "#fff", fontWeight: "700" }}>Add {addPicked.length || ""}</Text></TouchableOpacity>
+                    </View>
+                  </View>
+                ) : (
+                  <>
+                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
+                      <Text style={{ fontSize: 14, fontWeight: "700", color: "#111827" }}>{active.members.length} members</Text>
+                      {active.isAdmin && <TouchableOpacity onPress={startAdd} style={{ paddingHorizontal: 12, minHeight: 36, justifyContent: "center" }}><Text style={{ color: "#FF8703", fontWeight: "700" }}>+ Add</Text></TouchableOpacity>}
+                    </View>
+                    <FlatList
+                      data={active.members} keyExtractor={(m) => String(m.id)} style={{ maxHeight: 300 }}
+                      renderItem={({ item: m }) => (
+                        <View style={{ paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: "#F3F4F6" }}>
+                          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                            <Text style={{ flex: 1, fontSize: 16, color: "#111827" }} numberOfLines={1}>{m.name}{m.id === me?.id ? " (You)" : ""}</Text>
+                            {m.isAdmin && <Text style={{ fontSize: 12, fontWeight: "700", color: "#FF8703", backgroundColor: "#FFF4E6", borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2, overflow: "hidden" }}>Admin</Text>}
+                          </View>
+                          {active.isAdmin && m.id !== me?.id && (
+                            <View style={{ flexDirection: "row", gap: 16, marginTop: 4 }}>
+                              <TouchableOpacity onPress={() => groupCall(() => api(`/chat/rooms/${active.id}/admins/${m.id}`, { method: "POST", body: JSON.stringify({ admin: !m.isAdmin }) }))} style={{ minHeight: 36, justifyContent: "center" }}><Text style={{ color: "#6B7280", fontSize: 14 }}>{m.isAdmin ? "Remove admin" : "Make admin"}</Text></TouchableOpacity>
+                              <TouchableOpacity onPress={() => groupCall(() => api(`/chat/rooms/${active.id}/members/${m.id}`, { method: "DELETE" }))} style={{ minHeight: 36, justifyContent: "center" }}><Text style={{ color: "#DC2626", fontSize: 14 }}>Remove</Text></TouchableOpacity>
+                            </View>
+                          )}
+                        </View>
+                      )}
+                    />
+                    <TouchableOpacity
+                      onPress={() => groupCall(() => api(`/chat/rooms/${active.id}/leave`, { method: "POST" }), () => { setShowInfo(false); setActive(null); })}
+                      style={{ marginTop: 12, minHeight: 48, borderRadius: 10, borderWidth: 1, borderColor: "#DC2626", alignItems: "center", justifyContent: "center" }}>
+                      <Text style={{ color: "#DC2626", fontWeight: "700" }}>Leave group</Text>
+                    </TouchableOpacity>
+                  </>
+                )}
+              </View>
+            )}
+          </Sheet>
+          {mentionQ !== null && active.isGroup && (() => {
+            const opts = active.members.filter((u) => u.id !== me?.id && u.name.toLowerCase().includes(mentionQ)).slice(0, 5);
+            return opts.length ? (
+              <View style={{ borderTopWidth: 1, borderTopColor: "#E5E7EB", backgroundColor: "#fff" }}>
+                {opts.map((u) => (
+                  <TouchableOpacity key={u.id} onPress={() => pickMention(u.name, u.id)} style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 16 }} accessibilityRole="button">
+                    <Text style={{ fontSize: 16, color: "#111827" }}>@{u.name}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            ) : null;
+          })()}
           {/* Input */}
           <View style={styles.inputRow}>
+            {!editing && (
+              <TouchableOpacity onPress={attach} disabled={uploading} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }} accessibilityRole="button" accessibilityLabel="Attach a file">
+                <Text style={{ fontSize: 22 }}>{uploading ? "⏳" : "📎"}</Text>
+              </TouchableOpacity>
+            )}
             <TextInput
               style={styles.msgInput}
               value={draft}
-              onChangeText={setDraft}
+              onChangeText={onDraft}
               maxLength={4000}
-              placeholder={editing ? "Edit message…" : "Type a message…"}
+              placeholder={editing ? "Edit message…" : active.isGroup ? "Type a message… (@ to mention)" : "Type a message…"}
               placeholderTextColor="#9CA3AF"
               multiline
             />

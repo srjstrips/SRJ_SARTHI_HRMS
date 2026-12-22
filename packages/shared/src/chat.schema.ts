@@ -24,6 +24,7 @@ export const SocketEvents = {
   MESSAGE: "chat:message",
   MESSAGE_NEW: "chat:message:new",
   MESSAGE_UPDATED: "chat:message:updated", // edit, delete-for-everyone, reaction, pin
+  ROOM_UPDATED: "chat:room:updated", // group members / name / admins changed
   TYPING: "chat:typing",
   READ: "chat:read",
   // Presence

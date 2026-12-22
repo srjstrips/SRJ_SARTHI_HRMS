@@ -1,7 +1,9 @@
 import {
   Body, Controller, Delete, Get, Param, ParseIntPipe, Patch,
-  Post, Query, Req, UseGuards,
+  Post, Query, Req, Res, StreamableFile, UploadedFile, UseGuards, UseInterceptors,
 } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
+import type { Response } from "express";
 import { ChatService } from "./chat.service";
 import { ChatGateway } from "./chat.gateway";
 import { JwtAuthGuard, type AuthedRequest } from "../auth/jwt.guard";
@@ -70,6 +72,11 @@ export class ChatController {
       message: body?.message,
       parentId: body?.parentId ? Number(body.parentId) : undefined,
       replyToId: body?.replyToId ? Number(body.replyToId) : undefined,
+      attachmentPath: typeof body?.attachmentPath === "string" ? body.attachmentPath : undefined,
+      attachmentName: typeof body?.attachmentName === "string" ? body.attachmentName : undefined,
+      attachmentSize: body?.attachmentSize ? Number(body.attachmentSize) : undefined,
+      mimeType: typeof body?.mimeType === "string" ? body.mimeType : undefined,
+      mentionedUserIds: Array.isArray(body?.mentionedUserIds) ? body.mentionedUserIds.map(Number) : undefined,
     });
     await this.gateway.deliver(msg);
     return msg;
@@ -87,6 +94,92 @@ export class ChatController {
     @Body() body: { isStarred?: boolean; isMuted?: boolean },
   ) {
     return this.chat.setRoomPreference(req.user.sub, roomId, body);
+  }
+
+  /** multipart: file + optional message, replyToId, mentionedUserIds (JSON array). */
+  @Post("rooms/:roomId/files")
+  @UseInterceptors(FileInterceptor("file", { limits: { fileSize: 25 * 1024 * 1024, files: 1 } }))
+  async sendFile(
+    @Req() req: AuthedRequest,
+    @Param("roomId", ParseIntPipe) roomId: number,
+    @UploadedFile() file: any,
+    @Body() body: any,
+  ) {
+    let mentions: number[] | undefined;
+    try { const p = JSON.parse(body?.mentionedUserIds ?? "[]"); if (Array.isArray(p)) mentions = p.map(Number); } catch { /* ignore */ }
+    const msg = await this.chat.sendFile(req.user.sub, roomId, file, {
+      message: typeof body?.message === "string" ? body.message : undefined,
+      replyToId: body?.replyToId ? Number(body.replyToId) : undefined,
+      mentionedUserIds: mentions,
+    });
+    await this.gateway.deliver(msg);
+    return msg;
+  }
+
+  @Get("messages/:messageId/file")
+  async file(
+    @Req() req: AuthedRequest,
+    @Param("messageId", ParseIntPipe) messageId: number,
+    @Res({ passthrough: true }) res: Response,
+    @Query("download") download?: string,
+  ) {
+    const f = await this.chat.readAttachment(req.user.sub, messageId);
+    // Only raster images / PDF / audio / video are shown inline; everything else downloads (SVG & HTML can run scripts).
+    const inlineOk = /^(image\/(png|jpe?g|gif|webp)|application\/pdf|audio\/|video\/)/.test(f.mime);
+    const asAttachment = download === "1" || !inlineOk;
+    res.set({
+      "Content-Type": inlineOk ? f.mime : "application/octet-stream",
+      "Content-Disposition": `${asAttachment ? "attachment" : "inline"}; filename*=UTF-8''${encodeURIComponent(f.name)}`,
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "private, max-age=300",
+    });
+    return new StreamableFile(f.buffer);
+  }
+
+  // ── group management ──
+  private async groupDone(res: { note: any; notify: number[] }, roomId: number) {
+    if (res.note) await this.gateway.deliver(res.note);
+    await this.gateway.emitRoomUpdated(roomId, res.notify);
+  }
+
+  @Patch("rooms/:roomId")
+  async rename(@Req() req: AuthedRequest, @Param("roomId", ParseIntPipe) roomId: number, @Body("name") name: string) {
+    const res = await this.chat.renameGroup(req.user.sub, roomId, name);
+    await this.groupDone(res, roomId);
+    return { ok: true };
+  }
+
+  @Post("rooms/:roomId/members")
+  async addMembers(@Req() req: AuthedRequest, @Param("roomId", ParseIntPipe) roomId: number, @Body("userIds") userIds: number[]) {
+    const res = await this.chat.addMembers(req.user.sub, roomId, userIds);
+    await this.groupDone(res, roomId);
+    return { ok: true };
+  }
+
+  @Delete("rooms/:roomId/members/:userId")
+  async removeMember(@Req() req: AuthedRequest, @Param("roomId", ParseIntPipe) roomId: number, @Param("userId", ParseIntPipe) userId: number) {
+    const res = await this.chat.removeMember(req.user.sub, roomId, userId);
+    await this.groupDone(res, roomId);
+    return { ok: true };
+  }
+
+  @Post("rooms/:roomId/leave")
+  async leave(@Req() req: AuthedRequest, @Param("roomId", ParseIntPipe) roomId: number) {
+    const res = await this.chat.leaveGroup(req.user.sub, roomId);
+    await this.groupDone(res, roomId);
+    return { ok: true };
+  }
+
+  @Post("rooms/:roomId/admins/:userId")
+  async setAdmin(
+    @Req() req: AuthedRequest,
+    @Param("roomId", ParseIntPipe) roomId: number,
+    @Param("userId", ParseIntPipe) userId: number,
+    @Body("admin") admin: boolean,
+  ) {
+    const res = await this.chat.setAdmin(req.user.sub, roomId, userId, admin !== false);
+    await this.groupDone(res, roomId);
+    return { ok: true };
   }
 
   @Get("messages/:messageId/thread")

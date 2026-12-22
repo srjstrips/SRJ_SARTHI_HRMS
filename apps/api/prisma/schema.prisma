@@ -523,6 +523,7 @@ model ChatRoomMember {
   userId      Int
   joinedAt    DateTime  @default(now())
   lastReadAt  DateTime?
+  isAdmin     Boolean   @default(false)   // group admin: can rename, add/remove members
   room        ChatRoom  @relation(fields: [roomId], references: [id], onDelete: Cascade)
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -553,6 +554,7 @@ model ChatMessage {
   replies        ChatMessage[]   @relation("ChatThread")
   isPinned       Boolean         @default(false)
   isEdited       Boolean         @default(false)
+  isSystem       Boolean         @default(false) // "X added Y" style notices in groups
   editedAt       DateTime?
   replyToId      Int?            // quoted message shown above this one (WhatsApp-style reply)
   replyTo        ChatMessage?    @relation("ChatReplyTo", fields: [replyToId], references: [id], onDelete: SetNull)
