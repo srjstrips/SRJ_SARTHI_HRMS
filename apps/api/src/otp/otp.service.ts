@@ -27,12 +27,16 @@ export class OtpService {
 
   async send(phone: string, purpose: "signup" | "login") {
     const since = new Date(Date.now() - SEND_WINDOW_MINUTES * 60_000);
-    const recent = await this.prisma.otpToken.count({
+    const recentRows = await this.prisma.otpToken.findMany({
       where: { phone, purpose, createdAt: { gt: since } },
+      orderBy: { createdAt: "asc" },
+      select: { createdAt: true },
     });
-    if (recent >= MAX_SENDS_PER_WINDOW) {
+    if (recentRows.length >= MAX_SENDS_PER_WINDOW) {
+      const unlockAt = recentRows[0].createdAt.getTime() + SEND_WINDOW_MINUTES * 60_000;
+      const mins = Math.max(1, Math.ceil((unlockAt - Date.now()) / 60_000));
       throw new HttpException(
-        "Too many OTP requests. Try again later.",
+        `Too many OTP requests. Please try again in ${mins} minute${mins === 1 ? "" : "s"}.`,
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }
@@ -53,9 +57,9 @@ export class OtpService {
       where: { phone, purpose, consumedAt: null, expiresAt: { gt: new Date() } },
       orderBy: { id: "desc" },
     });
-    if (!row) throw new BadRequestException("OTP expired or not found");
+    if (!row) throw new BadRequestException("OTP expired or not requested. Please request a new OTP.");
     if (row.attempts >= MAX_ATTEMPTS) {
-      throw new UnauthorizedException("Too many wrong attempts");
+      throw new UnauthorizedException("Too many wrong attempts. Please request a new OTP.");
     }
 
     const expected = hashOtp(otp, phone);
@@ -64,7 +68,12 @@ export class OtpService {
         where: { id: row.id },
         data: { attempts: { increment: 1 } },
       });
-      throw new UnauthorizedException("Invalid OTP");
+      const left = MAX_ATTEMPTS - (row.attempts + 1);
+      throw new UnauthorizedException(
+        left > 0
+          ? `Wrong OTP. ${left} attempt${left === 1 ? "" : "s"} left.`
+          : "Wrong OTP. No attempts left — please request a new OTP.",
+      );
     }
 
     await this.prisma.otpToken.update({

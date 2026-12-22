@@ -2,6 +2,7 @@
   Injectable,
   UnauthorizedException,
   ForbiddenException,
+  NotFoundException,
 } from "@nestjs/common";
 import * as argon2 from "argon2";
 import * as bcrypt from "bcryptjs";
@@ -170,24 +171,35 @@ export class AuthService {
   // WhatsApp OTP login: step 1 -- send OTP to phone
   async phoneLoginSend(phone: string) {
     const profile = await this.findProfileByPhone(phone);
-    if (!profile || profile.user.status !== UserStatus.ACTIVE) {
-      // Don't reveal if phone exists -- return same response
-      return { sent: true };
-    }
+    this.assertPhoneUsable(profile);
     return this.otp.send(phone, "login");
+  }
+
+  // Clear, actionable errors for phone login (internal HR app: users need to
+  // know *why* no OTP arrived, e.g. number not registered).
+  private assertPhoneUsable(
+    profile: { user: { status: string } } | null,
+  ): asserts profile is { user: { status: string } } {
+    if (!profile) {
+      throw new NotFoundException("This number is not registered. Please contact HR to add your mobile number.");
+    }
+    if (profile.user.status === UserStatus.PENDING) {
+      throw new ForbiddenException("Your account is awaiting approval. Please contact HR.");
+    }
+    if (profile.user.status !== UserStatus.ACTIVE) {
+      throw new ForbiddenException("Your account is inactive. Please contact HR.");
+    }
   }
 
   // WhatsApp OTP login: step 2 -- verify OTP and issue tokens
   async phoneLoginVerify(phone: string, otp: string, ip?: string) {
     const profile = await this.findProfileByPhone(phone);
-    if (!profile || profile.user.status !== UserStatus.ACTIVE) {
-      throw new UnauthorizedException("Invalid credentials");
-    }
+    this.assertPhoneUsable(profile);
     try {
       await this.otp.verify(phone, otp, "login");
-    } catch {
+    } catch (e) {
       await this.logSecurity("failed_login", { ip, detail: "Wrong WhatsApp OTP" });
-      throw new UnauthorizedException("Invalid or expired OTP");
+      throw e;
     }
     return this.issueSession(profile.user, ip);
   }
@@ -195,10 +207,7 @@ export class AuthService {
   // Forgot password: step 1 -- send OTP to phone
   async forgotPasswordSend(phone: string) {
     const profile = await this.findProfileByPhone(phone);
-    if (!profile || profile.user.status !== UserStatus.ACTIVE) {
-      // Don't reveal if phone exists
-      return { sent: true };
-    }
+    this.assertPhoneUsable(profile);
     await this.otp.send(phone, "login");
     return { sent: true };
   }
@@ -206,9 +215,7 @@ export class AuthService {
   // Forgot password: step 2 â€" verify OTP + set new password
   async forgotPasswordReset(phone: string, otp: string, newPassword: string) {
     const profile = await this.findProfileByPhone(phone);
-    if (!profile || profile.user.status !== UserStatus.ACTIVE) {
-      throw new UnauthorizedException("Invalid request");
-    }
+    this.assertPhoneUsable(profile);
     await this.otp.verify(phone, otp, "login");
     const hash = await argon2.hash(newPassword);
     await this.prisma.user.update({
