@@ -3,12 +3,13 @@ import {
   Post, Query, Req, UseGuards,
 } from "@nestjs/common";
 import { ChatService } from "./chat.service";
+import { ChatGateway } from "./chat.gateway";
 import { JwtAuthGuard, type AuthedRequest } from "../auth/jwt.guard";
 
 @Controller("chat")
 @UseGuards(JwtAuthGuard)
 export class ChatController {
-  constructor(private chat: ChatService) {}
+  constructor(private chat: ChatService, private gateway: ChatGateway) {}
 
   @Get("contacts")
   contacts(@Req() req: AuthedRequest) {
@@ -53,12 +54,18 @@ export class ChatController {
   }
 
   @Post("rooms/:roomId/messages")
-  sendMessage(
+  async sendMessage(
     @Req() req: AuthedRequest,
     @Param("roomId", ParseIntPipe) roomId: number,
     @Body() body: any,
   ) {
-    return this.chat.sendMessage(req.user.sub, roomId, body);
+    // Only the text/threading fields are accepted here; attachments will get their own upload path.
+    const msg = await this.chat.sendMessage(req.user.sub, roomId, {
+      message: body?.message,
+      parentId: body?.parentId ? Number(body.parentId) : undefined,
+    });
+    await this.gateway.deliver(msg);
+    return msg;
   }
 
   @Post("rooms/:roomId/read")

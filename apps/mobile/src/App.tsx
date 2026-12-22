@@ -89,10 +89,10 @@ function MainTabs() {
         ...HEADER,
         headerShown: false,
         sceneStyle: Platform.OS === "web" || route.name === "Home" ? undefined : { paddingTop: 40 },
-        tabBarActiveTintColor: BRAND,
-        tabBarInactiveTintColor: "#9ca3af",
-        tabBarStyle: Platform.OS === "web" ? { height: 74, paddingTop: 8, paddingBottom: 14 } : { paddingBottom: 4 },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: "600", marginBottom: 2 },
+        tabBarActiveTintColor: "#FF8A00",
+        tabBarInactiveTintColor: "#6B7280",
+        tabBarStyle: { height: Platform.OS === "web" ? 68 : 64, paddingTop: 6, paddingBottom: Platform.OS === "web" ? 8 : 6, backgroundColor: "#FFFFFF", borderTopWidth: 1, borderTopColor: "#F0E6D8" },
+        tabBarLabelStyle: { fontSize: 12, fontWeight: "600" },
         tabBarIcon: ({ focused, color, size }) => {
           const icons: Record<string, { active: any; inactive: any }> = {
             Home: { active: "home", inactive: "home-outline" },
@@ -102,16 +102,20 @@ function MainTabs() {
             Profile: { active: "person", inactive: "person-outline" },
           };
           const icon = icons[route.name];
-          return <Ionicons name={focused ? icon?.active : icon?.inactive} size={size} color={color} />;
+          return (
+            <View style={{ width: 52, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: focused ? "#FFF1E0" : "transparent" }}>
+              <Ionicons name={focused ? icon?.active : icon?.inactive} size={22} color={color} />
+            </View>
+          );
         },
       })}
     >
       {/* Home renders its own full header (logo + avatar), so hide the native tab header here */}
-      <Tab.Screen name="Home" component={HomeScreen} options={{ title: "Dashboard", headerShown: false }} />
+      <Tab.Screen name="Home" component={HomeScreen} options={{ title: "Dashboard", tabBarLabel: "Home", headerShown: false }} />
       <Tab.Screen name="TasksTab" component={TasksScreen} options={{ title: "Tasks" }} />
       <Tab.Screen name="NoticesTab" component={NoticesScreen} options={{ title: "Announcements", tabBarLabel: "Notices" }} />
       <Tab.Screen name="ChatTab" component={ChatScreen} options={{ title: "Chat" }} />
-      <Tab.Screen name="Profile" component={ProfileScreen} options={{ title: "My Profile" }} />
+      <Tab.Screen name="Profile" component={ProfileScreen} options={{ title: "My Profile", tabBarLabel: "Profile" }} />
     </Tab.Navigator>
   );
 }

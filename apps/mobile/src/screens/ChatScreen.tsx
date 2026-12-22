@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
 import {
   View, Text, FlatList, TouchableOpacity, TextInput,
   StyleSheet, ActivityIndicator, Dimensions, KeyboardAvoidingView, Platform,
@@ -10,10 +11,12 @@ import Sheet from "../components/Sheet";
 const width = Math.min(Dimensions.get("window").width, 480);
 const sc = (n: number) => Math.round((width / 375) * n);
 
+const PAGE = 50;
 type Room = {
   id: number; name: string | null; isGroup: boolean;
   members: { id: number; name: string }[];
-  lastMessage: { id: number; message: string | null; createdAt: string } | null;
+  unreadCount?: number;
+  lastMessage: { id: number; message: string | null; createdAt: string; senderId?: number; senderName?: string } | null;
 };
 type Message = {
   id: number; roomId: number; message: string | null;
@@ -37,6 +40,49 @@ export default function ChatScreen() {
   const [q, setQ] = useState("");
   const [newBusy, setNewBusy] = useState(false);
   const [newErr, setNewErr] = useState<string | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const activeIdRef = useRef<number | null>(null);
+  const meIdRef = useRef<number | null>(null);
+  activeIdRef.current = active?.id ?? null;
+  meIdRef.current = me?.id ?? null;
+
+  const loadRooms = useCallback(async () => {
+    try { setRooms((await api<Room[]>("/chat/rooms")) ?? []); setErr(null); }
+    catch (e) { setErr((e as Error).message); }
+  }, []);
+
+  const markRead = useCallback((roomId: number) => {
+    api(`/chat/rooms/${roomId}/read`, { method: "POST" }).catch(() => {});
+    setRooms((rs) => rs.map((r) => (r.id === roomId ? { ...r, unreadCount: 0 } : r)));
+  }, []);
+
+  // No socket on mobile yet: while this screen is on-screen, poll for new messages.
+  useFocusEffect(
+    useCallback(() => {
+      let stop = false;
+      const tick = async () => {
+        try {
+          const id = activeIdRef.current;
+          if (id) {
+            const hist = await api<Message[]>(`/chat/rooms/${id}/messages`);
+            if (stop || activeIdRef.current !== id) return;
+            setMessages((prev) => {
+              if (hist.length && prev[0]?.id === hist[0].id) return prev;
+              if (hist.length < PAGE) return hist;
+              const oldest = hist[hist.length - 1].id;
+              return [...hist, ...prev.filter((m) => m.id < oldest)];
+            });
+            if (hist[0] && hist[0].sender.id !== meIdRef.current) markRead(id);
+          } else {
+            const list = await api<Room[]>("/chat/rooms");
+            if (!stop) setRooms(list ?? []);
+          }
+        } catch { /* keep the last good screen; next tick retries */ }
+      };
+      const t = setInterval(tick, active ? 4000 : 8000);
+      return () => { stop = true; clearInterval(t); };
+    }, [active?.id, markRead]),
+  );
 
   async function openNew() {
     setShowNew(true); setPicked([]); setGroupName(""); setQ(""); setNewErr(null);
@@ -52,7 +98,7 @@ export default function ChatScreen() {
     try {
       if (isGroup) await api("/chat/group", { method: "POST", body: JSON.stringify({ name: groupName.trim(), memberIds: picked }) });
       else await api("/chat/dm", { method: "POST", body: JSON.stringify({ userId: picked[0] }) });
-      setRooms((await api<Room[]>("/chat/rooms")) ?? []);
+      await loadRooms();
       setShowNew(false);
     } catch (e) { setNewErr((e as Error).message); } finally { setNewBusy(false); }
   }
@@ -71,25 +117,36 @@ export default function ChatScreen() {
   }, []);
 
   async function openRoom(r: Room) {
-    setActive(r); setMessages([]);
+    setActive(r); setMessages([]); setHasMore(false);
     try {
       const hist = await api<Message[]>(`/chat/rooms/${r.id}/messages`);
       setMessages(hist);
-    } catch { }
+      setHasMore(hist.length >= PAGE);
+      setErr(null);
+      markRead(r.id);
+    } catch (e) { setErr((e as Error).message); }
+  }
+
+  async function loadOlder() {
+    if (!active || !hasMore || messages.length === 0) return;
+    try {
+      const older = await api<Message[]>(`/chat/rooms/${active.id}/messages?cursor=${messages[messages.length - 1].id}`);
+      setMessages((prev) => [...prev, ...older.filter((o) => !prev.some((p) => p.id === o.id))]);
+      setHasMore(older.length >= PAGE);
+    } catch (e) { setErr((e as Error).message); }
   }
 
   async function send() {
     if (!active || !draft.trim()) return;
     setSending(true);
     try {
-      await api(`/chat/rooms/${active.id}/messages`, {
+      const msg = await api<Message>(`/chat/rooms/${active.id}/messages`, {
         method: "POST",
-        body: JSON.stringify({ message: draft }),
+        body: JSON.stringify({ message: draft.trim() }),
       });
       setDraft("");
       setErr(null);
-      const hist = await api<Message[]>(`/chat/rooms/${active.id}/messages`);
-      setMessages(hist);
+      setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [msg, ...prev]));
     } catch (e) { setErr((e as Error).message); } finally { setSending(false); }
   }
 
@@ -105,7 +162,7 @@ export default function ChatScreen() {
         <View style={styles.container}>
           {/* Chat header */}
           <View style={styles.chatHeader}>
-            <TouchableOpacity onPress={() => setActive(null)} style={styles.backBtn}>
+            <TouchableOpacity onPress={() => { setActive(null); loadRooms(); }} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Back to chats">
               <Text style={styles.backBtnText}>‹</Text>
             </TouchableOpacity>
             <View style={styles.chatHeaderInfo}>
@@ -121,6 +178,9 @@ export default function ChatScreen() {
             data={messages}
             keyExtractor={(m) => String(m.id)}
             inverted
+            onEndReached={loadOlder}
+            onEndReachedThreshold={0.4}
+            ListFooterComponent={hasMore ? <ActivityIndicator color="#FF8703" style={{ marginVertical: 12 }} /> : null}
             contentContainerStyle={{ padding: sc(12) }}
             renderItem={({ item: m }) => {
               const isMine = m.sender.id === me?.id;
@@ -147,6 +207,7 @@ export default function ChatScreen() {
               style={styles.msgInput}
               value={draft}
               onChangeText={setDraft}
+              maxLength={4000}
               placeholder="Type a message…"
               placeholderTextColor="#9CA3AF"
               multiline
@@ -186,11 +247,18 @@ export default function ChatScreen() {
                 <Text style={styles.roomAvatarText}>{roomLabel(r).charAt(0).toUpperCase()}</Text>
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.roomName}>{roomLabel(r)}</Text>
+                <Text style={[styles.roomName, !!r.unreadCount && { fontWeight: "800" }]} numberOfLines={1}>{roomLabel(r)}</Text>
                 {r.lastMessage?.message && (
-                  <Text style={styles.roomPreview} numberOfLines={1}>{r.lastMessage.message}</Text>
+                  <Text style={styles.roomPreview} numberOfLines={1}>
+                    {r.isGroup && r.lastMessage.senderName ? `${r.lastMessage.senderId === me?.id ? "You" : r.lastMessage.senderName}: ` : ""}{r.lastMessage.message}
+                  </Text>
                 )}
               </View>
+              {!!r.unreadCount && (
+                <View style={{ minWidth: 24, height: 24, borderRadius: 12, backgroundColor: "#FF8703", alignItems: "center", justifyContent: "center", paddingHorizontal: 6, marginRight: 8 }}>
+                  <Text style={{ color: "#fff", fontSize: 13, fontWeight: "800" }}>{r.unreadCount > 99 ? "99+" : r.unreadCount}</Text>
+                </View>
+              )}
               {r.lastMessage?.createdAt && (
                 <Text style={styles.roomTime}>
                   {new Date(r.lastMessage.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}

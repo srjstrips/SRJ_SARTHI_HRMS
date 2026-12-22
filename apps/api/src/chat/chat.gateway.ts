@@ -11,6 +11,7 @@ import {
 } from "@nestjs/websockets";
 import type { Server, Socket } from "socket.io";
 import { ChatService } from "./chat.service";
+import { PushService } from "../notifications/push.service";
 import { SocketEvents } from "@sarthi/shared";
 import type { JwtPayload } from "../auth/token.service";
 
@@ -28,7 +29,27 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   constructor(
     private jwt: JwtService,
     private chat: ChatService,
+    private push: PushService,
   ) {}
+
+  /**
+   * Single delivery path for new messages (used by both REST and socket sends):
+   * live event to every member's personal room + push to members who are offline/muted-excluded.
+   */
+  async deliver(msg: { id: number; roomId: number; message: string | null; sender: { id: number; name: string } }) {
+    try {
+      const { memberIds, mutedIds } = await this.chat.roomAudience(msg.roomId);
+      this.server.to(memberIds.map((id) => `u:${id}`)).emit(SocketEvents.MESSAGE_NEW, msg);
+      const targets = memberIds.filter((id) => id !== msg.sender.id && !mutedIds.has(id) && !online.has(id));
+      if (targets.length) {
+        const title = await this.chat.roomTitleFor(msg.roomId, msg.sender.name);
+        const body = msg.message ? (msg.message.length > 100 ? msg.message.slice(0, 100) + "…" : msg.message) : "Sent an attachment";
+        this.push.sendToUsers(targets, { title, body, data: { type: "chat", roomId: msg.roomId } }).catch(() => {});
+      }
+    } catch (e) {
+      this.log.warn(`deliver failed: ${(e as Error).message}`);
+    }
+  }
 
   async handleConnection(client: Socket) {
     const token =
@@ -99,21 +120,30 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       attachmentName?: string;
     },
   ) {
-    const msg = await this.chat.sendMessage(client.data.user.sub, body.roomId, body);
-    this.server.to(`r:${body.roomId}`).emit(SocketEvents.MESSAGE_NEW, msg);
-    return msg;
+    try {
+      const msg = await this.chat.sendMessage(client.data.user.sub, Number(body?.roomId), { message: body?.message });
+      await this.deliver(msg);
+      return msg;
+    } catch (e) {
+      return { error: (e as Error).message || "Could not send message" };
+    }
   }
 
   @SubscribeMessage(SocketEvents.TYPING)
-  onTyping(
+  async onTyping(
     @ConnectedSocket() client: AuthedSocket,
     @MessageBody() body: { roomId: number; isTyping: boolean },
   ) {
-    client.to(`r:${body.roomId}`).emit(SocketEvents.TYPING, {
-      roomId: body.roomId,
-      userId: client.data.user.sub,
-      isTyping: body.isTyping,
-    });
+    try {
+      const me = client.data.user.sub;
+      const { memberIds } = await this.chat.roomAudience(Number(body.roomId));
+      if (!memberIds.includes(me)) return;
+      this.server.to(memberIds.filter((id) => id !== me).map((id) => `u:${id}`)).emit(SocketEvents.TYPING, {
+        roomId: body.roomId,
+        userId: me,
+        isTyping: !!body.isTyping,
+      });
+    } catch { /* ignore */ }
   }
 
   @SubscribeMessage(SocketEvents.READ)
@@ -121,12 +151,19 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @ConnectedSocket() client: AuthedSocket,
     @MessageBody() body: { roomId: number },
   ) {
-    await this.chat.markRead(client.data.user.sub, body.roomId);
-    client.to(`r:${body.roomId}`).emit(SocketEvents.READ, {
-      roomId: body.roomId,
-      userId: client.data.user.sub,
-      at: new Date().toISOString(),
-    });
+    try {
+      const me = client.data.user.sub;
+      await this.chat.markRead(me, Number(body.roomId));
+      const { memberIds } = await this.chat.roomAudience(Number(body.roomId));
+      this.server.to(memberIds.filter((id) => id !== me).map((id) => `u:${id}`)).emit(SocketEvents.READ, {
+        roomId: body.roomId,
+        userId: me,
+        at: new Date().toISOString(),
+      });
+      return { ok: true };
+    } catch (e) {
+      return { error: (e as Error).message };
+    }
   }
 
   // --- WebRTC signaling ----------------------------------------------

@@ -1,3 +1,4 @@
+import { disconnectSocket } from "./socket";
 let refreshPromise: Promise<boolean> | null = null;
 
 async function doRefresh(): Promise<boolean> {
@@ -21,6 +22,7 @@ async function doRefresh(): Promise<boolean> {
 
 function goToLogin() {
   if (typeof window === "undefined") return;
+  disconnectSocket();
   localStorage.clear();
   window.location.href = "/login";
 }

@@ -7,6 +7,7 @@ import {
   ChatIcon, NoticeIcon, ComplaintIcon, ChecklistIcon, LeaveIcon,
   ReportIcon, SettingsIcon, LogoutIcon, MenuIcon, BellIcon,
 } from "./icons";
+import { disconnectSocket } from "@/lib/socket";
 
 
 type Role = "super_admin" | "director" | "hr" | "hod" | "sub_hod" | "employee" | null;
@@ -84,6 +85,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       // Best effort: end the session on the server too.
       fetch("/api/auth/logout", { method: "POST", headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
     }
+    disconnectSocket();
     localStorage.clear();
     router.replace("/login");
   }
