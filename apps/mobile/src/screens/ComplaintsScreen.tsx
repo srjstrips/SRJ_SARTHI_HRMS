@@ -4,6 +4,7 @@ import {
   StyleSheet, ActivityIndicator, Modal, Dimensions, Switch,
 } from "react-native";
 import { api } from "../api/client";
+import { useAuth } from "../auth/AuthContext";
 import Sheet from "../components/Sheet";
 
 const { width } = Dimensions.get("window");
@@ -28,7 +29,8 @@ const NEXT_STATUS: Record<string, Complaint["status"][]> = {
 };
 
 export default function ComplaintsScreen() {
-  const [role, setRole] = useState<string | null>(null);
+  const { user } = useAuth();
+  const role = user?.role ?? null;
   const [list, setList] = useState<Complaint[]>([]);
   const [loading, setLoading] = useState(true);
   const [showNew, setShowNew] = useState(false);
@@ -38,8 +40,7 @@ export default function ComplaintsScreen() {
     setLoading(true); setErr(null);
     try {
       const data = await api<Complaint[]>("/complaints");
-      setList(data);
-      if (typeof window !== "undefined") setRole(localStorage.getItem("role"));
+      setList(data ?? []);
     } catch (e) { setErr((e as Error).message); } finally { setLoading(false); }
   }
 

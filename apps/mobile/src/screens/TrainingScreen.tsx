@@ -8,12 +8,13 @@ const { width } = Dimensions.get("window");
 const sc = (n: number) => Math.round((width / 375) * n);
 
 interface TrainingFeedback {
-  id: number; employeeName: string; trainingTitle: string;
-  rating: number; feedback: string; completedAt: string; source: string;
-  employee?: { name: string };
+  id: number; trainingName: string; trainerName: string | null; submittedBy: string | null;
+  department: string | null; rating: number | null; comments: string | null;
+  date: string | null; createdAt: string; source: string;
 }
 
-function Stars({ rating }: { rating: number }) {
+function Stars({ rating }: { rating: number | null }) {
+  if (rating == null) return null;
   return (
     <View style={{ flexDirection: "row", gap: 2 }}>
       {[1, 2, 3, 4, 5].map((s) => (
@@ -31,8 +32,8 @@ export default function TrainingScreen() {
   async function load() {
     setLoading(true); setErr(null);
     try {
-      const data = await api<{ items: TrainingFeedback[] }>("/training");
-      setFeedbacks(data.items ?? []);
+      const data = await api<TrainingFeedback[]>("/training");
+      setFeedbacks(data ?? []);
     } catch (e) { setErr((e as Error).message); } finally { setLoading(false); }
   }
 
@@ -49,14 +50,14 @@ export default function TrainingScreen() {
         <View key={f.id} style={styles.card}>
           <View style={styles.cardHeader}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.trainingTitle}>{f.trainingTitle}</Text>
-              <Text style={styles.empName}>{f.employee?.name ?? f.employeeName}</Text>
+              <Text style={styles.trainingTitle}>{f.trainingName}</Text>
+              <Text style={styles.empName}>{[f.submittedBy, f.department, f.trainerName ? `Trainer: ${f.trainerName}` : null].filter(Boolean).join(" · ") || "—"}</Text>
             </View>
             <Stars rating={f.rating} />
           </View>
-          {f.feedback ? <Text style={styles.feedbackText}>{f.feedback}</Text> : null}
+          {f.comments ? <Text style={styles.feedbackText}>{f.comments}</Text> : null}
           <View style={styles.metaRow}>
-            <Text style={styles.meta}>📅 {new Date(f.completedAt).toLocaleDateString("en-IN")}</Text>
+            <Text style={styles.meta}>📅 {new Date(f.date ?? f.createdAt).toLocaleDateString("en-IN")}</Text>
             {f.source && <Text style={styles.meta}>📌 {f.source}</Text>}
           </View>
         </View>

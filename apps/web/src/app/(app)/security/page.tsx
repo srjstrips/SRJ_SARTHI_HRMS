@@ -5,28 +5,21 @@ import { apiJson } from "@/lib/api";
 interface SecurityLog {
   id: number;
   eventType: string;
-  userId: number | null;
-  ipAddress: string;
-  details: string;
+  username: string | null;
+  ip: string | null;
+  detail: string | null;
   createdAt: string;
-  user?: { name: string; username: string };
 }
 
 interface Summary {
-  failedLogins: number;
-  lockedAccounts: number;
-  suspiciousIps: number;
-  total: number;
+  last24h: { failedLogins: number; rateLimitHits: number; otpBlocked: number };
 }
 
 const EVENT_COLORS: Record<string, string> = {
-  LOGIN_SUCCESS: "bg-green-50 text-green-700",
-  LOGIN_FAILED: "bg-red-50 text-red-600",
-  ACCOUNT_LOCKED: "bg-red-100 text-red-700",
-  OTP_SENT: "bg-blue-50 text-blue-700",
-  OTP_VERIFIED: "bg-green-50 text-green-700",
-  OTP_FAILED: "bg-yellow-50 text-yellow-700",
-  LOGOUT: "bg-surface text-ink-secondary",
+  failed_login: "bg-red-50 text-red-600",
+  rate_limit_hit: "bg-yellow-50 text-yellow-700",
+  suspicious_activity: "bg-red-100 text-red-700",
+  otp_blocked: "bg-orange-50 text-orange-700",
 };
 
 export default function SecurityPage() {
@@ -34,18 +27,19 @@ export default function SecurityPage() {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [loading, setLoading] = useState(true);
   const [eventFilter, setEventFilter] = useState("");
+  const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
       setLoading(true);
       try {
         const [logsData, sumData] = await Promise.all([
-          apiJson<{ items: SecurityLog[] }>("/security/logs"),
+          apiJson<SecurityLog[]>("/security/logs"),
           apiJson<Summary>("/security/summary"),
         ]);
-        setLogs(logsData.items ?? []);
+        setLogs(logsData ?? []);
         setSummary(sumData);
-      } catch { /* ignore */ } finally { setLoading(false); }
+      } catch (e) { setErr((e as Error).message); } finally { setLoading(false); }
     })();
   }, []);
 
@@ -56,13 +50,15 @@ export default function SecurityPage() {
     <div className="p-6 space-y-4">
       <h1 className="text-xl font-semibold text-ink">Security Logs</h1>
 
+      {err && <p className="text-sm text-red-500">{err}</p>}
+
       {summary && (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {[
-            { label: "Failed Logins (24h)", value: summary.failedLogins, color: "text-red-600" },
-            { label: "Locked Accounts", value: summary.lockedAccounts, color: "text-red-500" },
-            { label: "Suspicious IPs", value: summary.suspiciousIps, color: "text-yellow-600" },
-            { label: "Total Events", value: summary.total, color: "text-ink" },
+            { label: "Failed logins (24h)", value: summary.last24h.failedLogins, color: "text-red-600" },
+            { label: "Rate-limit hits (24h)", value: summary.last24h.rateLimitHits, color: "text-yellow-600" },
+            { label: "OTP blocked (24h)", value: summary.last24h.otpBlocked, color: "text-orange-600" },
+            { label: "Events loaded", value: logs.length, color: "text-ink" },
           ].map(({ label, value, color }) => (
             <div key={label} className="rounded-card border border-line bg-card p-4">
               <p className="text-xs text-ink-muted">{label}</p>
@@ -76,7 +72,7 @@ export default function SecurityPage() {
         <select value={eventFilter} onChange={(e) => setEventFilter(e.target.value)}
           className="rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500">
           <option value="">All Events</option>
-          {eventTypes.map((t) => <option key={t} value={t}>{t}</option>)}
+          {eventTypes.map((t) => <option key={t} value={t}>{t.replace(/_/g, " ")}</option>)}
         </select>
       </div>
 
@@ -87,7 +83,7 @@ export default function SecurityPage() {
           <table className="w-full text-sm">
             <thead className="border-b border-line bg-surface">
               <tr>
-                {["Time", "Event", "User", "IP Address", "Details"].map((h) => (
+                {["Time", "Event", "Username", "IP Address", "Details"].map((h) => (
                   <th key={h} className="px-4 py-3 text-left font-medium text-ink-secondary">{h}</th>
                 ))}
               </tr>
@@ -100,12 +96,12 @@ export default function SecurityPage() {
                   </td>
                   <td className="px-4 py-3">
                     <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${EVENT_COLORS[log.eventType] ?? "bg-surface text-ink-secondary"}`}>
-                      {log.eventType}
+                      {log.eventType.replace(/_/g, " ")}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-ink-secondary">{log.user ? `${log.user.name} (@${log.user.username})` : "—"}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-ink-secondary">{log.ipAddress ?? "—"}</td>
-                  <td className="px-4 py-3 text-xs text-ink-muted max-w-xs truncate">{log.details ?? "—"}</td>
+                  <td className="px-4 py-3 text-ink-secondary">{log.username ?? "—"}</td>
+                  <td className="px-4 py-3 font-mono text-xs text-ink-secondary">{log.ip ?? "—"}</td>
+                  <td className="px-4 py-3 text-xs text-ink-muted max-w-xs truncate">{log.detail ?? "—"}</td>
                 </tr>
               ))}
             </tbody>

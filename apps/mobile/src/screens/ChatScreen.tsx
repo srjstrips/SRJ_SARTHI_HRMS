@@ -4,6 +4,7 @@ import {
   StyleSheet, ActivityIndicator, Dimensions, KeyboardAvoidingView, Platform,
 } from "react-native";
 import { api } from "../api/client";
+import Sheet from "../components/Sheet";
 
 const { width } = Dimensions.get("window");
 const sc = (n: number) => Math.round((width / 375) * n);
@@ -27,6 +28,33 @@ export default function ChatScreen() {
   const [loading, setLoading] = useState(true);
   const [me, setMe] = useState<{ id: number; name: string } | null>(null);
   const [sending, setSending] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [showNew, setShowNew] = useState(false);
+  const [contacts, setContacts] = useState<{ id: number; name: string; designation: string | null }[]>([]);
+  const [picked, setPicked] = useState<number[]>([]);
+  const [groupName, setGroupName] = useState("");
+  const [q, setQ] = useState("");
+  const [newBusy, setNewBusy] = useState(false);
+  const [newErr, setNewErr] = useState<string | null>(null);
+
+  async function openNew() {
+    setShowNew(true); setPicked([]); setGroupName(""); setQ(""); setNewErr(null);
+    try { setContacts((await api<typeof contacts>("/chat/contacts")) ?? []); }
+    catch (e) { setNewErr((e as Error).message); }
+  }
+
+  async function createChat() {
+    if (picked.length === 0) { setNewErr("Pick at least one person"); return; }
+    const isGroup = picked.length > 1 || groupName.trim().length > 0;
+    if (isGroup && !groupName.trim()) { setNewErr("Give the group a name"); return; }
+    setNewBusy(true); setNewErr(null);
+    try {
+      if (isGroup) await api("/chat/group", { method: "POST", body: JSON.stringify({ name: groupName.trim(), memberIds: picked }) });
+      else await api("/chat/dm", { method: "POST", body: JSON.stringify({ userId: picked[0] }) });
+      setRooms((await api<Room[]>("/chat/rooms")) ?? []);
+      setShowNew(false);
+    } catch (e) { setNewErr((e as Error).message); } finally { setNewBusy(false); }
+  }
 
   useEffect(() => {
     (async () => {
@@ -37,7 +65,7 @@ export default function ChatScreen() {
         ]);
         setMe(meData);
         setRooms(roomsData);
-      } catch { } finally { setLoading(false); }
+      } catch (e) { setErr((e as Error).message); } finally { setLoading(false); }
     })();
   }, []);
 
@@ -58,9 +86,10 @@ export default function ChatScreen() {
         body: JSON.stringify({ message: draft }),
       });
       setDraft("");
+      setErr(null);
       const hist = await api<Message[]>(`/chat/rooms/${active.id}/messages`);
       setMessages(hist);
-    } catch { } finally { setSending(false); }
+    } catch (e) { setErr((e as Error).message); } finally { setSending(false); }
   }
 
   function roomLabel(r: Room): string {
@@ -110,6 +139,7 @@ export default function ChatScreen() {
             }}
           />
 
+          {err ? <Text style={{ color: "#DC2626", textAlign: "center", paddingVertical: 4 }}>{err}</Text> : null}
           {/* Input */}
           <View style={styles.inputRow}>
             <TextInput
@@ -129,8 +159,17 @@ export default function ChatScreen() {
     );
   }
 
+  const shown = contacts.filter((c) => c.name.toLowerCase().includes(q.trim().toLowerCase()));
+
   return (
     <View style={styles.container}>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", padding: sc(12), paddingBottom: 0 }}>
+        <Text style={{ fontSize: sc(16), fontWeight: "700", color: "#111827" }}>Chats</Text>
+        <TouchableOpacity onPress={openNew} style={{ backgroundColor: "#FF8703", borderRadius: 20, paddingHorizontal: 16, paddingVertical: 7 }}>
+          <Text style={{ color: "#fff", fontWeight: "700", fontSize: sc(13) }}>+ New chat</Text>
+        </TouchableOpacity>
+      </View>
+      {err ? <Text style={{ color: "#DC2626", textAlign: "center", marginTop: 8 }}>{err}</Text> : null}
       {loading ? (
         <View style={styles.center}><ActivityIndicator color="#FF8703" size="large" /></View>
       ) : rooms.length === 0 ? (
@@ -160,6 +199,42 @@ export default function ChatScreen() {
           )}
         />
       )}
+
+      <Sheet visible={showNew} onClose={() => setShowNew(false)}>
+        <View style={{ padding: sc(16) }}>
+          <Text style={{ fontSize: sc(17), fontWeight: "700", color: "#111827", marginBottom: 4 }}>New chat</Text>
+          <Text style={{ fontSize: sc(12), color: "#6B7280", marginBottom: 10 }}>Pick one person for a direct chat, or several for a group.</Text>
+          {(picked.length > 1 || groupName) ? (
+            <TextInput value={groupName} onChangeText={setGroupName} placeholder="Group name" placeholderTextColor="#9CA3AF"
+              style={{ backgroundColor: "#F9FAFB", borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 10, padding: 10, marginBottom: 8, color: "#111827" }} />
+          ) : null}
+          <TextInput value={q} onChangeText={setQ} placeholder="Search people…" placeholderTextColor="#9CA3AF"
+            style={{ backgroundColor: "#F9FAFB", borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 10, padding: 10, marginBottom: 8, color: "#111827" }} />
+          <FlatList
+            data={shown}
+            keyExtractor={(c) => String(c.id)}
+            style={{ maxHeight: sc(280) }}
+            keyboardShouldPersistTaps="handled"
+            ListEmptyComponent={<Text style={{ textAlign: "center", color: "#9CA3AF", padding: 16 }}>No people found</Text>}
+            renderItem={({ item: c }) => {
+              const on = picked.includes(c.id);
+              return (
+                <TouchableOpacity onPress={() => setPicked((p) => (on ? p.filter((x) => x !== c.id) : [...p, c.id]))}
+                  style={{ flexDirection: "row", alignItems: "center", paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#F3F4F6" }}>
+                  <Text style={{ width: 26, fontSize: 18, color: on ? "#FF8703" : "#D1D5DB" }}>{on ? "☑" : "☐"}</Text>
+                  <Text style={{ flex: 1, color: "#111827", fontSize: sc(14) }}>{c.name}</Text>
+                  {c.designation ? <Text style={{ color: "#6B7280", fontSize: sc(11) }}>{c.designation}</Text> : null}
+                </TouchableOpacity>
+              );
+            }}
+          />
+          {newErr ? <Text style={{ color: "#DC2626", marginTop: 8 }}>{newErr}</Text> : null}
+          <TouchableOpacity onPress={createChat} disabled={newBusy}
+            style={{ backgroundColor: "#FF8703", borderRadius: 24, paddingVertical: 12, alignItems: "center", marginTop: 12, opacity: newBusy ? 0.6 : 1 }}>
+            <Text style={{ color: "#fff", fontWeight: "700" }}>{newBusy ? "Creating…" : "Start chat"}</Text>
+          </TouchableOpacity>
+        </View>
+      </Sheet>
     </View>
   );
 }

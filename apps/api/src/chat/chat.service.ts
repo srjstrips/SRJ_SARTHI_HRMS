@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Injectable,
   ForbiddenException,
   NotFoundException,
@@ -12,7 +13,22 @@ export class ChatService {
 
   // ─── Rooms ───────────────────────────────────────────────────────────────────
 
+  /** Basic directory (id + name only) so any employee can start a chat. */
+  async contacts(userId: number) {
+    return this.prisma.user.findMany({
+      where: { status: "active", NOT: { id: userId } },
+      select: { id: true, name: true, designation: true },
+      orderBy: { name: "asc" },
+      take: 1000,
+    });
+  }
+
   async createDM(userAId: number, userBId: number) {
+    if (!Number.isInteger(userBId) || userBId <= 0 || userBId === userAId) {
+      throw new BadRequestException("Pick another employee to chat with");
+    }
+    const target = await this.prisma.user.findFirst({ where: { id: userBId, status: "active" }, select: { id: true } });
+    if (!target) throw new BadRequestException("Employee not found");
     // Check if DM already exists
     const existing = await this.prisma.chatRoom.findFirst({
       where: {
@@ -34,6 +50,10 @@ export class ChatService {
   }
 
   async createGroup(creatorId: number, name: string, memberIds: number[]) {
+    if (!name?.trim()) throw new BadRequestException("Group name is required");
+    if (!Array.isArray(memberIds) || memberIds.length === 0 || !memberIds.every((n) => Number.isInteger(n) && n > 0)) {
+      throw new BadRequestException("Pick at least one member");
+    }
     const allMembers = Array.from(new Set([creatorId, ...memberIds]));
     return this.prisma.chatRoom.create({
       data: {
@@ -47,7 +67,7 @@ export class ChatService {
   }
 
   async listRooms(userId: number) {
-    return this.prisma.chatRoom.findMany({
+    const rooms = await this.prisma.chatRoom.findMany({
       where: { members: { some: { userId } } },
       include: {
         members: { include: { user: { select: { id: true, name: true, profilePicture: true } } } },
@@ -55,6 +75,16 @@ export class ChatService {
       },
       orderBy: { createdAt: "desc" },
     });
+    // Flatten to the shape both clients expect.
+    return rooms.map((r) => ({
+      id: r.id,
+      name: r.name,
+      isGroup: r.isGroup,
+      members: r.members.map((m) => ({ id: m.user.id, name: m.user.name })),
+      lastMessage: r.messages[0]
+        ? { id: r.messages[0].id, message: r.messages[0].message, createdAt: r.messages[0].createdAt }
+        : null,
+    }));
   }
 
   // ─── Messages ────────────────────────────────────────────────────────────────

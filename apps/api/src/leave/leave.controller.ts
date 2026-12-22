@@ -54,6 +54,8 @@ export class LeaveController {
   }
 
   @Get("all")
+  @UseGuards(RolesGuard)
+  @Roles("hod", "hr", "director", "super_admin")
   listAll(@Req() req: AuthedRequest, @Query("year") year?: string, @Query("deptId") deptId?: string) {
     return this.leave.listAll(req.user.role, deptId ? Number(deptId) : undefined, year ? Number(year) : undefined);
   }

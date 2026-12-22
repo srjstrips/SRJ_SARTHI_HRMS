@@ -1,30 +1,34 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { apiJson } from "@/lib/api";
+import { apiJson, authFetch } from "@/lib/api";
 
 interface TrainingFeedback {
   id: number;
-  employeeName: string;
-  trainingTitle: string;
-  rating: number;
-  feedback: string;
-  completedAt: string;
+  trainingName: string;
+  trainerName: string | null;
+  submittedBy: string | null;
+  department: string | null;
+  rating: number | null;
+  comments: string | null;
+  date: string | null;
+  createdAt: string;
   source: string;
-  employee?: { name: string };
 }
 
 export default function TrainingPage() {
   const [feedbacks, setFeedbacks] = useState<TrainingFeedback[]>([]);
   const [loading, setLoading] = useState(true);
   const [importBusy, setImportBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function load() {
     setLoading(true);
     try {
-      const data = await apiJson<{ items: TrainingFeedback[] }>("/training");
-      setFeedbacks(data.items ?? []);
-    } catch { /* ignore */ } finally { setLoading(false); }
+      const data = await apiJson<TrainingFeedback[]>("/training");
+      setFeedbacks(data ?? []);
+      setErr(null);
+    } catch (e) { setErr((e as Error).message); } finally { setLoading(false); }
   }
 
   useEffect(() => { load(); }, []);
@@ -36,12 +40,8 @@ export default function TrainingPage() {
     try {
       const form = new FormData();
       form.append("file", file);
-      const res = await fetch("/api/training/import", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${localStorage.getItem("accessToken")}` },
-        body: form,
-      });
-      if (!res.ok) throw new Error("Import failed");
+      const res = await authFetch("/training/import", { method: "POST", body: form });
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.message ?? "Import failed");
       await load();
     } catch (err) { alert((err as Error).message); } finally {
       setImportBusy(false);
@@ -49,7 +49,8 @@ export default function TrainingPage() {
     }
   }
 
-  function Stars({ rating }: { rating: number }) {
+  function Stars({ rating }: { rating: number | null }) {
+    if (rating == null) return <span className="text-ink-muted">—</span>;
     return (
       <div className="flex gap-0.5">
         {[1, 2, 3, 4, 5].map((s) => (
@@ -71,6 +72,8 @@ export default function TrainingPage() {
         </label>
       </div>
 
+      {err && <p className="text-sm text-red-500">{err}</p>}
+
       {loading ? (
         <div className="py-20 text-center text-ink-muted">Loading…</div>
       ) : feedbacks.length === 0 ? (
@@ -80,7 +83,7 @@ export default function TrainingPage() {
           <table className="w-full text-sm">
             <thead className="border-b border-line bg-surface">
               <tr>
-                {["Training", "Employee", "Rating", "Feedback", "Date", "Source"].map((h) => (
+                {["Training", "Submitted by", "Rating", "Comments", "Date", "Source"].map((h) => (
                   <th key={h} className="px-4 py-3 text-left font-medium text-ink-secondary">{h}</th>
                 ))}
               </tr>
@@ -88,11 +91,11 @@ export default function TrainingPage() {
             <tbody className="divide-y divide-line">
               {feedbacks.map((f) => (
                 <tr key={f.id} className="hover:bg-surface-hover">
-                  <td className="px-4 py-3 font-medium text-ink">{f.trainingTitle}</td>
-                  <td className="px-4 py-3 text-ink-secondary">{f.employee?.name ?? f.employeeName}</td>
+                  <td className="px-4 py-3 font-medium text-ink">{f.trainingName}{f.trainerName ? <span className="block text-xs font-normal text-ink-muted">Trainer: {f.trainerName}</span> : null}</td>
+                  <td className="px-4 py-3 text-ink-secondary">{f.submittedBy ?? "—"}{f.department ? <span className="block text-xs text-ink-muted">{f.department}</span> : null}</td>
                   <td className="px-4 py-3"><Stars rating={f.rating} /></td>
-                  <td className="px-4 py-3 text-ink-secondary max-w-xs truncate">{f.feedback}</td>
-                  <td className="px-4 py-3 text-ink-muted">{new Date(f.completedAt).toLocaleDateString()}</td>
+                  <td className="px-4 py-3 text-ink-secondary max-w-xs truncate">{f.comments ?? "—"}</td>
+                  <td className="px-4 py-3 text-ink-muted">{new Date(f.date ?? f.createdAt).toLocaleDateString()}</td>
                   <td className="px-4 py-3">
                     <span className="rounded-full bg-surface px-2 py-0.5 text-xs capitalize text-ink-secondary">{f.source}</span>
                   </td>

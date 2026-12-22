@@ -9,19 +9,16 @@ const { width } = Dimensions.get("window");
 const sc = (n: number) => Math.round((width / 375) * n);
 
 interface SecurityLog {
-  id: number; eventType: string; userId: number | null;
-  ipAddress: string; details: string; createdAt: string;
-  user?: { name: string; username: string };
+  id: number; eventType: string; username: string | null;
+  ip: string | null; detail: string | null; createdAt: string;
 }
-interface Summary { failedLogins: number; lockedAccounts: number; suspiciousIps: number; total: number; }
+interface Summary { last24h: { failedLogins: number; rateLimitHits: number; otpBlocked: number } }
 
 const EVENT_COLOR: Record<string, string> = {
-  LOGIN_SUCCESS: "#16A34A", LOGIN_FAILED: "#DC2626", ACCOUNT_LOCKED: "#DC2626",
-  OTP_SENT: "#2563EB", OTP_VERIFIED: "#16A34A", OTP_FAILED: "#D97706", LOGOUT: "#6B7280",
+  failed_login: "#DC2626", rate_limit_hit: "#D97706", suspicious_activity: "#DC2626", otp_blocked: "#EA580C",
 };
 const EVENT_BG: Record<string, string> = {
-  LOGIN_SUCCESS: "#DCFCE7", LOGIN_FAILED: "#FEE2E2", ACCOUNT_LOCKED: "#FEE2E2",
-  OTP_SENT: "#DBEAFE", OTP_VERIFIED: "#DCFCE7", OTP_FAILED: "#FEF3C7", LOGOUT: "#F3F4F6",
+  failed_login: "#FEE2E2", rate_limit_hit: "#FEF3C7", suspicious_activity: "#FEE2E2", otp_blocked: "#FFEDD5",
 };
 
 export default function SecurityScreen() {
@@ -29,18 +26,19 @@ export default function SecurityScreen() {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("");
+  const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
       setLoading(true);
       try {
         const [logsData, sumData] = await Promise.all([
-          api<{ items: SecurityLog[] }>("/security/logs"),
+          api<SecurityLog[]>("/security/logs"),
           api<Summary>("/security/summary"),
         ]);
-        setLogs(logsData.items ?? []);
+        setLogs(logsData ?? []);
         setSummary(sumData);
-      } catch { } finally { setLoading(false); }
+      } catch (e) { setErr((e as Error).message); } finally { setLoading(false); }
     })();
   }, []);
 
@@ -53,14 +51,15 @@ export default function SecurityScreen() {
         <View style={styles.center}><ActivityIndicator color="#FF8703" size="large" /></View>
       ) : (
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: sc(16), paddingBottom: sc(32) }}>
+          {err ? <Text style={{ color: "#DC2626", marginBottom: 12 }}>{err}</Text> : null}
           {/* Summary cards */}
           {summary && (
             <View style={styles.summaryRow}>
               {[
-                { label: "Failed Logins", value: summary.failedLogins, color: "#DC2626" },
-                { label: "Locked", value: summary.lockedAccounts, color: "#D97706" },
-                { label: "Suspicious IPs", value: summary.suspiciousIps, color: "#7C3AED" },
-                { label: "Total Events", value: summary.total, color: "#2563EB" },
+                { label: "Failed logins (24h)", value: summary.last24h.failedLogins, color: "#DC2626" },
+                { label: "Rate-limit hits (24h)", value: summary.last24h.rateLimitHits, color: "#D97706" },
+                { label: "OTP blocked (24h)", value: summary.last24h.otpBlocked, color: "#EA580C" },
+                { label: "Events loaded", value: logs.length, color: "#2563EB" },
               ].map((s) => (
                 <View key={s.label} style={styles.summaryCard}>
                   <Text style={[styles.summaryNum, { color: s.color }]}>{s.value}</Text>
@@ -95,9 +94,9 @@ export default function SecurityScreen() {
                   {new Date(log.createdAt).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}
                 </Text>
               </View>
-              {log.user && <Text style={styles.logUser}>👤 {log.user.name} (@{log.user.username})</Text>}
-              <Text style={styles.logIp}>🌐 {log.ipAddress}</Text>
-              {log.details && <Text style={styles.logDetails}>{log.details}</Text>}
+              {log.username ? <Text style={styles.logUser}>👤 @{log.username}</Text> : null}
+              <Text style={styles.logIp}>🌐 {log.ip ?? "—"}</Text>
+              {log.detail ? <Text style={styles.logDetails}>{log.detail}</Text> : null}
             </View>
           ))}
 

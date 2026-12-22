@@ -5,6 +5,7 @@ import {
 import { FileInterceptor } from "@nestjs/platform-express";
 import { TrainingService } from "./training.service";
 import { JwtAuthGuard, type AuthedRequest } from "../auth/jwt.guard";
+import { Roles, RolesGuard } from "../auth/roles.guard";
 import * as XLSX from "xlsx";
 
 @Controller("training")
@@ -21,7 +22,8 @@ export class TrainingController {
   }
 
   @Post("import")
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles("super_admin", "hr", "director")
   @UseInterceptors(FileInterceptor("file"))
   async importExcel(@UploadedFile() file: Express.Multer.File) {
     const workbook = XLSX.read(file.buffer, { type: "buffer", cellDates: true });
@@ -34,7 +36,7 @@ export class TrainingController {
   @UseGuards(JwtAuthGuard)
   list(@Req() req: AuthedRequest, @Query() q: any) {
     if (!["super_admin", "hr", "director"].includes(req.user.role)) {
-      return { data: [] };
+      return [];
     }
     return this.training.list({
       department: q.department,

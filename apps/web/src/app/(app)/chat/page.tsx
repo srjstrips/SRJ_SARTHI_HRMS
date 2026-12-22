@@ -129,25 +129,54 @@ export default function ChatPage() {
 }
 
 function NewChatModal({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
-  const [ids, setIds] = useState(""); const [name, setName] = useState("");
-  const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(null);
+  const [contacts, setContacts] = useState<{ id: number; name: string; designation: string | null }[]>([]);
+  const [picked, setPicked] = useState<number[]>([]);
+  const [q, setQ] = useState("");
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    apiJson<typeof contacts>("/chat/contacts").then(setContacts).catch((e) => setErr((e as Error).message));
+  }, []);
+
+  const shown = contacts.filter((c) => c.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const toggle = (id: number) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
   async function submit() {
     setErr(null);
-    const memberIds = ids.split(",").map((s) => Number(s.trim())).filter((n) => Number.isFinite(n) && n > 0);
-    if (memberIds.length === 0) return setErr("At least one user ID required");
+    if (picked.length === 0) return setErr("Pick at least one person");
+    const isGroup = picked.length > 1 || name.trim().length > 0;
+    if (isGroup && !name.trim()) return setErr("Give the group a name");
     setBusy(true);
-    try { await apiJson("/chat/rooms", { method: "POST", body: JSON.stringify({ memberIds, name: name || undefined }) }); onCreated(); }
-    catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+    try {
+      if (isGroup) await apiJson("/chat/group", { method: "POST", body: JSON.stringify({ name: name.trim(), memberIds: picked }) });
+      else await apiJson("/chat/dm", { method: "POST", body: JSON.stringify({ userId: picked[0] }) });
+      onCreated();
+    } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   }
 
   return (
     <Modal open={true} onClose={onClose} title="New chat" footer={
-      <><Button variant="secondary" onClick={onClose}>Cancel</Button><Button onClick={submit} disabled={busy}>{busy ? "Creating…" : "Create"}</Button></>
+      <><Button variant="secondary" onClick={onClose}>Cancel</Button><Button onClick={submit} disabled={busy}>{busy ? "Creating…" : "Start chat"}</Button></>
     }>
       <div className="space-y-3">
-        <Field label="Group name (optional)"><Input value={name} onChange={(e) => setName(e.target.value)} /></Field>
-        <Field label="Member user IDs, comma separated"><Input value={ids} onChange={(e) => setIds(e.target.value)} /></Field>
+        {picked.length > 1 || name ? (
+          <Field label="Group name"><Input value={name} onChange={(e) => setName(e.target.value)} /></Field>
+        ) : <p className="text-[12px] text-ink-muted">Pick one person for a direct chat, or several for a group.</p>}
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search people…" />
+        <ul className="max-h-64 overflow-y-auto divide-y divide-line rounded-lg border border-line">
+          {shown.map((c) => (
+            <li key={c.id}>
+              <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-[14px] hover:bg-surface-hover">
+                <input type="checkbox" checked={picked.includes(c.id)} onChange={() => toggle(c.id)} className="accent-brand" />
+                <span className="text-ink">{c.name}</span>
+                {c.designation && <span className="text-[12px] text-ink-muted">{c.designation}</span>}
+              </label>
+            </li>
+          ))}
+          {shown.length === 0 && <li className="px-3 py-4 text-center text-[13px] text-ink-muted">No people found</li>}
+        </ul>
         {err && <p className="text-[13px] text-danger">{err}</p>}
       </div>
     </Modal>

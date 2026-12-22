@@ -10,6 +10,11 @@ import { JwtAuthGuard, type AuthedRequest } from "../auth/jwt.guard";
 export class ChatController {
   constructor(private chat: ChatService) {}
 
+  @Get("contacts")
+  contacts(@Req() req: AuthedRequest) {
+    return this.chat.contacts(req.user.sub);
+  }
+
   @Post("dm")
   createDM(@Req() req: AuthedRequest, @Body("userId") userId: number) {
     return this.chat.createDM(req.user.sub, userId);
