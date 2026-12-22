@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FlatList, StyleSheet, View, RefreshControl } from "react-native";
-import { Text, Card, Chip, FAB, Searchbar } from "react-native-paper";
+import { Text, Card, Chip, FAB, Searchbar, Button } from "react-native-paper";
+import { useAuth } from "../../auth/AuthContext";
 import { api } from "../../api/client";
 
 interface Task {
@@ -13,7 +14,19 @@ const PRIORITY_COLORS: Record<string, string> = {
   low: "#6b7280", medium: "#f59e0b", high: "#f97316", urgent: "#ef4444",
 };
 
+type Scope = "mine" | "assigned_by_me" | "team";
+const SCOPES: { v: Scope; label: string }[] = [
+  { v: "mine", label: "My tasks" }, { v: "assigned_by_me", label: "Assigned by me" }, { v: "team", label: "Team" },
+];
+
 export default function TasksScreen({ navigation }: any) {
+  const { user } = useAuth();
+  const [scope, setScope] = useState<Scope>("mine");
+  const scopeRef = useRef<Scope>("mine");
+  scopeRef.current = scope;
+  const [stats, setStats] = useState<{ myOpen: number; overdue: number; doneThisWeek: number } | null>(null);
+  const [hodScope, setHodScope] = useState<"own_department" | "any_department" | null>(null);
+  const [settingErr, setSettingErr] = useState<string | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [search, setSearch] = useState("");
   const [refreshing, setRefreshing] = useState(false);
@@ -21,16 +34,29 @@ export default function TasksScreen({ navigation }: any) {
 
   async function load() {
     try {
-      const data = await api<Task[]>("/tasks");
+      const [data, st] = await Promise.all([api<Task[]>(`/tasks?scope=${scopeRef.current}`), api<typeof stats>("/tasks/stats").catch(() => null)]);
       setTasks(data ?? []);
+      setStats(st);
     } catch { /* ignore */ }
   }
 
   async function onRefresh() { setRefreshing(true); await load(); setRefreshing(false); }
+  async function changeScope(next: "own_department" | "any_department") {
+    setSettingErr(null);
+    try {
+      const r = await api<{ hodAssignScope: "own_department" | "any_department" }>("/tasks/settings", { method: "PATCH", body: JSON.stringify({ hodAssignScope: next }) });
+      setHodScope(r.hodAssignScope);
+    } catch (e) { setSettingErr((e as Error).message); }
+  }
+
   useEffect(() => {
     load();
+  }, [scope]);
+
+  useEffect(() => {
+    if (user?.role === "super_admin") api<{ hodAssignScope: "own_department" | "any_department" }>("/tasks/settings").then((r) => setHodScope(r.hodAssignScope)).catch(() => {});
     api<unknown[]>("/tasks/assignees").then((a) => setCanAssign((a ?? []).length > 0)).catch(() => {});
-    return navigation.addListener("focus", load);
+    return navigation.addListener("focus", () => load());
   }, []);
 
   const filtered = search
@@ -39,6 +65,28 @@ export default function TasksScreen({ navigation }: any) {
 
   return (
     <View style={{ flex: 1, backgroundColor: "#FAF7F2" }}>
+      {stats && (
+        <View style={styles.stats}>
+          {[["Open", stats.myOpen, "#2563eb"], ["Overdue", stats.overdue, "#dc2626"], ["Done (7d)", stats.doneThisWeek, "#16a34a"]].map(([l, v, c]) => (
+            <View key={String(l)} style={styles.stat}><Text style={{ fontSize: 20, fontWeight: "700", color: String(c) }}>{String(v)}</Text><Text style={{ fontSize: 11, color: "#6b7280" }}>{String(l)}</Text></View>
+          ))}
+        </View>
+      )}
+      <View style={styles.scopes}>
+        {SCOPES.map((s) => (
+          <Chip key={s.v} selected={scope === s.v} onPress={() => setScope(s.v)} style={{ marginRight: 8 }}>{s.label}</Chip>
+        ))}
+      </View>
+      {hodScope && (
+        <View style={styles.setting}>
+          <Text style={{ fontWeight: "600", fontSize: 13 }}>HODs can assign tasks to</Text>
+          <View style={{ flexDirection: "row", gap: 8, marginTop: 6 }}>
+            <Button compact mode={hodScope === "own_department" ? "contained" : "outlined"} onPress={() => changeScope("own_department")}>Own dept</Button>
+            <Button compact mode={hodScope === "any_department" ? "contained" : "outlined"} onPress={() => changeScope("any_department")}>Any dept</Button>
+          </View>
+          {settingErr ? <Text style={{ color: "#DC2626", fontSize: 12, marginTop: 4 }}>{settingErr}</Text> : null}
+        </View>
+      )}
       <Searchbar placeholder="Search tasks…" value={search} onChangeText={setSearch} style={styles.search} />
       <FlatList
         data={filtered}
@@ -81,6 +129,10 @@ export default function TasksScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
   search: { margin: 12, borderRadius: 8 },
+  stats: { flexDirection: "row", justifyContent: "space-around", backgroundColor: "#fff", margin: 12, marginBottom: 0, padding: 12, borderRadius: 12 },
+  stat: { alignItems: "center" },
+  scopes: { flexDirection: "row", paddingHorizontal: 12, paddingTop: 12 },
+  setting: { backgroundColor: "#fff", marginHorizontal: 12, marginTop: 12, padding: 12, borderRadius: 12 },
   list: { paddingHorizontal: 12, paddingBottom: 16 },
   card: { marginBottom: 8 },
   fab: { position: "absolute", right: 16, bottom: 24 },

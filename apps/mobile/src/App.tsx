@@ -26,12 +26,14 @@ import TasksScreen from "./screens/tasks/TasksScreen";
 import TaskDetailScreen from "./screens/tasks/TaskDetailScreen";
 import NewTaskScreen from "./screens/tasks/NewTaskScreen";
 import EmployeeDetailScreen from "./screens/EmployeeDetailScreen";
+import NoticeNewScreen from "./screens/notices/NoticeNewScreen";
 import NoticesScreen from "./screens/notices/NoticesScreen";
 import NoticeDetailScreen from "./screens/notices/NoticeDetailScreen";
 import KaizenScreen from "./screens/kaizen/KaizenScreen";
 import KaizenSubmitScreen from "./screens/kaizen/KaizenSubmitScreen";
 import KaizenDetailScreen from "./screens/kaizen/KaizenDetailScreen";
 import ChecklistScreen from "./screens/checklist/ChecklistScreen";
+import ChecklistNewScreen from "./screens/checklist/ChecklistNewScreen";
 import KraScreen from "./screens/KraScreen";
 import KraHub from "./screens/kra/KraHub";
 import ComplaintsScreen from "./screens/ComplaintsScreen";
@@ -39,7 +41,12 @@ import ReportsScreen from "./screens/ReportsScreen";
 import EmployeesScreen from "./screens/EmployeesScreen";
 import ProjectsScreen from "./screens/ProjectsScreen";
 import ProjectDetailScreen from "./screens/ProjectDetailScreen";
+import LeaveBalancesScreen from "./screens/leaves/LeaveBalancesScreen";
+import MastersScreen from "./screens/admin/MastersScreen";
+import AssignmentsScreen from "./screens/admin/AssignmentsScreen";
 import SopsScreen from "./screens/SopsScreen";
+import SopNewScreen from "./screens/sop/SopNewScreen";
+import SopDetailScreen from "./screens/sop/SopDetailScreen";
 import TrainingScreen from "./screens/TrainingScreen";
 import ChatScreen from "./screens/ChatScreen";
 import SecurityScreen from "./screens/SecurityScreen";
@@ -134,10 +141,12 @@ function AppNavigator() {
           <Stack.Screen name="NewTask" component={NewTaskScreen} options={{ title: "New Task" }} />
           <Stack.Screen name="Notices" component={NoticesScreen} options={{ title: "Notices" }} />
           <Stack.Screen name="NoticeDetail" component={NoticeDetailScreen} options={{ title: "Notice" }} />
+          <Stack.Screen name="NoticeNew" component={NoticeNewScreen} options={{ title: "New notice" }} />
           <Stack.Screen name="Kaizen" component={KaizenScreen} options={{ title: "Kaizen" }} />
           <Stack.Screen name="KaizenSubmit" component={KaizenSubmitScreen} options={{ title: "Submit Kaizen" }} />
           <Stack.Screen name="KaizenDetail" component={KaizenDetailScreen} options={{ title: "Kaizen" }} />
           <Stack.Screen name="Checklist" component={ChecklistScreen} options={{ title: "Daily Checklist" }} />
+          <Stack.Screen name="ChecklistNew" component={ChecklistNewScreen} options={{ title: "New checklist" }} />
           <Stack.Screen name="KRA" component={KraScreen} options={{ title: "My KRA" }} />
           <Stack.Screen name="KraHub" component={KraHub} options={{ title: "KRA Team & Insights" }} />
           <Stack.Screen name="Complaints" component={ComplaintsScreen} options={{ title: "Complaints" }} />
@@ -146,7 +155,12 @@ function AppNavigator() {
           <Stack.Screen name="EmployeeDetail" component={EmployeeDetailScreen} options={{ title: "Employee" }} />
           <Stack.Screen name="Projects" component={ProjectsScreen} options={{ title: "Projects" }} />
           <Stack.Screen name="ProjectDetail" component={ProjectDetailScreen} options={{ title: "Project" }} />
+          <Stack.Screen name="LeaveBalances" component={LeaveBalancesScreen} options={{ title: "Leave balances" }} />
+          <Stack.Screen name="Masters" component={MastersScreen} options={{ title: "Masters" }} />
+          <Stack.Screen name="Assignments" component={AssignmentsScreen} options={{ title: "Assignments" }} />
           <Stack.Screen name="SOPs" component={SopsScreen} options={{ title: "SOPs" }} />
+          <Stack.Screen name="SopNew" component={SopNewScreen} options={{ title: "New SOP" }} />
+          <Stack.Screen name="SopDetail" component={SopDetailScreen} options={{ title: "SOP" }} />
           <Stack.Screen name="Training" component={TrainingScreen} options={{ title: "Training" }} />
           <Stack.Screen name="Chat" component={ChatScreen} options={{ title: "Chat" }} />
           <Stack.Screen name="Security" component={SecurityScreen} options={{ title: "Security Logs" }} />

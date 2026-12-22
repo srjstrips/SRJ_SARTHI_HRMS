@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { FlatList, StyleSheet, RefreshControl } from "react-native";
-import { Text, Card } from "react-native-paper";
+import { Text, Card, FAB } from "react-native-paper";
+import { View } from "react-native";
+import { useAuth } from "../../auth/AuthContext";
 import { api } from "../../api/client";
 
 interface Notice {
@@ -10,6 +12,8 @@ interface Notice {
 }
 
 export default function NoticesScreen({ navigation }: any) {
+  const { user } = useAuth();
+  const canPost = ["super_admin", "director", "hr", "hod"].includes(user?.role ?? "");
   const [notices, setNotices] = useState<Notice[]>([]);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -19,9 +23,13 @@ export default function NoticesScreen({ navigation }: any) {
   }
 
   async function onRefresh() { setRefreshing(true); await load(); setRefreshing(false); }
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    return navigation.addListener("focus", load);
+  }, []);
 
   return (
+    <View style={{ flex: 1 }}>
     <FlatList
       data={notices}
       keyExtractor={(i) => String(i.id)}
@@ -40,11 +48,14 @@ export default function NoticesScreen({ navigation }: any) {
         </Card>
       )}
     />
+    {canPost && <FAB icon="plus" label="New" style={styles.fab} onPress={() => navigation.navigate("NoticeNew")} />}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { padding: 12 },
+  list: { padding: 12, paddingBottom: 90 },
+  fab: { position: "absolute", right: 16, bottom: 24 },
   card: { marginBottom: 10 },
   empty: { textAlign: "center", marginTop: 40, color: "#888" },
   meta: { color: "#aaa", marginTop: 6, fontSize: 12 },

@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, TextInput, StyleSheet, ActivityIndicator } from "react-native";
 import { api } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
+import SelectList from "../components/SelectList";
+import ConfirmButton from "../components/ConfirmButton";
 
 type Person = { id: number; name: string };
 interface Project {
@@ -26,12 +28,27 @@ export default function ProjectDetailScreen({ route }: any) {
   const [progress, setProgress] = useState("");
   const [busy, setBusy] = useState(false);
   const [formErr, setFormErr] = useState<string | null>(null);
+  const [users, setUsers] = useState<Person[]>([]);
+  const [newMember, setNewMember] = useState<number | null>(null);
+  const [memberErr, setMemberErr] = useState<string | null>(null);
 
   async function load() {
     try { setP(await api<Project>(`/projects/${id}`)); setErr(null); }
     catch (e) { setErr((e as Error).message); }
   }
   useEffect(() => { load(); }, [id]);
+  useEffect(() => {
+    api<{ items: Person[] }>("/users").then((d) => setUsers(d.items ?? [])).catch(() => {});
+  }, []);
+
+  async function memberAction(method: "POST" | "DELETE", userId: number) {
+    setMemberErr(null);
+    try {
+      await api(method === "POST" ? `/projects/${id}/members` : `/projects/${id}/members/${userId}`, method === "POST" ? { method, body: JSON.stringify({ userId }) } : { method });
+      setNewMember(null);
+      await load();
+    } catch (e) { setMemberErr((e as Error).message); }
+  }
 
   if (err && !p) return <View style={s.center}><Text style={s.err}>{err}</Text></View>;
   if (!p) return <View style={s.center}><ActivityIndicator color="#FF8703" size="large" /></View>;
@@ -125,9 +142,22 @@ export default function ProjectDetailScreen({ route }: any) {
           {p.members.map((m) => (
             <View key={m.userId} style={[s.rowBetween, { paddingVertical: 8 }]}>
               <Text style={s.name}>{m.user?.name}</Text>
-              <Text style={s.meta}>{m.projectRole}</Text>
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <Text style={s.meta}>{m.projectRole}</Text>
+                {isLead && m.projectRole !== "lead" && <ConfirmButton label="Remove" onConfirm={() => memberAction("DELETE", m.userId)} />}
+              </View>
             </View>
           ))}
+          {isLead && users.length > 0 && (
+            <View style={{ marginTop: 12 }}>
+              <SelectList label="Add member" placeholder="Select employee" value={newMember} onChange={setNewMember}
+                options={users.filter((u) => !p.members.some((m) => m.userId === u.id)).map((u) => ({ id: u.id, label: u.name }))} />
+              <TouchableOpacity style={[s.btn, !newMember && { opacity: 0.5 }]} disabled={!newMember} onPress={() => newMember && memberAction("POST", newMember)}>
+                <Text style={s.btnText}>Add to project</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+          {memberErr ? <Text style={s.err}>{memberErr}</Text> : null}
         </View>
       )}
     </ScrollView>

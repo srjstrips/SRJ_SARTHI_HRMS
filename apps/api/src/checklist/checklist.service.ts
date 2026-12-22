@@ -125,11 +125,16 @@ export class ChecklistService {
     });
     if (!template) throw new NotFoundException();
     const key = periodKey(template.frequency as any);
-    return this.prisma.checklistRun.findMany({
+    const runs = await this.prisma.checklistRun.findMany({
       where: { templateId, periodKey: key },
-      include: { template: false },
       orderBy: { completedCount: "desc" },
     });
+    const users = await this.prisma.user.findMany({
+      where: { id: { in: runs.map((r) => r.userId) } },
+      select: { id: true, name: true },
+    });
+    const names = new Map(users.map((u) => [u.id, u.name]));
+    return runs.map((r) => ({ ...r, user: { id: r.userId, name: names.get(r.userId) ?? `#${r.userId}` } }));
   }
 
   async archiveTemplate(user: JwtPayload, id: number) {

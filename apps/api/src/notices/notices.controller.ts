@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  BadRequestException,
   Delete,
   Get,
   Param,
@@ -11,6 +12,8 @@ import {
 } from "@nestjs/common";
 import { NoticesService } from "./notices.service";
 import { JwtAuthGuard, type AuthedRequest } from "../auth/jwt.guard";
+import { Roles, RolesGuard } from "../auth/roles.guard";
+import { Role } from "@sarthi/shared";
 
 @Controller("notices")
 @UseGuards(JwtAuthGuard)
@@ -18,10 +21,28 @@ export class NoticesController {
   constructor(private notices: NoticesService) {}
 
   @Post()
+  @UseGuards(RolesGuard)
+  @Roles(Role.SUPER_ADMIN, Role.DIRECTOR, Role.HR, Role.HOD)
   create(@Req() req: AuthedRequest, @Body() body: any) {
+    const title = typeof body?.title === "string" ? body.title.trim() : "";
+    const content = typeof body?.content === "string" ? body.content.trim() : "";
+    if (!title || !content) throw new BadRequestException("Title and content are required");
+    const roles = Object.values(Role) as string[];
+    if (body.targetRole && !roles.includes(body.targetRole)) {
+      throw new BadRequestException("Invalid target role");
+    }
+    let expiresAt: Date | undefined;
+    if (body.expiresAt) {
+      expiresAt = new Date(body.expiresAt);
+      if (Number.isNaN(expiresAt.getTime())) throw new BadRequestException("Invalid expiry date");
+    }
     return this.notices.create(req.user.sub, {
-      ...body,
-      expiresAt: body.expiresAt ? new Date(body.expiresAt) : undefined,
+      title,
+      content,
+      targetRole: body.targetRole || undefined,
+      targetDeptId: body.targetDeptId ? Number(body.targetDeptId) : undefined,
+      targetSubDeptId: body.targetSubDeptId ? Number(body.targetSubDeptId) : undefined,
+      expiresAt,
     });
   }
 

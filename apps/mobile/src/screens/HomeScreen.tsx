@@ -91,6 +91,9 @@ const NAV_SECTIONS: NavSection[] = [
   { title: "Management", items: [
     { label: "Reports",         screen: "Reports",        icon: "bar-chart-outline",   tone: "info",    roles: MGMT },
     { label: "Training",        screen: "Training",       icon: "school-outline",      tone: "brand",   roles: ["super_admin", "director", "hr"] },
+    { label: "Leave Balances",  screen: "LeaveBalances",  icon: "calendar-outline",    tone: "success", roles: ["super_admin", "director", "hr"] },
+    { label: "Masters",         screen: "Masters",        icon: "settings-outline",    tone: "info",    roles: ["super_admin", "hr"] },
+    { label: "Assignments",     screen: "Assignments",    icon: "git-network-outline", tone: "brand",   roles: ["super_admin", "director", "hr"] },
     { label: "Pending Signups", screen: "PendingSignups", icon: "person-add-outline",  tone: "warning", roles: MGMT },
   ]},
 ];

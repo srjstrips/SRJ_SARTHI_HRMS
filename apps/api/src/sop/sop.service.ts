@@ -117,6 +117,14 @@ export class SopService {
     });
   }
 
+  private async hodOwnsDepartment(hodId: number, ownerId: number): Promise<boolean> {
+    const [hod, owner] = await Promise.all([
+      this.prisma.user.findUnique({ where: { id: hodId }, select: { departmentId: true } }),
+      this.prisma.user.findUnique({ where: { id: ownerId }, select: { departmentId: true } }),
+    ]);
+    return !!hod?.departmentId && hod.departmentId === owner?.departmentId;
+  }
+
   async update(user: JwtPayload, sopId: number, input: Partial<SopCreateInput>) {
     const sop = await this.prisma.sopSubmission.findUnique({ where: { id: sopId } });
     if (!sop) throw new NotFoundException();
@@ -130,7 +138,7 @@ export class SopService {
     let allowed = false;
     if (isAdmin) allowed = true;
     else if (isOwner && OWNER_EDITABLE.includes(status)) allowed = true;
-    else if (isHod) allowed = true; // dept filter enforced elsewhere (future)
+    else if (isHod) allowed = await this.hodOwnsDepartment(user.sub, sop.ownerId);
     else if (isDirector && DIRECTOR_VISIBLE.includes(status)) allowed = true;
 
     if (!allowed) throw new ForbiddenException("Cannot edit SOP in this state");
@@ -182,6 +190,12 @@ export class SopService {
     if (!sop) throw new NotFoundException();
     if (sop.hodApproval !== SopStatus.SUBMITTED) {
       throw new BadRequestException("SOP not awaiting HOD review");
+    }
+    if (
+      hodUser.role === Role.HOD &&
+      (sop.ownerId === hodUser.sub || !(await this.hodOwnsDepartment(hodUser.sub, sop.ownerId)))
+    ) {
+      throw new ForbiddenException("Not your department");
     }
     return this.prisma.sopSubmission.update({
       where: { id: sopId },
@@ -295,7 +309,8 @@ export class SopService {
       user.role === Role.SUPER_ADMIN ||
       user.role === Role.HR ||
       sop.ownerId === user.sub ||
-      (user.role === Role.HOD && sop.hodId === user.sub) ||
+      (user.role === Role.HOD &&
+        (sop.hodId === user.sub || (await this.hodOwnsDepartment(user.sub, sop.ownerId)))) ||
       (user.role === Role.DIRECTOR &&
         DIRECTOR_VISIBLE.includes(sop.hodApproval as SopStatusValue));
 

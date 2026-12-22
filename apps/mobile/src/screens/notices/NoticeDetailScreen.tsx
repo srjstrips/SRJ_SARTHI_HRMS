@@ -2,16 +2,18 @@ import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View, RefreshControl } from "react-native";
 import { Text, Card, Button, TextInput } from "react-native-paper";
 import { api } from "../../api/client";
+import { useAuth } from "../../auth/AuthContext";
 
 interface Notice {
   id: number; title: string; content: string; createdAt: string;
   user: { id: number; name: string };
   likes: { userId: number }[];
-  comments: { id: number; content: string; user: { name: string }; createdAt: string }[];
+  comments: { id: number; content: string; userId?: number; user: { name: string }; createdAt: string }[];
 }
 
-export default function NoticeDetailScreen({ route }: any) {
+export default function NoticeDetailScreen({ route, navigation }: any) {
   const { id } = route.params;
+  const { user: me } = useAuth();
   const [notice, setNotice] = useState<Notice | null>(null);
   const [meId, setMeId] = useState<number | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -37,6 +39,16 @@ export default function NoticeDetailScreen({ route }: any) {
     } catch (e) { setErr((e as Error).message); }
   }
 
+  async function removeNotice() {
+    try { await api(`/notices/${id}`, { method: "DELETE" }); navigation.goBack(); }
+    catch (e) { setErr((e as Error).message); }
+  }
+
+  async function removeComment(commentId: number) {
+    try { await api(`/notices/comments/${commentId}`, { method: "DELETE" }); await load(); }
+    catch (e) { setErr((e as Error).message); }
+  }
+
   async function postComment() {
     if (!comment.trim()) return;
     setPostBusy(true);
@@ -51,6 +63,8 @@ export default function NoticeDetailScreen({ route }: any) {
     return <Text style={{ textAlign: "center", marginTop: 40, color: err ? "#DC2626" : undefined }}>{err ?? "Loading…"}</Text>;
   }
 
+  const isAdmin = me?.role === "super_admin" || me?.role === "hr";
+  const canDelete = isAdmin || notice.user?.id === me?.id;
   const likedByMe = meId != null && notice.likes.some((l) => l.userId === meId);
 
   return (
@@ -75,6 +89,7 @@ export default function NoticeDetailScreen({ route }: any) {
             {notice.likes.length}
           </Button>
           <Button icon="comment-outline" compact>{notice.comments.length}</Button>
+          {canDelete && <Button icon="delete-outline" compact textColor="#DC2626" onPress={removeNotice}>Delete</Button>}
         </Card.Actions>
       </Card>
 
@@ -88,6 +103,9 @@ export default function NoticeDetailScreen({ route }: any) {
             <View key={c.id} style={styles.commentRow}>
               <Text variant="labelMedium" style={{ fontWeight: "600" }}>{c.user?.name}</Text>
               <Text variant="bodySmall" style={{ color: "#555", marginTop: 2 }}>{c.content}</Text>
+              {(isAdmin || c.userId === me?.id) && (
+                <Text style={{ color: "#DC2626", fontSize: 11, marginTop: 2 }} onPress={() => removeComment(c.id)}>Delete comment</Text>
+              )}
               <Text variant="bodySmall" style={{ color: "#bbb", fontSize: 11, marginTop: 2 }}>
                 {new Date(c.createdAt).toLocaleDateString()}
               </Text>

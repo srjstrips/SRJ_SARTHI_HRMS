@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View, RefreshControl } from "react-native";
-import { Text, Card, Checkbox, Chip } from "react-native-paper";
+import { Text, Card, Checkbox, Chip, Button } from "react-native-paper";
+import { useAuth } from "../../auth/AuthContext";
 import { api } from "../../api/client";
 
 interface Item { id: number; position: number; text: string }
@@ -10,7 +11,12 @@ interface Run {
   completions: { itemId: number; checked: boolean; note: string | null }[];
 }
 
-export default function ChecklistScreen() {
+interface TeamRow { id: number; userId: number; completedCount: number; totalCount: number; user: { id: number; name: string } }
+
+export default function ChecklistScreen({ navigation }: any) {
+  const { user } = useAuth();
+  const canManage = ["super_admin", "director", "hr", "hod"].includes(user?.role ?? "");
+  const [team, setTeam] = useState<TeamRow[] | null>(null);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [selected, setSelected] = useState<Template | null>(null);
   const [run, setRun] = useState<Run | null>(null);
@@ -37,8 +43,23 @@ export default function ChecklistScreen() {
     finally { setLoaded(true); }
   }
 
+  async function showTeam() {
+    if (!selected) return;
+    try { setTeam((await api<TeamRow[]>(`/checklists/${selected.id}/team`)) ?? []); setErr(null); }
+    catch (e) { setErr((e as Error).message); }
+  }
+
+  async function archive() {
+    if (!selected) return;
+    try { await api(`/checklists/${selected.id}/archive`, { method: "PATCH" }); setTeam(null); setSelected(null); await load(); }
+    catch (e) { setErr((e as Error).message); }
+  }
+
   async function onRefresh() { setRefreshing(true); await load(); setRefreshing(false); }
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    return navigation.addListener("focus", load);
+  }, []);
 
   async function tick(itemId: number, checked: boolean) {
     if (!selected) return;
@@ -61,6 +82,10 @@ export default function ChecklistScreen() {
     >
       {err ? <Text style={styles.err}>{err}</Text> : null}
 
+      {canManage && (
+        <Button mode="contained-tonal" icon="plus" style={{ marginBottom: 12 }} onPress={() => navigation.navigate("ChecklistNew")}>New checklist</Button>
+      )}
+
       {loaded && templates.length === 0 && !err ? (
         <Text style={styles.empty}>No checklists assigned</Text>
       ) : null}
@@ -71,7 +96,7 @@ export default function ChecklistScreen() {
             <Chip
               key={t.id}
               selected={selected?.id === t.id}
-              onPress={() => loadRun(t)}
+              onPress={() => { setTeam(null); loadRun(t); }}
               style={{ marginRight: 8 }}
             >
               {t.title}
@@ -108,6 +133,29 @@ export default function ChecklistScreen() {
           </Card.Content>
         </Card>
       ) : null}
+
+      {canManage && selected && (
+        <View style={{ marginTop: 12 }}>
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            <Button mode="outlined" onPress={showTeam}>Team progress</Button>
+            <Button mode="outlined" textColor="#DC2626" onPress={archive}>Archive</Button>
+          </View>
+          {team && (
+            <Card style={[styles.card, { marginTop: 12 }]}>
+              <Card.Title title="Team progress" subtitle={`${selected.title} · current ${selected.frequency} period`} />
+              <Card.Content>
+                {team.length === 0 && <Text style={{ color: "#888" }}>Nobody has started yet</Text>}
+                {team.map((r) => (
+                  <View key={r.id} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 6 }}>
+                    <Text>{r.user.name}</Text>
+                    <Text style={{ fontWeight: "700" }}>{r.completedCount}/{r.totalCount}</Text>
+                  </View>
+                ))}
+              </Card.Content>
+            </Card>
+          )}
+        </View>
+      )}
     </ScrollView>
   );
 }
