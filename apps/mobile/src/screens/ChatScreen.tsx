@@ -420,7 +420,7 @@ export default function ChatScreen() {
               return (
                 <View style={[styles.msgRow, isMine && styles.msgRowMine]}>
                   {!isMine && active.isGroup && <Text style={styles.msgSender}>{m.sender.name}</Text>}
-                  <TouchableOpacity activeOpacity={0.85} onPress={() => setMenuMsg(m)} onLongPress={() => setMenuMsg(m)} accessibilityRole="button" accessibilityLabel="Message options">
+                  <TouchableOpacity activeOpacity={0.85} onPress={() => setMenuMsg(m)} onLongPress={() => setMenuMsg(m)} accessibilityLabel="Message options">
                     <View style={[styles.msgBubble, isMine ? styles.msgBubbleMine : styles.msgBubbleOther]}>
                       {m.replyTo && !m.deleted && (
                         <View style={{ borderLeftWidth: 4, borderLeftColor: isMine ? "rgba(255,255,255,0.7)" : "#FF8703", backgroundColor: isMine ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.05)", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4, marginBottom: 6 }}>
