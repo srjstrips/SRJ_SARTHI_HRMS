@@ -4,6 +4,7 @@ import {
   View, Text, FlatList, Image, TouchableOpacity, TextInput,
   StyleSheet, ActivityIndicator, Dimensions, KeyboardAvoidingView, Platform,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { api, apiFile } from "../api/client";
 import Sheet from "../components/Sheet";
 
@@ -65,7 +66,7 @@ function Attachment({ m, mine, onError }: { m: Message; mine: boolean; onError: 
       {isImg && (src ? <Image source={{ uri: src }} style={{ width: 220, height: 160, borderRadius: 8 }} resizeMode="cover" /> : <View style={{ width: 220, height: 120, borderRadius: 8, backgroundColor: "rgba(0,0,0,0.08)" }} />)}
       <TouchableOpacity onPress={download} accessibilityRole="button" accessibilityLabel={`Download ${m.attachmentName ?? "file"}`}
         style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: isImg ? 6 : 0, paddingHorizontal: 10, minHeight: 44, borderRadius: 8, backgroundColor: mine ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.05)" }}>
-        <Text>📎</Text>
+        <Ionicons name="attach-outline" size={18} color={fg} />
         <Text style={{ flexShrink: 1, color: fg, fontSize: 14 }} numberOfLines={1}>{m.attachmentName ?? "file"}</Text>
         <Text style={{ color: fg, opacity: 0.7, fontSize: 12 }}>{sizeText(m.attachmentSize)} ⬇</Text>
       </TouchableOpacity>
@@ -113,6 +114,9 @@ export default function ChatScreen() {
   const [menuMsg, setMenuMsg] = useState<Message | null>(null);
   const [showStarred, setShowStarred] = useState(false);
   const [showInfo, setShowInfo] = useState(false);
+  const [showMenu, setShowMenu] = useState(false);
+  const [confirm, setConfirm] = useState<"clear" | "leave" | null>(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
   const [mentionQ, setMentionQ] = useState<string | null>(null);
   const mentionIds = useRef<Map<string, number>>(new Map());
   const [uploading, setUploading] = useState(false);
@@ -346,6 +350,26 @@ export default function ChatScreen() {
       setRooms((rs) => rs.map((r) => (r.id === active.id ? { ...r, isMuted: next } : r)));
     } catch (e) { setErr((e as Error).message); }
   }
+  async function clearChat() {
+    if (!active) return;
+    setConfirmBusy(true);
+    try {
+      for (let i = 0; i < 20; i++) {
+        const page = (await api<Message[]>(`/chat/rooms/${active.id}/messages`)) ?? [];
+        if (!page.length) break;
+        await Promise.all(page.map((m) => api(`/chat/messages/${m.id}?mode=me`, { method: "DELETE" }).catch(() => {})));
+      }
+      setMessages([]); setPinned(null); setHasMore(false); setErr(null);
+      await loadRooms();
+    } catch (e) { setErr((e as Error).message); }
+    setConfirmBusy(false); setConfirm(null);
+  }
+  async function leaveGroupNow() {
+    if (!active) return;
+    setConfirmBusy(true);
+    await groupCall(() => api(`/chat/rooms/${active.id}/leave`, { method: "POST" }), () => { setActive(null); loadRooms(); });
+    setConfirmBusy(false); setConfirm(null);
+  }
   async function openStarred() {
     setShowStarred(true); setStarredItems(null);
     try { setStarredItems((await api<NonNullable<typeof starredItems>>("/chat/starred")) ?? []); }
@@ -380,12 +404,15 @@ export default function ChatScreen() {
               </TouchableOpacity>
             </View>
             <TouchableOpacity onPress={toggleMute} style={{ padding: 10 }} accessibilityRole="button" accessibilityLabel={active.isMuted ? "Unmute chat" : "Mute chat"}>
-              <Text style={{ fontSize: 20 }}>{active.isMuted ? "🔕" : "🔔"}</Text>
+              <Ionicons name={active.isMuted ? "notifications-off-outline" : "notifications-outline"} size={22} color="#334155" />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => setShowMenu(true)} style={{ padding: 10 }} accessibilityRole="button" accessibilityLabel="More options">
+              <Ionicons name="ellipsis-vertical" size={22} color="#334155" />
             </TouchableOpacity>
           </View>
           {pinned && (
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: "#FFF4E6", borderBottomWidth: 1, borderBottomColor: "#F0E6D8" }}>
-              <Text>📌</Text>
+              <Ionicons name="pin-outline" size={16} color="#FF8703" />
               <Text style={{ flex: 1, fontSize: 14, color: "#1F2933" }} numberOfLines={1}><Text style={{ fontWeight: "600" }}>{pinned.sender.name}: </Text>{pinned.message}</Text>
               <TouchableOpacity onPress={() => doPin(pinned)} style={{ padding: 6 }} accessibilityLabel="Unpin message"><Text style={{ color: "#6B7280" }}>✕</Text></TouchableOpacity>
             </View>
@@ -492,6 +519,41 @@ export default function ChatScreen() {
               </View>
             )}
           </Sheet>
+          {showMenu && (
+            <>
+              <TouchableOpacity activeOpacity={1} onPress={() => setShowMenu(false)} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 20 }} accessibilityLabel="Close menu" />
+              <View style={{ position: "absolute", top: 58, right: 10, zIndex: 21, minWidth: 210, backgroundColor: "#fff", borderRadius: 12, paddingVertical: 6, borderWidth: 1, borderColor: "#E5E7EB", shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 12 }}>
+                {([
+                  active.isGroup && { icon: "people-outline", label: "Group info", run: () => { setShowMenu(false); openInfo(); } },
+                  { icon: "star-outline", label: "Starred messages", run: () => { setShowMenu(false); openStarred(); } },
+                  { icon: active.isMuted ? "notifications-outline" : "notifications-off-outline", label: active.isMuted ? "Unmute notifications" : "Mute notifications", run: () => { setShowMenu(false); toggleMute(); } },
+                  { icon: "trash-outline", label: "Clear chat", danger: true, run: () => { setShowMenu(false); setConfirm("clear"); } },
+                  active.isGroup && { icon: "exit-outline", label: "Leave group", danger: true, run: () => { setShowMenu(false); setConfirm("leave"); } },
+                ].filter(Boolean) as { icon: string; label: string; danger?: boolean; run: () => void }[]).map((it) => (
+                  <TouchableOpacity key={it.label} onPress={it.run} style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44, paddingHorizontal: 14 }} accessibilityRole="button">
+                    <Ionicons name={it.icon as any} size={20} color={it.danger ? "#DC2626" : "#334155"} />
+                    <Text style={{ fontSize: 15, color: it.danger ? "#DC2626" : "#1F2933" }}>{it.label}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </>
+          )}
+          <Sheet visible={confirm !== null} onClose={() => !confirmBusy && setConfirm(null)}>
+            <View style={{ padding: 20, paddingBottom: 28 }}>
+              <Text style={{ fontSize: 18, fontWeight: "600", color: "#1F2933" }}>{confirm === "clear" ? "Clear this chat?" : "Leave this group?"}</Text>
+              <Text style={{ fontSize: 14, color: "#6B7280", marginTop: 6 }}>
+                {confirm === "clear" ? "All messages will be removed for you only. Other people keep their copy." : "You will stop receiving messages from this group."}
+              </Text>
+              <View style={{ flexDirection: "row", gap: 10, marginTop: 18 }}>
+                <TouchableOpacity onPress={() => setConfirm(null)} disabled={confirmBusy} style={{ flex: 1, minHeight: 48, borderRadius: 10, borderWidth: 1, borderColor: "#E5E7EB", alignItems: "center", justifyContent: "center" }}>
+                  <Text style={{ fontWeight: "600", color: "#334155" }}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={confirm === "clear" ? clearChat : leaveGroupNow} disabled={confirmBusy} style={{ flex: 1, minHeight: 48, borderRadius: 10, backgroundColor: "#DC2626", alignItems: "center", justifyContent: "center", opacity: confirmBusy ? 0.6 : 1 }}>
+                  <Text style={{ fontWeight: "600", color: "#fff" }}>{confirmBusy ? "Please wait…" : confirm === "clear" ? "Clear chat" : "Leave"}</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </Sheet>
           <Sheet visible={showInfo} onClose={() => setShowInfo(false)}>
             {active.isGroup && (
               <View style={{ padding: 16, paddingBottom: 28, maxHeight: 560 }}>
@@ -579,7 +641,7 @@ export default function ChatScreen() {
           <View style={styles.inputRow}>
             {!editing && (
               <TouchableOpacity onPress={attach} disabled={uploading} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }} accessibilityRole="button" accessibilityLabel="Attach a file">
-                <Text style={{ fontSize: 20 }}>{uploading ? "⏳" : "📎"}</Text>
+                <Ionicons name={uploading ? "hourglass-outline" : "attach-outline"} size={24} color="#334155" />
               </TouchableOpacity>
             )}
             <TextInput
@@ -631,7 +693,11 @@ export default function ChatScreen() {
                 <Text style={styles.roomAvatarText}>{roomLabel(r).charAt(0).toUpperCase()}</Text>
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.roomName, !!r.unreadCount && { fontWeight: "600" }]} numberOfLines={1}>{r.peer?.online ? "🟢 " : ""}{roomLabel(r)}{r.isMuted ? " 🔕" : ""}</Text>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                  {r.peer?.online && <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: "#16A34A" }} />}
+                  <Text style={[styles.roomName, !!r.unreadCount && { fontWeight: "600" }, { flexShrink: 1 }]} numberOfLines={1}>{roomLabel(r)}</Text>
+                  {r.isMuted && <Ionicons name="notifications-off-outline" size={16} color="#9CA3AF" />}
+                </View>
                 {r.lastMessage?.message && (
                   <Text style={styles.roomPreview} numberOfLines={1}>
                     {r.isGroup && r.lastMessage.senderName ? `${r.lastMessage.senderId === me?.id ? "You" : r.lastMessage.senderName}: ` : ""}{r.lastMessage.message}
@@ -730,7 +796,7 @@ const styles = StyleSheet.create({
   },
   backBtn: { padding: sc(8), marginRight: sc(4) },
   backBtnText: { fontSize: sc(24), color: "#FF8703", fontWeight: "600" },
-  chatHeaderInfo: { flexDirection: "row", alignItems: "center", gap: sc(10) },
+  chatHeaderInfo: { flex: 1, flexDirection: "row", alignItems: "center", gap: sc(10) },
   chatAvatar: {
     width: sc(36), height: sc(36), borderRadius: sc(18),
     backgroundColor: "#FF8703", alignItems: "center", justifyContent: "center",
