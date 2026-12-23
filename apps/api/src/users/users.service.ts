@@ -289,6 +289,61 @@ export class UsersService {
       }
     }
 
-    return this.prisma.user.delete({ where: { id: targetId } });
+    // Hard delete: erase everything the user owns, unlink them from other
+    // people's records, then delete the user (remaining relations cascade).
+    // Team members are never touched.
+    return this.prisma.$transaction(async (tx) => {
+      const id = targetId;
+
+      // Other people's records where this user was only an approver: keep them, clear the link.
+      await tx.sopSubmission.updateMany({ where: { hodId: id }, data: { hodId: null } });
+      await tx.sopSubmission.updateMany({ where: { directorId: id }, data: { directorId: null } });
+      await tx.kaizenSubmission.updateMany({ where: { hodId: id }, data: { hodId: null } });
+      await tx.kaizenSubmission.updateMany({ where: { directorId: id }, data: { directorId: null } });
+      await tx.auditLog.updateMany({ where: { userId: id }, data: { userId: null } });
+
+      // Records the user owns (children such as subtasks/attachments cascade).
+      await tx.task.deleteMany({ where: { OR: [{ assignedById: id }, { assignedToId: id }] } });
+      await tx.sopSubmission.deleteMany({ where: { ownerId: id } });
+      await tx.kaizenSubmission.deleteMany({ where: { ownerId: id } });
+      await tx.selfRating.deleteMany({ where: { empUserId: id } });
+
+      const ownKra = await tx.kraPoint.findMany({ where: { userId: id }, select: { id: true } });
+      const kraIds = ownKra.map((k) => k.id);
+      if (kraIds.length) {
+        await tx.selfRating.deleteMany({ where: { kraPointId: { in: kraIds } } });
+        await tx.hodKraSelfRating.deleteMany({ where: { kraPointId: { in: kraIds } } });
+        await tx.kraPoint.deleteMany({ where: { id: { in: kraIds } } });
+      }
+
+      await tx.notice.deleteMany({ where: { userId: id } });
+      await tx.complaint.deleteMany({ where: { userId: id } });
+
+      // If the user was an HOD, hand each sub-department left without an HOD
+      // to a Super admin (the acting one if they are super admin, else the first active one).
+      const hodMaps = await tx.hodSubDepartment.findMany({ where: { hodUserId: id }, select: { subDepartmentId: true } });
+      if (hodMaps.length) {
+        const fallback = actorRole === "super_admin" && actorId !== id
+          ? { id: actorId }
+          : await tx.user.findFirst({
+              where: { role: "super_admin", status: "active", id: { not: id } },
+              orderBy: { id: "asc" },
+              select: { id: true },
+            });
+        for (const { subDepartmentId } of hodMaps) {
+          const otherHod = await tx.hodSubDepartment.findFirst({
+            where: { subDepartmentId, hodUserId: { not: id } },
+            select: { id: true },
+          });
+          if (!otherHod && fallback) {
+            await tx.hodSubDepartment.create({ data: { subDepartmentId, hodUserId: fallback.id } });
+          }
+        }
+      }
+
+      // Profile, attendance, leaves, chat, projects, tokens, HOD mapping cascade from here.
+      const deleted = await tx.user.delete({ where: { id }, select: { id: true, name: true } });
+      return { ok: true, deleted };
+    }, { timeout: 30000 });
   }
 }

@@ -72,7 +72,11 @@ export default function EmployeesPage() {
   }
 
   async function deleteEmployee(id: number, name: string) {
-    if (!confirm(`"${name}" ko permanently delete karna chahte hain? Yeh action undo nahi hoga.`)) return;
+    if (!confirm(
+      `"${name}" ko permanently delete karna chahte hain?\n\n` +
+      `Iske saath unka SAARA data bhi delete hoga: tasks (jo unhone diye ya unhe mile), SOPs, Kaizens, KRAs, ratings, notices, complaints, attendance, leaves, chat.\n\n` +
+      `Team members delete nahi honge. Yeh action undo nahi hoga.`,
+    )) return;
     try {
       await apiJson(`/users/${id}`, { method: "DELETE" });
       setEmployees((prev) => prev.filter((e) => e.id !== id));
