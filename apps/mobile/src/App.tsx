@@ -99,6 +99,7 @@ function MainTabs() {
           const icons: Record<string, { active: any; inactive: any }> = {
             Home: { active: "home", inactive: "home-outline" },
             LeavesTab: { active: "calendar", inactive: "calendar-outline" },
+            ExploreTab: { active: "compass", inactive: "compass-outline" },
             TasksTab: { active: "checkbox", inactive: "checkbox-outline" },
             More: { active: "menu", inactive: "menu-outline" },
           };
@@ -114,6 +115,7 @@ function MainTabs() {
       {/* Home renders its own full header (logo + avatar), so hide the native tab header here */}
       <Tab.Screen name="Home" component={HomeScreen} options={{ title: "Home", tabBarLabel: "Home" }} />
       <Tab.Screen name="LeavesTab" component={LeavesScreen} options={{ title: "Leave", tabBarLabel: "Leave" }} />
+      <Tab.Screen name="ExploreTab" component={NoticesScreen} options={{ title: "Explore", tabBarLabel: "Explore" }} />
       <Tab.Screen name="TasksTab" component={TasksScreen} options={{ title: "Tasks", tabBarLabel: "Tasks" }} />
       <Tab.Screen name="More" component={MoreScreen} options={{ title: "More", tabBarLabel: "More" }} />
     </Tab.Navigator>
@@ -142,9 +144,9 @@ function AppNavigator() {
           <Stack.Screen name="Tasks" component={TasksScreen} options={{ title: "My Tasks" }} />
           <Stack.Screen name="TaskDetail" component={TaskDetailScreen} options={{ title: "Task Details" }} />
           <Stack.Screen name="NewTask" component={NewTaskScreen} options={{ title: "New Task" }} />
-          <Stack.Screen name="Notices" component={NoticesScreen} options={{ title: "Explore" }} />
-          <Stack.Screen name="NoticeDetail" component={NoticeDetailScreen} options={{ title: "Notice" }} />
-          <Stack.Screen name="NoticeNew" component={NoticeNewScreen} options={{ title: "New notice" }} />
+          <Stack.Screen name="Notices" component={NoticesScreen} options={{ title: "Explore", headerShown: false }} />
+          <Stack.Screen name="NoticeDetail" component={NoticeDetailScreen} options={{ title: "Post" }} />
+          <Stack.Screen name="NoticeNew" component={NoticeNewScreen} options={{ title: "New post" }} />
           <Stack.Screen name="Kaizen" component={KaizenScreen} options={{ title: "Kaizen" }} />
           <Stack.Screen name="KaizenSubmit" component={KaizenSubmitScreen} options={{ title: "Submit Kaizen" }} />
           <Stack.Screen name="KaizenDetail" component={KaizenDetailScreen} options={{ title: "Kaizen" }} />

@@ -13,6 +13,9 @@ const getBaseUrl = () => {
   }
 };
 
+/** Server base URL, e.g. for media links the API returns as "/api/...". */
+export const apiBaseUrl = () => getBaseUrl();
+
 // Called when the refresh token no longer works, so the app can drop the stale
 // session and show the login screen instead of failing silently on every call.
 let sessionExpiredHandler: (() => void) | null = null;
