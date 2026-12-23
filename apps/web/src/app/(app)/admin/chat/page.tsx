@@ -60,7 +60,7 @@ export default function ChatAdminPage() {
       {overview && (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {[["Chats", overview.rooms], ["Messages", overview.messages], ["Files", overview.files], ["File storage", mb(overview.storageBytes)]].map(([k, v]) => (
-            <Card key={String(k)}><div className="p-4"><div className="text-[13px] text-ink-muted">{k}</div><div className="font-display text-[22px] font-medium text-ink">{v}</div></div></Card>
+            <Card key={String(k)}><div className="p-4"><div className="text-[1.125rem] text-ink-muted">{k}</div><div className="font-display text-[1.5rem] font-medium text-ink">{v}</div></div></Card>
           ))}
         </div>
       )}
@@ -68,11 +68,11 @@ export default function ChatAdminPage() {
       <Card>
         <CardHeader title="Settings" />
         <div className="space-y-4 p-4">
-          {!isSuper && <div className="text-[14px] text-ink-muted">Only the Super Admin can change these.</div>}
+          {!isSuper && <div className="text-[1.125rem] text-ink-muted">Only the Super Admin can change these.</div>}
           <div className="flex items-center justify-between gap-3">
             <div>
-              <div className="text-[15px] font-medium text-ink">Chat is {settings?.enabled === false ? "OFF" : "ON"}</div>
-              <div className="text-[13px] text-ink-muted">When off, nobody can send messages or files. Existing messages stay.</div>
+              <div className="text-[1.125rem] font-medium text-ink">Chat is {settings?.enabled === false ? "OFF" : "ON"}</div>
+              <div className="text-[1.125rem] text-ink-muted">When off, nobody can send messages or files. Existing messages stay.</div>
             </div>
             <Button variant={settings?.enabled === false ? "primary" : "secondary"} disabled={!isSuper || busy || !settings}
               onClick={() => { if (settings?.enabled === false || confirm("Turn chat off for everyone?")) save({ enabled: !(settings?.enabled ?? true) }, "Chat setting updated"); }}>
@@ -86,7 +86,7 @@ export default function ChatAdminPage() {
                   const d = Number(e.target.value);
                   if (d === 0 || confirm(`Messages older than ${d} days will be permanently deleted at the next clean-up. Continue?`)) save({ retentionDays: d }, "Retention updated");
                 }}
-                className="rounded-lg border border-line bg-white px-3 py-2 text-[15px] text-ink" aria-label="Retention period">
+                className="rounded-lg border border-line bg-white px-3 py-2 text-[1.125rem] text-ink" aria-label="Retention period">
                 {RETENTION.map(([d, l]) => <option key={d} value={d}>{l}</option>)}
                 {settings && !RETENTION.some(([d]) => d === settings.retentionDays) && <option value={settings.retentionDays}>{settings.retentionDays} days</option>}
               </select>

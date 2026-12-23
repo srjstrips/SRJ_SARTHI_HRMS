@@ -52,15 +52,15 @@ export default function KaizenScreen({ navigation }: any) {
           <Card style={styles.card} onPress={() => navigation.navigate("KaizenDetail", { id: item.id })}>
             <Card.Content>
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                <Text style={{ fontSize: 16, color: "#57534E" }}>{item.teamVisibility}</Text>
-                <Chip textStyle={{ fontSize: 16, fontWeight: "700", color: STATUS_COLORS[item.status] ?? "#666" }}
+                <Text style={{ fontSize: 17, color: "#57534E" }}>{item.teamVisibility}</Text>
+                <Chip textStyle={{ fontSize: 17, fontWeight: "700", color: STATUS_COLORS[item.status] ?? "#666" }}
                   style={{ backgroundColor: `${STATUS_COLORS[item.status] ?? "#666"}22` }}>
                   {STATUS_LABELS[item.status] ?? item.status}
                 </Chip>
               </View>
               <Text style={{ fontSize: 19, fontWeight: "700", marginTop: 6, color: "#1C1917" }}>{item.ideaTitle}</Text>
               <Text style={{ fontSize: 17, color: "#44403C", marginTop: 4 }} numberOfLines={2}>{item.descriptionOfIdea}</Text>
-              <Text style={{ fontSize: 16, color: "#57534E", marginTop: 6 }}>
+              <Text style={{ fontSize: 17, color: "#57534E", marginTop: 6 }}>
                 {item.owner?.name} · {new Date(item.createdAt).toLocaleDateString()}
               </Text>
             </Card.Content>

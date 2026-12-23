@@ -77,11 +77,11 @@ export default function KraDirectorPage() {
   return (
     <div className="p-6 space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-ink">KRA — Rate HODs</h1>
+        <h1 className="text-[1.5rem] font-semibold text-ink">KRA — Rate HODs</h1>
         <input
           type="month" value={month}
           onChange={(e) => setMonth(e.target.value)}
-          className="rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
+          className="rounded-lg border border-line bg-card px-3 py-2 text-[1.125rem] text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
       </div>
 
@@ -89,11 +89,11 @@ export default function KraDirectorPage() {
         <div className="py-20 text-center text-ink-muted">Loading…</div>
       ) : (
         <div className="rounded-card border border-line bg-card overflow-hidden">
-          <table className="w-full text-sm">
+          <table className="w-full text-[1.125rem]">
             <thead className="border-b border-line bg-surface">
               <tr>
                 {["HOD", "Department", "Self Score", "Director Score", "Final (30/70)", "Grade", ""].map((h) => (
-                  <th key={h} className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ink-muted">{h}</th>
+                  <th key={h} className="px-4 py-3 text-left text-[1.125rem] font-semibold uppercase tracking-wide text-ink-muted">{h}</th>
                 ))}
               </tr>
             </thead>
@@ -107,18 +107,18 @@ export default function KraDirectorPage() {
                   <td className="px-4 py-3 font-semibold text-ink">{entry.score.finalScore ?? "—"}</td>
                   <td className="px-4 py-3">
                     {entry.score.grade ? (
-                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${GRADE_STYLE[entry.score.grade] ?? ""}`}>
+                      <span className={`rounded-full px-2 py-0.5 text-[1.125rem] font-medium ${GRADE_STYLE[entry.score.grade] ?? ""}`}>
                         {entry.score.grade}
                       </span>
-                    ) : <span className="text-ink-muted text-xs">Not rated</span>}
+                    ) : <span className="text-ink-muted text-[1.125rem]">Not rated</span>}
                   </td>
                   <td className="px-4 py-3">
-                    <button onClick={() => openRate(entry)} className="text-xs font-medium text-brand-500 hover:underline">Rate</button>
+                    <button onClick={() => openRate(entry)} className="text-[1.125rem] font-medium text-brand-500 hover:underline">Rate</button>
                   </td>
                 </tr>
               ))}
               {hods.length === 0 && (
-                <tr><td colSpan={7} className="py-10 text-center text-sm text-ink-muted">No HODs found</td></tr>
+                <tr><td colSpan={7} className="py-10 text-center text-[1.125rem] text-ink-muted">No HODs found</td></tr>
               )}
             </tbody>
           </table>
@@ -129,18 +129,18 @@ export default function KraDirectorPage() {
       {selected && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div className="w-full max-w-lg rounded-card bg-card p-6 shadow-xl">
-            <h2 className="mb-1 text-lg font-semibold text-ink">Rate {selected.hod.name}</h2>
-            <p className="mb-4 text-sm text-ink-secondary">{selected.hod.department?.name} · {month}</p>
+            <h2 className="mb-1 text-[1.125rem] font-semibold text-ink">Rate {selected.hod.name}</h2>
+            <p className="mb-4 text-[1.125rem] text-ink-secondary">{selected.hod.department?.name} · {month}</p>
             <div className="space-y-4 max-h-80 overflow-y-auto">
               {points.map((pt) => {
                 const existing = selected.ratings.find((r) => r.kraPointId === pt.id);
                 const val = draftRatings[pt.id] ?? (existing?.directorRating ? Number(existing.directorRating) : 0);
                 return (
                   <div key={pt.id}>
-                    <div className="flex justify-between text-sm mb-1">
+                    <div className="flex justify-between text-[1.125rem] mb-1">
                       <span className="text-ink">{pt.pointText}</span>
-                      {pt.target && <span className="ml-2 text-[12px] text-ink-muted">Target: {pt.target}</span>}
-                      <div className="flex gap-3 text-xs text-ink-muted">
+                      {pt.target && <span className="ml-2 text-[1.125rem] text-ink-muted">Target: {pt.target}</span>}
+                      <div className="flex gap-3 text-[1.125rem] text-ink-muted">
                         {existing?.selfRating != null && <span>Self: {Number(existing.selfRating)}</span>}
                         <span className="font-semibold text-brand-500">{val}/100</span>
                       </div>
@@ -150,18 +150,18 @@ export default function KraDirectorPage() {
                       onChange={(e) => setDraftRatings((prev) => ({ ...prev, [pt.id]: Number(e.target.value) }))}
                       className="w-full accent-brand-500"
                     />
-                    <div className="flex justify-between text-xs text-ink-muted mt-0.5">
+                    <div className="flex justify-between text-[1.125rem] text-ink-muted mt-0.5">
                       <span>Weight: {Number(pt.weight)}</span>
                     </div>
                   </div>
                 );
               })}
-              {points.length === 0 && <p className="text-sm text-ink-muted">No KRA points configured.</p>}
+              {points.length === 0 && <p className="text-[1.125rem] text-ink-muted">No KRA points configured.</p>}
             </div>
             <div className="mt-5 flex justify-end gap-2">
-              <button onClick={() => setSelected(null)} className="rounded-lg border border-line px-4 py-2 text-sm text-ink-secondary hover:bg-surface-hover">Cancel</button>
+              <button onClick={() => setSelected(null)} className="rounded-lg border border-line px-4 py-2 text-[1.125rem] text-ink-secondary hover:bg-surface-hover">Cancel</button>
               <button onClick={saveRatings} disabled={busy || points.length === 0}
-                className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50">
+                className="rounded-lg bg-brand-500 px-4 py-2 text-[1.125rem] font-medium text-white hover:bg-brand-600 disabled:opacity-50">
                 {busy ? "Saving…" : "Save Ratings"}
               </button>
             </div>

@@ -10,7 +10,7 @@ type BtnVariant = "primary" | "secondary" | "ghost" | "danger";
 type BtnSize = "sm" | "md" | "lg";
 export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant; size?: BtnSize }>(
   ({ variant = "primary", size = "md", className, ...rest }, ref) => {
-    const sizeCls = size === "sm" ? "min-h-[44px] px-4 text-[1rem]" : size === "lg" ? "min-h-[56px] px-6 text-[1.1875rem]" : "min-h-[52px] px-5 text-[1.125rem]";
+    const sizeCls = size === "sm" ? "min-h-[44px] px-4 text-[1.125rem]" : size === "lg" ? "min-h-[56px] px-6 text-[1.125rem]" : "min-h-[52px] px-5 text-[1.125rem]";
     const styles =
       variant === "primary"
         ? "bg-brand text-white hover:bg-brand-hover"
@@ -36,7 +36,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLBut
 Button.displayName = "Button";
 
 /* ------------ Input / Textarea / Select ------------ */
-const fieldBase = "w-full h-[56px] rounded-[12px] border-2 border-[var(--input-border)] bg-white px-4 text-[1.1875rem] text-ink placeholder:text-ink-muted focus:border-brand-600 focus:outline-none";
+const fieldBase = "w-full h-[56px] rounded-[12px] border-2 border-[var(--input-border)] bg-white px-4 text-[1.125rem] text-ink placeholder:text-ink-muted focus:border-brand-600 focus:outline-none";
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...rest }, ref) => <input ref={ref} className={cx(fieldBase, className)} {...rest} />,
@@ -60,10 +60,10 @@ Select.displayName = "Select";
 export function Field({ label, children, hint, error }: { label: string; children: React.ReactNode; hint?: string; error?: string }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[1.0625rem] font-bold text-ink">{label}</span>
+      <span className="mb-1.5 block text-[1.125rem] font-bold text-ink">{label}</span>
       {children}
-      {hint && !error && <span className="mt-1 block text-[1rem] text-ink-muted">{hint}</span>}
-      {error && <span className="mt-1 block text-[1rem] font-bold text-danger">{error}</span>}
+      {hint && !error && <span className="mt-1 block text-[1.125rem] text-ink-muted">{hint}</span>}
+      {error && <span className="mt-1 block text-[1.125rem] font-bold text-danger">{error}</span>}
     </label>
   );
 }
@@ -75,7 +75,7 @@ export function Card({ className, children }: { className?: string; children: Re
 export function CardHeader({ title, action }: { title: string; action?: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between border-b border-divider px-5 py-4">
-      <h3 className="font-display text-[1.375rem] font-bold text-ink">{title}</h3>
+      <h3 className="font-display text-[1.5rem] font-bold text-ink">{title}</h3>
       {action}
     </div>
   );
@@ -101,16 +101,16 @@ export function Kpi({
         {icon}
       </div>
       <div className="min-w-0 flex-1">
-        <div className="text-[1.0625rem] text-ink-muted">{label}</div>
+        <div className="text-[1.125rem] text-ink-muted">{label}</div>
         <div className="font-display text-[2.5rem] font-bold leading-tight text-ink">{value}</div>
       </div>
       {(viewHref || onView) && (
         viewHref ? (
-          <a href={viewHref} className="shrink-0 text-[1.0625rem] font-bold text-brand-600 underline">
+          <a href={viewHref} className="shrink-0 text-[1.125rem] font-bold text-brand-600 underline">
             View →
           </a>
         ) : (
-          <button onClick={onView} className="shrink-0 text-[1.0625rem] font-bold text-brand-600 underline">
+          <button onClick={onView} className="shrink-0 text-[1.125rem] font-bold text-brand-600 underline">
             View →
           </button>
         )
@@ -131,7 +131,7 @@ export function Badge({ tone = "neutral", children, className }: { tone?: BadgeT
     info: "bg-[#DBEAFE] text-[#1E40AF]",
   };
   return (
-    <span className={cx("inline-flex items-center rounded-full px-3 py-1 text-[0.9375rem] font-bold", map[tone], className)}>
+    <span className={cx("inline-flex items-center rounded-full px-3 py-1 text-[1.125rem] font-bold", map[tone], className)}>
       {children}
     </span>
   );
@@ -153,12 +153,12 @@ export function StatusDot({ tone = "brand" }: { tone?: "brand" | "success" | "wa
 export function Table({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <div className={cx("overflow-x-auto rounded-[16px] border border-line bg-card", className)}>
-      <table className="w-full text-[1.0625rem]">{children}</table>
+      <table className="w-full text-[1.125rem]">{children}</table>
     </div>
   );
 }
 export function Thead({ children }: { children: React.ReactNode }) {
-  return <thead className="bg-background text-[0.9375rem] text-ink-muted">{children}</thead>;
+  return <thead className="bg-background text-[1.125rem] text-ink-muted">{children}</thead>;
 }
 export function Th({ children, className, align = "left" }: { children?: React.ReactNode; className?: string; align?: "left" | "right" | "center" }) {
   return <th className={cx("px-4 py-3.5 font-bold", align === "left" && "text-left", align === "right" && "text-right", align === "center" && "text-center", className)}>{children}</th>;
@@ -177,8 +177,8 @@ export function Modal({ open, onClose, title, children, footer }: { open: boolea
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onClick={onClose}>
       <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-[16px] border border-line bg-card shadow-lg" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-divider px-5 py-3.5">
-          <h3 className="font-display text-[1.375rem] font-bold">{title}</h3>
-          <button onClick={onClose} aria-label="Close" className="grid h-11 w-11 place-items-center rounded-[10px] text-[1.25rem] text-ink-secondary hover:bg-surface">✕</button>
+          <h3 className="font-display text-[1.5rem] font-bold">{title}</h3>
+          <button onClick={onClose} aria-label="Close" className="grid h-11 w-11 place-items-center rounded-[10px] text-[1.125rem] text-ink-secondary hover:bg-surface">✕</button>
         </div>
         <div className="p-5">{children}</div>
         {footer && <div className="flex justify-end gap-2 border-t border-divider px-5 py-3">{footer}</div>}
@@ -193,7 +193,7 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
     <div className="flex items-start justify-between gap-4">
       <div>
         <h1 className="font-display text-[1.6875rem] font-bold leading-tight text-ink sm:text-[2.25rem]">{title}</h1>
-        {subtitle && <p className="mt-1.5 text-[1.0625rem] text-ink-muted sm:text-[1.1875rem]">{subtitle}</p>}
+        {subtitle && <p className="mt-1.5 text-[1.125rem] text-ink-muted sm:text-[1.125rem]">{subtitle}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>
@@ -205,8 +205,8 @@ export function EmptyState({ title, hint, icon }: { title: string; hint?: string
   return (
     <div className="flex flex-col items-center justify-center py-10 text-center">
       {icon && <div className="mb-3 text-ink-muted">{icon}</div>}
-      <p className="text-[1.1875rem] font-bold text-ink">{title}</p>
-      {hint && <p className="mt-1 text-[1.0625rem] text-ink-muted">{hint}</p>}
+      <p className="text-[1.125rem] font-bold text-ink">{title}</p>
+      {hint && <p className="mt-1 text-[1.125rem] text-ink-muted">{hint}</p>}
     </div>
   );
 }

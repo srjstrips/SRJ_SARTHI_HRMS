@@ -120,7 +120,7 @@ export default function ReportsPage() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="font-semibold text-ink">{title}</div>
-          <div className="text-[13px] text-ink-muted mt-0.5">{desc}</div>
+          <div className="text-[1.125rem] text-ink-muted mt-0.5">{desc}</div>
         </div>
         <Button onClick={onExport} disabled={busy === busyKey} size="sm" variant="secondary">
           {busy === busyKey ? "Exporting…" : "Export CSV"}

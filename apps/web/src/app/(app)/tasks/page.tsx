@@ -91,7 +91,7 @@ export default function TasksPage() {
       <div role="tablist" aria-label="Task lists" className="flex gap-1 overflow-x-auto border-b-2 border-line">
         {tabs.map((t) => (
           <button key={t.v} role="tab" type="button" aria-selected={tab === t.v} onClick={() => setTab(t.v)}
-            className={`-mb-0.5 min-h-[56px] whitespace-nowrap border-b-4 px-4 text-[1.1875rem] font-bold sm:px-6 ${tab === t.v ? "border-brand text-brand-600" : "border-transparent text-ink-secondary hover:text-ink"}`}>
+            className={`-mb-0.5 min-h-[56px] whitespace-nowrap border-b-4 px-4 text-[1.125rem] font-bold sm:px-6 ${tab === t.v ? "border-brand text-brand-600" : "border-transparent text-ink-secondary hover:text-ink"}`}>
             {t.label}{t.n !== undefined ? ` (${t.n})` : ""}
           </button>
         ))}
@@ -100,7 +100,7 @@ export default function TasksPage() {
       <div className="flex flex-wrap gap-2.5" role="group" aria-label="Filter">
         {pills.map((p) => (
           <button key={p.v} type="button" onClick={() => setFilter(p.v)} aria-pressed={filter === p.v}
-            className={`${BTN} min-h-[48px] border-2 px-4 text-[1.0625rem] ${filter === p.v ? "border-brand bg-brand-light text-brand-600" : "border-line bg-white text-ink-secondary hover:bg-surface"}`}>
+            className={`${BTN} min-h-[48px] border-2 px-4 text-[1.125rem] ${filter === p.v ? "border-brand bg-brand-light text-brand-600" : "border-line bg-white text-ink-secondary hover:bg-surface"}`}>
             {p.label} · {p.n}
           </button>
         ))}
@@ -121,20 +121,20 @@ export default function TasksPage() {
             return (
               <article key={t.id} className={`${CARD} p-5 sm:p-6`}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <h2 className="min-w-0 flex-1 text-[1.3125rem] font-bold"><Link href={`/tasks/${t.id}`} className="hover:text-brand-600">{t.title}</Link></h2>
+                  <h2 className="min-w-0 flex-1 text-[1.5rem] font-bold"><Link href={`/tasks/${t.id}`} className="hover:text-brand-600">{t.title}</Link></h2>
                   {t.status === "completed" ? <Chip tone="success">Done</Chip> : due ? <Chip tone={due.tone}>{due.label}</Chip> : null}
                 </div>
-                {t.description && <p className="mt-2 line-clamp-2 text-[1.0625rem] text-ink-secondary">{t.description}</p>}
+                {t.description && <p className="mt-2 line-clamp-2 text-[1.125rem] text-ink-secondary">{t.description}</p>}
                 {subs.length > 0 && (
                   <div className="mt-3 flex items-center gap-3.5">
                     <div className="h-3 flex-1 overflow-hidden rounded-full bg-[#F5F5F4]" role="progressbar" aria-valuenow={subDone} aria-valuemin={0} aria-valuemax={subs.length}>
                       <div className="h-full rounded-full bg-success" style={{ width: `${(subDone / subs.length) * 100}%` }} />
                     </div>
-                    <span className="text-[1.0625rem] font-bold">{subDone} of {subs.length} done</span>
+                    <span className="text-[1.125rem] font-bold">{subDone} of {subs.length} done</span>
                   </div>
                 )}
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-[1.0625rem] text-ink-muted">
+                  <span className="text-[1.125rem] text-ink-muted">
                     {mineTab ? `Given by ${t.assignedBy.name}` : `For ${t.assignedTo.name} · given by ${t.assignedBy.name}`}
                   </span>
                   {t.status !== "cancelled" && (
@@ -143,7 +143,7 @@ export default function TasksPage() {
                         const on = t.status === st.v;
                         return (
                           <button key={st.v} type="button" disabled={acting === t.id || on} aria-pressed={on} onClick={() => setStatus(t.id, st.v)}
-                            className={`min-h-[52px] flex-1 px-3 text-[1rem] font-bold sm:px-4 sm:text-[1.0625rem] ${i > 0 ? "border-l-2 border-line" : ""} ${
+                            className={`min-h-[52px] flex-1 px-3 text-[1.125rem] font-bold sm:px-4 sm:text-[1.125rem] ${i > 0 ? "border-l-2 border-line" : ""} ${
                               on ? (st.v === "completed" ? "bg-success text-white" : st.v === "in_progress" ? "bg-[#1D4ED8] text-white" : "bg-[#44403C] text-white") : "bg-white text-ink-secondary hover:bg-surface"}`}>
                             {st.label}
                           </button>
@@ -152,7 +152,7 @@ export default function TasksPage() {
                     </div>
                   )}
                 </div>
-                <div className="mt-3"><Link href={`/tasks/${t.id}`} className="text-[1.0625rem] font-bold text-brand-600 underline">Open details</Link></div>
+                <div className="mt-3"><Link href={`/tasks/${t.id}`} className="text-[1.125rem] font-bold text-brand-600 underline">Open details</Link></div>
               </article>
             );
           })}
@@ -187,8 +187,8 @@ function AssignRuleCard() {
   return (
     <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
       <div>
-        <div className="text-sm font-medium text-ink">HODs can assign tasks to</div>
-        <div className="text-[12px] text-ink-muted">Directors, HR and Super admin can always assign to anyone. Employees cannot assign tasks.</div>
+        <div className="text-[1.125rem] font-medium text-ink">HODs can assign tasks to</div>
+        <div className="text-[1.125rem] text-ink-muted">Directors, HR and Super admin can always assign to anyone. Employees cannot assign tasks.</div>
       </div>
       <div className="flex gap-2">
         <Button size="sm" disabled={busy} variant={scope === "own_department" ? "primary" : "secondary"} onClick={() => change("own_department")}>Own department</Button>
@@ -252,7 +252,7 @@ function NewTaskModal({ open, onClose, onCreated }: { open: boolean; onClose: ()
               <option key={emp.id} value={emp.id}>{emp.name}{emp.department ? ` (${emp.department.name})` : ""}</option>
             ))}
           </Select>
-          <p className="mt-1 text-[12px] text-ink-muted">{employees.length} people you can assign to</p>
+          <p className="mt-1 text-[1.125rem] text-ink-muted">{employees.length} people you can assign to</p>
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Due date"><Input type="date" value={form.dueDate} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} /></Field>
@@ -262,7 +262,7 @@ function NewTaskModal({ open, onClose, onCreated }: { open: boolean; onClose: ()
             </Select>
           </Field>
         </div>
-        {err && <p className="text-[13px] text-danger">{err}</p>}
+        {err && <p className="text-[1.125rem] text-danger">{err}</p>}
       </div>
     </Modal>
   );

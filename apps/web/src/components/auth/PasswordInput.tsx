@@ -20,7 +20,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, Props>(
           ref={ref}
           type={show ? "text" : "password"}
           disabled={disabled}
-          className="min-w-0 flex-1 bg-transparent px-4 text-[1.25rem] text-ink outline-none placeholder:text-ink-muted"
+          className="min-w-0 flex-1 bg-transparent px-4 text-[1.125rem] text-ink outline-none placeholder:text-ink-muted"
           {...rest}
         />
         <button
@@ -60,7 +60,7 @@ export function StrengthMeter({ value }: { value: 0 | 1 | 2 | 3 | 4 }) {
           />
         ))}
       </div>
-      {value > 0 && <p className="mt-1 text-[1rem] text-ink-muted">Strength: {labels[value]}</p>}
+      {value > 0 && <p className="mt-1 text-[1.125rem] text-ink-muted">Strength: {labels[value]}</p>}
     </div>
   );
 }

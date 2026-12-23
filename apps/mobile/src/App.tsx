@@ -95,7 +95,7 @@ function MainTabs() {
         tabBarActiveTintColor: C.primaryDark,
         tabBarInactiveTintColor: C.muted,
         tabBarStyle: { height: Platform.OS === "web" ? 78 : 74, paddingTop: 6, paddingBottom: Platform.OS === "web" ? 8 : 6, backgroundColor: "#FFFFFF", borderTopWidth: 1, borderTopColor: C.border },
-        tabBarLabelStyle: { fontSize: 15, fontWeight: "700" },
+        tabBarLabelStyle: { fontSize: 17, fontWeight: "700" },
         tabBarIcon: ({ focused, color }) => {
           const icons: Record<string, { active: any; inactive: any }> = {
             Home: { active: "home", inactive: "home-outline" },

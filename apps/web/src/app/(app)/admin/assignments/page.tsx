@@ -25,12 +25,12 @@ export default function AssignmentsPage() {
 
   return (
     <div className="p-6 space-y-4">
-      <h1 className="text-xl font-semibold text-ink">Assignments</h1>
+      <h1 className="text-[1.5rem] font-semibold text-ink">Assignments</h1>
 
       <div className="flex border-b border-line">
         {([["company", "Company Assign"], ["hod", "HOD Assign"]] as [Tab, string][]).map(([key, label]) => (
           <button key={key} onClick={() => setTab(key)}
-            className={`px-5 py-2 text-sm font-medium transition-colors ${tab === key ? "border-b-2 border-brand-500 text-brand-500" : "text-ink-secondary hover:text-ink"}`}>
+            className={`px-5 py-2 text-[1.125rem] font-medium transition-colors ${tab === key ? "border-b-2 border-brand-500 text-brand-500" : "text-ink-secondary hover:text-ink"}`}>
             {label}
           </button>
         ))}
@@ -94,17 +94,17 @@ function CompanyAssignTab() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-ink-secondary">
+      <p className="text-[1.125rem] text-ink-secondary">
         Employee ko company se assign karo — HR/HOD sirf apni company ke employees dekhenge.
       </p>
 
       {/* Company select */}
       <div className="flex gap-3 items-center">
-        <label className="text-sm font-medium text-ink-secondary w-24 shrink-0">Company</label>
+        <label className="text-[1.125rem] font-medium text-ink-secondary w-24 shrink-0">Company</label>
         <select
           value={selectedCompany}
           onChange={(e) => setSelectedCompany(e.target.value ? Number(e.target.value) : "")}
-          className="rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500 w-64"
+          className="rounded-lg border border-line bg-card px-3 py-2 text-[1.125rem] text-ink focus:outline-none focus:ring-2 focus:ring-brand-500 w-64"
         >
           <option value="">— Select Company —</option>
           {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -118,7 +118,7 @@ function CompanyAssignTab() {
             <select
               value={selectedUser}
               onChange={(e) => setSelectedUser(e.target.value ? Number(e.target.value) : "")}
-              className="rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500 flex-1 max-w-xs"
+              className="rounded-lg border border-line bg-card px-3 py-2 text-[1.125rem] text-ink focus:outline-none focus:ring-2 focus:ring-brand-500 flex-1 max-w-xs"
             >
               <option value="">— Select Employee to Add —</option>
               {unassignedUsers.map((u) => (
@@ -128,7 +128,7 @@ function CompanyAssignTab() {
             <button
               onClick={assign}
               disabled={busy || !selectedUser}
-              className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50"
+              className="rounded-lg bg-brand-500 px-4 py-2 text-[1.125rem] font-medium text-white hover:bg-brand-600 disabled:opacity-50"
             >
               {busy ? "Adding…" : "Add to Company"}
             </button>
@@ -136,25 +136,25 @@ function CompanyAssignTab() {
 
           {/* Current assignments */}
           <div className="rounded-card border border-line bg-card overflow-hidden">
-            <div className="px-4 py-3 border-b border-line bg-surface text-xs font-semibold uppercase tracking-wide text-ink-muted">
+            <div className="px-4 py-3 border-b border-line bg-surface text-[1.125rem] font-semibold uppercase tracking-wide text-ink-muted">
               Assigned Employees ({assignments.length})
             </div>
             {loading ? (
-              <div className="py-8 text-center text-ink-muted text-sm">Loading…</div>
+              <div className="py-8 text-center text-ink-muted text-[1.125rem]">Loading…</div>
             ) : assignments.length === 0 ? (
-              <div className="py-8 text-center text-ink-muted text-sm">Koi employee assign nahi hai</div>
+              <div className="py-8 text-center text-ink-muted text-[1.125rem]">Koi employee assign nahi hai</div>
             ) : (
               <ul className="divide-y divide-line">
                 {assignments.map((a) => (
                   <li key={a.userId} className="flex items-center justify-between px-4 py-3 hover:bg-surface-hover">
                     <div>
-                      <span className="text-sm font-medium text-ink">{a.user.name}</span>
-                      <span className="ml-2 text-xs text-ink-muted">@{a.user.username}</span>
-                      <span className="ml-2 rounded-full bg-brand-50 px-2 py-0.5 text-xs text-brand-700 capitalize">{a.user.role}</span>
+                      <span className="text-[1.125rem] font-medium text-ink">{a.user.name}</span>
+                      <span className="ml-2 text-[1.125rem] text-ink-muted">@{a.user.username}</span>
+                      <span className="ml-2 rounded-full bg-brand-50 px-2 py-0.5 text-[1.125rem] text-brand-700 capitalize">{a.user.role}</span>
                     </div>
                     <button
                       onClick={() => remove(a.userId)}
-                      className="text-xs text-red-500 hover:text-red-700"
+                      className="text-[1.125rem] text-red-500 hover:text-red-700"
                     >
                       Remove
                     </button>
@@ -244,43 +244,43 @@ function HodAssignTab() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-ink-secondary">
+      <p className="text-[1.125rem] text-ink-secondary">
         HOD ko unke sub-departments se map karo — HOD sirf apne sub-department ke employees dekhenge.
       </p>
 
       {/* Add assignment form */}
       <div className="rounded-card border border-line bg-card p-4 space-y-3">
-        <h3 className="text-sm font-semibold text-ink">New HOD Assignment</h3>
+        <h3 className="text-[1.125rem] font-semibold text-ink">New HOD Assignment</h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="mb-1 block text-xs text-ink-secondary">HOD User</label>
+            <label className="mb-1 block text-[1.125rem] text-ink-secondary">HOD User</label>
             <select
               value={selectedHod}
               onChange={(e) => setSelectedHod(e.target.value ? Number(e.target.value) : "")}
-              className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-[1.125rem] text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
             >
               <option value="">— Select HOD —</option>
               {hodUsers.map((u) => <option key={u.id} value={u.id}>{u.name} (@{u.username})</option>)}
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs text-ink-secondary">Company (filter)</label>
+            <label className="mb-1 block text-[1.125rem] text-ink-secondary">Company (filter)</label>
             <select
               value={selectedCompany}
               onChange={(e) => setSelectedCompany(e.target.value ? Number(e.target.value) : "")}
-              className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-[1.125rem] text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
             >
               <option value="">— Select Company —</option>
               {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs text-ink-secondary">Sub-Department</label>
+            <label className="mb-1 block text-[1.125rem] text-ink-secondary">Sub-Department</label>
             <select
               value={selectedSubDept}
               onChange={(e) => setSelectedSubDept(e.target.value ? Number(e.target.value) : "")}
               disabled={!selectedCompany}
-              className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500 disabled:opacity-50"
+              className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-[1.125rem] text-ink focus:outline-none focus:ring-2 focus:ring-brand-500 disabled:opacity-50"
             >
               <option value="">— Select Sub-Dept —</option>
               {subDepts.map((s) => <option key={s.id} value={s.id}>{s.deptName} → {s.name}</option>)}
@@ -290,7 +290,7 @@ function HodAssignTab() {
         <button
           onClick={assign}
           disabled={busy || !selectedHod || !selectedSubDept}
-          className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50"
+          className="rounded-lg bg-brand-500 px-4 py-2 text-[1.125rem] font-medium text-white hover:bg-brand-600 disabled:opacity-50"
         >
           {busy ? "Assigning…" : "Assign HOD"}
         </button>
@@ -298,30 +298,30 @@ function HodAssignTab() {
 
       {/* Current assignments grouped by HOD */}
       <div className="rounded-card border border-line bg-card overflow-hidden">
-        <div className="px-4 py-3 border-b border-line bg-surface text-xs font-semibold uppercase tracking-wide text-ink-muted">
+        <div className="px-4 py-3 border-b border-line bg-surface text-[1.125rem] font-semibold uppercase tracking-wide text-ink-muted">
           Current HOD Assignments
         </div>
         {loading ? (
-          <div className="py-8 text-center text-ink-muted text-sm">Loading…</div>
+          <div className="py-8 text-center text-ink-muted text-[1.125rem]">Loading…</div>
         ) : Object.keys(byHod).length === 0 ? (
-          <div className="py-8 text-center text-ink-muted text-sm">Koi assignment nahi hai</div>
+          <div className="py-8 text-center text-ink-muted text-[1.125rem]">Koi assignment nahi hai</div>
         ) : (
           <ul className="divide-y divide-line">
             {Object.values(byHod).map(({ hod, subs }) => (
               <li key={hod.id} className="px-4 py-3">
                 <div className="flex items-start gap-3">
-                  <div className="flex-shrink-0 w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center text-sm font-bold text-orange-600">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center text-[1.125rem] font-bold text-orange-600">
                     {hod.name.charAt(0)}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium text-ink">{hod.name}</span>
-                      <span className="text-xs text-ink-muted">@{hod.username}</span>
+                      <span className="text-[1.125rem] font-medium text-ink">{hod.name}</span>
+                      <span className="text-[1.125rem] text-ink-muted">@{hod.username}</span>
                     </div>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {subs.map((a) => (
                         <span key={a.subDepartmentId}
-                          className="inline-flex items-center gap-1 rounded-full bg-orange-50 border border-orange-200 px-2.5 py-0.5 text-xs text-orange-700">
+                          className="inline-flex items-center gap-1 rounded-full bg-orange-50 border border-orange-200 px-2.5 py-0.5 text-[1.125rem] text-orange-700">
                           {a.subDepartment.department.name} → {a.subDepartment.name}
                           <button
                             onClick={() => remove(hod.id, a.subDepartmentId)}

@@ -62,23 +62,23 @@ export default function HodSelfKraPage() {
       {score && score.selfScore !== null && (
         <div className="rounded-card border border-line bg-card p-4 flex flex-wrap gap-6 items-center">
           <div className="text-center">
-            <div className="text-2xl font-bold text-ink">{score.selfScore}%</div>
-            <div className="text-xs text-ink-muted mt-0.5">Self Score</div>
+            <div className="text-[1.5rem] font-bold text-ink">{score.selfScore}%</div>
+            <div className="text-[1.125rem] text-ink-muted mt-0.5">Self Score</div>
           </div>
           {score.directorScore !== null && (
             <div className="text-center">
-              <div className="text-2xl font-bold text-brand-600">{score.directorScore}%</div>
-              <div className="text-xs text-ink-muted mt-0.5">Director Score</div>
+              <div className="text-[1.5rem] font-bold text-brand-600">{score.directorScore}%</div>
+              <div className="text-[1.125rem] text-ink-muted mt-0.5">Director Score</div>
             </div>
           )}
           {score.finalScore !== null && (
             <div className="text-center">
-              <div className="text-2xl font-bold text-green-600">{score.finalScore}%</div>
-              <div className="text-xs text-ink-muted mt-0.5">Final (30/70)</div>
+              <div className="text-[1.5rem] font-bold text-green-600">{score.finalScore}%</div>
+              <div className="text-[1.125rem] text-ink-muted mt-0.5">Final (30/70)</div>
             </div>
           )}
           {score.grade && (
-            <span className={`rounded-full border px-4 py-1 text-sm font-semibold ${GRADE_STYLE[score.grade] ?? ""}`}>
+            <span className={`rounded-full border px-4 py-1 text-[1.125rem] font-semibold ${GRADE_STYLE[score.grade] ?? ""}`}>
               {score.grade}
             </span>
           )}
@@ -123,13 +123,13 @@ function HodKraRow({ point, rating, saving, onSave }: {
         <div>
           <p className="font-medium text-ink">{point.pointText}</p>
           {(point.matrix || point.target) && (
-            <p className="text-[12px] text-ink-muted">
+            <p className="text-[1.125rem] text-ink-muted">
               {point.matrix && <>Measure: {point.matrix}</>}
               {point.matrix && point.target && " · "}
               {point.target && <>Target: {point.target}</>}
             </p>
           )}
-          <p className="text-xs text-ink-muted">Weight {Number(point.weight)}</p>
+          <p className="text-[1.125rem] text-ink-muted">Weight {Number(point.weight)}</p>
         </div>
         {rating?.directorRating != null && (
           <Badge tone="success">Director: {Number(rating.directorRating)}/100</Badge>

@@ -270,7 +270,7 @@ export function CreatePostModal({
           >
             <CloseIcon size={16} />
           </button>
-          <h2 className="font-heading text-[17px] font-semibold text-ink">
+          <h2 className="font-heading text-[1.125rem] font-semibold text-ink">
             {editing ? (editing.status === "draft" ? "Edit draft" : "Edit post") : "Create new post"}
           </h2>
         </div>
@@ -315,10 +315,10 @@ export function CreatePostModal({
                   <span className="text-brand">
                     {type === "photo" ? <ImageIcon size={40} /> : type === "reel" ? <ReelIcon size={40} /> : <VideoIcon size={40} />}
                   </span>
-                  <div className="text-[16px] font-semibold text-ink">
+                  <div className="text-[1.125rem] font-semibold text-ink">
                     {type === "photo" ? "Drag photos here" : type === "reel" ? "Drag a reel here" : "Drag a video here"}
                   </div>
-                  <div className="text-[12px] text-ink-muted">
+                  <div className="text-[1.125rem] text-ink-muted">
                     {type === "photo"
                       ? `Up to ${MAX_PHOTOS} photos · JPG or PNG · shown at 4:5`
                       : type === "reel"
@@ -328,7 +328,7 @@ export function CreatePostModal({
                   <button
                     type="button"
                     onClick={() => fileInput.current?.click()}
-                    className="mt-2 rounded-lg border border-brand px-4 py-2 text-[13px] font-semibold text-brand hover:bg-brand-light"
+                    className="mt-2 rounded-lg border border-brand px-4 py-2 text-[1.125rem] font-semibold text-brand hover:bg-brand-light"
                   >
                     Choose from computer
                   </button>
@@ -365,7 +365,7 @@ export function CreatePostModal({
                           <img src={itemUrl(it)} alt="" className="h-full w-full object-cover" draggable={false} />
                         )}
                         {!wantsVideo && (
-                          <span className="absolute left-1 top-1 flex h-5 w-5 items-center justify-center rounded-full border border-white bg-black/60 text-[10px] font-semibold text-white">
+                          <span className="absolute left-1 top-1 flex h-5 w-5 items-center justify-center rounded-full border border-white bg-black/60 text-[1.125rem] font-semibold text-white">
                             {i + 1}
                           </span>
                         )}
@@ -384,7 +384,7 @@ export function CreatePostModal({
                         type="button"
                         onClick={() => fileInput.current?.click()}
                         aria-label="Add more"
-                        className="flex h-[72px] w-[72px] items-center justify-center rounded-lg border-2 border-dashed border-line text-[22px] text-ink-muted hover:border-brand hover:text-brand"
+                        className="flex h-[72px] w-[72px] items-center justify-center rounded-lg border-2 border-dashed border-line text-[1.5rem] text-ink-muted hover:border-brand hover:text-brand"
                       >
                         +
                       </button>
@@ -393,14 +393,14 @@ export function CreatePostModal({
                       <button
                         type="button"
                         onClick={() => fileInput.current?.click()}
-                        className="h-[72px] rounded-lg border border-line px-3 text-[12px] font-medium text-ink-secondary hover:bg-sidebar"
+                        className="h-[72px] rounded-lg border border-line px-3 text-[1.125rem] font-medium text-ink-secondary hover:bg-sidebar"
                       >
                         Replace video
                       </button>
                     )}
                   </div>
                   {!wantsVideo && (
-                    <p className="mt-2 text-[12px] text-ink-muted">Drag thumbnails to reorder · first photo is the cover</p>
+                    <p className="mt-2 text-[1.125rem] text-ink-muted">Drag thumbnails to reorder · first photo is the cover</p>
                   )}
                 </>
               )}
@@ -413,8 +413,8 @@ export function CreatePostModal({
               <div className="flex items-center gap-3">
                 <Avatar name={me.name} size={42} />
                 <div>
-                  <div className="text-[15px] font-semibold text-ink">{me.name}</div>
-                  <div className="text-[12px] text-ink-muted">
+                  <div className="text-[1.125rem] font-semibold text-ink">{me.name}</div>
+                  <div className="text-[1.125rem] text-ink-muted">
                     {[ROLE_LABEL[me.role] ?? me.role, me.department?.name].filter(Boolean).join(" · ")}
                   </div>
                 </div>
@@ -429,7 +429,7 @@ export function CreatePostModal({
                       type="button"
                       onClick={() => changeType(t.v)}
                       className={cx(
-                        "py-2.5 text-[13px] font-medium transition-colors",
+                        "py-2.5 text-[1.125rem] font-medium transition-colors",
                         i > 0 && "border-l border-line",
                         type === t.v ? "bg-brand text-white" : "text-ink-secondary hover:bg-sidebar",
                       )}
@@ -448,7 +448,7 @@ export function CreatePostModal({
                     onChange={(e) => setTitle(e.target.value)}
                     maxLength={200}
                     placeholder="e.g. Plant shutdown on Sunday"
-                    className="h-11 w-full rounded-lg border border-line bg-white px-3 text-[14px] text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                    className="h-11 w-full rounded-lg border border-line bg-white px-3 text-[1.125rem] text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
                 </section>
               )}
@@ -460,9 +460,9 @@ export function CreatePostModal({
                   onChange={(e) => setContent(e.target.value.slice(0, MAX_CAPTION))}
                   rows={type === "text" ? 6 : 4}
                   placeholder={type === "text" ? "Share an update with your team…" : "Write a caption… use @ to mention and # to tag"}
-                  className="w-full resize-y rounded-lg border border-line bg-white px-3 py-2.5 text-[14px] text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                  className="w-full resize-y rounded-lg border border-line bg-white px-3 py-2.5 text-[1.125rem] text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
-                <div className="mt-1 text-right text-[12px] text-ink-muted">
+                <div className="mt-1 text-right text-[1.125rem] text-ink-muted">
                   {content.length.toLocaleString("en-IN")} / {MAX_CAPTION.toLocaleString("en-IN")}
                 </div>
               </section>
@@ -496,9 +496,9 @@ export function CreatePostModal({
                   {visibility === "custom" && (
                     <div className="grid gap-3 rounded-lg border border-line p-3 sm:grid-cols-2">
                       <div>
-                        <div className="mb-1.5 text-[12px] font-semibold text-ink-secondary">Departments</div>
+                        <div className="mb-1.5 text-[1.125rem] font-semibold text-ink-secondary">Departments</div>
                         <div className="max-h-44 space-y-1 overflow-y-auto pr-1">
-                          {departments.length === 0 && <div className="text-[12px] text-ink-muted">No departments</div>}
+                          {departments.length === 0 && <div className="text-[1.125rem] text-ink-muted">No departments</div>}
                           {departments.map((d) => (
                             <Check
                               key={d.id}
@@ -510,7 +510,7 @@ export function CreatePostModal({
                         </div>
                       </div>
                       <div>
-                        <div className="mb-1.5 text-[12px] font-semibold text-ink-secondary">Roles</div>
+                        <div className="mb-1.5 text-[1.125rem] font-semibold text-ink-secondary">Roles</div>
                         <div className="space-y-1">
                           {Object.entries(ROLE_LABEL).map(([v, l]) => (
                             <Check
@@ -522,7 +522,7 @@ export function CreatePostModal({
                           ))}
                         </div>
                       </div>
-                      <p className="text-[11px] text-ink-muted sm:col-span-2">
+                      <p className="text-[1.125rem] text-ink-muted sm:col-span-2">
                         Anyone in a ticked department <b>or</b> with a ticked role can see the post.
                       </p>
                     </div>
@@ -532,15 +532,15 @@ export function CreatePostModal({
 
               {privileged && (
                 <section className="space-y-4 rounded-xl border border-dashed border-brand/40 bg-brand-light/40 p-4">
-                  <div className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wide text-brand">
+                  <div className="flex items-center gap-1.5 text-[1.125rem] font-semibold uppercase tracking-wide text-brand">
                     <ShieldIcon size={14} /> HR &amp; HOD only
                   </div>
                   <ToggleRow title="Mark as official notice" hint="Adds the Official badge and notifies everyone who can see it" on={isOfficial} onChange={setOfficial} />
                   <ToggleRow title="Pin to top of feed" hint="Stays first until it expires" on={isPinned} onChange={setPinned} />
                   <div className="flex items-center justify-between gap-4">
                     <div>
-                      <div className="text-[14px] font-medium text-ink">Expires on</div>
-                      <div className="text-[12px] text-ink-muted">Post leaves the feed after this date</div>
+                      <div className="text-[1.125rem] font-medium text-ink">Expires on</div>
+                      <div className="text-[1.125rem] text-ink-muted">Post leaves the feed after this date</div>
                     </div>
                     <div className="flex items-center gap-2">
                       <input
@@ -548,7 +548,7 @@ export function CreatePostModal({
                         value={expiresOn}
                         min={today}
                         onChange={(e) => setExpiresOn(e.target.value)}
-                        className="h-10 rounded-lg border border-line bg-white px-2 text-[13px] text-ink focus:border-brand focus:outline-none"
+                        className="h-10 rounded-lg border border-line bg-white px-2 text-[1.125rem] text-ink focus:border-brand focus:outline-none"
                       />
                       {expiresOn && (
                         <button type="button" onClick={() => setExpiresOn("")} aria-label="Clear date" className="text-ink-muted hover:text-ink">
@@ -565,7 +565,7 @@ export function CreatePostModal({
             <div className="mt-auto border-t border-line bg-card p-4 md:px-6">
               {busy && progress > 0 && progress < 100 && (
                 <div className="mb-3">
-                  <div className="mb-1 flex justify-between text-[12px] text-ink-secondary">
+                  <div className="mb-1 flex justify-between text-[1.125rem] text-ink-secondary">
                     <span>Uploading…</span><span>{progress}%</span>
                   </div>
                   <div className="h-1.5 overflow-hidden rounded-full bg-divider">
@@ -573,7 +573,7 @@ export function CreatePostModal({
                   </div>
                 </div>
               )}
-              <p className="mb-3 flex items-start gap-2 text-[12px] text-ink-muted">
+              <p className="mb-3 flex items-start gap-2 text-[1.125rem] text-ink-muted">
                 <ClockIcon size={14} className="mt-0.5 shrink-0" />
                 {editingPublished
                   ? "Changes show up in the feed straight away."
@@ -584,7 +584,7 @@ export function CreatePostModal({
                   type="button"
                   disabled={!!busy}
                   onClick={onClose}
-                  className="h-11 rounded-lg border border-line px-4 text-[14px] font-medium text-ink hover:bg-sidebar disabled:opacity-50"
+                  className="h-11 rounded-lg border border-line px-4 text-[1.125rem] font-medium text-ink hover:bg-sidebar disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -593,7 +593,7 @@ export function CreatePostModal({
                     type="button"
                     disabled={!!busy}
                     onClick={() => submit(true)}
-                    className="h-11 rounded-lg border border-line px-4 text-[14px] font-medium text-ink hover:bg-sidebar disabled:opacity-50"
+                    className="h-11 rounded-lg border border-line px-4 text-[1.125rem] font-medium text-ink hover:bg-sidebar disabled:opacity-50"
                   >
                     {busy === "draft" ? "Saving…" : "Save draft"}
                   </button>
@@ -602,7 +602,7 @@ export function CreatePostModal({
                   type="button"
                   disabled={!!busy}
                   onClick={() => submit(false)}
-                  className="h-11 rounded-lg bg-brand px-6 text-[14px] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
+                  className="h-11 rounded-lg bg-brand px-6 text-[1.125rem] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
                 >
                   {busy === "post" ? (progress > 0 && progress < 100 ? "Uploading…" : "Posting…") : editingPublished ? "Save changes" : "Post"}
                 </button>
@@ -616,7 +616,7 @@ export function CreatePostModal({
 }
 
 function Label({ children }: { children: React.ReactNode }) {
-  return <div className="mb-2 text-[12px] font-semibold uppercase tracking-wide text-ink">{children}</div>;
+  return <div className="mb-2 text-[1.125rem] font-semibold uppercase tracking-wide text-ink">{children}</div>;
 }
 
 function Radio({
@@ -636,8 +636,8 @@ function Radio({
         {checked && <span className="h-2.5 w-2.5 rounded-full bg-brand" />}
       </span>
       <span>
-        <span className="block text-[14px] font-medium text-ink">{title}</span>
-        <span className="block text-[12px] text-ink-muted">{hint}</span>
+        <span className="block text-[1.125rem] font-medium text-ink">{title}</span>
+        <span className="block text-[1.125rem] text-ink-muted">{hint}</span>
       </span>
     </button>
   );
@@ -645,7 +645,7 @@ function Radio({
 
 function Check({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2 rounded px-1 py-0.5 text-[13px] text-ink hover:bg-sidebar">
+    <label className="flex cursor-pointer items-center gap-2 rounded px-1 py-0.5 text-[1.125rem] text-ink hover:bg-sidebar">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4 accent-[var(--brand)]" />
       <span className="truncate">{label}</span>
     </label>
@@ -656,8 +656,8 @@ function ToggleRow({ title, hint, on, onChange }: { title: string; hint: string;
   return (
     <div className="flex items-center justify-between gap-4">
       <div>
-        <div className="text-[14px] font-medium text-ink">{title}</div>
-        <div className="text-[12px] text-ink-muted">{hint}</div>
+        <div className="text-[1.125rem] font-medium text-ink">{title}</div>
+        <div className="text-[1.125rem] text-ink-muted">{hint}</div>
       </div>
       <Toggle on={on} onChange={onChange} label={title} />
     </div>

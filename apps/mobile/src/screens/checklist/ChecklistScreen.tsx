@@ -122,7 +122,7 @@ export default function ChecklistScreen({ navigation }: any) {
               selected={selected?.id === t.id}
               onPress={() => { setTeam(null); loadRun(t); }}
               style={{ marginRight: 8, minHeight: 48, justifyContent: "center" }}
-              textStyle={{ fontSize: 16 }}
+              textStyle={{ fontSize: 17 }}
             >
               {t.title}
             </Chip>
@@ -199,6 +199,6 @@ const styles = StyleSheet.create({
   questionTxt: { fontSize: 22, fontWeight: "700", color: "#1C1917", lineHeight: 30 },
   big: { minHeight: 96, borderRadius: 16, borderWidth: 2, alignItems: "center", justifyContent: "center" },
   bigTxt: { fontSize: 24, fontWeight: "700" },
-  saved: { textAlign: "center", fontSize: 16, color: "#57534E" },
+  saved: { textAlign: "center", fontSize: 17, color: "#57534E" },
   itemRow: { flexDirection: "row", alignItems: "flex-start", paddingVertical: 2 },
 });

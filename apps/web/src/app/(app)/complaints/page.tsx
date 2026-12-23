@@ -49,8 +49,8 @@ export default function ComplaintsPage() {
             <div key={c.id} className={`${CARD} p-5`}>
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <h3 className="text-[1.25rem] font-bold">{c.title}</h3>
-                  <p className="mt-1 text-[1rem] text-ink-muted">
+                  <h3 className="text-[1.125rem] font-bold">{c.title}</h3>
+                  <p className="mt-1 text-[1.125rem] text-ink-muted">
                     By {c.isAnonymous ? "Anonymous" : c.user.name} · {new Date(c.createdAt).toLocaleString()}
                   </p>
                 </div>
@@ -99,7 +99,7 @@ function NewComplaintModal({ onClose, onCreated }: { onClose: () => void; onCrea
           <input type="checkbox" checked={form.isAnonymous} onChange={(e) => setForm({ ...form, isAnonymous: e.target.checked })} className="h-6 w-6 accent-brand" />
           Submit anonymously (your name is hidden from reviewers)
         </label>
-        {err && <p className="text-[1.0625rem] font-bold text-danger">{err}</p>}
+        {err && <p className="text-[1.125rem] font-bold text-danger">{err}</p>}
       </div>
     </Modal>
   );

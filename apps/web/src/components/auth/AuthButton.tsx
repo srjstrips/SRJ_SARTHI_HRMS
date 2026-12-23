@@ -13,7 +13,7 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
 export const AuthButton = forwardRef<HTMLButtonElement, Props>(
   ({ loading, loadingText, variant = "primary", disabled, children, className, ...rest }, ref) => {
     const base =
-      "relative inline-flex min-h-[62px] w-full items-center justify-center gap-2 rounded-[12px] text-[1.3125rem] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60";
+      "relative inline-flex min-h-[62px] w-full items-center justify-center gap-2 rounded-[12px] text-[1.5rem] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60";
     const styles =
       variant === "primary"
         ? "bg-brand text-white hover:bg-brand-600"

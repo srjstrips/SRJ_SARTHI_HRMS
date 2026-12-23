@@ -112,13 +112,13 @@ export function PostCard({ post, ...a }: { post: Post } & PostActions) {
       )}
     >
       {pinned && (
-        <div className="flex items-center gap-1.5 border-b border-dashed border-brand/30 bg-brand-light px-4 py-2 text-[12px] font-medium text-brand">
+        <div className="flex items-center gap-1.5 border-b border-dashed border-brand/30 bg-brand-light px-4 py-2 text-[1.125rem] font-medium text-brand">
           <PinIcon size={14} />
           {post.expiresAt ? `Pinned to top until ${shortDate(post.expiresAt)}` : "Pinned to top"}
         </div>
       )}
       {isDraft && (
-        <div className="flex items-center gap-1.5 border-b border-dashed border-line bg-sidebar px-4 py-2 text-[12px] font-medium text-ink-secondary">
+        <div className="flex items-center gap-1.5 border-b border-dashed border-line bg-sidebar px-4 py-2 text-[1.125rem] font-medium text-ink-secondary">
           <ClockIcon size={14} /> Draft · only you can see this · last saved {timeAgo(post.updatedAt)}
         </div>
       )}
@@ -127,8 +127,8 @@ export function PostCard({ post, ...a }: { post: Post } & PostActions) {
       <header className="flex items-center gap-3 px-4 py-3">
         <Avatar name={post.author.name} />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[14px] font-semibold text-ink">{post.author.name}</div>
-          <div className="truncate text-[12px] text-ink-muted">
+          <div className="truncate text-[1.125rem] font-semibold text-ink">{post.author.name}</div>
+          <div className="truncate text-[1.125rem] text-ink-muted">
             {personLine(post.author)}
             {!isDraft && post.publishedAt && <> · {timeAgo(post.publishedAt)}</>}
           </div>
@@ -154,12 +154,12 @@ export function PostCard({ post, ...a }: { post: Post } & PostActions) {
       {!hasMedia && (
         <div className="px-4 pb-3">
           {post.title && (
-            <button type="button" onClick={() => a.onOpen(post)} className="block text-left font-heading text-[17px] font-semibold text-ink hover:text-brand">
+            <button type="button" onClick={() => a.onOpen(post)} className="block text-left font-heading text-[1.125rem] font-semibold text-ink hover:text-brand">
               {post.title}
             </button>
           )}
           {post.content && (
-            <p className="mt-1 text-[14px] leading-relaxed text-ink-secondary">
+            <p className="mt-1 text-[1.125rem] leading-relaxed text-ink-secondary">
               <RichText text={post.content} clamp={320} />
             </p>
           )}
@@ -174,7 +174,7 @@ export function PostCard({ post, ...a }: { post: Post } & PostActions) {
 
       {/* actions */}
       {!isDraft && (
-        <div className="flex items-center gap-4 px-4 pt-3 text-[13px] text-ink-secondary">
+        <div className="flex items-center gap-4 px-4 pt-3 text-[1.125rem] text-ink-secondary">
           <button
             type="button"
             onClick={toggleLike}
@@ -190,7 +190,7 @@ export function PostCard({ post, ...a }: { post: Post } & PostActions) {
             type="button"
             disabled={!showSeen}
             onClick={() => a.onShowViewers(post)}
-            className={cx("ml-auto flex items-center gap-1.5 text-[12px] text-ink-muted", showSeen && "hover:text-ink")}
+            className={cx("ml-auto flex items-center gap-1.5 text-[1.125rem] text-ink-muted", showSeen && "hover:text-ink")}
           >
             <EyeIcon size={15} />
             {isVideo ? `${compact(post.viewCount)} views` : `Seen by ${compact(post.viewCount)}`}
@@ -200,7 +200,7 @@ export function PostCard({ post, ...a }: { post: Post } & PostActions) {
 
       {/* caption under media */}
       {hasMedia && (post.title || post.content) && (
-        <div className="px-4 pt-2 text-[14px] text-ink">
+        <div className="px-4 pt-2 text-[1.125rem] text-ink">
           {post.title && <div className="font-semibold">{post.title}</div>}
           {post.content && (
             <p>
@@ -213,17 +213,17 @@ export function PostCard({ post, ...a }: { post: Post } & PostActions) {
 
       {isDraft ? (
         <div className="flex gap-2 px-4 py-3">
-          <button type="button" onClick={() => a.onEdit(post)} className="rounded-lg border border-line px-3 py-1.5 text-[13px] font-medium text-ink hover:bg-sidebar">
+          <button type="button" onClick={() => a.onEdit(post)} className="rounded-lg border border-line px-3 py-1.5 text-[1.125rem] font-medium text-ink hover:bg-sidebar">
             Edit & post
           </button>
-          <button type="button" onClick={() => a.onDelete(post)} className="rounded-lg border border-line px-3 py-1.5 text-[13px] font-medium text-danger hover:bg-danger/5">
+          <button type="button" onClick={() => a.onDelete(post)} className="rounded-lg border border-line px-3 py-1.5 text-[1.125rem] font-medium text-danger hover:bg-danger/5">
             Delete
           </button>
         </div>
       ) : (
         <>
           {post.commentCount > 0 && (
-            <button type="button" onClick={() => a.onOpen(post)} className="px-4 pt-1.5 text-[13px] text-ink-muted hover:text-ink">
+            <button type="button" onClick={() => a.onOpen(post)} className="px-4 pt-1.5 text-[1.125rem] text-ink-muted hover:text-ink">
               View all {post.commentCount} comment{post.commentCount === 1 ? "" : "s"}
             </button>
           )}
@@ -237,12 +237,12 @@ export function PostCard({ post, ...a }: { post: Post } & PostActions) {
               onChange={(e) => setComment(e.target.value)}
               maxLength={1000}
               placeholder="Add a comment…"
-              className="min-w-0 flex-1 bg-transparent text-[13px] text-ink placeholder:text-ink-muted focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent text-[1.125rem] text-ink placeholder:text-ink-muted focus:outline-none"
             />
             <button
               type="submit"
               disabled={!comment.trim() || sending}
-              className="text-[13px] font-semibold text-brand disabled:text-ink-muted"
+              className="text-[1.125rem] font-semibold text-brand disabled:text-ink-muted"
             >
               Post
             </button>

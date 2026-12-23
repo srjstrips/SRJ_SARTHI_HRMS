@@ -59,7 +59,7 @@ export default function NewKaizenPage() {
       <PageTitle title="Share a new idea" subtitle="Tell us the problem and your idea. Fill every box." />
       <div className={`${CARD} space-y-6 p-5 sm:p-6`}>
         <div>
-          <p className="mb-2 text-[1.1875rem] font-bold">Categories</p>
+          <p className="mb-2 text-[1.125rem] font-bold">Categories</p>
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.map((c) => (
               <Button key={c.v} type="button" variant={form.categories.includes(c.v) ? "primary" : "secondary"} size="lg" onClick={() => setForm({ ...form, categories: toggle(form.categories, c.v) })}>
@@ -70,7 +70,7 @@ export default function NewKaizenPage() {
         </div>
 
         <div>
-          <p className="mb-2 text-[1.1875rem] font-bold">Potential benefits</p>
+          <p className="mb-2 text-[1.125rem] font-bold">Potential benefits</p>
           <div className="flex flex-wrap gap-2">
             {BENEFITS.map((b) => (
               <Button key={b.v} type="button" variant={form.benefits.includes(b.v) ? "primary" : "secondary"} size="lg" onClick={() => setForm({ ...form, benefits: toggle(form.benefits, b.v) })}>
@@ -106,15 +106,15 @@ export default function NewKaizenPage() {
 
         {/* TODO(backend): voice input ("Speak instead of typing") not available yet. */}
         <Field label="Attachments">
-          <input type="file" multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []))} className="text-[1.0625rem]" />
+          <input type="file" multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []))} className="text-[1.125rem]" />
           {files.length > 0 && (
-            <ul className="mt-2 text-[1rem] text-ink-muted">
+            <ul className="mt-2 text-[1.125rem] text-ink-muted">
               {files.map((f) => <li key={f.name}>{f.name} · {(f.size / 1024).toFixed(0)} KB</li>)}
             </ul>
           )}
         </Field>
 
-        {err && <p className="text-[1.0625rem] font-bold text-danger">{err}</p>}
+        {err && <p className="text-[1.125rem] font-bold text-danger">{err}</p>}
         <div className="flex flex-wrap justify-end gap-3">
           <Button variant="secondary" onClick={() => router.back()}>Cancel</Button>
           <Button onClick={submit} disabled={busy}>{busy ? "Sending…" : "Send idea to my HOD"}</Button>

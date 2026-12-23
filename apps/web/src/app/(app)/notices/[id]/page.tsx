@@ -33,7 +33,7 @@ export default function PostPage() {
 
   return (
     <div className="mx-auto max-w-[1180px] space-y-4">
-      <Link href="/notices" className="inline-flex items-center gap-1 text-[14px] text-ink-secondary hover:text-ink">
+      <Link href="/notices" className="inline-flex items-center gap-1 text-[1.125rem] text-ink-secondary hover:text-ink">
         <ChevronLeft size={16} /> Announcements
       </Link>
       {Number.isInteger(postId) && postId > 0 ? (
@@ -48,7 +48,7 @@ export default function PostPage() {
           onShowViewers={setViewersOf}
         />
       ) : (
-        <p className="py-10 text-center text-[14px] text-ink-secondary">Post not found</p>
+        <p className="py-10 text-center text-[1.125rem] text-ink-secondary">Post not found</p>
       )}
 
       {editing && me && (

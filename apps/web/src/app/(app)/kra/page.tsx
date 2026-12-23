@@ -53,7 +53,7 @@ export default function MyKraPage() {
     <div className="space-y-6">
       <PageTitle title="My KRA" subtitle="Your monthly work goals. Write what you did and give yourself marks out of 100.">
         <label className="block">
-          <span className="mb-1 block text-[1.0625rem] font-bold">Month</span>
+          <span className="mb-1 block text-[1.125rem] font-bold">Month</span>
           <Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="w-[220px]" />
         </label>
       </PageTitle>
@@ -64,23 +64,23 @@ export default function MyKraPage() {
           {score.selfScore !== null && (
             <div className="text-center">
               <div className="text-[2rem] font-bold">{score.selfScore}%</div>
-              <div className="text-[1.0625rem] text-ink-muted mt-0.5">My score</div>
+              <div className="text-[1.125rem] text-ink-muted mt-0.5">My score</div>
             </div>
           )}
           {score.hodScore !== null && (
             <div className="text-center">
               <div className="text-[2rem] font-bold text-brand-600">{score.hodScore}%</div>
-              <div className="text-[1.0625rem] text-ink-muted mt-0.5">HOD score</div>
+              <div className="text-[1.125rem] text-ink-muted mt-0.5">HOD score</div>
             </div>
           )}
           {score.finalScore !== null && (
             <div className="text-center">
               <div className="text-[2rem] font-bold text-success">{score.finalScore}%</div>
-              <div className="text-[1.0625rem] text-ink-muted mt-0.5">Final score</div>
+              <div className="text-[1.125rem] text-ink-muted mt-0.5">Final score</div>
             </div>
           )}
           {score.grade && (
-            <span className={`rounded-full border px-4 py-1.5 text-[1.0625rem] font-bold ${GRADE_STYLE[score.grade] ?? ""}`}>
+            <span className={`rounded-full border px-4 py-1.5 text-[1.125rem] font-bold ${GRADE_STYLE[score.grade] ?? ""}`}>
               {score.grade}
             </span>
           )}
@@ -108,15 +108,15 @@ function KraRow({ point, rating, saving, onSave }: { point: Point; rating?: Rati
     <div className={`${CARD} p-5`}>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[1.25rem] font-bold">{point.pointText}</p>
+          <p className="text-[1.125rem] font-bold">{point.pointText}</p>
           {(point.matrix || point.target) && (
-            <p className="text-[1.0625rem] text-ink-muted">
+            <p className="text-[1.125rem] text-ink-muted">
               {point.matrix && <>Measure: {point.matrix}</>}
               {point.matrix && point.target && " · "}
               {point.target && <>Target: {point.target}</>}
             </p>
           )}
-          <p className="text-[1.0625rem] text-ink-muted">Weight {Number(point.weight)}</p>
+          <p className="text-[1.125rem] text-ink-muted">Weight {Number(point.weight)}</p>
         </div>
         {rating?.hodRating != null && <Chip tone="success">HOD: {Number(rating.hodRating)}/100</Chip>}
       </div>
@@ -135,7 +135,7 @@ function KraRow({ point, rating, saving, onSave }: { point: Point; rating?: Rati
             </Button>
           </div>
         </div>
-        {rating?.hodRemark && <p className="rounded-[12px] bg-[#F5F5F4] px-4 py-3 text-[1.0625rem]">HOD remark: {rating.hodRemark}</p>}
+        {rating?.hodRemark && <p className="rounded-[12px] bg-[#F5F5F4] px-4 py-3 text-[1.125rem]">HOD remark: {rating.hodRemark}</p>}
       </div>
     </div>
   );

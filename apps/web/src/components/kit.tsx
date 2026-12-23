@@ -19,7 +19,7 @@ const TONES = {
 export type Tone = keyof typeof TONES;
 
 export function Chip({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
-  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-3 py-1 text-[0.9375rem] font-bold ${TONES[tone]}`}>{children}</span>;
+  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-3 py-1 text-[1.125rem] font-bold ${TONES[tone]}`}>{children}</span>;
 }
 
 export function greeting(): string {
@@ -40,7 +40,7 @@ export function PageTitle({ title, subtitle, children }: { title: string; subtit
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 className="text-[1.6875rem] font-bold leading-tight sm:text-[2.25rem]">{title}</h1>
-        {subtitle && <p className="mt-1.5 text-[1.0625rem] text-ink-muted sm:text-[1.1875rem]">{subtitle}</p>}
+        {subtitle && <p className="mt-1.5 text-[1.125rem] text-ink-muted sm:text-[1.125rem]">{subtitle}</p>}
       </div>
       {children}
     </div>
@@ -50,8 +50,8 @@ export function PageTitle({ title, subtitle, children }: { title: string; subtit
 export function Empty({ title, hint }: { title: string; hint?: string }) {
   return (
     <div className="rounded-[12px] border-2 border-dashed border-line px-5 py-8 text-center">
-      <p className="text-[1.1875rem] font-bold">{title}</p>
-      {hint && <p className="mt-1 text-[1.0625rem] text-ink-muted">{hint}</p>}
+      <p className="text-[1.125rem] font-bold">{title}</p>
+      {hint && <p className="mt-1 text-[1.125rem] text-ink-muted">{hint}</p>}
     </div>
   );
 }
@@ -73,4 +73,4 @@ export function dueInfo(dueDate: string | null): { label: string; tone: Tone } |
 
 /** Big check/radio-style option card used by the new forms. */
 export const FIELD_LABEL = "block text-[1.125rem] font-bold";
-export const INPUT = "h-[58px] w-full rounded-[12px] border-2 border-[var(--input-border)] bg-white px-4 text-[1.25rem] text-ink focus:border-brand-600 focus:outline-none";
+export const INPUT = "h-[58px] w-full rounded-[12px] border-2 border-[var(--input-border)] bg-white px-4 text-[1.125rem] text-ink focus:border-brand-600 focus:outline-none";

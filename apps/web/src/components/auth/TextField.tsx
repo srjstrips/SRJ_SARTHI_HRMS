@@ -16,7 +16,7 @@ export const TextField = forwardRef<HTMLInputElement, Props>(
       <input
         ref={ref}
         disabled={disabled}
-        className="min-w-0 flex-1 bg-transparent px-4 text-[1.25rem] text-ink outline-none placeholder:text-ink-muted"
+        className="min-w-0 flex-1 bg-transparent px-4 text-[1.125rem] text-ink outline-none placeholder:text-ink-muted"
         {...rest}
       />
       {rightSlot}
@@ -36,7 +36,7 @@ export function FieldLabel({ children, htmlFor }: { children: ReactNode; htmlFor
 export function FieldError({ children }: { children?: ReactNode }) {
   if (!children) return null;
   return (
-    <p aria-live="polite" className="mt-1.5 text-[1rem] font-bold text-danger">
+    <p aria-live="polite" className="mt-1.5 text-[1.125rem] font-bold text-danger">
       {children}
     </p>
   );

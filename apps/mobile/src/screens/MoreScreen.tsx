@@ -59,7 +59,7 @@ const s = StyleSheet.create({
   avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
   avatarTxt: { color: "#fff", fontSize: 24, fontWeight: "700" },
   name: { fontSize: 19, fontWeight: "700", color: C.ink },
-  role: { fontSize: 16, color: C.muted, textTransform: "capitalize" },
+  role: { fontSize: 17, color: C.muted, textTransform: "capitalize" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   tile: { width: "47.8%", minHeight: 104, backgroundColor: C.card, borderRadius: 16, borderWidth: 1, borderColor: C.border, padding: 14, justifyContent: "space-between" },
   tileTxt: { fontSize: 17, fontWeight: "700", color: C.ink, marginTop: 8 },

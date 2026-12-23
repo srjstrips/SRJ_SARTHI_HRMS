@@ -122,7 +122,7 @@ export default function ProfileScreen({ navigation }: any) {
           <PwdField label="Current Password" value={currentPwd} onChange={setCurrentPwd} />
           <PwdField label="New Password" value={newPwd} onChange={setNewPwd} />
           <PwdField label="Confirm New Password" value={confirmPwd} onChange={setConfirmPwd} />
-          {msg && <Text style={{ color: msg.ok ? "#16A34A" : "#B91C1C", fontSize: 16, marginBottom: 10 }}>{msg.text}</Text>}
+          {msg && <Text style={{ color: msg.ok ? "#16A34A" : "#B91C1C", fontSize: 17, marginBottom: 10 }}>{msg.text}</Text>}
           <TouchableOpacity style={[s.primaryBtn, busy && { opacity: 0.6 }]} onPress={changePassword} disabled={busy}>
             <Text style={s.primaryBtnText}>{busy ? "Updating..." : "Update Password"}</Text>
           </TouchableOpacity>
@@ -161,21 +161,21 @@ const s = StyleSheet.create({
   avatarText: { color: "#fff", fontSize: 24, fontWeight: "700" },
   name: { color: INK, fontSize: 22, fontWeight: "700" },
   rolePill: { alignSelf: "flex-start", marginTop: 6, backgroundColor: BRAND_LIGHT, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 3 },
-  roleText: { color: BRAND, fontSize: 15, fontWeight: "700", textTransform: "capitalize" },
-  desg: { color: TEXT_SECONDARY, fontSize: 15, marginTop: 6 },
+  roleText: { color: BRAND, fontSize: 17, fontWeight: "700", textTransform: "capitalize" },
+  desg: { color: TEXT_SECONDARY, fontSize: 17, marginTop: 6 },
   tabs: { flexDirection: "row", marginHorizontal: 16, marginBottom: 14, backgroundColor: "#EEF2F6", borderRadius: 12, padding: 4 },
   tab: { flex: 1, paddingVertical: 10, borderRadius: 9, alignItems: "center" },
   tabActive: { backgroundColor: "#fff", shadowColor: "#1C1917", shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 } },
-  tabText: { fontSize: 16, fontWeight: "700", color: TEXT_MUTED },
+  tabText: { fontSize: 17, fontWeight: "700", color: TEXT_MUTED },
   tabTextActive: { color: BRAND, fontWeight: "700" },
   card: { marginHorizontal: 16, marginBottom: 14, backgroundColor: "#fff", borderRadius: 14, padding: 16, borderWidth: 1.5, borderColor: BORDER },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 11 },
   rowBorder: { borderTopWidth: 1, borderTopColor: "#F1F5F9" },
   rowIcon: { width: 34, height: 34, borderRadius: 10, backgroundColor: BRAND_LIGHT, alignItems: "center", justifyContent: "center" },
-  rowLabel: { fontSize: 15, color: TEXT_MUTED },
+  rowLabel: { fontSize: 17, color: TEXT_MUTED },
   rowValue: { fontSize: 17, fontWeight: "700", color: INK, marginTop: 1 },
   cardHeading: { fontSize: 17, fontWeight: "700", color: INK, marginBottom: 4 },
-  fieldLabel: { fontSize: 15, fontWeight: "700", color: TEXT_SECONDARY, marginBottom: 6 },
+  fieldLabel: { fontSize: 17, fontWeight: "700", color: TEXT_SECONDARY, marginBottom: 6 },
   input: { borderWidth: 1.5, borderColor: BORDER, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 17, color: INK, backgroundColor: "#FBF8F3" },
   primaryBtn: { backgroundColor: BRAND, borderRadius: 12, paddingVertical: 13, alignItems: "center" },
   primaryBtnText: { color: "#fff", fontSize: 17, fontWeight: "700" },

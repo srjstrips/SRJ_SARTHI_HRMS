@@ -21,7 +21,7 @@ export default function AuthShell({ children }: { children: ReactNode }) {
           <span className="grid h-14 w-14 place-items-center rounded-2xl bg-brand text-[1.875rem] font-bold" aria-hidden>S</span>
           <div>
             <div className="text-[2rem] font-bold tracking-wide">SARTHI</div>
-            <div className="text-[1.0625rem] text-[#D6D3D1]">SRJ Steel · HR system</div>
+            <div className="text-[1.125rem] text-[#D6D3D1]">SRJ Steel · HR system</div>
           </div>
         </div>
 
@@ -32,28 +32,28 @@ export default function AuthShell({ children }: { children: ReactNode }) {
           {isSignup ? (
             <ol className="mt-8 max-w-[520px] space-y-3">
               {STEPS.map((s, i) => (
-                <li key={s} className="flex items-center gap-4 text-[1.3125rem] text-[#E7E5E4]">
+                <li key={s} className="flex items-center gap-4 text-[1.5rem] text-[#E7E5E4]">
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-[1.125rem] font-bold text-white">{i + 1}</span>
                   {s}
                 </li>
               ))}
             </ol>
           ) : (
-            <p className="mt-5 max-w-[520px] text-[1.3125rem] leading-normal text-[#E7E5E4]">
+            <p className="mt-5 max-w-[520px] text-[1.5rem] leading-normal text-[#E7E5E4]">
               Mark attendance, apply for leave and see your work – all in one place.
             </p>
           )}
         </div>
 
         {/* TODO: replace the placeholder with the HR phone number */}
-        <p className="hidden text-[1.0625rem] text-[#D6D3D1] lg:block">Need help logging in? Call HR on [HR PHONE NUMBER]</p>
+        <p className="hidden text-[1.125rem] text-[#D6D3D1] lg:block">Need help logging in? Call HR on [HR PHONE NUMBER]</p>
       </aside>
 
       {/* Form panel */}
       <main className="flex flex-1 basis-[480px] items-start justify-center px-5 py-8 sm:px-8 lg:items-center lg:py-12">
         <div className="w-full max-w-[460px]">
           {children}
-          <p className="mt-8 text-center text-[1.0625rem] text-ink-muted lg:hidden">Need help logging in? Call HR on [HR PHONE NUMBER]</p>
+          <p className="mt-8 text-center text-[1.125rem] text-ink-muted lg:hidden">Need help logging in? Call HR on [HR PHONE NUMBER]</p>
           <p className="sr-only"><Link href={isSignup ? "/login" : "/signup"}>{isSignup ? "Log in" : "Sign up"}</Link></p>
         </div>
       </main>

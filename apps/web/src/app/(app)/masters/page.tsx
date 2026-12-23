@@ -64,12 +64,12 @@ export default function MastersPage() {
 
   return (
     <div className="p-6 space-y-4">
-      <h1 className="text-xl font-semibold text-ink">Masters</h1>
+      <h1 className="text-[1.5rem] font-semibold text-ink">Masters</h1>
 
       <div className="flex border-b border-line">
         {TABS.map((t) => (
           <button key={t.key} onClick={() => setTab(t.key)}
-            className={`px-4 py-2 text-sm font-medium ${tab === t.key ? "border-b-2 border-brand-500 text-brand-500" : "text-ink-secondary hover:text-ink"}`}>
+            className={`px-4 py-2 text-[1.125rem] font-medium ${tab === t.key ? "border-b-2 border-brand-500 text-brand-500" : "text-ink-secondary hover:text-ink"}`}>
             {t.label}
           </button>
         ))}
@@ -77,7 +77,7 @@ export default function MastersPage() {
 
       {tab === "departments" && (
         <select value={companyId} onChange={(e) => setCompanyId(e.target.value ? Number(e.target.value) : "")}
-          className="rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink">
+          className="rounded-lg border border-line bg-card px-3 py-2 text-[1.125rem] text-ink">
           <option value="">— Select company —</option>
           {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
@@ -89,28 +89,28 @@ export default function MastersPage() {
           onChange={(e) => setNewName(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && add()}
           placeholder={`Add new ${tab.slice(0, -1)}…`}
-          className="flex-1 rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-brand-500"
+          className="flex-1 rounded-lg border border-line bg-card px-3 py-2 text-[1.125rem] text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
         <button onClick={add} disabled={addBusy || !newName.trim()}
-          className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50">
+          className="rounded-lg bg-brand-500 px-4 py-2 text-[1.125rem] font-medium text-white hover:bg-brand-600 disabled:opacity-50">
           {addBusy ? "Adding…" : "Add"}
         </button>
       </div>
-      {err && <p className="text-xs text-red-500">{err}</p>}
+      {err && <p className="text-[1.125rem] text-red-500">{err}</p>}
 
       {loading ? (
         <div className="py-10 text-center text-ink-muted">Loading…</div>
       ) : (
         <div className="rounded-card border border-line bg-card overflow-hidden">
           {items.length === 0 ? (
-            <p className="py-10 text-center text-sm text-ink-muted">No {tab} yet</p>
+            <p className="py-10 text-center text-[1.125rem] text-ink-muted">No {tab} yet</p>
           ) : (
             <ul className="divide-y divide-line">
               {items.map((item) => (
                 <li key={item.id} className="flex items-center justify-between px-4 py-3 hover:bg-surface-hover">
-                  <span className="text-sm text-ink">{item.name}</span>
+                  <span className="text-[1.125rem] text-ink">{item.name}</span>
                   <button onClick={() => del(item.id)} disabled={delBusy === item.id}
-                    className="text-xs text-red-500 hover:text-red-600 disabled:opacity-50">
+                    className="text-[1.125rem] text-red-500 hover:text-red-600 disabled:opacity-50">
                     {delBusy === item.id ? "Deleting…" : "Delete"}
                   </button>
                 </li>

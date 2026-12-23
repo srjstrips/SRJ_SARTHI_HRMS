@@ -102,7 +102,7 @@ export function Chip({
         ? "border-ink bg-white text-ink"
         : "border-line bg-white text-ink-secondary";
   return (
-    <span className={cx("inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[12px] font-medium", t, className)}>
+    <span className={cx("inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[1.125rem] font-medium", t, className)}>
       {children}
     </span>
   );
@@ -178,7 +178,7 @@ export function MoreMenu({ items }: { items: { label: string; onClick: () => voi
                 key={it.label}
                 type="button"
                 onClick={() => { setOpen(false); it.onClick(); }}
-                className={cx("block w-full px-3 py-2 text-left text-[13px] hover:bg-sidebar", it.danger ? "text-danger" : "text-ink")}
+                className={cx("block w-full px-3 py-2 text-left text-[1.125rem] hover:bg-sidebar", it.danger ? "text-danger" : "text-ink")}
               >
                 {it.label}
               </button>

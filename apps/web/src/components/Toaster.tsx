@@ -25,10 +25,10 @@ export default function Toaster() {
     <div className="pointer-events-none fixed inset-x-0 top-3 z-[100] flex flex-col items-center gap-2 px-3" aria-live="assertive">
       {items.map((t) => (
         <div key={t.id} role={t.kind === "error" ? "alert" : "status"}
-          className={`pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-xl border px-4 py-3 text-[15px] shadow-lg ${STYLE[t.kind]}`}>
+          className={`pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-xl border px-4 py-3 text-[1.125rem] shadow-lg ${STYLE[t.kind]}`}>
           <span className="flex-1 leading-snug">{t.message}</span>
           <button onClick={() => setItems((cur) => cur.filter((x) => x.id !== t.id))}
-            aria-label="Close message" className="-m-2 p-2 text-lg leading-none opacity-70 hover:opacity-100">×</button>
+            aria-label="Close message" className="-m-2 p-2 text-[1.125rem] leading-none opacity-70 hover:opacity-100">×</button>
         </div>
       ))}
     </div>

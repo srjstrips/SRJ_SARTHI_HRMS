@@ -24,8 +24,8 @@ export default function MorePage() {
       <div className="flex items-center gap-4 rounded-[16px] border border-line bg-white p-5">
         <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-ink-800 text-[1.5rem] font-bold text-white" aria-hidden>{initials}</span>
         <div className="min-w-0">
-          <div className="truncate text-[1.375rem] font-bold">{name || "User"}</div>
-          <div className="truncate text-[1.0625rem] text-ink-muted">{designation || role || ""}</div>
+          <div className="truncate text-[1.5rem] font-bold">{name || "User"}</div>
+          <div className="truncate text-[1.125rem] text-ink-muted">{designation || role || ""}</div>
         </div>
       </div>
 
@@ -40,7 +40,7 @@ export default function MorePage() {
 
       {extra.length > 0 && (
         <section aria-label="More pages">
-          <h2 className="mb-3 text-[1.25rem] font-bold">More pages</h2>
+          <h2 className="mb-3 text-[1.125rem] font-bold">More pages</h2>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             {extra.map((i) => (
               <Link key={i.href} href={i.href} className={tile}>
@@ -53,7 +53,7 @@ export default function MorePage() {
       )}
 
       <button type="button" onClick={() => { if (confirmLogout()) doLogout(router); }}
-        className="flex min-h-[56px] w-full items-center justify-center rounded-[12px] border-2 border-[#FCA5A5] bg-white text-[1.1875rem] font-bold text-[#991B1B] hover:bg-[#FEE2E2]">
+        className="flex min-h-[56px] w-full items-center justify-center rounded-[12px] border-2 border-[#FCA5A5] bg-white text-[1.125rem] font-bold text-[#991B1B] hover:bg-[#FEE2E2]">
         Log out
       </button>
     </div>

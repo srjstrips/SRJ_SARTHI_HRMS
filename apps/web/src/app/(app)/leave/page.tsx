@@ -43,13 +43,13 @@ function CalendarView({ leaves }: { leaves: LeaveApp[] }) {
       {/* Header */}
       <div className="mb-4 flex items-center justify-between">
         <button onClick={() => { if (month === 0) { setMonth(11); setYear(y => y-1); } else setMonth(m => m-1); }} className="rounded-lg p-2 hover:bg-surface text-ink-secondary text-[1.5rem] min-h-[48px] min-w-[48px]" aria-label="Previous month">‹</button>
-        <span className="font-display text-[1.25rem] font-bold text-ink">{MONTHS[month]} {year}</span>
+        <span className="font-display text-[1.125rem] font-bold text-ink">{MONTHS[month]} {year}</span>
         <button onClick={() => { if (month === 11) { setMonth(0); setYear(y => y+1); } else setMonth(m => m+1); }} className="rounded-lg p-2 hover:bg-surface text-ink-secondary text-[1.5rem] min-h-[48px] min-w-[48px]" aria-label="Next month">›</button>
       </div>
 
       {/* Day headers */}
       <div className="mb-1 grid grid-cols-7 gap-1">
-        {DAYS.map((d) => <div key={d} className="text-center text-[0.9375rem] font-bold text-ink-muted py-1">{d}</div>)}
+        {DAYS.map((d) => <div key={d} className="text-center text-[1.125rem] font-bold text-ink-muted py-1">{d}</div>)}
       </div>
 
       {/* Grid */}
@@ -61,13 +61,13 @@ function CalendarView({ leaves }: { leaves: LeaveApp[] }) {
           const dayLeaves = getLeavesForDay(day);
           return (
             <div key={day} className={`min-h-[60px] rounded-lg p-1 border ${isToday ? "border-brand bg-brand-light" : "border-line"}`}>
-              <div className={`text-[0.9375rem] font-bold mb-1 ${isToday ? "text-brand-600" : "text-ink-muted"}`}>{day}</div>
+              <div className={`text-[1.125rem] font-bold mb-1 ${isToday ? "text-brand-600" : "text-ink-muted"}`}>{day}</div>
               {dayLeaves.slice(0,2).map((l) => (
-                <div key={l.id} className={`text-[0.8125rem] rounded px-1 py-0.5 mb-0.5 border truncate ${LEAVE_COLORS[l.type] ?? "bg-gray-100"}`}>
+                <div key={l.id} className={`text-[1.125rem] rounded px-1 py-0.5 mb-0.5 border truncate ${LEAVE_COLORS[l.type] ?? "bg-gray-100"}`}>
                   {l.user?.name ?? "Me"} · {l.type}
                 </div>
               ))}
-              {dayLeaves.length > 2 && <div className="text-[0.8125rem] text-ink-muted">+{dayLeaves.length - 2} more</div>}
+              {dayLeaves.length > 2 && <div className="text-[1.125rem] text-ink-muted">+{dayLeaves.length - 2} more</div>}
             </div>
           );
         })}
@@ -78,7 +78,7 @@ function CalendarView({ leaves }: { leaves: LeaveApp[] }) {
         {Object.entries(LEAVE_COLORS).map(([type, cls]) => (
           <div key={type} className="flex items-center gap-1.5">
             <span className={`inline-block h-3 w-3 rounded border ${cls}`} />
-            <span className="text-[0.9375rem] text-ink-muted capitalize">{type}</span>
+            <span className="text-[1.125rem] text-ink-muted capitalize">{type}</span>
           </div>
         ))}
       </div>
@@ -131,7 +131,7 @@ function Steps({ a }: { a: LeaveApp }) {
   return (
     <ol className="mt-3 space-y-2" aria-label="Request progress">
       {steps.map((s, i) => (
-        <li key={i} className="flex items-center gap-3 text-[1.0625rem]">
+        <li key={i} className="flex items-center gap-3 text-[1.125rem]">
           <span aria-hidden className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 ${
             s.state === "done" ? "border-success bg-success text-white" : s.state === "wait" ? "border-[#B45309] bg-[#FEF3C7]" : s.state === "stop" ? "border-danger bg-danger text-white" : "border-line bg-white"}`}>
             {s.state === "done" && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10" /></svg>}
@@ -187,7 +187,7 @@ export default function LeavePage() {
         <div className="flex gap-1 rounded-[12px] border-2 border-line bg-[#F5F5F4] p-1" role="group" aria-label="View">
           {(["list", "calendar"] as const).map((v) => (
             <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v}
-              className={`min-h-[44px] rounded-[9px] px-4 text-[1.0625rem] font-bold ${view === v ? "bg-white text-brand-600 shadow-sm" : "text-ink-secondary"}`}>{v === "list" ? "List" : "Calendar"}</button>
+              className={`min-h-[44px] rounded-[9px] px-4 text-[1.125rem] font-bold ${view === v ? "bg-white text-brand-600 shadow-sm" : "text-ink-secondary"}`}>{v === "list" ? "List" : "Calendar"}</button>
           ))}
         </div>
       </PageTitle>
@@ -197,7 +197,7 @@ export default function LeavePage() {
           {TYPES.slice(0, 3).map((t) => (
             <div key={t.value} className={`${CARD} flex items-center gap-3 px-4 py-4 sm:gap-4 sm:px-6 sm:py-5`}>
               <span className="text-[2rem] font-bold leading-none sm:text-[2.75rem]">{Math.round(Number(balance[t.value as "casual" | "sick" | "earned"]))}</span>
-              <span className="text-[1rem] font-bold sm:text-[1.125rem]">{t.label}<span className="hidden font-normal text-ink-muted sm:block">{t.hint}</span></span>
+              <span className="text-[1.125rem] font-bold sm:text-[1.125rem]">{t.label}<span className="hidden font-normal text-ink-muted sm:block">{t.hint}</span></span>
             </div>
           ))}
         </div>
@@ -226,13 +226,13 @@ export default function LeavePage() {
                     return (
                       <div key={a.id} className={`rounded-[12px] border border-line bg-[#FBF8F3] p-5`}>
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <b className="text-[1.1875rem]">{cap(a.type)} · {days} day{days === 1 ? "" : "s"}</b>
+                          <b className="text-[1.125rem]">{cap(a.type)} · {days} day{days === 1 ? "" : "s"}</b>
                           <Chip tone={c.tone}>{c.label}</Chip>
                         </div>
-                        <div className="mt-1 text-[1.0625rem] text-ink-muted">{dLong(a.startDate)}{a.startDate.slice(0, 10) !== a.endDate.slice(0, 10) ? ` – ${dLong(a.endDate)}` : ""}</div>
+                        <div className="mt-1 text-[1.125rem] text-ink-muted">{dLong(a.startDate)}{a.startDate.slice(0, 10) !== a.endDate.slice(0, 10) ? ` – ${dLong(a.endDate)}` : ""}</div>
                         <Steps a={a} />
                         {["pending", "hod_approved"].includes(a.status) && (
-                          <button type="button" onClick={() => cancel(a.id)} className="mt-3 min-h-[44px] text-[1.0625rem] font-bold text-ink-secondary underline">Cancel this request</button>
+                          <button type="button" onClick={() => cancel(a.id)} className="mt-3 min-h-[44px] text-[1.125rem] font-bold text-ink-secondary underline">Cancel this request</button>
                         )}
                       </div>
                     );
@@ -253,12 +253,12 @@ export default function LeavePage() {
 function Queue({ title, items, who, onDecide }: { title: string; items: LeaveApp[]; who: "hod" | "hr"; onDecide: (id: number, who: "hod" | "hr", d: "approve" | "reject") => void }) {
   return (
     <section className={`${CARD} p-6`} aria-label={title}>
-      <h2 className="mb-1 text-[1.5rem] font-bold">{title} <span className="ml-1 inline-block rounded-full bg-brand px-3 py-0.5 align-middle text-[1.0625rem] text-white">{items.length}</span></h2>
+      <h2 className="mb-1 text-[1.5rem] font-bold">{title} <span className="ml-1 inline-block rounded-full bg-brand px-3 py-0.5 align-middle text-[1.125rem] text-white">{items.length}</span></h2>
       {items.length === 0 ? <div className="mt-3"><Empty title="Nothing waiting" /></div> : items.map((a) => (
         <div key={a.id} className="flex flex-wrap items-center gap-4 border-b border-divider py-5 last:border-0">
           <div className="min-w-0 flex-[1_1_260px]">
-            <div className="text-[1.1875rem] font-bold">{a.user?.name ?? "—"} · {cap(a.type)} leave, {Number(a.days)} day{Number(a.days) === 1 ? "" : "s"}</div>
-            <div className="mt-1 text-[1.0625rem] text-ink-muted">{dLong(a.startDate)} – {dLong(a.endDate)} · “{a.reason}”</div>
+            <div className="text-[1.125rem] font-bold">{a.user?.name ?? "—"} · {cap(a.type)} leave, {Number(a.days)} day{Number(a.days) === 1 ? "" : "s"}</div>
+            <div className="mt-1 text-[1.125rem] text-ink-muted">{dLong(a.startDate)} – {dLong(a.endDate)} · “{a.reason}”</div>
           </div>
           <div className="flex gap-2.5">
             <button type="button" onClick={() => onDecide(a.id, who, "reject")} className={BTN_DANGER_OUTLINE}>Reject</button>
@@ -324,10 +324,10 @@ function ApplyForm({ balance, onDone }: { balance: Balance | null; onDone: () =>
       <div>
         <div className={`${FIELD_LABEL} mb-3`}>2. Which days?</div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block text-[1.0625rem] font-bold">From
+          <label className="block text-[1.125rem] font-bold">From
             <input type="date" value={startDate} onChange={(e) => { setStart(e.target.value); if (!endDate || endDate < e.target.value) setEnd(e.target.value); }} className={`${INPUT} mt-1.5 font-normal`} />
           </label>
-          <label className="block text-[1.0625rem] font-bold">To
+          <label className="block text-[1.125rem] font-bold">To
             <input type="date" value={endDate} min={startDate || undefined} onChange={(e) => setEnd(e.target.value)} className={`${INPUT} mt-1.5 font-normal`} />
           </label>
         </div>
@@ -339,8 +339,8 @@ function ApplyForm({ balance, onDone }: { balance: Balance | null; onDone: () =>
         <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} className={`${INPUT} mt-2 h-auto py-3`} />
       </label>
 
-      {err && <p role="alert" className="rounded-[12px] border-2 border-[#FCA5A5] bg-[#FEE2E2] px-4 py-3 text-[1.0625rem] font-bold text-[#991B1B]">{err}</p>}
-      <button type="submit" disabled={busy} className={`${BTN_PRIMARY} min-h-[56px] w-full text-[1.1875rem] sm:w-auto sm:px-8`}>{busy ? "Sending…" : "Send to my HOD"}</button>
+      {err && <p role="alert" className="rounded-[12px] border-2 border-[#FCA5A5] bg-[#FEE2E2] px-4 py-3 text-[1.125rem] font-bold text-[#991B1B]">{err}</p>}
+      <button type="submit" disabled={busy} className={`${BTN_PRIMARY} min-h-[56px] w-full text-[1.125rem] sm:w-auto sm:px-8`}>{busy ? "Sending…" : "Send to my HOD"}</button>
     </form>
   );
 }

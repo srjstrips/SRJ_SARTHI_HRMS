@@ -98,7 +98,7 @@ const s = StyleSheet.create({
   navTxt: { fontSize: 28, color: "#0F172A", lineHeight: 32 },
   month: { fontSize: 19, fontWeight: "700", color: "#0F172A" },
   row: { flexDirection: "row" },
-  dow: { width: "14.285%", textAlign: "center", fontSize: 16, color: "#57534E", paddingVertical: 6 },
+  dow: { width: "14.285%", textAlign: "center", fontSize: 17, color: "#57534E", paddingVertical: 6 },
   grid: { flexDirection: "row", flexWrap: "wrap" },
   cell: { width: "14.285%", height: 48, alignItems: "center", justifyContent: "center" },
   day: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },

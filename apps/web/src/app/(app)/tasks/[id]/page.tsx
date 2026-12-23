@@ -66,11 +66,11 @@ export default function TaskDetailPage() {
 
   return (
     <div className="max-w-3xl space-y-4">
-      <Link href="/tasks" className="text-[13px] text-ink-muted hover:text-ink">← Tasks</Link>
+      <Link href="/tasks" className="text-[1.125rem] text-ink-muted hover:text-ink">← Tasks</Link>
 
       <Card className="space-y-4 p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1 className="text-xl font-semibold text-ink">{task.title}</h1>
+          <h1 className="text-[1.5rem] font-semibold text-ink">{task.title}</h1>
           <div className="flex gap-2">
             <Badge tone={priorityTone(task.priority)} className="capitalize">{task.priority}</Badge>
             <Badge tone={statusTone(task.status)}>{STATUS_LABEL[task.status] ?? task.status}</Badge>
@@ -78,10 +78,10 @@ export default function TaskDetailPage() {
         </div>
 
         {task.description
-          ? <p className="whitespace-pre-wrap text-sm text-ink-secondary">{task.description}</p>
-          : <p className="text-sm text-ink-muted">No description</p>}
+          ? <p className="whitespace-pre-wrap text-[1.125rem] text-ink-secondary">{task.description}</p>
+          : <p className="text-[1.125rem] text-ink-muted">No description</p>}
 
-        <div className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-4 text-[1.125rem] sm:grid-cols-3">
           {([
             ["Assigned to", task.assignedTo?.name],
             ["Assigned by", task.assignedBy?.name],
@@ -91,14 +91,14 @@ export default function TaskDetailPage() {
             ["Completed", fmt(task.completedAt)],
           ] as const).map(([label, value]) => (
             <div key={label}>
-              <p className="text-[12px] text-ink-muted">{label}</p>
+              <p className="text-[1.125rem] text-ink-muted">{label}</p>
               <p className="capitalize text-ink">{value || "—"}</p>
             </div>
           ))}
         </div>
         {task.reason && (
-          <div className="text-sm">
-            <p className="text-[12px] text-ink-muted">Reason</p>
+          <div className="text-[1.125rem]">
+            <p className="text-[1.125rem] text-ink-muted">Reason</p>
             <p className="whitespace-pre-wrap text-ink">{task.reason}</p>
           </div>
         )}
@@ -113,12 +113,12 @@ export default function TaskDetailPage() {
 
       <Card className="space-y-3 p-5">
         <h2 className="font-medium text-ink">Subtasks ({done}/{task.subtasks.length})</h2>
-        {task.subtasks.length === 0 && <p className="text-sm text-ink-muted">No subtasks</p>}
+        {task.subtasks.length === 0 && <p className="text-[1.125rem] text-ink-muted">No subtasks</p>}
         {task.subtasks.map((s) => (
           <label key={s.id} className="flex cursor-pointer items-center gap-3">
             <input type="checkbox" checked={s.status === "completed"} disabled={busy}
               onChange={() => toggleSubtask(s)} className="h-4 w-4 accent-brand" />
-            <span className={`text-sm ${s.status === "completed" ? "text-ink-muted line-through" : "text-ink"}`}>{s.title}</span>
+            <span className={`text-[1.125rem] ${s.status === "completed" ? "text-ink-muted line-through" : "text-ink"}`}>{s.title}</span>
           </label>
         ))}
         <div className="flex gap-2 pt-1">
@@ -131,7 +131,7 @@ export default function TaskDetailPage() {
       {task.attachments?.length > 0 && (
         <Card className="space-y-2 p-5">
           <h2 className="font-medium text-ink">Attachments</h2>
-          {task.attachments.map((a) => <p key={a.id} className="text-sm text-ink-secondary">📎 {a.fileName}</p>)}
+          {task.attachments.map((a) => <p key={a.id} className="text-[1.125rem] text-ink-secondary">📎 {a.fileName}</p>)}
         </Card>
       )}
     </div>

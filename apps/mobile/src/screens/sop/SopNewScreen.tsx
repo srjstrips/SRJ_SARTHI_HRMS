@@ -58,10 +58,10 @@ export default function SopNewScreen({ navigation }: any) {
 
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FBF8F3" },
-  label: { fontSize: 16, color: "#44403C", fontWeight: "700", marginTop: 12, marginBottom: 6 },
-  input: { backgroundColor: "#fff", borderRadius: 12, borderWidth: 1, borderColor: "#E7E1D8", padding: 12, fontSize: 16, color: "#1C1917" },
-  hint: { fontSize: 15, color: "#57534E", marginTop: 14 },
-  err: { color: "#B91C1C", fontSize: 16, marginTop: 10 },
+  label: { fontSize: 17, color: "#44403C", fontWeight: "700", marginTop: 12, marginBottom: 6 },
+  input: { backgroundColor: "#fff", borderRadius: 12, borderWidth: 1, borderColor: "#E7E1D8", padding: 12, fontSize: 17, color: "#1C1917" },
+  hint: { fontSize: 17, color: "#57534E", marginTop: 14 },
+  err: { color: "#B91C1C", fontSize: 17, marginTop: 10 },
   btn: { flex: 1, backgroundColor: "#C2410C", borderRadius: 24, paddingVertical: 13, alignItems: "center" },
   btnText: { color: "#fff", fontWeight: "700" },
   btnGhost: { flex: 1, borderWidth: 1, borderColor: "#E7E1D8", backgroundColor: "#fff", borderRadius: 24, paddingVertical: 13, alignItems: "center" },

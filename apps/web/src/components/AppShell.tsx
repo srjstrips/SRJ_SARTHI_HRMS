@@ -142,7 +142,7 @@ export function useMe() {
 
 function Logo({ size = 40 }: { size?: number }) {
   return (
-    <span style={{ width: size, height: size }} className="grid shrink-0 place-items-center rounded-[12px] bg-brand text-[1.375rem] font-bold text-white" aria-hidden>S</span>
+    <span style={{ width: size, height: size }} className="grid shrink-0 place-items-center rounded-[12px] bg-brand text-[1.5rem] font-bold text-white" aria-hidden>S</span>
   );
 }
 
@@ -191,15 +191,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <div className="border-b border-divider px-7 pb-5 pt-6">
           <div className="flex items-center gap-2.5">
             <Logo />
-            <span className="text-[1.625rem] font-bold tracking-wide text-ink">SARTHI</span>
+            <span className="text-[1.5rem] font-bold tracking-wide text-ink">SARTHI</span>
           </div>
-          <div className="mt-2 text-[0.9375rem] text-ink-muted">SRJ Steel · HR system</div>
+          <div className="mt-2 text-[1.125rem] text-ink-muted">SRJ Steel · HR system</div>
         </div>
 
         <nav className="flex-1 space-y-5 overflow-y-auto px-4 py-5">
           {groups.map((g) => (
             <div key={g.name}>
-              <div className="px-3.5 pb-1.5 text-[0.9375rem] font-bold uppercase tracking-wider text-ink-muted">{g.name}</div>
+              <div className="px-3.5 pb-1.5 text-[1.125rem] font-bold uppercase tracking-wider text-ink-muted">{g.name}</div>
               <ul className="space-y-1">
                 {g.items.map((item) => {
                   const active = item.href === activeHref;
@@ -248,7 +248,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <span className="grid h-12 w-12 place-items-center rounded-full bg-ink-800 text-[1.125rem] font-bold text-white" aria-hidden>{initials}</span>
             <div className="leading-tight">
               <div className="text-[1.125rem] font-bold">{name || "User"}</div>
-              <div className="text-[0.9375rem] text-ink-muted">{designation || (role ?? "")}</div>
+              <div className="text-[1.125rem] text-ink-muted">{designation || (role ?? "")}</div>
             </div>
           </div>
         </header>
@@ -258,7 +258,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           {isTabRoot ? (
             <>
               <Logo size={40} />
-              <span className="flex-1 text-[1.375rem] font-bold tracking-wide">SARTHI</span>
+              <span className="flex-1 text-[1.5rem] font-bold tracking-wide">SARTHI</span>
               {Bell}
             </>
           ) : (
@@ -266,7 +266,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <button type="button" onClick={() => router.back()} aria-label="Go back" className="grid h-12 w-12 place-items-center rounded-[12px] text-ink hover:bg-surface">
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 5l-7 7 7 7" /></svg>
               </button>
-              <h1 className="flex-1 truncate text-[1.375rem] font-bold">{pageTitle}</h1>
+              <h1 className="flex-1 truncate text-[1.5rem] font-bold">{pageTitle}</h1>
             </>
           )}
         </header>
@@ -282,7 +282,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             const Icon = t.icon;
             return (
               <Link key={t.href} href={t.href} aria-current={active ? "page" : undefined}
-                className={`flex flex-col items-center justify-center gap-1 text-[0.875rem] font-bold ${active ? "text-brand-600" : "text-ink-secondary"}`}>
+                className={`flex flex-col items-center justify-center gap-1 text-[1.125rem] font-bold ${active ? "text-brand-600" : "text-ink-secondary"}`}>
                 <span className={`grid h-9 w-14 place-items-center rounded-full ${active ? "bg-[#FFEDD5]" : ""}`}><Icon size={26} /></span>
                 {t.label}
               </Link>

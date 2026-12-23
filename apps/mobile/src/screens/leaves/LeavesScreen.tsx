@@ -34,7 +34,7 @@ function LeaveCard({ item, showUser, actions }: { item: Leave; showUser?: boolea
           <Text variant="titleSmall" style={{ fontWeight: "700", textTransform: "capitalize" }}>
             {showUser && item.user ? `${item.user.name} · ` : ""}{item.type.replace("_", " ")}
           </Text>
-          <Chip compact textStyle={{ fontSize: 15, color }} style={{ backgroundColor: `${color}22` }}>
+          <Chip compact textStyle={{ fontSize: 17, color }} style={{ backgroundColor: `${color}22` }}>
             {item.status.replace("_", " ")}
           </Chip>
         </View>

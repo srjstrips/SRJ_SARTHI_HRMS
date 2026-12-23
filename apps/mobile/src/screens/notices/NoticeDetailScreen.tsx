@@ -105,9 +105,9 @@ export default function NoticeDetailScreen({ route, navigation }: any) {
               <Text variant="labelMedium" style={{ fontWeight: "700" }}>{c.user?.name}</Text>
               <Text variant="bodySmall" style={{ color: "#555", marginTop: 2 }}>{c.content}</Text>
               {(isAdmin || c.userId === me?.id) && (
-                <Text style={{ color: "#B91C1C", fontSize: 15, marginTop: 2 }} onPress={() => removeComment(c.id)}>Delete comment</Text>
+                <Text style={{ color: "#B91C1C", fontSize: 17, marginTop: 2 }} onPress={() => removeComment(c.id)}>Delete comment</Text>
               )}
-              <Text variant="bodySmall" style={{ color: "#bbb", fontSize: 15, marginTop: 2 }}>
+              <Text variant="bodySmall" style={{ color: "#bbb", fontSize: 17, marginTop: 2 }}>
                 {new Date(c.createdAt).toLocaleDateString()}
               </Text>
             </View>

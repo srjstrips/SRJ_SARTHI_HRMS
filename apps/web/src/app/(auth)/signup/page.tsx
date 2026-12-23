@@ -64,7 +64,7 @@ export default function SignupPage() {
             >
               Create account
             </h1>
-            <p className="mt-1.5 text-[15px] text-[#6b7280]">
+            <p className="mt-1.5 text-[1.125rem] text-[#6b7280]">
               Fill in the fields below. Required fields are marked{" "}
               <span className="text-[#ea580c]">*</span>
             </p>
@@ -136,7 +136,7 @@ function Banner({ message, onDismiss }: { message: string; onDismiss: () => void
   return (
     <div
       role="alert"
-      className="mb-5 flex items-start gap-3 rounded-[8px] bg-[#fff1e8] px-4 py-3 text-[13px] text-[#9a3412]"
+      className="mb-5 flex items-start gap-3 rounded-[8px] bg-[#fff1e8] px-4 py-3 text-[1.125rem] text-[#9a3412]"
     >
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0">
         <circle cx="12" cy="12" r="10" />
@@ -152,7 +152,7 @@ function Banner({ message, onDismiss }: { message: string; onDismiss: () => void
 /* Section label component */
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mb-3 mt-6 text-[11px] font-bold uppercase tracking-[0.06em] text-[#6b7280]">
+    <p className="mb-3 mt-6 text-[1.125rem] font-bold uppercase tracking-[0.06em] text-[#6b7280]">
       {children}
     </p>
   );
@@ -182,7 +182,7 @@ function SelectField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
-        className="w-full appearance-none bg-transparent px-3 text-[14px] text-[#111827] outline-none disabled:cursor-not-allowed"
+        className="w-full appearance-none bg-transparent px-3 text-[1.125rem] text-[#111827] outline-none disabled:cursor-not-allowed"
       >
         {children}
       </select>
@@ -376,7 +376,7 @@ function DetailsForm({
         </div>
       </div>
 
-      <p className="mt-4 flex items-center gap-2 text-[12px] text-[#6b7280]">
+      <p className="mt-4 flex items-center gap-2 text-[1.125rem] text-[#6b7280]">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="10" />
           <path d="M12 16v-4M12 8h.01" />
@@ -453,12 +453,12 @@ function Verify({
       </div>
 
       <h2
-        className="mt-5 text-[24px] font-extrabold text-[#111827]"
+        className="mt-5 text-[1.5rem] font-extrabold text-[#111827]"
         style={{ fontFamily: "Manrope, sans-serif" }}
       >
         Verify your WhatsApp
       </h2>
-      <p className="mt-1 text-[15px] text-[#6b7280]">
+      <p className="mt-1 text-[1.125rem] text-[#6b7280]">
         We sent a 6-digit code to {masked}{" "}
         <button type="button" onClick={onBack} className="font-semibold text-[#ea580c] hover:underline">
           Change
@@ -467,10 +467,10 @@ function Verify({
 
       <div className="mt-8 w-full">
         <OtpInput value={form.otp} onChange={(v) => update("otp", v)} disabled={busy} error={!!errOtp} />
-        {errOtp && <p className="mt-2 text-[12px] text-red-500">{errOtp}</p>}
+        {errOtp && <p className="mt-2 text-[1.125rem] text-red-500">{errOtp}</p>}
       </div>
 
-      <div className="mt-5 text-[13px]">
+      <div className="mt-5 text-[1.125rem]">
         {resend > 0 ? (
           <span className="text-[#6b7280]">Resend OTP in 0:{resend.toString().padStart(2, "0")}</span>
         ) : (
@@ -486,7 +486,7 @@ function Verify({
         </AuthButton>
       </div>
 
-      <button type="button" onClick={onBack} className="mt-6 text-[14px] font-semibold text-[#6b7280] hover:text-[#111827]">
+      <button type="button" onClick={onBack} className="mt-6 text-[1.125rem] font-semibold text-[#6b7280] hover:text-[#111827]">
         ← Back
       </button>
     </div>
@@ -507,12 +507,12 @@ function SuccessView() {
         </svg>
       </div>
       <h2
-        className="mt-5 text-[26px] font-extrabold text-[#111827]"
+        className="mt-5 text-[1.5rem] font-extrabold text-[#111827]"
         style={{ fontFamily: "Manrope, sans-serif" }}
       >
         Account created!
       </h2>
-      <p className="mt-2 max-w-sm text-[15px] text-[#6b7280]">
+      <p className="mt-2 max-w-sm text-[1.125rem] text-[#6b7280]">
         Your account is pending HR approval. You&apos;ll get a WhatsApp message once approved. This usually takes a few hours.
       </p>
       <div className="mt-8 w-full max-w-[320px]">
