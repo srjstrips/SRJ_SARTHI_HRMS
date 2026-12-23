@@ -4,6 +4,7 @@ import { apiJson } from "@/lib/api";
 import { Kpi, Card, CardHeader, Badge, PageHeader, EmptyState } from "@/components/ui";
 import { UsersIcon, TasksIcon, LeaveIcon, KraIcon, KaizenIcon, ReportIcon, ComplaintIcon } from "@/components/icons";
 import Link from "next/link";
+import { toast } from "@/lib/toast";
 
 export default function DashboardPage() {
   const [data, setData] = useState<any>(null);
@@ -52,6 +53,42 @@ function BirthdayCard({ birthdays }: { birthdays?: { name: string; dob: string; 
   );
 }
 
+function PendingSignupsCard({ initial }: { initial: any[] }) {
+  const [list, setList] = useState(initial);
+  const [busy, setBusy] = useState<number | null>(null);
+  if (!list.length) return null;
+
+  async function approve(id: number) {
+    setBusy(id);
+    try {
+      await apiJson(`/signup/${id}/approve`, { method: "POST" });
+      setList((l) => l.filter((s) => s.id !== id));
+    } catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
+  }
+
+  return (
+    <Card>
+      <CardHeader title="Pending Signups" action={<Link href="/signups/pending" className="text-[13px] text-brand">View all →</Link>} />
+      <div className="divide-y divide-divider">
+        {list.map((s) => (
+          <div key={s.id} className="flex items-center justify-between gap-3 px-5 py-3">
+            <div className="min-w-0">
+              <div className="truncate text-[14px] font-medium text-ink">{s.name} <span className="text-ink-muted font-normal">@{s.username}</span></div>
+              <div className="truncate text-[12px] text-ink-muted">
+                {[s.designation, s.department?.name].filter(Boolean).join(" · ") || "—"} · {new Date(s.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+              </div>
+            </div>
+            <button onClick={() => approve(s.id)} disabled={busy === s.id}
+              className="shrink-0 rounded-md bg-brand px-3 py-1.5 text-[13px] font-medium text-white disabled:opacity-50">
+              {busy === s.id ? "…" : "Approve"}
+            </button>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
 function AdminDashboard({ data }: { data: any }) {
   return (
     <div className="space-y-6">
@@ -65,6 +102,7 @@ function AdminDashboard({ data }: { data: any }) {
         <Kpi label="Tasks Pending" value={data.tasks?.pending ?? 0} icon={<TasksIcon size={20} />} viewHref="/tasks" />
         <Kpi label="Tasks In Progress" value={data.tasks?.in_progress ?? 0} icon={<TasksIcon size={20} />} viewHref="/tasks" />
       </div>
+      <PendingSignupsCard initial={data.pendingSignupList ?? []} />
     </div>
   );
 }

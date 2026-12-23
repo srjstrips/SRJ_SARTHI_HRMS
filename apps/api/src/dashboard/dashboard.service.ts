@@ -57,6 +57,7 @@ export class DashboardService {
       openComplaints,
       taskStats,
       kaizenThisMonth,
+      pendingSignupList,
     ] = await Promise.all([
       this.prisma.user.count({ where: { status: "active" } }),
       this.prisma.user.count({ where: { status: "pending" } }),
@@ -65,6 +66,12 @@ export class DashboardService {
       this.prisma.task.groupBy({ by: ["status"], _count: { id: true } }),
       this.prisma.kaizenSubmission.count({
         where: { createdAt: { gte: new Date(new Date().getFullYear(), new Date().getMonth(), 1) } },
+      }),
+      this.prisma.user.findMany({
+        where: { status: "pending" },
+        orderBy: { id: "desc" },
+        take: 5,
+        select: { id: true, name: true, username: true, designation: true, createdAt: true, department: { select: { name: true } } },
       }),
     ]);
 
@@ -75,6 +82,7 @@ export class DashboardService {
       openComplaints,
       tasks: Object.fromEntries(taskStats.map((s) => [s.status, s._count.id])),
       kaizenThisMonth,
+      pendingSignupList,
     };
   }
 
