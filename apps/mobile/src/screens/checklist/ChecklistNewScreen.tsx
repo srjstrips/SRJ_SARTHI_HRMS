@@ -31,7 +31,7 @@ export default function ChecklistNewScreen({ navigation }: any) {
   return (
     <ScrollView style={s.container} contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
       <Text style={s.label}>Title *</Text>
-      <TextInput style={s.input} value={title} onChangeText={setTitle} placeholderTextColor="#9CA3AF" />
+      <TextInput style={s.input} value={title} onChangeText={setTitle} placeholderTextColor="#57534E" />
 
       <Text style={s.label}>Frequency</Text>
       <View style={s.chips}>
@@ -54,17 +54,17 @@ export default function ChecklistNewScreen({ navigation }: any) {
       <Text style={s.label}>Items *</Text>
       {items.map((it, i) => (
         <View key={i} style={s.itemRow}>
-          <TextInput style={[s.input, { flex: 1 }]} value={it} placeholder={`Item ${i + 1}`} placeholderTextColor="#9CA3AF"
+          <TextInput style={[s.input, { flex: 1 }]} value={it} placeholder={`Item ${i + 1}`} placeholderTextColor="#57534E"
             onChangeText={(v) => setItems((arr) => arr.map((x, j) => (j === i ? v : x)))} />
           {items.length > 1 && (
             <TouchableOpacity onPress={() => setItems((arr) => arr.filter((_, j) => j !== i))} style={{ padding: 8 }}>
-              <Text style={{ color: "#DC2626", fontSize: 18 }}>✕</Text>
+              <Text style={{ color: "#B91C1C", fontSize: 19 }}>✕</Text>
             </TouchableOpacity>
           )}
         </View>
       ))}
       <TouchableOpacity onPress={() => setItems((a) => [...a, ""])} style={{ paddingVertical: 8 }}>
-        <Text style={{ color: "#FF8703", fontWeight: "600" }}>+ Add item</Text>
+        <Text style={{ color: "#C2410C", fontWeight: "700" }}>+ Add item</Text>
       </TouchableOpacity>
 
       {err ? <Text style={s.err}>{err}</Text> : null}
@@ -76,15 +76,15 @@ export default function ChecklistNewScreen({ navigation }: any) {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9FAFB" },
-  label: { fontSize: 13, color: "#374151", fontWeight: "500", marginTop: 14, marginBottom: 6 },
-  input: { backgroundColor: "#fff", borderRadius: 12, borderWidth: 1, borderColor: "#E5E7EB", padding: 12, fontSize: 14, color: "#111827" },
+  container: { flex: 1, backgroundColor: "#FBF8F3" },
+  label: { fontSize: 16, color: "#44403C", fontWeight: "700", marginTop: 14, marginBottom: 6 },
+  input: { backgroundColor: "#fff", borderRadius: 12, borderWidth: 1, borderColor: "#E7E1D8", padding: 12, fontSize: 16, color: "#1C1917" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, backgroundColor: "#F3F4F6" },
-  chipOn: { backgroundColor: "#FF8703" },
-  chipText: { fontSize: 13, fontWeight: "600", color: "#374151", textTransform: "capitalize" },
+  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, backgroundColor: "#F5F5F4" },
+  chipOn: { backgroundColor: "#C2410C" },
+  chipText: { fontSize: 16, fontWeight: "700", color: "#44403C", textTransform: "capitalize" },
   itemRow: { flexDirection: "row", alignItems: "center", marginBottom: 8 },
-  err: { color: "#DC2626", fontSize: 13, marginTop: 12 },
-  btn: { backgroundColor: "#FF8703", borderRadius: 24, paddingVertical: 13, alignItems: "center", marginTop: 16 },
-  btnText: { color: "#fff", fontWeight: "600" },
+  err: { color: "#B91C1C", fontSize: 16, marginTop: 12 },
+  btn: { backgroundColor: "#C2410C", borderRadius: 24, paddingVertical: 13, alignItems: "center", marginTop: 16 },
+  btnText: { color: "#fff", fontWeight: "700" },
 });

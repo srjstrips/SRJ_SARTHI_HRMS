@@ -51,7 +51,7 @@ export default function DateField({
   return (
     <>
       <TouchableOpacity style={s.field} onPress={show} accessibilityRole="button" accessibilityLabel={value ? `Date ${pretty(value)}, change` : placeholder}>
-        <Text style={[s.fieldText, !value && { color: "#94A3B8" }]}>{value ? pretty(value) : placeholder}</Text>
+        <Text style={[s.fieldText, !value && { color: "#78716C" }]}>{value ? pretty(value) : placeholder}</Text>
         <Text style={s.icon}>📅</Text>
       </TouchableOpacity>
       <Sheet visible={open} onClose={() => setOpen(false)}>
@@ -71,7 +71,7 @@ export default function DateField({
               return (
                 <TouchableOpacity key={i} style={s.cell} disabled={disabled} onPress={() => pick(v)} accessibilityLabel={pretty(v)}>
                   <View style={[s.day, sel && s.daySel, !sel && v === today && s.dayToday]}>
-                    <Text style={[s.dayTxt, sel && { color: "#fff", fontWeight: "600" }, disabled && { color: "#CBD5E1" }]}>{d}</Text>
+                    <Text style={[s.dayTxt, sel && { color: "#fff", fontWeight: "700" }, disabled && { color: "#CBD5E1" }]}>{d}</Text>
                   </View>
                 </TouchableOpacity>
               );
@@ -89,23 +89,23 @@ export default function DateField({
 }
 
 const s = StyleSheet.create({
-  field: { minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 12, paddingHorizontal: 14, backgroundColor: "#fff" },
-  fieldText: { fontSize: 16, color: "#0F172A" },
-  icon: { fontSize: 18 },
+  field: { minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderWidth: 1, borderColor: "#E7E1D8", borderRadius: 12, paddingHorizontal: 14, backgroundColor: "#fff" },
+  fieldText: { fontSize: 17, color: "#0F172A" },
+  icon: { fontSize: 19 },
   body: { padding: 16, paddingBottom: 24 },
   nav: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
   navBtn: { width: 48, height: 48, borderRadius: 24, backgroundColor: "#F1F5F9", alignItems: "center", justifyContent: "center" },
   navTxt: { fontSize: 28, color: "#0F172A", lineHeight: 32 },
-  month: { fontSize: 18, fontWeight: "600", color: "#0F172A" },
+  month: { fontSize: 19, fontWeight: "700", color: "#0F172A" },
   row: { flexDirection: "row" },
-  dow: { width: "14.285%", textAlign: "center", fontSize: 13, color: "#64748B", paddingVertical: 6 },
+  dow: { width: "14.285%", textAlign: "center", fontSize: 16, color: "#57534E", paddingVertical: 6 },
   grid: { flexDirection: "row", flexWrap: "wrap" },
-  cell: { width: "14.285%", height: 46, alignItems: "center", justifyContent: "center" },
-  day: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
-  daySel: { backgroundColor: "#FF8703" },
-  dayToday: { borderWidth: 1.5, borderColor: "#FF8703" },
-  dayTxt: { fontSize: 16, color: "#0F172A" },
+  cell: { width: "14.285%", height: 48, alignItems: "center", justifyContent: "center" },
+  day: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  daySel: { backgroundColor: "#C2410C" },
+  dayToday: { borderWidth: 1.5, borderColor: "#C2410C" },
+  dayTxt: { fontSize: 17, color: "#0F172A" },
   actions: { flexDirection: "row", justifyContent: "space-around", marginTop: 12 },
-  act: { minHeight: 44, paddingHorizontal: 16, justifyContent: "center" },
-  actTxt: { fontSize: 16, fontWeight: "600", color: "#FF8703" },
+  act: { minHeight: 48, paddingHorizontal: 16, justifyContent: "center" },
+  actTxt: { fontSize: 17, fontWeight: "700", color: "#C2410C" },
 });

@@ -2,8 +2,8 @@
 import { useEffect, useState } from "react";
 import { apiJson } from "@/lib/api";
 import { currentMonth } from "@sarthi/shared";
-import { Button, Card, Input, Textarea, Field, PageHeader, EmptyState, Badge } from "@/components/ui";
-import { KraIcon } from "@/components/icons";
+import { Button, Input, Textarea, Field } from "@/components/ui";
+import { CARD, Chip, PageTitle, Empty } from "@/components/kit";
 import { toast } from "@/lib/toast";
 
 type Point = { id: number; pointText: string; weight: string | number; matrix?: string | null; target?: string | null };
@@ -14,10 +14,10 @@ type Rating = {
 type Score = { selfScore: number | null; hodScore: number | null; finalScore: number | null; grade: string | null };
 
 const GRADE_STYLE: Record<string, string> = {
-  "Excellent": "bg-green-100 text-green-700 border-green-200",
-  "Good": "bg-blue-100 text-blue-700 border-blue-200",
-  "Average": "bg-yellow-100 text-yellow-700 border-yellow-200",
-  "Needs Improvement": "bg-red-100 text-red-700 border-red-200",
+  "Excellent": "bg-[#DCFCE7] text-[#166534] border-[#86EFAC]",
+  "Good": "bg-[#DBEAFE] text-[#1E40AF] border-[#93C5FD]",
+  "Average": "bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]",
+  "Needs Improvement": "bg-[#FEE2E2] text-[#991B1B] border-[#FCA5A5]",
 };
 
 export default function MyKraPage() {
@@ -51,35 +51,36 @@ export default function MyKraPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="My KRA"
-        subtitle="Monthly self-rating against your Key Result Areas"
-        action={<Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="h-10 w-[180px]" />}
-      />
+      <PageTitle title="My KRA" subtitle="Your monthly work goals. Write what you did and give yourself marks out of 100.">
+        <label className="block">
+          <span className="mb-1 block text-[1.0625rem] font-bold">Month</span>
+          <Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="w-[220px]" />
+        </label>
+      </PageTitle>
 
       {/* Score summary */}
       {score && (score.selfScore !== null || score.finalScore !== null) && (
-        <div className="rounded-card border border-line bg-card p-4 flex flex-wrap gap-6 items-center">
+        <div className={`${CARD} flex flex-wrap items-center gap-8 p-5`}>
           {score.selfScore !== null && (
             <div className="text-center">
-              <div className="text-2xl font-bold text-ink">{score.selfScore}%</div>
-              <div className="text-xs text-ink-muted mt-0.5">Self Score</div>
+              <div className="text-[2rem] font-bold">{score.selfScore}%</div>
+              <div className="text-[1.0625rem] text-ink-muted mt-0.5">My score</div>
             </div>
           )}
           {score.hodScore !== null && (
             <div className="text-center">
-              <div className="text-2xl font-bold text-brand-600">{score.hodScore}%</div>
-              <div className="text-xs text-ink-muted mt-0.5">HOD Score</div>
+              <div className="text-[2rem] font-bold text-brand-600">{score.hodScore}%</div>
+              <div className="text-[1.0625rem] text-ink-muted mt-0.5">HOD score</div>
             </div>
           )}
           {score.finalScore !== null && (
             <div className="text-center">
-              <div className="text-2xl font-bold text-green-600">{score.finalScore}%</div>
-              <div className="text-xs text-ink-muted mt-0.5">Final (30/70)</div>
+              <div className="text-[2rem] font-bold text-success">{score.finalScore}%</div>
+              <div className="text-[1.0625rem] text-ink-muted mt-0.5">Final score</div>
             </div>
           )}
           {score.grade && (
-            <span className={`rounded-full border px-4 py-1 text-sm font-semibold ${GRADE_STYLE[score.grade] ?? ""}`}>
+            <span className={`rounded-full border px-4 py-1.5 text-[1.0625rem] font-bold ${GRADE_STYLE[score.grade] ?? ""}`}>
               {score.grade}
             </span>
           )}
@@ -87,7 +88,7 @@ export default function MyKraPage() {
       )}
 
       {points.length === 0 ? (
-        <Card className="py-6"><EmptyState icon={<KraIcon size={38} />} title="No KRA points assigned to your role" /></Card>
+        <div className={`${CARD} p-6`}><Empty title="No goals assigned to your role yet" /></div>
       ) : (
         <div className="space-y-3">
           {points.map((p) => (
@@ -104,38 +105,38 @@ function KraRow({ point, rating, saving, onSave }: { point: Point; rating?: Rati
   const [score, setScore] = useState<number>(Number(rating?.selfRating ?? 0));
 
   return (
-    <Card className="p-5">
+    <div className={`${CARD} p-5`}>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="font-medium text-ink">{point.pointText}</p>
+          <p className="text-[1.25rem] font-bold">{point.pointText}</p>
           {(point.matrix || point.target) && (
-            <p className="text-[12px] text-ink-muted">
+            <p className="text-[1.0625rem] text-ink-muted">
               {point.matrix && <>Measure: {point.matrix}</>}
               {point.matrix && point.target && " · "}
               {point.target && <>Target: {point.target}</>}
             </p>
           )}
-          <p className="text-[12px] text-ink-muted">Weight {Number(point.weight)}</p>
+          <p className="text-[1.0625rem] text-ink-muted">Weight {Number(point.weight)}</p>
         </div>
-        {rating?.hodRating != null && <Badge tone="success">HOD: {Number(rating.hodRating)}/100</Badge>}
+        {rating?.hodRating != null && <Chip tone="success">HOD: {Number(rating.hodRating)}/100</Chip>}
       </div>
 
       <div className="mt-4 space-y-3">
-        <Field label="Achievement details">
+        <Field label="What did you achieve?">
           <Textarea rows={2} value={ach} onChange={(e) => setAch(e.target.value)} />
         </Field>
         <div className="flex items-center gap-3">
-          <Field label="Self rating (0–100)">
-            <Input type="number" min={0} max={100} value={score} onChange={(e) => setScore(Number(e.target.value))} className="w-28" />
+          <Field label="My marks (0–100)">
+            <Input type="number" min={0} max={100} value={score} onChange={(e) => setScore(Number(e.target.value))} className="w-32" />
           </Field>
           <div className="ml-auto">
-            <Button onClick={() => onSave(ach, score)} disabled={saving} size="sm">
+            <Button onClick={() => onSave(ach, score)} disabled={saving} size="lg">
               {saving ? "Saving…" : "Save"}
             </Button>
           </div>
         </div>
-        {rating?.hodRemark && <p className="rounded-lg bg-kpi px-3 py-2 text-[13px] text-ink-secondary">HOD remark: {rating.hodRemark}</p>}
+        {rating?.hodRemark && <p className="rounded-[12px] bg-[#F5F5F4] px-4 py-3 text-[1.0625rem]">HOD remark: {rating.hodRemark}</p>}
       </div>
-    </Card>
+    </div>
   );
 }

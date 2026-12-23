@@ -1,4 +1,4 @@
-// Minimal line-icon set (stroke 1.75, lucide-style). Inline SVG keeps bundle lean.
+// Minimal line-icon set (stroke 2, lucide-style). Inline SVG keeps bundle lean.
 
 type IconProps = { className?: string; size?: number };
 const base = (size = 20) => ({
@@ -7,7 +7,7 @@ const base = (size = 20) => ({
   viewBox: "0 0 24 24",
   fill: "none",
   stroke: "currentColor",
-  strokeWidth: 1.75,
+  strokeWidth: 2,
   strokeLinecap: "round" as const,
   strokeLinejoin: "round" as const,
 });
@@ -125,5 +125,11 @@ export const InboxIcon = ({ className, size }: IconProps) => (
 export const ArrowRightIcon = ({ className, size }: IconProps) => (
   <svg {...base(size)} className={className}>
     <path d="M5 12h14M12 5l7 7-7 7" />
+  </svg>
+);
+export const ClockIcon = ({ className, size }: IconProps) => (
+  <svg {...base(size)} className={className}>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 6v6l4 2" />
   </svg>
 );

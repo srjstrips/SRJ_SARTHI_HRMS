@@ -38,7 +38,7 @@ export default function SopDetailScreen({ route, navigation }: any) {
   useEffect(() => { load(); }, [id]);
 
   if (err && !sop) return <View style={s.center}><Text style={s.err}>{err}</Text></View>;
-  if (!sop) return <View style={s.center}><ActivityIndicator color="#FF8703" size="large" /></View>;
+  if (!sop) return <View style={s.center}><ActivityIndicator color="#C2410C" size="large" /></View>;
 
   const role = user?.role;
   const stage: "hod" | "director" | null =
@@ -61,7 +61,7 @@ export default function SopDetailScreen({ route, navigation }: any) {
     catch (e) { setActErr((e as Error).message); setBusy(false); }
   }
 
-  const c = SOP_COLOR[sop.hodApproval] ?? "#6B7280";
+  const c = SOP_COLOR[sop.hodApproval] ?? "#57534E";
   return (
     <ScrollView style={s.container} contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
       <View style={s.card}>
@@ -83,7 +83,7 @@ export default function SopDetailScreen({ route, navigation }: any) {
       {!!sop.definitionsJson?.length && (
         <View style={s.card}>
           <Text style={s.section}>Definitions</Text>
-          {sop.definitionsJson.map((d, i) => <Text key={i} style={s.value}><Text style={{ fontWeight: "600" }}>{d.term}: </Text>{d.meaning}</Text>)}
+          {sop.definitionsJson.map((d, i) => <Text key={i} style={s.value}><Text style={{ fontWeight: "700" }}>{d.term}: </Text>{d.meaning}</Text>)}
         </View>
       )}
       {!!sop.procedureJson?.length && (
@@ -91,7 +91,7 @@ export default function SopDetailScreen({ route, navigation }: any) {
           <Text style={s.section}>Procedure</Text>
           {sop.procedureJson.map((p, i) => (
             <View key={i} style={{ marginTop: i ? 12 : 4 }}>
-              <Text style={s.value}><Text style={{ fontWeight: "600" }}>{p.srNo}. {p.what}</Text></Text>
+              <Text style={s.value}><Text style={{ fontWeight: "700" }}>{p.srNo}. {p.what}</Text></Text>
               <Text style={s.meta}>Why: {p.why} · Who: {p.who} · When: {p.when} · Where: {p.where} · How: {p.how}{p.tools ? ` · Tools: ${p.tools}` : ""}</Text>
             </View>
           ))}
@@ -102,7 +102,7 @@ export default function SopDetailScreen({ route, navigation }: any) {
           <Text style={s.section}>RACI</Text>
           {sop.raciJson.map((r, i) => (
             <View key={i} style={{ marginTop: i ? 10 : 4 }}>
-              <Text style={[s.value, { fontWeight: "600" }]}>{r.activity}</Text>
+              <Text style={[s.value, { fontWeight: "700" }]}>{r.activity}</Text>
               <Text style={s.meta}>R: {r.responsible} · A: {r.accountable} · C: {r.consulted} · I: {r.informed}</Text>
             </View>
           ))}
@@ -119,10 +119,10 @@ export default function SopDetailScreen({ route, navigation }: any) {
       {stage && (
         <View style={s.card}>
           <Text style={s.section}>{stage === "hod" ? "HOD review" : "Director approval"}</Text>
-          <TextInput style={s.input} multiline value={remark} onChangeText={setRemark} placeholder="Remark (required to reject)" placeholderTextColor="#9CA3AF" />
+          <TextInput style={s.input} multiline value={remark} onChangeText={setRemark} placeholder="Remark (required to reject)" placeholderTextColor="#57534E" />
           <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
-            <TouchableOpacity style={[s.btn, { backgroundColor: "#16a34a" }, busy && { opacity: 0.6 }]} disabled={busy} onPress={() => decide("approve")}><Text style={s.btnText}>Approve</Text></TouchableOpacity>
-            <TouchableOpacity style={[s.btn, { backgroundColor: "#dc2626" }, busy && { opacity: 0.6 }]} disabled={busy} onPress={() => decide("reject")}><Text style={s.btnText}>Reject</Text></TouchableOpacity>
+            <TouchableOpacity style={[s.btn, { backgroundColor: "#15803D" }, busy && { opacity: 0.6 }]} disabled={busy} onPress={() => decide("approve")}><Text style={s.btnText}>Approve</Text></TouchableOpacity>
+            <TouchableOpacity style={[s.btn, { backgroundColor: "#B91C1C" }, busy && { opacity: 0.6 }]} disabled={busy} onPress={() => decide("reject")}><Text style={s.btnText}>Reject</Text></TouchableOpacity>
           </View>
         </View>
       )}
@@ -135,21 +135,21 @@ export default function SopDetailScreen({ route, navigation }: any) {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9FAFB" },
+  container: { flex: 1, backgroundColor: "#FBF8F3" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
-  card: { backgroundColor: "#fff", borderRadius: 16, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: "#F3F4F6" },
+  card: { backgroundColor: "#fff", borderRadius: 16, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: "#F5F5F4" },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   badge: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 3 },
-  badgeText: { fontSize: 12, fontWeight: "600" },
-  title: { fontSize: 18, fontWeight: "600", color: "#111827", marginTop: 8 },
-  meta: { fontSize: 12, color: "#6B7280", marginTop: 4, lineHeight: 18 },
-  label: { fontSize: 12, color: "#6B7280", fontWeight: "600" },
-  value: { fontSize: 14, color: "#111827", marginTop: 2, lineHeight: 20 },
-  section: { fontSize: 15, fontWeight: "600", color: "#111827", marginBottom: 6 },
-  input: { backgroundColor: "#F9FAFB", borderRadius: 10, borderWidth: 1, borderColor: "#E5E7EB", padding: 10, minHeight: 60, textAlignVertical: "top", color: "#111827" },
+  badgeText: { fontSize: 15, fontWeight: "700" },
+  title: { fontSize: 19, fontWeight: "700", color: "#1C1917", marginTop: 8 },
+  meta: { fontSize: 15, color: "#57534E", marginTop: 4, lineHeight: 18 },
+  label: { fontSize: 15, color: "#57534E", fontWeight: "700" },
+  value: { fontSize: 16, color: "#1C1917", marginTop: 2, lineHeight: 20 },
+  section: { fontSize: 17, fontWeight: "700", color: "#1C1917", marginBottom: 6 },
+  input: { backgroundColor: "#FBF8F3", borderRadius: 10, borderWidth: 1, borderColor: "#E7E1D8", padding: 10, minHeight: 60, textAlignVertical: "top", color: "#1C1917" },
   btn: { flex: 1, borderRadius: 20, paddingVertical: 11, alignItems: "center" },
-  btnText: { color: "#fff", fontWeight: "600" },
-  err: { color: "#DC2626", fontSize: 13, marginVertical: 8 },
+  btnText: { color: "#fff", fontWeight: "700" },
+  err: { color: "#B91C1C", fontSize: 16, marginVertical: 8 },
   delBtn: { borderWidth: 1, borderColor: "#FCA5A5", borderRadius: 20, paddingVertical: 11, alignItems: "center", marginTop: 4 },
-  delText: { color: "#DC2626", fontWeight: "600" },
+  delText: { color: "#B91C1C", fontWeight: "700" },
 });

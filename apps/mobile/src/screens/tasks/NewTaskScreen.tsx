@@ -5,12 +5,12 @@ import {
 import { api } from "../../api/client";
 import DateField from "../../components/DateField";
 
-const BRAND = "#FF8703";
-const BRAND_LIGHT = "#FFF4E6";
-const INK = "#0F1419";
-const TEXT_SECONDARY = "#334155";
-const TEXT_MUTED = "#64748B";
-const BORDER = "#E2E8F0";
+const BRAND = "#C2410C";
+const BRAND_LIGHT = "#FFF1E6";
+const INK = "#1C1917";
+const TEXT_SECONDARY = "#44403C";
+const TEXT_MUTED = "#57534E";
+const BORDER = "#E7E1D8";
 
 const PRIORITIES = ["low", "medium", "high"] as const;
 const webReset = Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : null;
@@ -56,18 +56,18 @@ export default function NewTaskScreen({ navigation }: any) {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: "#FAF7F2" }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: "#FBF8F3" }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={s.container} keyboardShouldPersistTaps="handled">
         <View style={s.card}>
           <Text style={s.label}>Title</Text>
-          <TextInput value={title} onChangeText={setTitle} placeholder="Task title" placeholderTextColor="#94A3B8" style={[s.input, webReset]} />
+          <TextInput value={title} onChangeText={setTitle} placeholder="Task title" placeholderTextColor="#78716C" style={[s.input, webReset]} />
 
           <Text style={s.label}>Description</Text>
-          <TextInput value={description} onChangeText={setDescription} placeholder="Optional details" placeholderTextColor="#94A3B8"
+          <TextInput value={description} onChangeText={setDescription} placeholder="Optional details" placeholderTextColor="#78716C"
             multiline style={[s.input, s.textarea, webReset]} />
 
           <Text style={s.label}>Assign to ({assignees.length} people)</Text>
-          <TextInput value={query} onChangeText={setQuery} placeholder="Search by name" placeholderTextColor="#94A3B8" style={[s.input, webReset]} />
+          <TextInput value={query} onChangeText={setQuery} placeholder="Search by name" placeholderTextColor="#78716C" style={[s.input, webReset]} />
           <ScrollView style={s.pickList} nestedScrollEnabled keyboardShouldPersistTaps="handled">
             {shown.map((a) => {
               const on = a.id === assignedToId;
@@ -112,22 +112,22 @@ export default function NewTaskScreen({ navigation }: any) {
 const s = StyleSheet.create({
   container: { padding: 16 },
   card: { backgroundColor: "#fff", borderRadius: 18, padding: 18, borderWidth: 1, borderColor: BORDER },
-  label: { fontSize: 13, fontWeight: "600", color: TEXT_SECONDARY, marginBottom: 8, marginTop: 12 },
-  input: { borderWidth: 1.5, borderColor: BORDER, backgroundColor: "#FAF7F2", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: INK },
+  label: { fontSize: 16, fontWeight: "700", color: TEXT_SECONDARY, marginBottom: 8, marginTop: 12 },
+  input: { borderWidth: 1.5, borderColor: BORDER, backgroundColor: "#FBF8F3", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 17, color: INK },
   textarea: { minHeight: 80, textAlignVertical: "top" },
   pickList: { maxHeight: 200, marginTop: 8, borderWidth: 1, borderColor: BORDER, borderRadius: 12 },
   pickRow: { paddingHorizontal: 14, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#F1F5F9" },
   pickRowOn: { backgroundColor: BRAND },
-  pickName: { fontSize: 14, fontWeight: "600", color: INK },
-  pickDept: { fontSize: 12, color: TEXT_MUTED, marginTop: 1 },
+  pickName: { fontSize: 16, fontWeight: "700", color: INK },
+  pickDept: { fontSize: 15, color: TEXT_MUTED, marginTop: 1 },
   none: { padding: 14, color: TEXT_MUTED, textAlign: "center" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: BRAND_LIGHT, borderWidth: 1, borderColor: "#FED7AA" },
   chipOn: { backgroundColor: BRAND, borderColor: BRAND },
-  chipText: { fontSize: 13, fontWeight: "600", color: BRAND },
-  err: { color: "#DC2626", fontSize: 13, marginTop: 12 },
+  chipText: { fontSize: 16, fontWeight: "700", color: BRAND },
+  err: { color: "#B91C1C", fontSize: 16, marginTop: 12 },
   btn: { backgroundColor: BRAND, borderRadius: 999, paddingVertical: 15, alignItems: "center", marginTop: 20 },
-  btnText: { color: "#fff", fontSize: 15, fontWeight: "600" },
+  btnText: { color: "#fff", fontSize: 17, fontWeight: "700" },
   cancel: { alignItems: "center", paddingVertical: 12 },
-  cancelText: { color: TEXT_MUTED, fontSize: 14, fontWeight: "600" },
+  cancelText: { color: TEXT_MUTED, fontSize: 16, fontWeight: "700" },
 });

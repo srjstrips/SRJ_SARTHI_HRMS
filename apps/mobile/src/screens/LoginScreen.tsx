@@ -30,8 +30,8 @@ function UserSvg() {
   const s = scale(20);
   return (
     <View style={{ width: s, height: s, alignItems: "center", justifyContent: "center" }}>
-      <View style={{ width: scale(10), height: scale(10), borderRadius: scale(5), borderWidth: 1.5, borderColor: "#9CA3AF" }} />
-      <View style={{ width: scale(16), height: scale(7), borderTopLeftRadius: scale(8), borderTopRightRadius: scale(8), borderWidth: 1.5, borderColor: "#9CA3AF", borderBottomWidth: 0, marginTop: scale(2) }} />
+      <View style={{ width: scale(10), height: scale(10), borderRadius: scale(5), borderWidth: 1.5, borderColor: "#57534E" }} />
+      <View style={{ width: scale(16), height: scale(7), borderTopLeftRadius: scale(8), borderTopRightRadius: scale(8), borderWidth: 1.5, borderColor: "#57534E", borderBottomWidth: 0, marginTop: scale(2) }} />
     </View>
   );
 }
@@ -40,8 +40,8 @@ function LockSvg() {
   const s = scale(20);
   return (
     <View style={{ width: s, height: s, alignItems: "center", justifyContent: "center" }}>
-      <View style={{ width: scale(10), height: scale(7), borderTopLeftRadius: scale(5), borderTopRightRadius: scale(5), borderWidth: 1.5, borderColor: "#9CA3AF", borderBottomWidth: 0, marginBottom: -1 }} />
-      <View style={{ width: scale(14), height: scale(9), borderRadius: scale(3), borderWidth: 1.5, borderColor: "#9CA3AF" }} />
+      <View style={{ width: scale(10), height: scale(7), borderTopLeftRadius: scale(5), borderTopRightRadius: scale(5), borderWidth: 1.5, borderColor: "#57534E", borderBottomWidth: 0, marginBottom: -1 }} />
+      <View style={{ width: scale(14), height: scale(9), borderRadius: scale(3), borderWidth: 1.5, borderColor: "#57534E" }} />
     </View>
   );
 }
@@ -50,8 +50,8 @@ function PhoneSvg() {
   const s = scale(20);
   return (
     <View style={{ width: s, height: s, alignItems: "center", justifyContent: "center" }}>
-      <View style={{ width: scale(12), height: scale(18), borderRadius: scale(3), borderWidth: 1.5, borderColor: "#9CA3AF", alignItems: "center", justifyContent: "flex-end", paddingBottom: scale(2) }}>
-        <View style={{ width: scale(4), height: 1.5, backgroundColor: "#9CA3AF", borderRadius: 1 }} />
+      <View style={{ width: scale(12), height: scale(18), borderRadius: scale(3), borderWidth: 1.5, borderColor: "#57534E", alignItems: "center", justifyContent: "flex-end", paddingBottom: scale(2) }}>
+        <View style={{ width: scale(4), height: 1.5, backgroundColor: "#57534E", borderRadius: 1 }} />
       </View>
     </View>
   );
@@ -76,7 +76,7 @@ function InputField({ icon, placeholder, value, onChangeText, secureTextEntry, k
       />
       {secureTextEntry && (
         <TouchableOpacity onPress={() => setHide(h => !h)} style={{ padding: scale(4) }}>
-          <Text style={{ fontSize: ms(12), color: "#9CA3AF", fontWeight: "600" }}>{hide ? "Show" : "Hide"}</Text>
+          <Text style={{ fontSize: ms(12), color: "#57534E", fontWeight: "700" }}>{hide ? "Show" : "Hide"}</Text>
         </TouchableOpacity>
       )}
     </View>
@@ -87,7 +87,7 @@ function Checkbox({ checked, onPress }: { checked: boolean; onPress: () => void 
   return (
     <TouchableOpacity onPress={onPress} style={styles.checkboxRow}>
       <View style={[styles.checkbox, checked && styles.checkboxChecked]}>
-        {checked && <Text style={{ color: "#fff", fontSize: ms(12), fontWeight: "600" }}>✓</Text>}
+        {checked && <Text style={{ color: "#fff", fontSize: ms(12), fontWeight: "700" }}>✓</Text>}
       </View>
       <Text style={styles.checkboxLabel}>Remember me</Text>
     </TouchableOpacity>
@@ -353,30 +353,30 @@ const styles = StyleSheet.create({
   logoBox: {
     width: scale(60), height: scale(60),
     borderRadius: scale(16),
-    backgroundColor: "#FF8703",
+    backgroundColor: "#C2410C",
     alignItems: "center", justifyContent: "center",
     marginBottom: vs(12),
-    shadowColor: "#FF8703", shadowOpacity: 0.45, shadowRadius: scale(10), shadowOffset: { width: 0, height: scale(4) },
+    shadowColor: "#C2410C", shadowOpacity: 0.45, shadowRadius: scale(10), shadowOffset: { width: 0, height: scale(4) },
     elevation: 8,
   },
-  logoText: { color: "#fff", fontSize: ms(20), fontWeight: "600", letterSpacing: 1 },
+  logoText: { color: "#fff", fontSize: ms(20), fontWeight: "700", letterSpacing: 1 },
   titleRow: { flexDirection: "row", alignItems: "baseline", marginBottom: vs(5) },
-  titleBlack: { fontSize: ms(24), fontWeight: "600", color: "#1A1A1A" },
-  titleOrange: { fontSize: ms(24), fontWeight: "600", color: "#FF8703" },
+  titleBlack: { fontSize: ms(24), fontWeight: "700", color: "#1C1917" },
+  titleOrange: { fontSize: ms(24), fontWeight: "700", color: "#C2410C" },
   subtitleRow: {
     flexDirection: "row", alignItems: "center",
     gap: scale(8), marginBottom: vs(20), width: "100%",
   },
   divLine: { flex: 1, height: 1, backgroundColor: "rgba(0,0,0,0.1)" },
-  subtitle: { fontSize: ms(12), color: "#6B7280", fontWeight: "500", letterSpacing: 0.3 },
+  subtitle: { fontSize: ms(12), color: "#57534E", fontWeight: "700", letterSpacing: 0.3 },
   heading: {
     fontSize: ms(isSmall ? 22 : 25),
-    fontWeight: "600", color: "#111827",
+    fontWeight: "700", color: "#1C1917",
     letterSpacing: -0.3,
     alignSelf: "flex-start", lineHeight: ms(isSmall ? 28 : 31),
   },
   headingSub: {
-    fontSize: ms(13), color: "#6B7280",
+    fontSize: ms(13), color: "#57534E",
     alignSelf: "flex-start", marginTop: vs(4), marginBottom: vs(18),
   },
   tabRow: {
@@ -396,8 +396,8 @@ const styles = StyleSheet.create({
     shadowColor: "#000", shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 },
     elevation: 2,
   },
-  tabText: { fontSize: ms(13), fontWeight: "600", color: "#6B7280" },
-  tabTextActive: { color: "#1A1A1A" },
+  tabText: { fontSize: ms(13), fontWeight: "700", color: "#57534E" },
+  tabTextActive: { color: "#1C1917" },
   fields: { width: "100%", gap: vs(12) },
   inputWrap: {
     flexDirection: "row", alignItems: "center",
@@ -409,10 +409,10 @@ const styles = StyleSheet.create({
     shadowColor: "#000", shadowOpacity: 0.04, shadowRadius: scale(6), shadowOffset: { width: 0, height: 2 },
   },
   inputText: {
-    flex: 1, fontSize: ms(15), color: "#1A1A1A", padding: 0,
+    flex: 1, fontSize: ms(15), color: "#1C1917", padding: 0,
     ...(Platform.OS === "web" ? { outlineStyle: "none", borderWidth: 0, backgroundColor: "transparent" } as any : {}),
   },
-  hintText: { fontSize: ms(12), color: "#6B7280", marginTop: vs(8), alignSelf: "flex-start" },
+  hintText: { fontSize: ms(12), color: "#57534E", marginTop: vs(8), alignSelf: "flex-start" },
   otpSentRow: {
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
     width: "100%", marginBottom: vs(10),
@@ -424,14 +424,14 @@ const styles = StyleSheet.create({
   checkboxRow: { flexDirection: "row", alignItems: "center", gap: scale(7) },
   checkbox: {
     width: scale(18), height: scale(18), borderRadius: scale(5),
-    borderWidth: 1.5, borderColor: "#FF8703",
+    borderWidth: 1.5, borderColor: "#C2410C",
     alignItems: "center", justifyContent: "center",
   },
-  checkboxChecked: { backgroundColor: "#FF8703" },
+  checkboxChecked: { backgroundColor: "#C2410C" },
   checkboxLabel: { fontSize: ms(13), color: "#4B5563" },
-  forgotText: { fontSize: ms(13), color: "#FF8703", fontWeight: "600" },
-  linkText: { fontSize: ms(13), color: "#FF8703", fontWeight: "600" },
-  err: { color: "#DC2626", marginTop: vs(6), fontSize: ms(12), alignSelf: "flex-start" },
+  forgotText: { fontSize: ms(13), color: "#C2410C", fontWeight: "700" },
+  linkText: { fontSize: ms(13), color: "#C2410C", fontWeight: "700" },
+  err: { color: "#B91C1C", marginTop: vs(6), fontSize: ms(12), alignSelf: "flex-start" },
   btnPrimary: {
     marginTop: vs(18), width: "100%",
     height: vs(isSmall ? 48 : 52),
@@ -441,11 +441,11 @@ const styles = StyleSheet.create({
     shadowColor: "#C2501A", shadowOpacity: 0.5, shadowRadius: scale(12), shadowOffset: { width: 0, height: scale(5) },
     elevation: 7,
   },
-  btnPrimaryText: { color: "#fff", fontSize: ms(16), fontWeight: "600" },
+  btnPrimaryText: { color: "#fff", fontSize: ms(16), fontWeight: "700" },
   signupRow: {
     flexDirection: "row", alignItems: "center",
     width: "100%", marginTop: vs(20), marginBottom: vs(10),
   },
-  signupMuted: { fontSize: ms(12), color: "#9CA3AF", textAlign: "center", paddingHorizontal: scale(6) },
-  signupLink: { fontSize: ms(16), color: "#FF8703", fontWeight: "600" },
+  signupMuted: { fontSize: ms(12), color: "#57534E", textAlign: "center", paddingHorizontal: scale(6) },
+  signupLink: { fontSize: ms(16), color: "#C2410C", fontWeight: "700" },
 });

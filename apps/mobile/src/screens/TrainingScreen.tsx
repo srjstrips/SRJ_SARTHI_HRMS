@@ -40,7 +40,7 @@ export default function TrainingScreen() {
 
   useEffect(() => { load(); }, []);
 
-  if (loading) return <View style={styles.center}><ActivityIndicator color="#FF8703" size="large" /></View>;
+  if (loading) return <View style={styles.center}><ActivityIndicator color="#C2410C" size="large" /></View>;
   if (err) return <View style={styles.center}><Text style={styles.errText}>{err}</Text></View>;
 
   return (
@@ -68,19 +68,19 @@ export default function TrainingScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9FAFB" },
+  container: { flex: 1, backgroundColor: "#FBF8F3" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: sc(24) },
-  emptyText: { fontSize: sc(14), color: "#6B7280" },
-  errText: { fontSize: sc(14), color: "#DC2626", textAlign: "center" },
+  emptyText: { fontSize: sc(14), color: "#57534E" },
+  errText: { fontSize: sc(14), color: "#B91C1C", textAlign: "center" },
   card: {
     backgroundColor: "#fff", borderRadius: sc(16), padding: sc(16),
-    marginBottom: sc(12), borderWidth: 1, borderColor: "#F3F4F6",
+    marginBottom: sc(12), borderWidth: 1, borderColor: "#F5F5F4",
     shadowColor: "#000", shadowOpacity: 0.04, shadowRadius: sc(8), elevation: 2,
   },
   cardHeader: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", marginBottom: sc(8) },
-  trainingTitle: { fontSize: sc(15), fontWeight: "600", color: "#111827", flex: 1, marginRight: sc(8) },
-  empName: { fontSize: sc(12), color: "#6B7280", marginTop: 2 },
-  feedbackText: { fontSize: sc(13), color: "#374151", lineHeight: sc(19), marginBottom: sc(10) },
+  trainingTitle: { fontSize: sc(15), fontWeight: "700", color: "#1C1917", flex: 1, marginRight: sc(8) },
+  empName: { fontSize: sc(12), color: "#57534E", marginTop: 2 },
+  feedbackText: { fontSize: sc(13), color: "#44403C", lineHeight: sc(19), marginBottom: sc(10) },
   metaRow: { flexDirection: "row", gap: sc(12) },
-  meta: { fontSize: sc(12), color: "#6B7280" },
+  meta: { fontSize: sc(12), color: "#57534E" },
 });

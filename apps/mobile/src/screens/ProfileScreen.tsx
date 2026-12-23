@@ -6,12 +6,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../auth/AuthContext";
 import { api } from "../api/client";
 
-const BRAND = "#FF8703";
-const BRAND_LIGHT = "#FFF4E6";
-const INK = "#0F1419";
-const TEXT_SECONDARY = "#334155";
-const TEXT_MUTED = "#64748B";
-const BORDER = "#E2E8F0";
+const BRAND = "#C2410C";
+const BRAND_LIGHT = "#FFF1E6";
+const INK = "#1C1917";
+const TEXT_SECONDARY = "#44403C";
+const TEXT_MUTED = "#57534E";
+const BORDER = "#E7E1D8";
 
 interface Profile {
   id: number; name: string; username: string; email: string | null; role: string;
@@ -27,7 +27,7 @@ function PwdField({ label, value, onChange }: { label: string; value: string; on
         value={value}
         onChangeText={onChange}
         secureTextEntry
-        placeholderTextColor="#94A3B8"
+        placeholderTextColor="#78716C"
         style={[s.input, Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : null]}
       />
     </View>
@@ -122,7 +122,7 @@ export default function ProfileScreen({ navigation }: any) {
           <PwdField label="Current Password" value={currentPwd} onChange={setCurrentPwd} />
           <PwdField label="New Password" value={newPwd} onChange={setNewPwd} />
           <PwdField label="Confirm New Password" value={confirmPwd} onChange={setConfirmPwd} />
-          {msg && <Text style={{ color: msg.ok ? "#16A34A" : "#DC2626", fontSize: 13, marginBottom: 10 }}>{msg.text}</Text>}
+          {msg && <Text style={{ color: msg.ok ? "#16A34A" : "#B91C1C", fontSize: 16, marginBottom: 10 }}>{msg.text}</Text>}
           <TouchableOpacity style={[s.primaryBtn, busy && { opacity: 0.6 }]} onPress={changePassword} disabled={busy}>
             <Text style={s.primaryBtnText}>{busy ? "Updating..." : "Update Password"}</Text>
           </TouchableOpacity>
@@ -147,7 +147,7 @@ export default function ProfileScreen({ navigation }: any) {
       </View>
 
       <TouchableOpacity style={s.logoutBtn} onPress={handleLogout} activeOpacity={0.7}>
-        <Ionicons name="log-out-outline" size={20} color="#DC2626" />
+        <Ionicons name="log-out-outline" size={20} color="#B91C1C" />
         <Text style={s.logoutText}>Logout</Text>
       </TouchableOpacity>
     </ScrollView>
@@ -155,30 +155,30 @@ export default function ProfileScreen({ navigation }: any) {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#FAF7F2" },
+  container: { flex: 1, backgroundColor: "#FBF8F3" },
   hero: { flexDirection: "row", alignItems: "center", gap: 16, margin: 16, padding: 18, borderRadius: 18, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: BORDER },
   avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },
-  avatarText: { color: "#fff", fontSize: 24, fontWeight: "600" },
-  name: { color: INK, fontSize: 20, fontWeight: "600" },
+  avatarText: { color: "#fff", fontSize: 24, fontWeight: "700" },
+  name: { color: INK, fontSize: 22, fontWeight: "700" },
   rolePill: { alignSelf: "flex-start", marginTop: 6, backgroundColor: BRAND_LIGHT, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 3 },
-  roleText: { color: BRAND, fontSize: 12, fontWeight: "600", textTransform: "capitalize" },
-  desg: { color: TEXT_SECONDARY, fontSize: 12, marginTop: 6 },
+  roleText: { color: BRAND, fontSize: 15, fontWeight: "700", textTransform: "capitalize" },
+  desg: { color: TEXT_SECONDARY, fontSize: 15, marginTop: 6 },
   tabs: { flexDirection: "row", marginHorizontal: 16, marginBottom: 14, backgroundColor: "#EEF2F6", borderRadius: 12, padding: 4 },
   tab: { flex: 1, paddingVertical: 10, borderRadius: 9, alignItems: "center" },
-  tabActive: { backgroundColor: "#fff", shadowColor: "#0F1419", shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 } },
-  tabText: { fontSize: 13, fontWeight: "600", color: TEXT_MUTED },
-  tabTextActive: { color: BRAND, fontWeight: "600" },
+  tabActive: { backgroundColor: "#fff", shadowColor: "#1C1917", shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 } },
+  tabText: { fontSize: 16, fontWeight: "700", color: TEXT_MUTED },
+  tabTextActive: { color: BRAND, fontWeight: "700" },
   card: { marginHorizontal: 16, marginBottom: 14, backgroundColor: "#fff", borderRadius: 14, padding: 16, borderWidth: 1.5, borderColor: BORDER },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 11 },
   rowBorder: { borderTopWidth: 1, borderTopColor: "#F1F5F9" },
   rowIcon: { width: 34, height: 34, borderRadius: 10, backgroundColor: BRAND_LIGHT, alignItems: "center", justifyContent: "center" },
-  rowLabel: { fontSize: 12, color: TEXT_MUTED },
-  rowValue: { fontSize: 15, fontWeight: "600", color: INK, marginTop: 1 },
-  cardHeading: { fontSize: 15, fontWeight: "600", color: INK, marginBottom: 4 },
-  fieldLabel: { fontSize: 12, fontWeight: "600", color: TEXT_SECONDARY, marginBottom: 6 },
-  input: { borderWidth: 1.5, borderColor: BORDER, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: INK, backgroundColor: "#FAF7F2" },
+  rowLabel: { fontSize: 15, color: TEXT_MUTED },
+  rowValue: { fontSize: 17, fontWeight: "700", color: INK, marginTop: 1 },
+  cardHeading: { fontSize: 17, fontWeight: "700", color: INK, marginBottom: 4 },
+  fieldLabel: { fontSize: 15, fontWeight: "700", color: TEXT_SECONDARY, marginBottom: 6 },
+  input: { borderWidth: 1.5, borderColor: BORDER, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 17, color: INK, backgroundColor: "#FBF8F3" },
   primaryBtn: { backgroundColor: BRAND, borderRadius: 12, paddingVertical: 13, alignItems: "center" },
-  primaryBtnText: { color: "#fff", fontSize: 15, fontWeight: "600" },
+  primaryBtnText: { color: "#fff", fontSize: 17, fontWeight: "700" },
   logoutBtn: { marginHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 14, borderRadius: 12, borderWidth: 1.5, borderColor: "#FECACA", backgroundColor: "#FEF2F2" },
-  logoutText: { color: "#DC2626", fontSize: 15, fontWeight: "600" },
+  logoutText: { color: "#B91C1C", fontSize: 17, fontWeight: "700" },
 });

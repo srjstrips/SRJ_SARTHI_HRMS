@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -8,6 +8,7 @@ import { PasswordInput } from "@/components/auth/PasswordInput";
 import { PhoneInput } from "@/components/auth/PhoneInput";
 import { OtpInput } from "@/components/auth/OtpInput";
 import { AuthButton } from "@/components/auth/AuthButton";
+import { markSessionOnly } from "@/lib/session";
 
 type Tab = "password" | "otp";
 type OtpStage = "phone" | "code";
@@ -22,6 +23,7 @@ export default function LoginPage() {
   const [tab, setTab] = useState<Tab>("password");
   const [banner, setBanner] = useState<string | null>(null);
   const [shake, setShake] = useState(false);
+  const [keep, setKeep] = useState(true); // "Keep me logged in on this computer"
 
   function triggerShake() {
     setShake(true);
@@ -29,6 +31,7 @@ export default function LoginPage() {
   }
 
   async function finishLogin(accessToken: string, refreshToken: string, user?: { id: number; name: string; role: string; username: string }) {
+    markSessionOnly(!keep);
     localStorage.setItem("accessToken", accessToken);
     localStorage.setItem("refreshToken", refreshToken);
     if (user) {
@@ -49,28 +52,23 @@ export default function LoginPage() {
     <section className={shake ? "shake" : ""}>
       {/* Header */}
       <div className="mb-7">
-        <h1
-          className="text-[30px] font-extrabold leading-tight tracking-tight text-[#111827]"
-          style={{ fontFamily: "Manrope, sans-serif" }}
-        >
-          Sign in
-        </h1>
-        <p className="mt-1.5 text-[15px] text-[#6b7280]">Sign in to continue to your dashboard.</p>
+        <h1 className="text-[2.25rem] font-bold leading-tight text-ink">Log in</h1>
+        <p className="mt-2 text-[1.1875rem] text-ink-muted">Use your employee ID or username.</p>
       </div>
 
       {/* Error banner */}
       {banner && (
         <div
           role="alert"
-          className="mb-5 flex items-start gap-3 rounded-[8px] bg-[#fff1e8] px-4 py-3 text-[13px] text-[#9a3412]"
+          className="mb-5 flex items-start gap-3 rounded-[12px] border-2 border-[#FCA5A5] bg-[#FEE2E2] px-4 py-3 text-[1.0625rem] font-bold text-[#991B1B]"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0">
             <circle cx="12" cy="12" r="10" />
             <line x1="12" y1="8" x2="12" y2="12" />
             <line x1="12" y1="16" x2="12.01" y2="16" />
           </svg>
           <p className="flex-1">{banner}</p>
-          <button onClick={() => setBanner(null)} aria-label="Dismiss" className="shrink-0 text-[#9a3412]">&#x2715;</button>
+          <button onClick={() => setBanner(null)} aria-label="Dismiss" className="shrink-0 px-2 text-[1.25rem]">&#x2715;</button>
         </div>
       )}
 
@@ -79,20 +77,26 @@ export default function LoginPage() {
 
       <div className="mt-6">
         {tab === "password" ? (
-          <PasswordForm onError={(m) => { setBanner(m); triggerShake(); }} onSuccess={finishLogin} />
+          <PasswordForm onError={(m) => { setBanner(m); triggerShake(); }} onSuccess={finishLogin} keep={keep} setKeep={setKeep} />
         ) : (
-          <OtpForm onError={(m) => { setBanner(m); triggerShake(); }} onSuccess={finishLogin} />
+          <OtpForm onError={(m) => { setBanner(m); triggerShake(); }} onSuccess={finishLogin} keep={keep} setKeep={setKeep} />
         )}
       </div>
 
-      {/* Sign-up link */}
-      <div className="mt-6 border-t border-[#e5e7eb] pt-5 text-center text-[14px] text-[#6b7280]">
-        New to Sarthi?
-        <Link href="/signup" className="ml-1 font-bold text-[#111827] hover:text-[#ea580c]">
-          Create an account
-        </Link>
+      <div className="mt-6 flex flex-wrap justify-between gap-3 text-[1.125rem] font-bold">
+        <Link href="/forgot-password" className="text-brand-600 underline">Forgot password?</Link>
+        <Link href="/signup" className="text-brand-600 underline">New employee? Sign up</Link>
       </div>
     </section>
+  );
+}
+
+function KeepLoggedIn({ keep, setKeep }: { keep: boolean; setKeep: (v: boolean) => void }) {
+  return (
+    <label className="flex cursor-pointer items-center gap-3 text-[1.125rem]">
+      <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="h-[26px] w-[26px] accent-[#C2410C]" />
+      Keep me logged in on this computer
+    </label>
   );
 }
 
@@ -101,7 +105,11 @@ export default function LoginPage() {
 function PasswordForm({
   onError,
   onSuccess,
+  keep,
+  setKeep,
 }: {
+  keep: boolean;
+  setKeep: (v: boolean) => void;
   onError: (msg: string) => void;
   onSuccess: (a: string, r: string, u?: { id: number; name: string; role: string; username: string }) => Promise<void>;
 }) {
@@ -133,24 +141,18 @@ function PasswordForm({
   }
 
   return (
-    <form onSubmit={submitCredentials} className="space-y-4" noValidate>
+    <form onSubmit={submitCredentials} className="space-y-5" noValidate>
       <div>
-        <FieldLabel htmlFor="username">Username</FieldLabel>
+        <FieldLabel htmlFor="username">Employee ID or username</FieldLabel>
         <TextField
           id="username"
           ref={userRef}
           autoComplete="username"
-          placeholder="Enter your username"
+          placeholder=""
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           disabled={busy}
           error={!!errUser}
-          leftIcon={
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
-          }
         />
         <FieldError>{errUser}</FieldError>
       </div>
@@ -159,7 +161,7 @@ function PasswordForm({
         <PasswordInput
           id="password"
           autoComplete="current-password"
-          placeholder="Enter your password"
+          placeholder=""
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           disabled={busy}
@@ -167,13 +169,9 @@ function PasswordForm({
         />
         <FieldError>{errPass}</FieldError>
       </div>
-      <div className="flex items-center justify-end pt-1">
-        <Link href="/forgot-password" className="text-[13px] font-semibold text-[#ea580c] hover:underline">
-          Forgot password?
-        </Link>
-      </div>
-      <AuthButton type="submit" loading={busy} loadingText="Signing in..." disabled={!username.trim() || !password}>
-        Sign In
+      <KeepLoggedIn keep={keep} setKeep={setKeep} />
+      <AuthButton type="submit" loading={busy} loadingText="Logging in..." disabled={!username.trim() || !password}>
+        Log in
       </AuthButton>
     </form>
   );
@@ -184,7 +182,11 @@ function PasswordForm({
 function OtpForm({
   onError,
   onSuccess,
+  keep,
+  setKeep,
 }: {
+  keep: boolean;
+  setKeep: (v: boolean) => void;
   onError: (msg: string) => void;
   onSuccess: (a: string, r: string, u?: { id: number; name: string; role: string; username: string }) => Promise<void>;
 }) {
@@ -244,13 +246,14 @@ function OtpForm({
 
   if (stage === "phone") {
     return (
-      <div className="space-y-4">
+      <div className="space-y-5">
         <div>
           <FieldLabel htmlFor="phone">WhatsApp Number</FieldLabel>
           <PhoneInput id="phone" value={phone} onChange={setPhone} placeholder="98765 43210" disabled={busy} error={!!errPhone} />
-          <p className="mt-1 text-[12px] text-[#6b7280]">We&apos;ll send a 6-digit OTP on WhatsApp</p>
+          <p className="mt-1.5 text-[1rem] text-ink-muted">We&apos;ll send a 6-digit OTP on WhatsApp</p>
           <FieldError>{errPhone}</FieldError>
         </div>
+        <KeepLoggedIn keep={keep} setKeep={setKeep} />
         <AuthButton onClick={sendOtp} loading={busy} loadingText="Sending OTP..." disabled={phone.length !== 10}>
           Send OTP
         </AuthButton>
@@ -260,20 +263,20 @@ function OtpForm({
 
   const masked = `+91 ${phone.slice(0, 2)}●●●●● ${phone.slice(-3)}`;
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between text-[13px]">
-        <span className="text-[#6b7280]">OTP sent to {masked}</span>
-        <button onClick={() => { setStage("phone"); setOtp(""); }} className="font-semibold text-[#ea580c] hover:underline">
+    <div className="space-y-5">
+      <div className="flex items-center justify-between text-[1.0625rem]">
+        <span className="text-ink-muted">OTP sent to {masked}</span>
+        <button onClick={() => { setStage("phone"); setOtp(""); }} className="font-bold text-brand-600 underline">
           Change number
         </button>
       </div>
       <OtpInput value={otp} onChange={setOtp} disabled={busy} error={!!errOtp} />
       <FieldError>{errOtp}</FieldError>
-      <div className="text-center text-[13px]">
+      <div className="text-center text-[1.0625rem]">
         {resend > 0 ? (
-          <span className="text-[#6b7280]">Resend OTP in {resend}s</span>
+          <span className="text-ink-muted">Resend OTP in {resend}s</span>
         ) : (
-          <button onClick={sendOtp} className="font-semibold text-[#ea580c] hover:underline" disabled={busy}>
+          <button onClick={sendOtp} className="font-bold text-brand-600 underline" disabled={busy}>
             Resend OTP
           </button>
         )}

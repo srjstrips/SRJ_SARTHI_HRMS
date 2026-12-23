@@ -4,32 +4,38 @@ import { apiJson } from "@/lib/api";
 import { Kpi, Card, CardHeader, Badge, PageHeader, EmptyState } from "@/components/ui";
 import { UsersIcon, TasksIcon, LeaveIcon, KraIcon, KaizenIcon, ReportIcon, ComplaintIcon } from "@/components/icons";
 import Link from "next/link";
+import WorkerHome from "./home/WorkerHome";
+import HodHome from "./home/HodHome";
+import HrHome from "./home/HrHome";
 import { toast } from "@/lib/toast";
 
 export default function DashboardPage() {
   const [data, setData] = useState<any>(null);
   const [role, setRole] = useState<string | null>(null);
+  const [name, setName] = useState("");
   const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
     const r = localStorage.getItem("role");
     setRole(r);
+    setName(localStorage.getItem("userName") ?? "");
     apiJson("/dashboard").then(setData).catch((e) => setErr(e.message));
   }, []);
 
   if (err) return <div className="text-danger text-sm">{err}</div>;
   if (!data) return <div className="text-ink-muted text-sm animate-pulse">Loading dashboard…</div>;
 
-  if (role === "super_admin" || role === "hr") return <><AdminDashboard data={data} /><BirthdayCard birthdays={data.birthdays} /></>;
-  if (role === "director") return <><DirectorDashboard data={data} /><BirthdayCard birthdays={data.birthdays} /></>;
-  if (role === "hod" || role === "sub_hod") return <><HodDashboard data={data} /><BirthdayCard birthdays={data.birthdays} /></>;
-  return <><EmployeeDashboard data={data} /><BirthdayCard birthdays={data.birthdays} /></>;
+  const birthdays = <BirthdayCard birthdays={data.birthdays} />;
+  if (role === "super_admin" || role === "hr") return <><HrHome data={data} pendingSignups={<PendingSignupsCard initial={data.pendingSignupList ?? []} />} />{birthdays}</>;
+  if (role === "director") return <><DirectorDashboard data={data} />{birthdays}</>;
+  if (role === "hod" || role === "sub_hod") return <><HodHome data={data} name={name} />{birthdays}</>;
+  return <><WorkerHome data={data} name={name} />{birthdays}</>;
 }
 
 function BirthdayCard({ birthdays }: { birthdays?: { name: string; dob: string; daysLeft: number }[] }) {
   if (!birthdays?.length) return null;
   return (
-    <div className="mt-6">
+    <div className="mt-7">
       <Card>
         <CardHeader title="🎂 Upcoming Birthdays" />
         <div className="divide-y divide-divider">
@@ -89,24 +95,6 @@ function PendingSignupsCard({ initial }: { initial: any[] }) {
   );
 }
 
-function AdminDashboard({ data }: { data: any }) {
-  return (
-    <div className="space-y-6">
-      <PageHeader title="Admin Dashboard" subtitle="Overview of all HR operations" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Kpi label="Active Employees" value={data.totalEmployees ?? 0} icon={<UsersIcon size={20} />} viewHref="/employees" />
-        <Kpi label="Pending Signups" value={data.pendingSignups ?? 0} icon={<UsersIcon size={20} />} viewHref="/signups/pending" />
-        <Kpi label="Open Leaves" value={data.openLeaves ?? 0} icon={<LeaveIcon size={20} />} viewHref="/leave" />
-        <Kpi label="Open Complaints" value={data.openComplaints ?? 0} icon={<ComplaintIcon size={20} />} viewHref="/complaints" />
-        <Kpi label="Kaizen This Month" value={data.kaizenThisMonth ?? 0} icon={<KaizenIcon size={20} />} viewHref="/kaizen" />
-        <Kpi label="Tasks Pending" value={data.tasks?.pending ?? 0} icon={<TasksIcon size={20} />} viewHref="/tasks" />
-        <Kpi label="Tasks In Progress" value={data.tasks?.in_progress ?? 0} icon={<TasksIcon size={20} />} viewHref="/tasks" />
-      </div>
-      <PendingSignupsCard initial={data.pendingSignupList ?? []} />
-    </div>
-  );
-}
-
 function DirectorDashboard({ data }: { data: any }) {
   return (
     <div className="space-y-6">
@@ -149,66 +137,3 @@ function DirectorDashboard({ data }: { data: any }) {
   );
 }
 
-function HodDashboard({ data }: { data: any }) {
-  return (
-    <div className="space-y-6">
-      <PageHeader title="HOD Dashboard" subtitle="Your team at a glance" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Kpi label="Team Size" value={data.teamSize ?? 0} icon={<UsersIcon size={20} />} viewHref="/employees" />
-        <Kpi label="Pending Leaves" value={data.pendingLeaves ?? 0} icon={<LeaveIcon size={20} />} viewHref="/leave" />
-        <Kpi label="Pending Kaizens" value={data.pendingKaizens ?? 0} icon={<KaizenIcon size={20} />} viewHref="/kaizen" />
-        <Kpi label="SOPs Pending Review" value={data.sopsPending ?? 0} icon={<ReportIcon size={20} />} viewHref="/sops" />
-        <Kpi label="Tasks Pending" value={data.tasks?.pending ?? 0} icon={<TasksIcon size={20} />} viewHref="/tasks" />
-        <Kpi label="In Progress" value={data.tasks?.in_progress ?? 0} icon={<TasksIcon size={20} />} viewHref="/tasks" />
-        <Kpi label="Completed" value={data.tasks?.completed ?? 0} icon={<TasksIcon size={20} />} />
-        {(data.pendingSignups ?? 0) > 0 && (
-          <Kpi label="Pending Signups" value={data.pendingSignups} icon={<UsersIcon size={20} />} viewHref="/signups/pending" />
-        )}
-      </div>
-    </div>
-  );
-}
-
-function EmployeeDashboard({ data }: { data: any }) {
-  const balance = data.leaveBalance;
-  return (
-    <div className="space-y-6">
-      <PageHeader title="My Dashboard" subtitle="Your work summary" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Kpi label="My Open Tasks" value={(data.tasks?.pending ?? 0) + (data.tasks?.in_progress ?? 0)} icon={<TasksIcon size={20} />} viewHref="/tasks" />
-        <Kpi label="Pending Leaves" value={data.pendingLeaves ?? 0} icon={<LeaveIcon size={20} />} viewHref="/leave" />
-        <Kpi label="Kaizens Submitted" value={data.kaizenCount ?? 0} icon={<KaizenIcon size={20} />} viewHref="/kaizen" />
-        <Kpi label="Tasks Done" value={data.tasks?.completed ?? 0} icon={<TasksIcon size={20} />} />
-      </div>
-      {balance && (
-        <Card>
-          <CardHeader title="Leave Balance" />
-          <div className="grid grid-cols-3 gap-4 p-5 text-center">
-            {[["Casual", balance.casual], ["Sick", balance.sick], ["Earned", balance.earned]].map(([label, val]) => (
-              <div key={label as string}>
-                <div className="text-[28px] font-bold text-brand">{Number(val).toFixed(0)}</div>
-                <div className="text-[13px] text-ink-secondary">{label}</div>
-              </div>
-            ))}
-          </div>
-        </Card>
-      )}
-      {data.currentMonthRatings?.length > 0 && (
-        <Card>
-          <CardHeader title="This Month's KRA Ratings" action={<Link href="/kra" className="text-[13px] text-brand">View all →</Link>} />
-          <div className="divide-y divide-divider">
-            {data.currentMonthRatings.map((r: any, i: number) => (
-              <div key={i} className="flex items-center justify-between px-5 py-3">
-                <span className="text-[13px] text-ink truncate max-w-[60%]">{r.kraPoint?.pointText}</span>
-                <div className="flex gap-3 text-[13px]">
-                  <span className="text-ink-secondary">Self: <span className="font-medium text-ink">{r.selfRating ?? "—"}</span></span>
-                  <span className="text-ink-secondary">HOD: <span className="font-medium text-ink">{r.hodRating ?? "—"}</span></span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </Card>
-      )}
-    </div>
-  );
-}

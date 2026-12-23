@@ -24,9 +24,9 @@ const s = StyleSheet.create({
   row: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     backgroundColor: "#fff", paddingHorizontal: 20, paddingVertical: 10,
-    borderBottomWidth: 1, borderBottomColor: "#F3F4F6",
+    borderBottomWidth: 1, borderBottomColor: "#F5F5F4",
   },
   arrow: { padding: 8 },
-  arrowText: { fontSize: 20, color: "#FF8703", fontWeight: "600" },
-  label: { fontSize: 15, fontWeight: "600", color: "#111827" },
+  arrowText: { fontSize: 22, color: "#C2410C", fontWeight: "700" },
+  label: { fontSize: 17, fontWeight: "700", color: "#1C1917" },
 });

@@ -18,8 +18,8 @@ interface Detail {
 }
 
 const COLORS: Record<string, string> = {
-  submitted: "#d97706", hod_approved: "#2563eb", hod_rejected: "#dc2626",
-  director_approved: "#16a34a", director_rejected: "#dc2626",
+  submitted: "#92400E", hod_approved: "#2563eb", hod_rejected: "#B91C1C",
+  director_approved: "#15803D", director_rejected: "#B91C1C",
 };
 const LABELS: Record<string, string> = {
   submitted: "Submitted", hod_approved: "HOD Approved", hod_rejected: "HOD Rejected",
@@ -53,7 +53,7 @@ export default function KaizenDetailScreen({ route }: any) {
   useEffect(() => { load(); }, [id]);
 
   if (err && !k) return <View style={s.center}><Text style={s.err}>{err}</Text></View>;
-  if (!k) return <View style={s.center}><ActivityIndicator color="#FF8703" size="large" /></View>;
+  if (!k) return <View style={s.center}><ActivityIndicator color="#C2410C" size="large" /></View>;
 
   const role = user?.role;
   const canHod = k.status === "submitted" && (role === "hod" || role === "super_admin") && k.ownerId !== user?.id;
@@ -71,7 +71,7 @@ export default function KaizenDetailScreen({ route }: any) {
     } catch (e) { setActErr((e as Error).message); } finally { setBusy(false); }
   }
 
-  const color = COLORS[k.status] ?? "#6B7280";
+  const color = COLORS[k.status] ?? "#57534E";
   return (
     <ScrollView style={s.container} contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
       <View style={s.card}>
@@ -115,14 +115,14 @@ export default function KaizenDetailScreen({ route }: any) {
         <View style={s.card}>
           <Text style={s.sectionTitle}>{canHod ? "HOD decision" : "Director decision"}</Text>
           <TextInput style={s.input} multiline value={remark} onChangeText={setRemark}
-            placeholder="Remark (optional)" placeholderTextColor="#9CA3AF" />
+            placeholder="Remark (optional)" placeholderTextColor="#57534E" />
           {actErr ? <Text style={s.err}>{actErr}</Text> : null}
           <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
-            <TouchableOpacity style={[s.btn, { backgroundColor: "#16a34a" }, busy && { opacity: 0.6 }]} disabled={busy}
+            <TouchableOpacity style={[s.btn, { backgroundColor: "#15803D" }, busy && { opacity: 0.6 }]} disabled={busy}
               onPress={() => decide(canHod ? "hod-decide" : "director-approve", true)}>
               <Text style={s.btnText}>{canDirector ? "Final approve" : "Approve"}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[s.btn, { backgroundColor: "#dc2626" }, busy && { opacity: 0.6 }]} disabled={busy}
+            <TouchableOpacity style={[s.btn, { backgroundColor: "#B91C1C" }, busy && { opacity: 0.6 }]} disabled={busy}
               onPress={() => decide(canHod ? "hod-decide" : "director-approve", false)}>
               <Text style={s.btnText}>Reject</Text>
             </TouchableOpacity>
@@ -134,20 +134,20 @@ export default function KaizenDetailScreen({ route }: any) {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9FAFB" },
+  container: { flex: 1, backgroundColor: "#FBF8F3" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
-  card: { backgroundColor: "#fff", borderRadius: 16, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: "#F3F4F6" },
+  card: { backgroundColor: "#fff", borderRadius: 16, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: "#F5F5F4" },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  ref: { fontSize: 12, color: "#6B7280" },
+  ref: { fontSize: 15, color: "#57534E" },
   badge: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 3 },
-  badgeText: { fontSize: 12, fontWeight: "600" },
-  title: { fontSize: 18, fontWeight: "600", color: "#111827", marginTop: 8 },
-  meta: { fontSize: 12, color: "#6B7280", marginTop: 4 },
-  label: { fontSize: 12, color: "#6B7280", fontWeight: "600" },
-  value: { fontSize: 14, color: "#111827", marginTop: 2, lineHeight: 20 },
-  sectionTitle: { fontSize: 15, fontWeight: "600", color: "#111827", marginBottom: 8 },
-  input: { backgroundColor: "#F9FAFB", borderRadius: 10, borderWidth: 1, borderColor: "#E5E7EB", padding: 10, minHeight: 60, textAlignVertical: "top", color: "#111827" },
+  badgeText: { fontSize: 15, fontWeight: "700" },
+  title: { fontSize: 19, fontWeight: "700", color: "#1C1917", marginTop: 8 },
+  meta: { fontSize: 15, color: "#57534E", marginTop: 4 },
+  label: { fontSize: 15, color: "#57534E", fontWeight: "700" },
+  value: { fontSize: 16, color: "#1C1917", marginTop: 2, lineHeight: 20 },
+  sectionTitle: { fontSize: 17, fontWeight: "700", color: "#1C1917", marginBottom: 8 },
+  input: { backgroundColor: "#FBF8F3", borderRadius: 10, borderWidth: 1, borderColor: "#E7E1D8", padding: 10, minHeight: 60, textAlignVertical: "top", color: "#1C1917" },
   btn: { flex: 1, borderRadius: 20, paddingVertical: 11, alignItems: "center" },
-  btnText: { color: "#fff", fontWeight: "600" },
-  err: { color: "#DC2626", fontSize: 13, marginTop: 8 },
+  btnText: { color: "#fff", fontWeight: "700" },
+  err: { color: "#B91C1C", fontSize: 16, marginTop: 8 },
 });

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View, RefreshControl } from "react-native";
-import { Text, Card, Chip, Button, Checkbox, TextInput } from "react-native-paper";
+import { Text, Card, Chip, Checkbox, TextInput } from "react-native-paper";
+import Button from "../../components/Button";
 import { api } from "../../api/client";
 
 type Status = "pending" | "in_progress" | "completed" | "cancelled";
@@ -58,19 +59,19 @@ export default function TaskDetailScreen({ route }: any) {
   }
 
   if (!task) {
-    return <Text style={{ textAlign: "center", marginTop: 40, color: err ? "#DC2626" : undefined }}>{err ?? "Loading…"}</Text>;
+    return <Text style={{ textAlign: "center", marginTop: 40, color: err ? "#B91C1C" : undefined }}>{err ?? "Loading…"}</Text>;
   }
 
   const open = task.status === "pending" || task.status === "in_progress";
   const done = task.subtasks.filter((s) => s.status === "completed").length;
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: "#FAF7F2" }}
+    <ScrollView style={{ flex: 1, backgroundColor: "#FBF8F3" }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
       {err ? <Text style={styles.err}>{err}</Text> : null}
       <Card style={styles.card}>
         <Card.Content>
-          <Text variant="titleMedium" style={{ fontWeight: "600" }}>{task.title}</Text>
+          <Text variant="titleMedium" style={{ fontWeight: "700" }}>{task.title}</Text>
           <View style={{ flexDirection: "row", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
             <Chip compact>{label(task.status)}</Chip>
             <Chip compact>{task.priority}</Chip>
@@ -110,7 +111,7 @@ export default function TaskDetailScreen({ route }: any) {
           ))}
           <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
             <TextInput value={newSub} onChangeText={setNewSub} placeholder="Add subtask…"
-              style={{ flex: 1, height: 40 }} dense />
+              style={{ flex: 1, height: 48 }} />
             <Button mode="contained-tonal" onPress={addSubtask} loading={addBusy} compact style={{ alignSelf: "center" }}>Add</Button>
           </View>
         </Card.Content>
@@ -121,6 +122,6 @@ export default function TaskDetailScreen({ route }: any) {
 
 const styles = StyleSheet.create({
   card: { margin: 12, marginBottom: 0 },
-  sectionTitle: { marginLeft: 12, marginTop: 16, marginBottom: 4, fontWeight: "600", color: "#555" },
-  err: { color: "#DC2626", textAlign: "center", marginTop: 12, marginHorizontal: 12 },
+  sectionTitle: { marginLeft: 12, marginTop: 16, marginBottom: 4, fontWeight: "700", color: "#555" },
+  err: { color: "#B91C1C", textAlign: "center", marginTop: 12, marginHorizontal: 12 },
 });

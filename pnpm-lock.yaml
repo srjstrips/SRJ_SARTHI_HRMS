@@ -138,6 +138,9 @@ importers:
 
   apps/mobile:
     dependencies:
+      '@expo-google-fonts/atkinson-hyperlegible':
+        specifier: ^0.4.1
+        version: 0.4.1
       '@expo/metro-runtime':
         specifier: ~4.0.1
         version: 4.0.1(react-native@0.76.9(@babel/core@7.29.19(supports-color@8.1.1))(@babel/preset-env@7.29.17(@babel/core@7.29.19(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@18.3.33)(react@18.3.1)(supports-color@8.1.1))
@@ -159,6 +162,9 @@ importers:
       expo:
         specifier: ~52.0.11
         version: 52.0.49(@babel/core@7.29.19(supports-color@8.1.1))(@babel/preset-env@7.29.17(@babel/core@7.29.19(supports-color@8.1.1))(supports-color@8.1.1))(@expo/metro-runtime@4.0.1(react-native@0.76.9(@babel/core@7.29.19(supports-color@8.1.1))(@babel/preset-env@7.29.17(@babel/core@7.29.19(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@18.3.33)(react@18.3.1)(supports-color@8.1.1)))(react-native@0.76.9(@babel/core@7.29.19(supports-color@8.1.1))(@babel/preset-env@7.29.17(@babel/core@7.29.19(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@18.3.33)(react@18.3.1)(supports-color@8.1.1))(react@18.3.1)(supports-color@8.1.1)
+      expo-font:
+        specifier: ~13.0.4
+        version: 13.0.4(expo@52.0.49(@babel/core@7.29.19(supports-color@8.1.1))(@babel/preset-env@7.29.17(@babel/core@7.29.19(supports-color@8.1.1))(supports-color@8.1.1))(@expo/metro-runtime@4.0.1(react-native@0.76.9(@babel/core@7.29.19(supports-color@8.1.1))(@babel/preset-env@7.29.17(@babel/core@7.29.19(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@18.3.33)(react@18.3.1)(supports-color@8.1.1)))(react-native@0.76.9(@babel/core@7.29.19(supports-color@8.1.1))(@babel/preset-env@7.29.17(@babel/core@7.29.19(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@18.3.33)(react@18.3.1)(supports-color@8.1.1))(react@18.3.1)(supports-color@8.1.1))(react@18.3.1)
       expo-secure-store:
         specifier: ~14.0.0
         version: 14.0.1(expo@52.0.49(@babel/core@7.29.19(supports-color@8.1.1))(@babel/preset-env@7.29.17(@babel/core@7.29.19(supports-color@8.1.1))(supports-color@8.1.1))(@expo/metro-runtime@4.0.1(react-native@0.76.9(@babel/core@7.29.19(supports-color@8.1.1))(@babel/preset-env@7.29.17(@babel/core@7.29.19(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@18.3.33)(react@18.3.1)(supports-color@8.1.1)))(react-native@0.76.9(@babel/core@7.29.19(supports-color@8.1.1))(@babel/preset-env@7.29.17(@babel/core@7.29.19(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@18.3.33)(react@18.3.1)(supports-color@8.1.1))(react@18.3.1)(supports-color@8.1.1))
@@ -1283,6 +1289,9 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@expo-google-fonts/atkinson-hyperlegible@0.4.1':
+    resolution: {integrity: sha512-Xr1XAguU7oEVHy28WxCBmdjPT2BNwH5lFZF2adHb9Cy6qtNgXwDzeAgvESkoq4mQmYW5RzqJZknqQxrTkEm0Xw==}
 
   '@expo/bunyan@4.0.1':
     resolution: {integrity: sha512-+Lla7nYSiHZirgK+U/uYzsLv/X+HaJienbD5AKX1UQZHYfWaP+9uuQluRB4GrEVWF0GZ7vEVp/jzaOT9k/SQlg==}
@@ -3543,6 +3552,7 @@ packages:
 
   fontfaceobserver@2.3.0:
     resolution: {integrity: sha512-6FPvD/IVyT4ZlNe7Wcn5Fb/4ChigpucKYSvD6a+0iMoLn2inpo711eyIcKjmDtE5XNcgAkSH9uN/nfAeZzHEfg==}
+    deprecated: No longer maintained. All modern browsers support the CSS Font Loading API (document.fonts and FontFace); use that instead.
 
   fontkit@1.9.0:
     resolution: {integrity: sha512-HkW/8Lrk8jl18kzQHvAw9aTHe1cqsyx5sDnxncx652+CIfhawokEPkeM3BoIC+z/Xv7a0yMr0f3pRRwhGH455g==}
@@ -7376,6 +7386,8 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@expo-google-fonts/atkinson-hyperlegible@0.4.1': {}
 
   '@expo/bunyan@4.0.1':
     dependencies:

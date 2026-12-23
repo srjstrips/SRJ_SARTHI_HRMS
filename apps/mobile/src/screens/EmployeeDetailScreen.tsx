@@ -26,7 +26,7 @@ const FIELD_LABEL: Record<string, string> = {
   name: "Name", email: "Email", role: "Role", status: "Status", designation: "Designation",
   departmentId: "Department", subDepartmentId: "Sub-Department", profilePicture: "Profile Picture",
 };
-const STATUS_COLOR: Record<string, string> = { active: "#16a34a", pending: "#d97706", inactive: "#dc2626" };
+const STATUS_COLOR: Record<string, string> = { active: "#15803D", pending: "#92400E", inactive: "#B91C1C" };
 const STATUS_BG: Record<string, string> = { active: "#DCFCE7", pending: "#FEF3C7", inactive: "#FEE2E2" };
 
 const fmtDate = (d: string | null | undefined) => (d ? new Date(d).toLocaleDateString("en-IN") : undefined);
@@ -56,8 +56,8 @@ export default function EmployeeDetailScreen({ route }: any) {
     }
   }
 
-  if (err) return <View style={s.center}><Text style={{ color: "#DC2626" }}>{err}</Text></View>;
-  if (!emp) return <View style={s.center}><ActivityIndicator color="#FF8703" size="large" /></View>;
+  if (err) return <View style={s.center}><Text style={{ color: "#B91C1C" }}>{err}</Text></View>;
+  if (!emp) return <View style={s.center}><ActivityIndicator color="#C2410C" size="large" /></View>;
 
   const company = emp.companyMap?.[0]?.company;
 
@@ -70,8 +70,8 @@ export default function EmployeeDetailScreen({ route }: any) {
           <Text style={s.sub}>@{emp.username}</Text>
           <View style={s.badges}>
             <View style={s.roleBadge}><Text style={s.roleText}>{ROLE_LABEL[emp.role] ?? emp.role}</Text></View>
-            <View style={[s.roleBadge, { backgroundColor: STATUS_BG[emp.status] ?? "#F3F4F6" }]}>
-              <Text style={[s.roleText, { color: STATUS_COLOR[emp.status] ?? "#374151", textTransform: "capitalize" }]}>{emp.status}</Text>
+            <View style={[s.roleBadge, { backgroundColor: STATUS_BG[emp.status] ?? "#F5F5F4" }]}>
+              <Text style={[s.roleText, { color: STATUS_COLOR[emp.status] ?? "#44403C", textTransform: "capitalize" }]}>{emp.status}</Text>
             </View>
           </View>
           {emp.designation ? <Text style={[s.sub, { marginTop: 6 }]}>{emp.designation}</Text> : null}
@@ -81,10 +81,10 @@ export default function EmployeeDetailScreen({ route }: any) {
       {canSeeAdmin && (
         <View style={s.tabs}>
           <TouchableOpacity style={[s.tab, tab === "overview" && s.tabOn]} onPress={() => setTab("overview")}>
-            <Text style={[s.tabText, tab === "overview" && { color: "#FF8703" }]}>Overview</Text>
+            <Text style={[s.tabText, tab === "overview" && { color: "#C2410C" }]}>Overview</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[s.tab, tab === "history" && s.tabOn]} onPress={openHistory}>
-            <Text style={[s.tabText, tab === "history" && { color: "#FF8703" }]}>Change History</Text>
+            <Text style={[s.tabText, tab === "history" && { color: "#C2410C" }]}>Change History</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -125,7 +125,7 @@ export default function EmployeeDetailScreen({ route }: any) {
           )}
         </>
       ) : history === null ? (
-        <ActivityIndicator color="#FF8703" style={{ marginTop: 24 }} />
+        <ActivityIndicator color="#C2410C" style={{ marginTop: 24 }} />
       ) : history.length === 0 ? (
         <Text style={s.empty}>No change records</Text>
       ) : (
@@ -137,9 +137,9 @@ export default function EmployeeDetailScreen({ route }: any) {
                 <Text style={s.logDate}>  {new Date(log.createdAt).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</Text>
               </Text>
               <Text style={s.logChange}>
-                <Text style={{ color: "#DC2626", textDecorationLine: "line-through" }}>{log.oldValue || "—"}</Text>
+                <Text style={{ color: "#B91C1C", textDecorationLine: "line-through" }}>{log.oldValue || "—"}</Text>
                 {"  →  "}
-                <Text style={{ color: "#16a34a", fontWeight: "600" }}>{log.newValue || "—"}</Text>
+                <Text style={{ color: "#15803D", fontWeight: "700" }}>{log.newValue || "—"}</Text>
               </Text>
             </View>
           ))}
@@ -168,31 +168,31 @@ function Row({ label, value }: { label: string; value?: string | null }) {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9FAFB" },
+  container: { flex: 1, backgroundColor: "#FBF8F3" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
-  header: { flexDirection: "row", gap: 14, backgroundColor: "#fff", borderRadius: 16, padding: 16, borderWidth: 1, borderColor: "#F3F4F6" },
-  avatar: { width: 60, height: 60, borderRadius: 30, backgroundColor: "#FF8703", alignItems: "center", justifyContent: "center" },
-  avatarText: { color: "#fff", fontSize: 24, fontWeight: "600" },
-  name: { fontSize: 18, fontWeight: "600", color: "#111827" },
-  sub: { fontSize: 13, color: "#6B7280", marginTop: 2 },
+  header: { flexDirection: "row", gap: 14, backgroundColor: "#fff", borderRadius: 16, padding: 16, borderWidth: 1, borderColor: "#F5F5F4" },
+  avatar: { width: 60, height: 60, borderRadius: 30, backgroundColor: "#C2410C", alignItems: "center", justifyContent: "center" },
+  avatarText: { color: "#fff", fontSize: 24, fontWeight: "700" },
+  name: { fontSize: 19, fontWeight: "700", color: "#1C1917" },
+  sub: { fontSize: 16, color: "#57534E", marginTop: 2 },
   badges: { flexDirection: "row", gap: 8, marginTop: 8, flexWrap: "wrap" },
   roleBadge: { backgroundColor: "#EFF6FF", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 3 },
-  roleText: { fontSize: 12, color: "#2563EB", fontWeight: "600" },
-  tabs: { flexDirection: "row", marginTop: 14, borderBottomWidth: 1, borderBottomColor: "#E5E7EB" },
+  roleText: { fontSize: 15, color: "#2563EB", fontWeight: "700" },
+  tabs: { flexDirection: "row", marginTop: 14, borderBottomWidth: 1, borderBottomColor: "#E7E1D8" },
   tab: { paddingHorizontal: 16, paddingVertical: 10 },
-  tabOn: { borderBottomWidth: 2, borderBottomColor: "#FF8703" },
-  tabText: { fontSize: 14, fontWeight: "600", color: "#6B7280" },
-  card: { backgroundColor: "#fff", borderRadius: 16, padding: 14, marginTop: 12, borderWidth: 1, borderColor: "#F3F4F6" },
-  cardTitle: { fontSize: 13, fontWeight: "500", color: "#6B7280", marginBottom: 8 },
+  tabOn: { borderBottomWidth: 2, borderBottomColor: "#C2410C" },
+  tabText: { fontSize: 16, fontWeight: "700", color: "#57534E" },
+  card: { backgroundColor: "#fff", borderRadius: 16, padding: 14, marginTop: 12, borderWidth: 1, borderColor: "#F5F5F4" },
+  cardTitle: { fontSize: 16, fontWeight: "700", color: "#57534E", marginBottom: 8 },
   row: { flexDirection: "row", justifyContent: "space-between", gap: 12, paddingVertical: 5 },
-  rowLabel: { fontSize: 13, color: "#6B7280" },
-  rowValue: { fontSize: 13, color: "#111827", fontWeight: "600", flexShrink: 1, textAlign: "right" },
-  balBox: { flex: 1, backgroundColor: "#F9FAFB", borderRadius: 12, padding: 12, alignItems: "center" },
-  balNum: { fontSize: 20, fontWeight: "600", color: "#111827" },
-  balLabel: { fontSize: 12, color: "#6B7280", textTransform: "capitalize", marginTop: 2 },
-  empty: { textAlign: "center", color: "#6B7280", marginTop: 32 },
-  logRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#F3F4F6" },
-  logField: { fontSize: 14, fontWeight: "600", color: "#111827" },
-  logDate: { fontSize: 12, fontWeight: "400", color: "#9CA3AF" },
-  logChange: { fontSize: 13, marginTop: 4 },
+  rowLabel: { fontSize: 16, color: "#57534E" },
+  rowValue: { fontSize: 16, color: "#1C1917", fontWeight: "700", flexShrink: 1, textAlign: "right" },
+  balBox: { flex: 1, backgroundColor: "#FBF8F3", borderRadius: 12, padding: 12, alignItems: "center" },
+  balNum: { fontSize: 22, fontWeight: "700", color: "#1C1917" },
+  balLabel: { fontSize: 15, color: "#57534E", textTransform: "capitalize", marginTop: 2 },
+  empty: { textAlign: "center", color: "#57534E", marginTop: 32 },
+  logRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#F5F5F4" },
+  logField: { fontSize: 16, fontWeight: "700", color: "#1C1917" },
+  logDate: { fontSize: 15, fontWeight: "400", color: "#57534E" },
+  logChange: { fontSize: 16, marginTop: 4 },
 });

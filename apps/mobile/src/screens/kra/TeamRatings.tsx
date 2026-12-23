@@ -44,7 +44,7 @@ function PendingRow({ row, onDone }: { row: Pending; onDone: () => void }) {
         </View>
         <View style={{ flex: 1 }}>
           <Text style={k.label}>Remark (optional)</Text>
-          <TextInput style={k.input} value={remark} onChangeText={setRemark} placeholder="Remark" placeholderTextColor="#9CA3AF" />
+          <TextInput style={k.input} value={remark} onChangeText={setRemark} placeholder="Remark" placeholderTextColor="#57534E" />
         </View>
       </View>
       {err ? <Text style={k.err}>{err}</Text> : null}
@@ -65,7 +65,7 @@ export default function TeamRatings({ month }: { month: string }) {
   }
   useEffect(() => { setRows(null); load(); }, [month]);
 
-  if (rows === null) return <View style={{ padding: 40 }}><ActivityIndicator color="#FF8703" size="large" /></View>;
+  if (rows === null) return <View style={{ padding: 40 }}><ActivityIndicator color="#C2410C" size="large" /></View>;
 
   return (
     <ScrollView contentContainerStyle={k.scroll}>

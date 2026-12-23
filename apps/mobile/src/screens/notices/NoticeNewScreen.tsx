@@ -33,9 +33,9 @@ export default function NoticeNewScreen({ navigation }: any) {
   return (
     <ScrollView style={s.container} contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
       <Text style={s.label}>Title *</Text>
-      <TextInput style={s.input} value={title} onChangeText={setTitle} placeholderTextColor="#9CA3AF" />
+      <TextInput style={s.input} value={title} onChangeText={setTitle} placeholderTextColor="#57534E" />
       <Text style={s.label}>Content *</Text>
-      <TextInput style={[s.input, { minHeight: 120, textAlignVertical: "top" }]} multiline value={content} onChangeText={setContent} placeholderTextColor="#9CA3AF" />
+      <TextInput style={[s.input, { minHeight: 120, textAlignVertical: "top" }]} multiline value={content} onChangeText={setContent} placeholderTextColor="#57534E" />
       <Text style={s.label}>Send to</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {ROLES.map((r) => (
@@ -55,13 +55,13 @@ export default function NoticeNewScreen({ navigation }: any) {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9FAFB" },
-  label: { fontSize: 13, color: "#374151", fontWeight: "500", marginTop: 14, marginBottom: 6 },
-  input: { backgroundColor: "#fff", borderRadius: 12, borderWidth: 1, borderColor: "#E5E7EB", padding: 12, fontSize: 14, color: "#111827" },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, backgroundColor: "#F3F4F6" },
-  chipOn: { backgroundColor: "#FF8703" },
-  chipText: { fontSize: 13, fontWeight: "600", color: "#374151" },
-  err: { color: "#DC2626", fontSize: 13, marginTop: 12 },
-  btn: { backgroundColor: "#FF8703", borderRadius: 24, paddingVertical: 13, alignItems: "center", marginTop: 20 },
-  btnText: { color: "#fff", fontWeight: "600" },
+  container: { flex: 1, backgroundColor: "#FBF8F3" },
+  label: { fontSize: 16, color: "#44403C", fontWeight: "700", marginTop: 14, marginBottom: 6 },
+  input: { backgroundColor: "#fff", borderRadius: 12, borderWidth: 1, borderColor: "#E7E1D8", padding: 12, fontSize: 16, color: "#1C1917" },
+  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, backgroundColor: "#F5F5F4" },
+  chipOn: { backgroundColor: "#C2410C" },
+  chipText: { fontSize: 16, fontWeight: "700", color: "#44403C" },
+  err: { color: "#B91C1C", fontSize: 16, marginTop: 12 },
+  btn: { backgroundColor: "#C2410C", borderRadius: 24, paddingVertical: 13, alignItems: "center", marginTop: 20 },
+  btnText: { color: "#fff", fontWeight: "700" },
 });

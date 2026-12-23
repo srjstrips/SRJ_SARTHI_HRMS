@@ -54,7 +54,7 @@ function InputField({ icon, placeholder, value, onChangeText, secureTextEntry, k
       />
       {secureTextEntry && (
         <TouchableOpacity onPress={() => setHide(h => !h)} style={{ padding: scale(4) }}>
-          <Text style={{ fontSize: ms(12), color: "#9CA3AF", fontWeight: "600" }}>{hide ? "Show" : "Hide"}</Text>
+          <Text style={{ fontSize: ms(12), color: "#57534E", fontWeight: "700" }}>{hide ? "Show" : "Hide"}</Text>
         </TouchableOpacity>
       )}
     </View>
@@ -79,7 +79,7 @@ function PickerField({ placeholder, value, options, onSelect, disabled }: {
         >
           {selected ? selected.name : placeholder}
         </Text>
-        <Text style={{ color: "#9CA3AF", fontSize: ms(12) }}>▾</Text>
+        <Text style={{ color: "#57534E", fontSize: ms(12) }}>▾</Text>
       </TouchableOpacity>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => setOpen(false)}>
@@ -95,7 +95,7 @@ function PickerField({ placeholder, value, options, onSelect, disabled }: {
                   style={[styles.modalOption, o.id === value && styles.modalOptionActive]}
                   onPress={() => { onSelect(o.id); setOpen(false); }}
                 >
-                  <Text style={[styles.modalOptionText, o.id === value && { color: "#FF8703", fontWeight: "600" }]}>
+                  <Text style={[styles.modalOptionText, o.id === value && { color: "#C2410C", fontWeight: "700" }]}>
                     {o.name}
                   </Text>
                 </TouchableOpacity>
@@ -115,8 +115,8 @@ function SectionLabel({ children }: { children: string }) {
 function PhoneIcon() {
   return (
     <View style={{ width: scale(20), height: scale(20), alignItems: "center", justifyContent: "center" }}>
-      <View style={{ width: scale(12), height: scale(18), borderRadius: scale(3), borderWidth: 1.5, borderColor: "#9CA3AF", alignItems: "center", justifyContent: "flex-end", paddingBottom: scale(2) }}>
-        <View style={{ width: scale(4), height: 1.5, backgroundColor: "#9CA3AF", borderRadius: 1 }} />
+      <View style={{ width: scale(12), height: scale(18), borderRadius: scale(3), borderWidth: 1.5, borderColor: "#57534E", alignItems: "center", justifyContent: "flex-end", paddingBottom: scale(2) }}>
+        <View style={{ width: scale(4), height: 1.5, backgroundColor: "#57534E", borderRadius: 1 }} />
       </View>
     </View>
   );
@@ -125,8 +125,8 @@ function PhoneIcon() {
 function UserIcon() {
   return (
     <View style={{ width: scale(20), height: scale(20), alignItems: "center", justifyContent: "center" }}>
-      <View style={{ width: scale(10), height: scale(10), borderRadius: scale(5), borderWidth: 1.5, borderColor: "#9CA3AF" }} />
-      <View style={{ width: scale(16), height: scale(7), borderTopLeftRadius: scale(8), borderTopRightRadius: scale(8), borderWidth: 1.5, borderColor: "#9CA3AF", borderBottomWidth: 0, marginTop: scale(2) }} />
+      <View style={{ width: scale(10), height: scale(10), borderRadius: scale(5), borderWidth: 1.5, borderColor: "#57534E" }} />
+      <View style={{ width: scale(16), height: scale(7), borderTopLeftRadius: scale(8), borderTopRightRadius: scale(8), borderWidth: 1.5, borderColor: "#57534E", borderBottomWidth: 0, marginTop: scale(2) }} />
     </View>
   );
 }
@@ -134,8 +134,8 @@ function UserIcon() {
 function LockIcon() {
   return (
     <View style={{ width: scale(20), height: scale(20), alignItems: "center", justifyContent: "center" }}>
-      <View style={{ width: scale(10), height: scale(7), borderTopLeftRadius: scale(5), borderTopRightRadius: scale(5), borderWidth: 1.5, borderColor: "#9CA3AF", borderBottomWidth: 0, marginBottom: -1 }} />
-      <View style={{ width: scale(14), height: scale(9), borderRadius: scale(3), borderWidth: 1.5, borderColor: "#9CA3AF" }} />
+      <View style={{ width: scale(10), height: scale(7), borderTopLeftRadius: scale(5), borderTopRightRadius: scale(5), borderWidth: 1.5, borderColor: "#57534E", borderBottomWidth: 0, marginBottom: -1 }} />
+      <View style={{ width: scale(14), height: scale(9), borderRadius: scale(3), borderWidth: 1.5, borderColor: "#57534E" }} />
     </View>
   );
 }
@@ -143,8 +143,8 @@ function LockIcon() {
 function TagIcon() {
   return (
     <View style={{ width: scale(20), height: scale(20), alignItems: "center", justifyContent: "center" }}>
-      <View style={{ width: scale(14), height: scale(14), borderRadius: scale(3), borderWidth: 1.5, borderColor: "#9CA3AF", alignItems: "flex-end", justifyContent: "flex-start", padding: scale(2) }}>
-        <View style={{ width: scale(4), height: scale(4), borderRadius: scale(2), backgroundColor: "#9CA3AF" }} />
+      <View style={{ width: scale(14), height: scale(14), borderRadius: scale(3), borderWidth: 1.5, borderColor: "#57534E", alignItems: "flex-end", justifyContent: "flex-start", padding: scale(2) }}>
+        <View style={{ width: scale(4), height: scale(4), borderRadius: scale(2), backgroundColor: "#57534E" }} />
       </View>
     </View>
   );
@@ -153,7 +153,7 @@ function TagIcon() {
 function BuildingIcon() {
   return (
     <View style={{ width: scale(20), height: scale(20), alignItems: "center", justifyContent: "center" }}>
-      <View style={{ width: scale(14), height: scale(16), borderWidth: 1.5, borderColor: "#9CA3AF", borderRadius: scale(2) }} />
+      <View style={{ width: scale(14), height: scale(16), borderWidth: 1.5, borderColor: "#57534E", borderRadius: scale(2) }} />
     </View>
   );
 }
@@ -262,8 +262,8 @@ export default function SignupScreen({ navigation }: any) {
         <View style={styles.logoBox}>
           <Text style={styles.logoText}>SRJ</Text>
         </View>
-        <Text style={{ fontSize: ms(20), fontWeight: "600", color: "#111111", textAlign: "center", marginTop: vs(16), marginBottom: vs(10) }}>Account created!</Text>
-        <Text style={{ fontSize: ms(14), color: "#6B7280", textAlign: "center", marginBottom: vs(28) }}>
+        <Text style={{ fontSize: ms(20), fontWeight: "700", color: "#111111", textAlign: "center", marginTop: vs(16), marginBottom: vs(10) }}>Account created!</Text>
+        <Text style={{ fontSize: ms(14), color: "#57534E", textAlign: "center", marginBottom: vs(28) }}>
           Your account is pending HR approval. You'll get a WhatsApp message once approved. This usually takes a few hours.
         </Text>
         <TouchableOpacity style={styles.btnPrimary} onPress={() => navigation.replace("Login")}>
@@ -445,25 +445,25 @@ const styles = StyleSheet.create({
   },
   logoBox: {
     width: scale(60), height: scale(60), borderRadius: scale(16),
-    backgroundColor: "#FF8703",
+    backgroundColor: "#C2410C",
     alignItems: "center", justifyContent: "center",
     marginBottom: vs(12),
-    shadowColor: "#FF8703", shadowOpacity: 0.45, shadowRadius: scale(10), shadowOffset: { width: 0, height: scale(4) },
+    shadowColor: "#C2410C", shadowOpacity: 0.45, shadowRadius: scale(10), shadowOffset: { width: 0, height: scale(4) },
     elevation: 8,
   },
-  logoText: { color: "#fff", fontSize: ms(20), fontWeight: "600", letterSpacing: 1 },
+  logoText: { color: "#fff", fontSize: ms(20), fontWeight: "700", letterSpacing: 1 },
   titleRow: { flexDirection: "row", alignItems: "baseline", marginBottom: vs(5) },
-  titleBlack: { fontSize: ms(24), fontWeight: "600", color: "#1A1A1A" },
-  titleOrange: { fontSize: ms(24), fontWeight: "600", color: "#FF8703" },
+  titleBlack: { fontSize: ms(24), fontWeight: "700", color: "#1C1917" },
+  titleOrange: { fontSize: ms(24), fontWeight: "700", color: "#C2410C" },
   subtitleRow: {
     flexDirection: "row", alignItems: "center",
     gap: scale(8), marginBottom: vs(20), width: "100%",
   },
   divLine: { flex: 1, height: 1, backgroundColor: "rgba(0,0,0,0.1)" },
-  subtitle: { fontSize: ms(12), color: "#6B7280", fontWeight: "500", letterSpacing: 0.3 },
+  subtitle: { fontSize: ms(12), color: "#57534E", fontWeight: "700", letterSpacing: 0.3 },
   heading: {
     fontSize: ms(isSmall ? 20 : 23),
-    fontWeight: "600", color: "#111827",
+    fontWeight: "700", color: "#1C1917",
     letterSpacing: -0.3,
     alignSelf: "center", textAlign: "center",
     lineHeight: ms(isSmall ? 26 : 29),
@@ -475,7 +475,7 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     alignSelf: "flex-start",
-    fontSize: ms(13), fontWeight: "500",
+    fontSize: ms(13), fontWeight: "700",
     color: "#A3998F", marginTop: vs(14), marginBottom: vs(8),
   },
   fields: { width: "100%", gap: vs(12) },
@@ -488,7 +488,7 @@ const styles = StyleSheet.create({
     paddingVertical: vs(isSmall ? 12 : 14),
     shadowColor: "#000", shadowOpacity: 0.04, shadowRadius: scale(6), shadowOffset: { width: 0, height: 2 },
   },
-  inputText: { flex: 1, fontSize: ms(15), color: "#1A1A1A", padding: 0, ...inputWebReset },
+  inputText: { flex: 1, fontSize: ms(15), color: "#1C1917", padding: 0, ...inputWebReset },
   modalOverlay: {
     flex: 1, backgroundColor: "rgba(26,20,15,0.45)",
     alignItems: "center", justifyContent: "center", padding: scale(24),
@@ -500,13 +500,13 @@ const styles = StyleSheet.create({
     shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 20, elevation: 12,
   },
   modalTitle: {
-    fontSize: ms(13), fontWeight: "600", color: "#1A1A1A",
+    fontSize: ms(13), fontWeight: "700", color: "#1C1917",
     paddingHorizontal: scale(14), paddingBottom: vs(8),
   },
-  modalEmpty: { padding: scale(16), color: "#9CA3AF", fontSize: ms(13) },
+  modalEmpty: { padding: scale(16), color: "#57534E", fontSize: ms(13) },
   modalOption: { paddingVertical: vs(12), paddingHorizontal: scale(14), borderRadius: scale(10) },
-  modalOptionActive: { backgroundColor: "#FFF4E6" },
-  modalOptionText: { fontSize: ms(14), color: "#1A1A1A" },
+  modalOptionActive: { backgroundColor: "#FFF1E6" },
+  modalOptionText: { fontSize: ms(14), color: "#1C1917" },
   genderRow: { flexDirection: "row", width: "100%", gap: scale(8) },
   genderBtn: {
     flex: 1, paddingVertical: vs(10),
@@ -515,19 +515,19 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "rgba(255,255,255,0.6)",
   },
-  genderActive: { backgroundColor: "#FF8703", borderColor: "#FF8703" },
-  genderText: { fontSize: ms(13), color: "#374151", fontWeight: "500" },
-  err: { color: "#DC2626", marginTop: vs(10), fontSize: ms(12), alignSelf: "flex-start" },
+  genderActive: { backgroundColor: "#C2410C", borderColor: "#C2410C" },
+  genderText: { fontSize: ms(13), color: "#44403C", fontWeight: "700" },
+  err: { color: "#B91C1C", marginTop: vs(10), fontSize: ms(12), alignSelf: "flex-start" },
   btnPrimary: {
     marginTop: vs(18), width: "100%",
     height: vs(isSmall ? 48 : 52),
     borderRadius: scale(26),
-    backgroundColor: "#FF8703",
+    backgroundColor: "#C2410C",
     alignItems: "center", justifyContent: "center",
-    shadowColor: "#FF8703", shadowOpacity: 0.5, shadowRadius: scale(12), shadowOffset: { width: 0, height: scale(5) },
+    shadowColor: "#C2410C", shadowOpacity: 0.5, shadowRadius: scale(12), shadowOffset: { width: 0, height: scale(5) },
     elevation: 7,
   },
-  btnPrimaryText: { color: "#fff", fontSize: ms(16), fontWeight: "600" },
+  btnPrimaryText: { color: "#fff", fontSize: ms(16), fontWeight: "700" },
   btnSecondary: {
     marginTop: vs(10), width: "100%",
     height: vs(isSmall ? 46 : 50),
@@ -537,12 +537,12 @@ const styles = StyleSheet.create({
     flexDirection: "row", alignItems: "center", justifyContent: "center",
     shadowColor: "#000", shadowOpacity: 0.05, shadowRadius: scale(8), shadowOffset: { width: 0, height: 2 },
   },
-  btnSecondaryText: { fontSize: ms(15), color: "#1A1A1A", fontWeight: "600" },
-  linkText: { color: "#FF8703", fontWeight: "600", fontSize: ms(13), textAlign: "center" },
+  btnSecondaryText: { fontSize: ms(15), color: "#1C1917", fontWeight: "700" },
+  linkText: { color: "#C2410C", fontWeight: "700", fontSize: ms(13), textAlign: "center" },
   signinRow: {
     flexDirection: "row", alignItems: "center",
     width: "100%", marginTop: vs(20), marginBottom: vs(10),
   },
-  signupMuted: { fontSize: ms(12), color: "#9CA3AF", textAlign: "center", paddingHorizontal: scale(6) },
-  signupLink: { fontSize: ms(16), color: "#FF8703", fontWeight: "600" },
+  signupMuted: { fontSize: ms(12), color: "#57534E", textAlign: "center", paddingHorizontal: scale(6) },
+  signupLink: { fontSize: ms(16), color: "#C2410C", fontWeight: "700" },
 });

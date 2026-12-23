@@ -65,7 +65,7 @@ export default function PendingSignupsScreen() {
       </View>
 
       {loading ? (
-        <View style={styles.center}><ActivityIndicator color="#FF8703" size="large" /></View>
+        <View style={styles.center}><ActivityIndicator color="#C2410C" size="large" /></View>
       ) : signups.length === 0 ? (
         <View style={styles.center}>
           <Text style={{ fontSize: sc(32) }}>✅</Text>
@@ -123,7 +123,7 @@ export default function PendingSignupsScreen() {
               value={rejectReason}
               onChangeText={setRejectReason}
               placeholder="Rejection reason…"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor="#57534E"
               multiline
               numberOfLines={3}
               textAlignVertical="top"
@@ -144,50 +144,50 @@ export default function PendingSignupsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9FAFB" },
+  container: { flex: 1, backgroundColor: "#FBF8F3" },
   topBar: {
     flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between",
-    backgroundColor: "#fff", padding: sc(16), borderBottomWidth: 1, borderBottomColor: "#F3F4F6",
+    backgroundColor: "#fff", padding: sc(16), borderBottomWidth: 1, borderBottomColor: "#F5F5F4",
   },
-  topTitle: { fontSize: sc(16), fontWeight: "600", color: "#111827" },
-  topSubtitle: { fontSize: sc(12), color: "#6B7280", marginTop: 2 },
+  topTitle: { fontSize: sc(16), fontWeight: "700", color: "#1C1917" },
+  topSubtitle: { fontSize: sc(12), color: "#57534E", marginTop: 2 },
   countBadge: { backgroundColor: "#FEF3C7", borderRadius: sc(20), paddingHorizontal: sc(12), paddingVertical: sc(5) },
-  countText: { fontSize: sc(13), color: "#92400E", fontWeight: "600" },
+  countText: { fontSize: sc(13), color: "#92400E", fontWeight: "700" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: sc(24), gap: sc(10) },
-  emptyText: { fontSize: sc(14), color: "#6B7280" },
+  emptyText: { fontSize: sc(14), color: "#57534E" },
   card: {
     backgroundColor: "#fff", borderRadius: sc(16), padding: sc(16),
-    marginBottom: sc(12), borderWidth: 1, borderColor: "#F3F4F6",
+    marginBottom: sc(12), borderWidth: 1, borderColor: "#F5F5F4",
     shadowColor: "#000", shadowOpacity: 0.04, shadowRadius: sc(8), elevation: 2,
   },
   cardHeader: { flexDirection: "row", alignItems: "center", gap: sc(12), marginBottom: sc(12) },
   avatar: {
     width: sc(44), height: sc(44), borderRadius: sc(22),
-    backgroundColor: "#FF8703", alignItems: "center", justifyContent: "center",
+    backgroundColor: "#C2410C", alignItems: "center", justifyContent: "center",
   },
-  avatarText: { color: "#fff", fontWeight: "600", fontSize: sc(18) },
-  name: { fontSize: sc(15), fontWeight: "600", color: "#111827" },
-  username: { fontSize: sc(12), color: "#6B7280" },
-  date: { fontSize: sc(12), color: "#9CA3AF" },
+  avatarText: { color: "#fff", fontWeight: "700", fontSize: sc(18) },
+  name: { fontSize: sc(15), fontWeight: "700", color: "#1C1917" },
+  username: { fontSize: sc(12), color: "#57534E" },
+  date: { fontSize: sc(12), color: "#57534E" },
   infoGrid: { gap: sc(4), marginBottom: sc(14) },
-  info: { fontSize: sc(13), color: "#374151" },
+  info: { fontSize: sc(13), color: "#44403C" },
   actionRow: { flexDirection: "row", gap: sc(10) },
   approveBtn: { flex: 1, backgroundColor: "#DCFCE7", borderRadius: sc(20), paddingVertical: sc(10), alignItems: "center" },
-  approveBtnText: { color: "#16A34A", fontWeight: "600", fontSize: sc(14) },
+  approveBtnText: { color: "#16A34A", fontWeight: "700", fontSize: sc(14) },
   rejectBtn: { flex: 1, backgroundColor: "#FEE2E2", borderRadius: sc(20), paddingVertical: sc(10), alignItems: "center" },
-  rejectBtnText: { color: "#DC2626", fontWeight: "600", fontSize: sc(14) },
+  rejectBtnText: { color: "#B91C1C", fontWeight: "700", fontSize: sc(14) },
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },
   modal: { backgroundColor: "#fff", borderTopLeftRadius: sc(24), borderTopRightRadius: sc(24), padding: sc(24), paddingBottom: sc(40) },
-  modalTitle: { fontSize: sc(18), fontWeight: "600", color: "#111827", marginBottom: sc(4) },
-  modalSub: { fontSize: sc(13), color: "#6B7280", marginBottom: sc(16) },
+  modalTitle: { fontSize: sc(18), fontWeight: "700", color: "#1C1917", marginBottom: sc(4) },
+  modalSub: { fontSize: sc(13), color: "#57534E", marginBottom: sc(16) },
   reasonInput: {
-    backgroundColor: "#F9FAFB", borderRadius: sc(12), borderWidth: 1,
-    borderColor: "#E5E7EB", padding: sc(12), fontSize: sc(14), color: "#111827",
+    backgroundColor: "#FBF8F3", borderRadius: sc(12), borderWidth: 1,
+    borderColor: "#E7E1D8", padding: sc(12), fontSize: sc(14), color: "#1C1917",
     minHeight: sc(80), marginBottom: sc(20),
   },
   modalActions: { flexDirection: "row", gap: sc(12) },
-  cancelBtn: { flex: 1, backgroundColor: "#F3F4F6", borderRadius: sc(20), paddingVertical: sc(12), alignItems: "center" },
-  cancelBtnText: { color: "#374151", fontWeight: "600", fontSize: sc(14) },
-  confirmRejectBtn: { flex: 1, backgroundColor: "#DC2626", borderRadius: sc(20), paddingVertical: sc(12), alignItems: "center" },
-  confirmRejectText: { color: "#fff", fontWeight: "600", fontSize: sc(14) },
+  cancelBtn: { flex: 1, backgroundColor: "#F5F5F4", borderRadius: sc(20), paddingVertical: sc(12), alignItems: "center" },
+  cancelBtnText: { color: "#44403C", fontWeight: "700", fontSize: sc(14) },
+  confirmRejectBtn: { flex: 1, backgroundColor: "#B91C1C", borderRadius: sc(20), paddingVertical: sc(12), alignItems: "center" },
+  confirmRejectText: { color: "#fff", fontWeight: "700", fontSize: sc(14) },
 });

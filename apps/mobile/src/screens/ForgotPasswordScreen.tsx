@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { View, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
-import { Text, TextInput, Button } from "react-native-paper";
+import { Text, TextInput } from "react-native-paper";
+import Button from "../components/Button";
 import { api } from "../api/client";
 
 type Stage = "phone" | "otp" | "password" | "done";
@@ -77,7 +78,7 @@ export default function ForgotPasswordScreen({ navigation }: any) {
 
         {stage === "done" && (
           <>
-            <Text variant="headlineMedium" style={{ textAlign: "center", color: "#10b981", marginVertical: 24 }}>✓</Text>
+            <Text variant="headlineMedium" style={{ textAlign: "center", color: "#15803D", marginVertical: 24 }}>✓</Text>
             <Text variant="bodyLarge" style={styles.sub}>Password reset successfully!</Text>
             <Button mode="contained" onPress={() => navigation.navigate("Login")} style={styles.btn}>Sign In</Button>
           </>
@@ -89,9 +90,9 @@ export default function ForgotPasswordScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, padding: 24, justifyContent: "center" },
-  title: { textAlign: "center", fontWeight: "600", marginBottom: 8 },
+  title: { textAlign: "center", fontWeight: "700", marginBottom: 8 },
   sub: { textAlign: "center", color: "#666", marginBottom: 16 },
   input: { marginTop: 12 },
   btn: { marginTop: 20 },
-  err: { color: "red", marginTop: 8, fontSize: 13 },
+  err: { color: "red", marginTop: 8, fontSize: 16 },
 });

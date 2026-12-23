@@ -74,7 +74,7 @@ export default function MastersScreen() {
       <View style={s.tabs}>
         {TABS.map((t) => (
           <TouchableOpacity key={t.k} style={[s.tab, tab === t.k && s.tabOn]} onPress={() => { setTab(t.k); setErr(null); setName(""); }}>
-            <Text style={[s.tabText, tab === t.k && { color: "#FF8703" }]}>{t.l}</Text>
+            <Text style={[s.tabText, tab === t.k && { color: "#C2410C" }]}>{t.l}</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -90,13 +90,13 @@ export default function MastersScreen() {
         )}
 
         <View style={s.addRow}>
-          <TextInput style={[s.input, { flex: 1 }]} value={name} onChangeText={setName} placeholder={`Add ${tab === "companies" ? "company" : tab === "departments" ? "department" : "designation"}…`} placeholderTextColor="#9CA3AF" onSubmitEditing={add} />
-          {tab === "companies" && <TextInput style={[s.input, { width: 90 }]} value={short} onChangeText={setShort} placeholder="Short" placeholderTextColor="#9CA3AF" />}
+          <TextInput style={[s.input, { flex: 1 }]} value={name} onChangeText={setName} placeholder={`Add ${tab === "companies" ? "company" : tab === "departments" ? "department" : "designation"}…`} placeholderTextColor="#57534E" onSubmitEditing={add} />
+          {tab === "companies" && <TextInput style={[s.input, { width: 90 }]} value={short} onChangeText={setShort} placeholder="Short" placeholderTextColor="#57534E" />}
           <TouchableOpacity style={[s.addBtn, (busy || !name.trim()) && { opacity: 0.5 }]} disabled={busy || !name.trim()} onPress={add}><Text style={s.addText}>Add</Text></TouchableOpacity>
         </View>
         {err ? <Text style={s.err}>{err}</Text> : null}
 
-        {loading ? <ActivityIndicator color="#FF8703" style={{ marginTop: 30 }} /> : (
+        {loading ? <ActivityIndicator color="#C2410C" style={{ marginTop: 30 }} /> : (
           <>
             {tab === "companies" && (companies.length === 0 ? <Text style={s.empty}>No companies yet</Text> : companies.map((c) => (
               <View key={c.id} style={s.row}>
@@ -123,7 +123,7 @@ export default function MastersScreen() {
                   </View>
                 ))}
                 <View style={[s.addRow, { marginTop: 8 }]}>
-                  <TextInput style={[s.input, { flex: 1 }]} value={subName[d.id] ?? ""} onChangeText={(v) => setSubName((m) => ({ ...m, [d.id]: v }))} placeholder="Add sub-department…" placeholderTextColor="#9CA3AF" />
+                  <TextInput style={[s.input, { flex: 1 }]} value={subName[d.id] ?? ""} onChangeText={(v) => setSubName((m) => ({ ...m, [d.id]: v }))} placeholder="Add sub-department…" placeholderTextColor="#57534E" />
                   <TouchableOpacity style={s.addBtn} disabled={busy} onPress={() => addSub(d.id)}><Text style={s.addText}>Add</Text></TouchableOpacity>
                 </View>
               </View>
@@ -136,25 +136,25 @@ export default function MastersScreen() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9FAFB" },
-  tabs: { flexDirection: "row", backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#E5E7EB" },
+  container: { flex: 1, backgroundColor: "#FBF8F3" },
+  tabs: { flexDirection: "row", backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#E7E1D8" },
   tab: { flex: 1, paddingVertical: 12, alignItems: "center" },
-  tabOn: { borderBottomWidth: 2, borderBottomColor: "#FF8703" },
-  tabText: { fontSize: 13, fontWeight: "600", color: "#6B7280" },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, backgroundColor: "#F3F4F6", marginRight: 8 },
-  chipOn: { backgroundColor: "#FF8703" },
-  chipText: { fontSize: 13, fontWeight: "600", color: "#374151" },
+  tabOn: { borderBottomWidth: 2, borderBottomColor: "#C2410C" },
+  tabText: { fontSize: 16, fontWeight: "700", color: "#57534E" },
+  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, backgroundColor: "#F5F5F4", marginRight: 8 },
+  chipOn: { backgroundColor: "#C2410C" },
+  chipText: { fontSize: 16, fontWeight: "700", color: "#44403C" },
   addRow: { flexDirection: "row", gap: 8, alignItems: "center" },
-  input: { backgroundColor: "#fff", borderRadius: 10, borderWidth: 1, borderColor: "#E5E7EB", paddingHorizontal: 12, paddingVertical: 9, fontSize: 14, color: "#111827" },
-  addBtn: { backgroundColor: "#FF8703", borderRadius: 10, paddingHorizontal: 16, paddingVertical: 10 },
-  addText: { color: "#fff", fontWeight: "600", fontSize: 13 },
-  err: { color: "#DC2626", fontSize: 13, marginTop: 8 },
-  empty: { textAlign: "center", color: "#6B7280", padding: 30 },
-  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: "#fff", borderRadius: 12, padding: 12, marginTop: 8, borderWidth: 1, borderColor: "#F3F4F6" },
-  rowText: { fontSize: 14, color: "#111827", flex: 1 },
-  card: { backgroundColor: "#fff", borderRadius: 14, padding: 14, marginTop: 10, borderWidth: 1, borderColor: "#F3F4F6" },
+  input: { backgroundColor: "#fff", borderRadius: 10, borderWidth: 1, borderColor: "#E7E1D8", paddingHorizontal: 12, paddingVertical: 9, fontSize: 16, color: "#1C1917" },
+  addBtn: { backgroundColor: "#C2410C", borderRadius: 10, paddingHorizontal: 16, paddingVertical: 10 },
+  addText: { color: "#fff", fontWeight: "700", fontSize: 16 },
+  err: { color: "#B91C1C", fontSize: 16, marginTop: 8 },
+  empty: { textAlign: "center", color: "#57534E", padding: 30 },
+  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: "#fff", borderRadius: 12, padding: 12, marginTop: 8, borderWidth: 1, borderColor: "#F5F5F4" },
+  rowText: { fontSize: 16, color: "#1C1917", flex: 1 },
+  card: { backgroundColor: "#fff", borderRadius: 14, padding: 14, marginTop: 10, borderWidth: 1, borderColor: "#F5F5F4" },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  deptName: { fontSize: 15, fontWeight: "600", color: "#111827", flex: 1 },
+  deptName: { fontSize: 17, fontWeight: "700", color: "#1C1917", flex: 1 },
   subRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 4, paddingLeft: 6 },
-  subText: { fontSize: 13, color: "#4B5563", flex: 1 },
+  subText: { fontSize: 16, color: "#4B5563", flex: 1 },
 });

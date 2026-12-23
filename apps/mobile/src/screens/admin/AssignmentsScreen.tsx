@@ -20,7 +20,7 @@ export default function AssignmentsScreen() {
       <View style={s.tabs}>
         {([["company", "Company assign"], ["hod", "HOD assign"]] as const).map(([k, l]) => (
           <TouchableOpacity key={k} style={[s.tab, tab === k && s.tabOn]} onPress={() => setTab(k)}>
-            <Text style={[s.tabText, tab === k && { color: "#FF8703" }]}>{l}</Text>
+            <Text style={[s.tabText, tab === k && { color: "#C2410C" }]}>{l}</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -77,7 +77,7 @@ function CompanyTab() {
             <Text style={s.btnText}>{busy ? "Working…" : "Add to company"}</Text>
           </TouchableOpacity>
           <Text style={s.section}>Assigned ({rows.length})</Text>
-          {loading ? <ActivityIndicator color="#FF8703" /> : rows.length === 0 ? <Text style={s.empty}>No employees assigned</Text> : rows.map((r) => (
+          {loading ? <ActivityIndicator color="#C2410C" /> : rows.length === 0 ? <Text style={s.empty}>No employees assigned</Text> : rows.map((r) => (
             <View key={r.userId} style={s.row}>
               <View style={{ flex: 1 }}>
                 <Text style={s.rowText}>{r.user.name}</Text>
@@ -139,7 +139,7 @@ function HodTab() {
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   }
 
-  if (loading) return <View style={{ padding: 40 }}><ActivityIndicator color="#FF8703" size="large" /></View>;
+  if (loading) return <View style={{ padding: 40 }}><ActivityIndicator color="#C2410C" size="large" /></View>;
   return (
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
       <Text style={s.hint}>Map HODs to sub-departments — a HOD only sees employees of their sub-departments.</Text>
@@ -173,21 +173,21 @@ function HodTab() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9FAFB" },
-  tabs: { flexDirection: "row", backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#E5E7EB" },
+  container: { flex: 1, backgroundColor: "#FBF8F3" },
+  tabs: { flexDirection: "row", backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#E7E1D8" },
   tab: { flex: 1, paddingVertical: 12, alignItems: "center" },
-  tabOn: { borderBottomWidth: 2, borderBottomColor: "#FF8703" },
-  tabText: { fontSize: 13, fontWeight: "600", color: "#6B7280" },
-  hint: { fontSize: 12, color: "#6B7280", marginBottom: 14, lineHeight: 18 },
-  err: { color: "#DC2626", fontSize: 13, marginVertical: 8 },
-  btn: { backgroundColor: "#FF8703", borderRadius: 22, paddingVertical: 12, alignItems: "center", marginTop: 4 },
-  btnText: { color: "#fff", fontWeight: "600" },
-  section: { fontSize: 14, fontWeight: "600", color: "#111827", marginTop: 16, marginBottom: 8 },
-  empty: { textAlign: "center", color: "#6B7280", padding: 24 },
-  row: { flexDirection: "row", alignItems: "center", backgroundColor: "#fff", borderRadius: 12, padding: 12, marginBottom: 8, borderWidth: 1, borderColor: "#F3F4F6" },
-  rowText: { fontSize: 14, fontWeight: "600", color: "#111827" },
-  sub: { fontSize: 12, color: "#6B7280", fontWeight: "400" },
-  card: { backgroundColor: "#fff", borderRadius: 14, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: "#F3F4F6" },
+  tabOn: { borderBottomWidth: 2, borderBottomColor: "#C2410C" },
+  tabText: { fontSize: 16, fontWeight: "700", color: "#57534E" },
+  hint: { fontSize: 15, color: "#57534E", marginBottom: 14, lineHeight: 18 },
+  err: { color: "#B91C1C", fontSize: 16, marginVertical: 8 },
+  btn: { backgroundColor: "#C2410C", borderRadius: 22, paddingVertical: 12, alignItems: "center", marginTop: 4 },
+  btnText: { color: "#fff", fontWeight: "700" },
+  section: { fontSize: 16, fontWeight: "700", color: "#1C1917", marginTop: 16, marginBottom: 8 },
+  empty: { textAlign: "center", color: "#57534E", padding: 24 },
+  row: { flexDirection: "row", alignItems: "center", backgroundColor: "#fff", borderRadius: 12, padding: 12, marginBottom: 8, borderWidth: 1, borderColor: "#F5F5F4" },
+  rowText: { fontSize: 16, fontWeight: "700", color: "#1C1917" },
+  sub: { fontSize: 15, color: "#57534E", fontWeight: "400" },
+  card: { backgroundColor: "#fff", borderRadius: 14, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: "#F5F5F4" },
   subRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 4 },
-  subText: { fontSize: 13, color: "#4B5563", flex: 1 },
+  subText: { fontSize: 16, color: "#4B5563", flex: 1 },
 });

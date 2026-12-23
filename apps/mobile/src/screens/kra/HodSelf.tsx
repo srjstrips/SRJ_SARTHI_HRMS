@@ -82,23 +82,23 @@ export default function HodSelf({ month }: { month: string }) {
     await load();
   }
 
-  if (points === null) return <View style={{ padding: 40 }}><ActivityIndicator color="#FF8703" size="large" /></View>;
+  if (points === null) return <View style={{ padding: 40 }}><ActivityIndicator color="#C2410C" size="large" /></View>;
 
   return (
     <ScrollView contentContainerStyle={k.scroll}>
       {err ? <Text style={k.err}>{err}</Text> : null}
       {score && score.selfScore !== null && (
         <View style={k.summary}>
-          <View style={k.scoreItem}><Text style={[k.scoreNum, { color: "#374151" }]}>{score.selfScore}%</Text><Text style={k.scoreLabel}>Self</Text></View>
+          <View style={k.scoreItem}><Text style={[k.scoreNum, { color: "#44403C" }]}>{score.selfScore}%</Text><Text style={k.scoreLabel}>Self</Text></View>
           {score.directorScore !== null && (
-            <View style={k.scoreItem}><Text style={[k.scoreNum, { color: "#FF8703" }]}>{score.directorScore}%</Text><Text style={k.scoreLabel}>Director</Text></View>
+            <View style={k.scoreItem}><Text style={[k.scoreNum, { color: "#C2410C" }]}>{score.directorScore}%</Text><Text style={k.scoreLabel}>Director</Text></View>
           )}
           {score.finalScore !== null && (
-            <View style={k.scoreItem}><Text style={[k.scoreNum, { color: "#16a34a" }]}>{score.finalScore}%</Text><Text style={k.scoreLabel}>Final (30/70)</Text></View>
+            <View style={k.scoreItem}><Text style={[k.scoreNum, { color: "#15803D" }]}>{score.finalScore}%</Text><Text style={k.scoreLabel}>Final (30/70)</Text></View>
           )}
           {score.grade ? (
-            <View style={[k.grade, { borderColor: GRADE_COLOR[score.grade] ?? "#6B7280" }]}>
-              <Text style={[k.gradeText, { color: GRADE_COLOR[score.grade] ?? "#6B7280" }]}>{score.grade}</Text>
+            <View style={[k.grade, { borderColor: GRADE_COLOR[score.grade] ?? "#57534E" }]}>
+              <Text style={[k.gradeText, { color: GRADE_COLOR[score.grade] ?? "#57534E" }]}>{score.grade}</Text>
             </View>
           ) : null}
         </View>

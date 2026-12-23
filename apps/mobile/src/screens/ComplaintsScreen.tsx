@@ -20,10 +20,10 @@ type Complaint = {
 
 const CAN_RESOLVE = ["super_admin", "director", "hr", "hod"];
 const STATUS_COLOR: Record<string, string> = {
-  open: "#D97706", in_review: "#2563EB", resolved: "#16A34A", closed: "#6B7280",
+  open: "#D97706", in_review: "#2563EB", resolved: "#16A34A", closed: "#57534E",
 };
 const STATUS_BG: Record<string, string> = {
-  open: "#FEF3C7", in_review: "#DBEAFE", resolved: "#DCFCE7", closed: "#F3F4F6",
+  open: "#FEF3C7", in_review: "#DBEAFE", resolved: "#DCFCE7", closed: "#F5F5F4",
 };
 const NEXT_STATUS: Record<string, Complaint["status"][]> = {
   open: ["in_review", "closed"], in_review: ["resolved", "closed"], resolved: ["closed"], closed: [],
@@ -65,7 +65,7 @@ export default function ComplaintsScreen() {
       </View>
 
       {loading ? (
-        <View style={styles.center}><ActivityIndicator color="#FF8703" size="large" /></View>
+        <View style={styles.center}><ActivityIndicator color="#C2410C" size="large" /></View>
       ) : err ? (
         <View style={styles.center}>
           <Text style={styles.errText}>{err}</Text>
@@ -143,7 +143,7 @@ function NewComplaintModal({ visible, onClose, onCreated }: { visible: boolean; 
             value={form.title}
             onChangeText={(v) => setForm({ ...form, title: v })}
             placeholder="Brief title of your complaint"
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor="#57534E"
           />
           <Text style={styles.fieldLabel}>Description</Text>
           <TextInput
@@ -151,7 +151,7 @@ function NewComplaintModal({ visible, onClose, onCreated }: { visible: boolean; 
             value={form.description}
             onChangeText={(v) => setForm({ ...form, description: v })}
             placeholder="Describe the issue in detail…"
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor="#57534E"
             multiline
             numberOfLines={6}
             textAlignVertical="top"
@@ -161,7 +161,7 @@ function NewComplaintModal({ visible, onClose, onCreated }: { visible: boolean; 
             <Switch
               value={form.isAnonymous}
               onValueChange={(v) => setForm({ ...form, isAnonymous: v })}
-              trackColor={{ false: "#E5E7EB", true: "#FF8703" }}
+              trackColor={{ false: "#E7E1D8", true: "#C2410C" }}
               thumbColor="#fff"
             />
           </View>
@@ -177,57 +177,57 @@ function NewComplaintModal({ visible, onClose, onCreated }: { visible: boolean; 
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9FAFB" },
+  container: { flex: 1, backgroundColor: "#FBF8F3" },
   topBar: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     backgroundColor: "#fff", paddingHorizontal: sc(16), paddingVertical: sc(12),
-    borderBottomWidth: 1, borderBottomColor: "#F3F4F6",
+    borderBottomWidth: 1, borderBottomColor: "#F5F5F4",
   },
-  topTitle: { fontSize: sc(16), fontWeight: "600", color: "#111827" },
-  newBtn: { backgroundColor: "#FF8703", borderRadius: sc(20), paddingHorizontal: sc(16), paddingVertical: sc(7) },
-  newBtnText: { color: "#fff", fontWeight: "600", fontSize: sc(13) },
+  topTitle: { fontSize: sc(16), fontWeight: "700", color: "#1C1917" },
+  newBtn: { backgroundColor: "#C2410C", borderRadius: sc(20), paddingHorizontal: sc(16), paddingVertical: sc(7) },
+  newBtnText: { color: "#fff", fontWeight: "700", fontSize: sc(13) },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: sc(24) },
-  errText: { color: "#DC2626", fontSize: sc(13), textAlign: "center", marginBottom: sc(8) },
-  retryBtn: { backgroundColor: "#FF8703", paddingHorizontal: sc(20), paddingVertical: sc(10), borderRadius: sc(20) },
-  retryText: { color: "#fff", fontWeight: "600" },
-  emptyText: { fontSize: sc(14), color: "#6B7280", textAlign: "center" },
+  errText: { color: "#B91C1C", fontSize: sc(13), textAlign: "center", marginBottom: sc(8) },
+  retryBtn: { backgroundColor: "#C2410C", paddingHorizontal: sc(20), paddingVertical: sc(10), borderRadius: sc(20) },
+  retryText: { color: "#fff", fontWeight: "700" },
+  emptyText: { fontSize: sc(14), color: "#57534E", textAlign: "center" },
   card: {
     backgroundColor: "#fff", borderRadius: sc(16), padding: sc(16),
-    marginBottom: sc(12), borderWidth: 1, borderColor: "#F3F4F6",
+    marginBottom: sc(12), borderWidth: 1, borderColor: "#F5F5F4",
     shadowColor: "#000", shadowOpacity: 0.04, shadowRadius: sc(8), elevation: 2,
   },
   cardHeader: { flexDirection: "row", alignItems: "flex-start", marginBottom: sc(10) },
-  cardTitle: { fontSize: sc(15), fontWeight: "600", color: "#111827" },
-  cardMeta: { fontSize: sc(12), color: "#6B7280", marginTop: 3 },
+  cardTitle: { fontSize: sc(15), fontWeight: "700", color: "#1C1917" },
+  cardMeta: { fontSize: sc(12), color: "#57534E", marginTop: 3 },
   statusBadge: { borderRadius: sc(12), paddingHorizontal: sc(10), paddingVertical: sc(4), marginLeft: sc(8) },
-  statusText: { fontSize: sc(12), fontWeight: "600", textTransform: "capitalize" },
-  desc: { fontSize: sc(13), color: "#374151", lineHeight: sc(20) },
+  statusText: { fontSize: sc(12), fontWeight: "700", textTransform: "capitalize" },
+  desc: { fontSize: sc(13), color: "#44403C", lineHeight: sc(20) },
   actionRow: { flexDirection: "row", gap: sc(8), marginTop: sc(12) },
   actionBtn: {
-    borderWidth: 1, borderColor: "#FF8703", borderRadius: sc(16),
+    borderWidth: 1, borderColor: "#C2410C", borderRadius: sc(16),
     paddingHorizontal: sc(12), paddingVertical: sc(6),
   },
-  actionBtnText: { fontSize: sc(12), color: "#FF8703", fontWeight: "600", textTransform: "capitalize" },
+  actionBtnText: { fontSize: sc(12), color: "#C2410C", fontWeight: "700", textTransform: "capitalize" },
   modal: { flex: 1, backgroundColor: "#fff" },
   modalHeader: {
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
-    padding: sc(20), borderBottomWidth: 1, borderBottomColor: "#F3F4F6",
+    padding: sc(20), borderBottomWidth: 1, borderBottomColor: "#F5F5F4",
   },
-  modalTitle: { fontSize: sc(18), fontWeight: "600", color: "#111827" },
-  modalClose: { fontSize: sc(18), color: "#6B7280", padding: sc(4) },
+  modalTitle: { fontSize: sc(18), fontWeight: "700", color: "#1C1917" },
+  modalClose: { fontSize: sc(18), color: "#57534E", padding: sc(4) },
   modalBody: { padding: sc(20), paddingBottom: sc(40) },
-  fieldLabel: { fontSize: sc(13), color: "#374151", fontWeight: "500", marginBottom: sc(6) },
+  fieldLabel: { fontSize: sc(13), color: "#44403C", fontWeight: "700", marginBottom: sc(6) },
   input: {
-    backgroundColor: "#F9FAFB", borderRadius: sc(12), borderWidth: 1,
-    borderColor: "#E5E7EB", padding: sc(12), fontSize: sc(14), color: "#111827", marginBottom: sc(16),
+    backgroundColor: "#FBF8F3", borderRadius: sc(12), borderWidth: 1,
+    borderColor: "#E7E1D8", padding: sc(12), fontSize: sc(14), color: "#1C1917", marginBottom: sc(16),
   },
   textarea: { minHeight: sc(120) },
   switchRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: sc(4) },
-  switchLabel: { fontSize: sc(14), color: "#111827", fontWeight: "500" },
-  switchHint: { fontSize: sc(12), color: "#6B7280", marginBottom: sc(20) },
+  switchLabel: { fontSize: sc(14), color: "#1C1917", fontWeight: "700" },
+  switchHint: { fontSize: sc(12), color: "#57534E", marginBottom: sc(20) },
   submitBtn: {
-    backgroundColor: "#FF8703", borderRadius: sc(26), paddingVertical: sc(14),
+    backgroundColor: "#C2410C", borderRadius: sc(26), paddingVertical: sc(14),
     alignItems: "center", marginTop: sc(8),
   },
-  submitBtnText: { color: "#fff", fontWeight: "600", fontSize: sc(15) },
+  submitBtnText: { color: "#fff", fontWeight: "700", fontSize: sc(15) },
 });

@@ -6,12 +6,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { api } from "../../api/client";
 import DateField from "../../components/DateField";
 
-const BRAND = "#FF8703";
-const BRAND_LIGHT = "#FFF4E6";
-const INK = "#0F1419";
-const TEXT_SECONDARY = "#334155";
-const TEXT_MUTED = "#64748B";
-const BORDER = "#E2E8F0";
+const BRAND = "#C2410C";
+const BRAND_LIGHT = "#FFF1E6";
+const INK = "#1C1917";
+const TEXT_SECONDARY = "#44403C";
+const TEXT_MUTED = "#57534E";
+const BORDER = "#E7E1D8";
 
 const LEAVE_TYPES = [
   { value: "casual", label: "Casual", icon: "sunny-outline" },
@@ -43,7 +43,7 @@ export default function ApplyLeaveScreen({ navigation }: any) {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: "#FAF7F2" }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: "#FBF8F3" }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={s.container} keyboardShouldPersistTaps="handled">
         <View style={s.card}>
           <Text style={s.label}>Leave type</Text>
@@ -71,7 +71,7 @@ export default function ApplyLeaveScreen({ navigation }: any) {
           </View>
 
           <Text style={s.label}>Reason</Text>
-          <TextInput value={reason} onChangeText={setReason} placeholder="Why do you need this leave?" placeholderTextColor="#94A3B8"
+          <TextInput value={reason} onChangeText={setReason} placeholder="Why do you need this leave?" placeholderTextColor="#78716C"
             multiline style={[s.input, s.textarea, webReset]} />
 
           {err && <Text style={s.err}>{err}</Text>}
@@ -90,17 +90,17 @@ export default function ApplyLeaveScreen({ navigation }: any) {
 const s = StyleSheet.create({
   container: { padding: 16 },
   card: { backgroundColor: "#fff", borderRadius: 18, padding: 18, borderWidth: 1, borderColor: BORDER },
-  label: { fontSize: 13, fontWeight: "600", color: TEXT_SECONDARY, marginBottom: 8, marginTop: 4 },
+  label: { fontSize: 16, fontWeight: "700", color: TEXT_SECONDARY, marginBottom: 8, marginTop: 4 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
   chip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: BRAND_LIGHT, borderWidth: 1, borderColor: "#FED7AA" },
   chipOn: { backgroundColor: BRAND, borderColor: BRAND },
-  chipText: { fontSize: 13, fontWeight: "600", color: BRAND },
+  chipText: { fontSize: 16, fontWeight: "700", color: BRAND },
   row2: { flexDirection: "row", gap: 10, marginBottom: 12 },
-  input: { borderWidth: 1.5, borderColor: BORDER, backgroundColor: "#FAF7F2", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: INK },
+  input: { borderWidth: 1.5, borderColor: BORDER, backgroundColor: "#FBF8F3", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 17, color: INK },
   textarea: { minHeight: 110, textAlignVertical: "top" },
-  err: { color: "#DC2626", fontSize: 13, marginTop: 10 },
+  err: { color: "#B91C1C", fontSize: 16, marginTop: 10 },
   btn: { backgroundColor: BRAND, borderRadius: 999, paddingVertical: 15, alignItems: "center", marginTop: 18 },
-  btnText: { color: "#fff", fontSize: 15, fontWeight: "600" },
+  btnText: { color: "#fff", fontSize: 17, fontWeight: "700" },
   cancel: { alignItems: "center", paddingVertical: 12 },
-  cancelText: { color: TEXT_MUTED, fontSize: 14, fontWeight: "600" },
+  cancelText: { color: TEXT_MUTED, fontSize: 16, fontWeight: "700" },
 });

@@ -14,7 +14,7 @@ type HodRow = {
   month: string | null; trend: "up" | "down" | "flat";
 };
 
-const BUCKET_COLOR: Record<string, string> = { excellent: "#16a34a", good: "#d97706", needs_work: "#dc2626" };
+const BUCKET_COLOR: Record<string, string> = { excellent: "#15803D", good: "#92400E", needs_work: "#B91C1C" };
 
 function ScoredList({ title, items }: { title: string; items: Scored[] }) {
   return (
@@ -24,7 +24,7 @@ function ScoredList({ title, items }: { title: string; items: Scored[] }) {
       {items.map((t, i) => (
         <View key={i} style={k.listRow}>
           <Text style={k.listName}>{t.user?.name ?? `#${i + 1}`}</Text>
-          <Text style={{ color: BUCKET_COLOR[t.bucket], fontWeight: "600", fontSize: 13 }}>{t.score}% · {t.month}</Text>
+          <Text style={{ color: BUCKET_COLOR[t.bucket], fontWeight: "700", fontSize: 16 }}>{t.score}% · {t.month}</Text>
         </View>
       ))}
     </View>
@@ -46,7 +46,7 @@ export default function Insights() {
     if (showHods) api<HodRow[]>("/kra/insights/hods").then((h) => setHods(h ?? [])).catch(() => {});
   }, []);
 
-  if (top === null) return <View style={{ padding: 40 }}><ActivityIndicator color="#FF8703" size="large" /></View>;
+  if (top === null) return <View style={{ padding: 40 }}><ActivityIndicator color="#C2410C" size="large" /></View>;
 
   return (
     <ScrollView contentContainerStyle={k.scroll}>
@@ -64,7 +64,7 @@ export default function Insights() {
                 <Text style={k.listName}>{h.user.name}</Text>
                 <Text style={k.sub}>{h.user.department?.name ?? "—"} · {h.month ?? "—"}</Text>
               </View>
-              <Text style={{ fontSize: 12, color: "#374151" }}>
+              <Text style={{ fontSize: 15, color: "#44403C" }}>
                 {h.selfPercentage ?? "—"} / {h.directorPercentage ?? "pending"} {h.trend === "up" ? "▲" : h.trend === "down" ? "▼" : ""}
               </Text>
             </View>

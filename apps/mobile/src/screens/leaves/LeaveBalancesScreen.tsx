@@ -60,10 +60,10 @@ export default function LeaveBalancesScreen() {
             </TouchableOpacity>
           ))}
         </View>
-        <TextInput style={s.search} value={q} onChangeText={setQ} placeholder="Search employee…" placeholderTextColor="#9CA3AF" />
+        <TextInput style={s.search} value={q} onChangeText={setQ} placeholder="Search employee…" placeholderTextColor="#57534E" />
         {err ? <Text style={s.err}>{err}</Text> : null}
       </View>
-      {rows === null ? <ActivityIndicator color="#FF8703" size="large" style={{ marginTop: 40 }} /> : (
+      {rows === null ? <ActivityIndicator color="#C2410C" size="large" style={{ marginTop: 40 }} /> : (
         <FlatList
           data={filtered}
           keyExtractor={(i) => String(i.id)}
@@ -110,24 +110,24 @@ export default function LeaveBalancesScreen() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9FAFB" },
-  top: { backgroundColor: "#fff", padding: 12, borderBottomWidth: 1, borderBottomColor: "#F3F4F6" },
+  container: { flex: 1, backgroundColor: "#FBF8F3" },
+  top: { backgroundColor: "#fff", padding: 12, borderBottomWidth: 1, borderBottomColor: "#F5F5F4" },
   yearRow: { flexDirection: "row", gap: 8, marginBottom: 10 },
-  chip: { paddingHorizontal: 16, paddingVertical: 7, borderRadius: 18, backgroundColor: "#F3F4F6" },
-  chipOn: { backgroundColor: "#FF8703" },
-  chipText: { fontSize: 13, fontWeight: "600", color: "#374151" },
-  search: { backgroundColor: "#F9FAFB", borderRadius: 10, borderWidth: 1, borderColor: "#E5E7EB", paddingHorizontal: 12, paddingVertical: 9, color: "#111827" },
-  err: { color: "#DC2626", fontSize: 13, marginTop: 8 },
-  empty: { textAlign: "center", color: "#6B7280", padding: 30 },
-  card: { backgroundColor: "#fff", borderRadius: 14, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: "#F3F4F6" },
-  name: { fontSize: 15, fontWeight: "600", color: "#111827" },
-  sub: { fontSize: 12, color: "#6B7280", fontWeight: "400", textTransform: "capitalize" },
+  chip: { paddingHorizontal: 16, paddingVertical: 7, borderRadius: 18, backgroundColor: "#F5F5F4" },
+  chipOn: { backgroundColor: "#C2410C" },
+  chipText: { fontSize: 16, fontWeight: "700", color: "#44403C" },
+  search: { backgroundColor: "#FBF8F3", borderRadius: 10, borderWidth: 1, borderColor: "#E7E1D8", paddingHorizontal: 12, paddingVertical: 9, color: "#1C1917" },
+  err: { color: "#B91C1C", fontSize: 16, marginTop: 8 },
+  empty: { textAlign: "center", color: "#57534E", padding: 30 },
+  card: { backgroundColor: "#fff", borderRadius: 14, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: "#F5F5F4" },
+  name: { fontSize: 17, fontWeight: "700", color: "#1C1917" },
+  sub: { fontSize: 15, color: "#57534E", fontWeight: "400", textTransform: "capitalize" },
   balRow: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 8 },
-  bal: { fontSize: 13, color: "#374151", fontWeight: "600" },
-  edit: { color: "#FF8703", fontWeight: "600", marginLeft: "auto" as any },
-  input: { backgroundColor: "#F9FAFB", borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB", padding: 8, fontSize: 14, color: "#111827", marginTop: 4 },
-  btn: { backgroundColor: "#FF8703", borderRadius: 18, paddingHorizontal: 20, paddingVertical: 9 },
-  btnText: { color: "#fff", fontWeight: "600" },
-  btnGhost: { borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 18, paddingHorizontal: 20, paddingVertical: 9 },
-  btnGhostText: { color: "#374151", fontWeight: "600" },
+  bal: { fontSize: 16, color: "#44403C", fontWeight: "700" },
+  edit: { color: "#C2410C", fontWeight: "700", marginLeft: "auto" as any },
+  input: { backgroundColor: "#FBF8F3", borderRadius: 8, borderWidth: 1, borderColor: "#E7E1D8", padding: 8, fontSize: 16, color: "#1C1917", marginTop: 4 },
+  btn: { backgroundColor: "#C2410C", borderRadius: 18, paddingHorizontal: 20, paddingVertical: 9 },
+  btnText: { color: "#fff", fontWeight: "700" },
+  btnGhost: { borderWidth: 1, borderColor: "#E7E1D8", borderRadius: 18, paddingHorizontal: 20, paddingVertical: 9 },
+  btnGhostText: { color: "#44403C", fontWeight: "700" },
 });

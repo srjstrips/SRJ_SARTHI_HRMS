@@ -22,7 +22,7 @@ type Rating = {
 type Score = { selfScore: number | null; hodScore: number | null; finalScore: number | null; grade: string | null };
 
 const GRADE_COLOR: Record<string, string> = {
-  "Excellent": "#16a34a", "Good": "#2563eb", "Average": "#d97706", "Needs Improvement": "#dc2626",
+  "Excellent": "#15803D", "Good": "#2563eb", "Average": "#92400E", "Needs Improvement": "#B91C1C",
 };
 
 function ScoreCard({ label, value, color }: { label: string; value: number; color: string }) {
@@ -67,7 +67,7 @@ function KraRow({ point, rating, onSave }: {
         value={ach}
         onChangeText={setAch}
         placeholder="Describe your achievement…"
-        placeholderTextColor="#9CA3AF"
+        placeholderTextColor="#57534E"
         multiline
         numberOfLines={3}
         textAlignVertical="top"
@@ -157,7 +157,7 @@ export default function KraScreen() {
       </View>
 
       {loading ? (
-        <View style={styles.center}><ActivityIndicator color="#FF8703" size="large" /></View>
+        <View style={styles.center}><ActivityIndicator color="#C2410C" size="large" /></View>
       ) : err ? (
         <View style={styles.center}>
           <Text style={styles.errText}>{err}</Text>
@@ -168,12 +168,12 @@ export default function KraScreen() {
           {/* Score summary */}
           {score && (score.selfScore != null || score.finalScore != null) && (
             <View style={styles.scoreSummary}>
-              {score.selfScore != null && <ScoreCard label="Self Score" value={score.selfScore} color="#374151" />}
-              {score.hodScore != null && <ScoreCard label="HOD Score" value={score.hodScore} color="#FF8703" />}
-              {score.finalScore != null && <ScoreCard label="Final (30/70)" value={score.finalScore} color="#16a34a" />}
+              {score.selfScore != null && <ScoreCard label="Self Score" value={score.selfScore} color="#44403C" />}
+              {score.hodScore != null && <ScoreCard label="HOD Score" value={score.hodScore} color="#C2410C" />}
+              {score.finalScore != null && <ScoreCard label="Final (30/70)" value={score.finalScore} color="#15803D" />}
               {score.grade && (
-                <View style={[styles.gradeBadge, { borderColor: GRADE_COLOR[score.grade] ?? "#6B7280" }]}>
-                  <Text style={[styles.gradeText, { color: GRADE_COLOR[score.grade] ?? "#6B7280" }]}>{score.grade}</Text>
+                <View style={[styles.gradeBadge, { borderColor: GRADE_COLOR[score.grade] ?? "#57534E" }]}>
+                  <Text style={[styles.gradeText, { color: GRADE_COLOR[score.grade] ?? "#57534E" }]}>{score.grade}</Text>
                 </View>
               )}
             </View>
@@ -200,60 +200,60 @@ export default function KraScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9FAFB" },
+  container: { flex: 1, backgroundColor: "#FBF8F3" },
   monthRow: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     backgroundColor: "#fff", paddingHorizontal: sc(20), paddingVertical: sc(12),
-    borderBottomWidth: 1, borderBottomColor: "#F3F4F6",
+    borderBottomWidth: 1, borderBottomColor: "#F5F5F4",
   },
   monthArrow: { padding: sc(8) },
-  monthArrowText: { fontSize: sc(20), color: "#FF8703", fontWeight: "600" },
-  monthLabel: { fontSize: sc(15), fontWeight: "600", color: "#111827" },
+  monthArrowText: { fontSize: sc(20), color: "#C2410C", fontWeight: "700" },
+  monthLabel: { fontSize: sc(15), fontWeight: "700", color: "#1C1917" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: sc(24) },
-  errText: { color: "#DC2626", fontSize: sc(14), textAlign: "center", marginBottom: sc(12) },
-  retryBtn: { backgroundColor: "#FF8703", paddingHorizontal: sc(20), paddingVertical: sc(10), borderRadius: sc(20) },
-  retryText: { color: "#fff", fontWeight: "600" },
+  errText: { color: "#B91C1C", fontSize: sc(14), textAlign: "center", marginBottom: sc(12) },
+  retryBtn: { backgroundColor: "#C2410C", paddingHorizontal: sc(20), paddingVertical: sc(10), borderRadius: sc(20) },
+  retryText: { color: "#fff", fontWeight: "700" },
   scoreSummary: {
     flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: sc(16),
     backgroundColor: "#fff", borderRadius: sc(16), padding: sc(16),
-    marginBottom: sc(14), borderWidth: 1, borderColor: "#F3F4F6",
+    marginBottom: sc(14), borderWidth: 1, borderColor: "#F5F5F4",
     shadowColor: "#000", shadowOpacity: 0.04, shadowRadius: sc(8), elevation: 2,
   },
   scoreItem: { alignItems: "center", minWidth: sc(70) },
-  scoreNum: { fontSize: sc(20), fontWeight: "600" },
-  scoreLabel: { fontSize: sc(12), color: "#6B7280", marginTop: 2 },
+  scoreNum: { fontSize: sc(20), fontWeight: "700" },
+  scoreLabel: { fontSize: sc(12), color: "#57534E", marginTop: 2 },
   gradeBadge: {
     borderWidth: 1.5, borderRadius: sc(20),
     paddingHorizontal: sc(12), paddingVertical: sc(4),
   },
-  gradeText: { fontSize: sc(13), fontWeight: "600" },
+  gradeText: { fontSize: sc(13), fontWeight: "700" },
   card: {
     backgroundColor: "#fff", borderRadius: sc(16), padding: sc(16),
-    marginBottom: sc(12), borderWidth: 1, borderColor: "#F3F4F6",
+    marginBottom: sc(12), borderWidth: 1, borderColor: "#F5F5F4",
     shadowColor: "#000", shadowOpacity: 0.04, shadowRadius: sc(8), elevation: 2,
   },
   rowHeader: { flexDirection: "row", alignItems: "flex-start", marginBottom: sc(12) },
-  pointText: { fontSize: sc(14), fontWeight: "600", color: "#111827", lineHeight: sc(20) },
-  weight: { fontSize: sc(12), color: "#6B7280", marginTop: 2 },
+  pointText: { fontSize: sc(14), fontWeight: "700", color: "#1C1917", lineHeight: sc(20) },
+  weight: { fontSize: sc(12), color: "#57534E", marginTop: 2 },
   hodBadge: { backgroundColor: "#DCFCE7", borderRadius: sc(12), paddingHorizontal: sc(10), paddingVertical: sc(4) },
-  hodBadgeText: { fontSize: sc(12), color: "#16a34a", fontWeight: "600" },
-  fieldLabel: { fontSize: sc(12), color: "#6B7280", marginBottom: sc(6), fontWeight: "500" },
+  hodBadgeText: { fontSize: sc(12), color: "#15803D", fontWeight: "700" },
+  fieldLabel: { fontSize: sc(12), color: "#57534E", marginBottom: sc(6), fontWeight: "700" },
   textarea: {
-    backgroundColor: "#F9FAFB", borderRadius: sc(10), borderWidth: 1, borderColor: "#E5E7EB",
-    padding: sc(10), fontSize: sc(14), color: "#111827", minHeight: sc(72), marginBottom: sc(12),
+    backgroundColor: "#FBF8F3", borderRadius: sc(10), borderWidth: 1, borderColor: "#E7E1D8",
+    padding: sc(10), fontSize: sc(14), color: "#1C1917", minHeight: sc(72), marginBottom: sc(12),
   },
   ratingRow: { flexDirection: "row", alignItems: "flex-end", gap: sc(12) },
   ratingInput: {
-    backgroundColor: "#F9FAFB", borderRadius: sc(10), borderWidth: 1, borderColor: "#E5E7EB",
-    padding: sc(10), fontSize: sc(14), color: "#111827", width: sc(80),
+    backgroundColor: "#FBF8F3", borderRadius: sc(10), borderWidth: 1, borderColor: "#E7E1D8",
+    padding: sc(10), fontSize: sc(14), color: "#1C1917", width: sc(80),
   },
   saveBtn: {
-    backgroundColor: "#FF8703", borderRadius: sc(20),
+    backgroundColor: "#C2410C", borderRadius: sc(20),
     paddingHorizontal: sc(20), paddingVertical: sc(10), marginBottom: sc(2),
   },
-  saveBtnText: { color: "#fff", fontWeight: "600", fontSize: sc(14) },
+  saveBtnText: { color: "#fff", fontWeight: "700", fontSize: sc(14) },
   remarkBox: { backgroundColor: "#FFF7ED", borderRadius: sc(10), padding: sc(10), marginTop: sc(10) },
   remarkText: { fontSize: sc(13), color: "#92400E" },
   empty: { alignItems: "center", padding: sc(40) },
-  emptyText: { fontSize: sc(14), color: "#6B7280", textAlign: "center" },
+  emptyText: { fontSize: sc(14), color: "#57534E", textAlign: "center" },
 });

@@ -9,20 +9,20 @@ import { useAuth } from "../auth/AuthContext";
 import { api } from "../api/client";
 
 // ── Design tokens (from the Sarthi HRMS Pro mobile design) ──────────────────
-const ORANGE = "#FF8A00";
-const AMBER = "#FFC35C";
-const ORANGE_SOFT = "#FFF1E0";
-const BG = "#FAF6F0";
+const ORANGE = "#C2410C";
+const AMBER = "#F59E0B";
+const ORANGE_SOFT = "#FFF1E6";
+const BG = "#FBF8F3";
 const CARD = "#FFFFFF";
 const TEXT = "#1F2933";
-const MUTED = "#6B7280";
-const LINE = "#F0E6D8";
-const DANGER = "#DC2626";
-const DANGER_BG = "#FDECEC";
+const MUTED = "#57534E";
+const LINE = "#E7E1D8";
+const DANGER = "#B91C1C";
+const DANGER_BG = "#FEE2E2";
 const TRACK = "#F1EBE2";
 const R = 16;
 const R_SM = 12;
-const TAP = 44;
+const TAP = 48;
 const DRAWER_OFF = -340;
 
 const SHADOW = {
@@ -31,9 +31,7 @@ const SHADOW = {
 } as const;
 
 // Orange → amber gradient: real CSS gradient on web, solid + soft glow on native.
-const GRADIENT: any = Platform.OS === "web"
-  ? { backgroundImage: `linear-gradient(135deg, ${ORANGE} 0%, ${AMBER} 130%)` }
-  : {};
+const GRADIENT: any = {};
 
 interface DashData {
   totalEmployees?: number;
@@ -181,7 +179,7 @@ function Ring({ pct, label }: { pct: number; label: string }) {
         />
       ))}
       <View style={{ ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" }}>
-        <Text style={{ fontSize: 20, fontWeight: "600", color: TEXT }}>{label}</Text>
+        <Text style={{ fontSize: 22, fontWeight: "700", color: TEXT }}>{label}</Text>
       </View>
     </View>
   );
@@ -214,12 +212,12 @@ function TaskCompletion({ data }: { data: DashData }) {
       <View style={[s.card, { flexDirection: "row", alignItems: "center", gap: 20 }]}>
         <Ring pct={pct} label={total ? `${Math.round(pct * 100)}%` : "—"} />
         <View style={{ flex: 1, gap: 12 }}>
-          <Text style={{ fontSize: 16, fontWeight: "600", color: TEXT }}>Overall progress</Text>
+          <Text style={{ fontSize: 17, fontWeight: "700", color: TEXT }}>Overall progress</Text>
           {rows.map(([l, v, c]) => (
             <View key={l} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c }} />
-              <Text style={{ fontSize: 14, color: TEXT }}>{l}</Text>
-              <Text style={{ marginLeft: "auto", fontSize: 14, fontWeight: "600", color: TEXT }}>{v}</Text>
+              <Text style={{ fontSize: 16, color: TEXT }}>{l}</Text>
+              <Text style={{ marginLeft: "auto", fontSize: 16, fontWeight: "700", color: TEXT }}>{v}</Text>
             </View>
           ))}
         </View>
@@ -244,7 +242,7 @@ function StackedBar({ title, segments }: { title: string; segments: { label: str
           {segments.map((x) => (
             <View key={x.label} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: x.color }} />
-              <Text style={{ fontSize: 14, color: TEXT }}>{x.label} <Text style={{ fontWeight: "600" }}>{x.value}</Text></Text>
+              <Text style={{ fontSize: 16, color: TEXT }}>{x.label} <Text style={{ fontWeight: "700" }}>{x.value}</Text></Text>
             </View>
           ))}
         </View>
@@ -269,17 +267,17 @@ function TrendChart({ rows: raw }: { rows: NonNullable<DashData["kpiTrend"]> }) 
                 <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 4, height: 108 }}>
                   {([["selfRating", AMBER], ["hodRating", ORANGE]] as const).map(([k, c]) => (
                     <View key={k} style={{ alignItems: "center", justifyContent: "flex-end" }}>
-                      <Text style={{ fontSize: 12, color: MUTED }}>{Number(r._avg?.[k] ?? 0).toFixed(1)}</Text>
+                      <Text style={{ fontSize: 15, color: MUTED }}>{Number(r._avg?.[k] ?? 0).toFixed(1)}</Text>
                       <View style={{ width: 14, borderRadius: 4, backgroundColor: c, height: Math.max(4, (Number(r._avg?.[k] ?? 0) / max) * 80) }} />
                     </View>
                   ))}
                 </View>
-                <Text style={{ fontSize: 12, color: MUTED }}>{r.ratingMonth.slice(-5)}</Text>
+                <Text style={{ fontSize: 15, color: MUTED }}>{r.ratingMonth.slice(-5)}</Text>
               </View>
             ))}
           </View>
         )}
-        <Text style={{ marginTop: 12, fontSize: 14, color: MUTED }}>
+        <Text style={{ marginTop: 12, fontSize: 16, color: MUTED }}>
           <Text style={{ color: AMBER }}>●</Text> Self    <Text style={{ color: ORANGE }}>●</Text> HOD
         </Text>
       </View>
@@ -295,6 +293,8 @@ export default function HomeScreen({ navigation }: any) {
   const [loadErr, setLoadErr] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [showAll, setShowAll] = useState(false);
+  const [todayRec, setTodayRec] = useState<{ checkIn: string | null; checkOut: string | null } | null>(null);
+  const [attBusy, setAttBusy] = useState(false);
   const [approvingId, setApprovingId] = useState<number | null>(null);
   const drawerX = useRef(new Animated.Value(DRAWER_OFF)).current;
   const overlayOpacity = useRef(new Animated.Value(0)).current;
@@ -310,8 +310,14 @@ export default function HomeScreen({ navigation }: any) {
       setData((d) => ({ ...d, pendingSignups: Math.max(0, (d.pendingSignups ?? 1) - 1), pendingSignupList: (d.pendingSignupList ?? []).filter((x) => x.id !== id) }));
     } catch (e) { setLoadErr((e as Error).message || "Could not approve signup"); } finally { setApprovingId(null); }
   }
+  async function loadToday() { try { setTodayRec(await api("/attendance/today")); } catch { setTodayRec(null); } }
+  async function punch(kind: "check-in" | "check-out") {
+    setAttBusy(true);
+    try { await api(`/attendance/${kind}`, { method: "POST", body: JSON.stringify({}) }); await loadToday(); }
+    catch (e) { setLoadErr((e as Error).message); } finally { setAttBusy(false); }
+  }
   async function onRefresh() { setRefreshing(true); await load(); setRefreshing(false); }
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); loadToday(); }, []);
 
   function openDrawer() {
     setDrawerOpen(true);
@@ -373,6 +379,9 @@ export default function HomeScreen({ navigation }: any) {
     : available.slice(0, 4);
   const quickSet = new Set(quick.map((q) => q.screen));
   const drawerItems = available.filter((i) => !quickSet.has(i.screen));
+  const checkedIn = !!todayRec?.checkIn;
+  const checkedOut = !!todayRec?.checkOut;
+  const clock = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) : "—");
   const initial = (user?.name ?? "U")[0]?.toUpperCase() ?? "U";
 
   return (
@@ -396,12 +405,11 @@ export default function HomeScreen({ navigation }: any) {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={ORANGE} />}
       >
         {loadErr && (
-          <Text style={s.errBanner}>Dashboard load nahi hua: {loadErr}. Neeche kheench kar dobara try karein.</Text>
+          <Text style={s.errBanner}>Could not load the dashboard: {loadErr}. Pull down to try again.</Text>
         )}
 
         {/* Hero greeting */}
         <View style={[s.hero, GRADIENT]}>
-          {Platform.OS !== "web" && <View style={s.heroGlow} />}
           <View style={s.heroTop}>
             <Text style={s.heroTopText}>{greeting()}</Text>
             <Text style={s.heroTopText}>{today()}</Text>
@@ -427,6 +435,27 @@ export default function HomeScreen({ navigation }: any) {
           )}
         </View>
 
+        {/* Today at work: same attendance calls as the Attendance tab */}
+        <Section title="Today at work">
+          <View style={s.card}>
+            <View style={{ flexDirection: "row", justifyContent: "space-around", marginBottom: 14 }}>
+              <View style={{ alignItems: "center" }}><Text style={s.muted}>Check in</Text><Text style={s.bigTime}>{clock(todayRec?.checkIn)}</Text></View>
+              <View style={{ alignItems: "center" }}><Text style={s.muted}>Check out</Text><Text style={s.bigTime}>{clock(todayRec?.checkOut)}</Text></View>
+            </View>
+            {!checkedIn ? (
+              <TouchableOpacity disabled={attBusy} onPress={() => punch("check-in")} style={[s.bigBtn, { backgroundColor: "#15803D" }, attBusy && { opacity: 0.5 }]} accessibilityRole="button" accessibilityLabel="Check in">
+                <Ionicons name="log-in-outline" size={26} color="#fff" /><Text style={s.bigBtnTxt}>Check in</Text>
+              </TouchableOpacity>
+            ) : !checkedOut ? (
+              <TouchableOpacity disabled={attBusy} onPress={() => punch("check-out")} style={[s.bigBtn, { backgroundColor: ORANGE }, attBusy && { opacity: 0.5 }]} accessibilityRole="button" accessibilityLabel="Check out">
+                <Ionicons name="log-out-outline" size={26} color="#fff" /><Text style={s.bigBtnTxt}>Check out</Text>
+              </TouchableOpacity>
+            ) : (
+              <Text style={[s.muted, { textAlign: "center", fontWeight: "700" }]}>You are done for today. Thank you.</Text>
+            )}
+          </View>
+        </Section>
+
         {/* Overview KPIs */}
         <Section title="Overview" link={kpis.length > 4 ? (showAll ? "Show less" : "View all ›") : undefined} onLink={() => setShowAll(!showAll)}>
           <View style={s.kpis}>
@@ -442,7 +471,7 @@ export default function HomeScreen({ navigation }: any) {
                 <IconBox name={k.icon} alert={k.alert} />
                 <Text style={s.kpiLabel} numberOfLines={1}>{k.label}</Text>
                 <Text style={s.kpiVal}>{k.value}</Text>
-                {k.screen && <Ionicons name="chevron-forward" size={16} color="#CBD5E1" />}
+                {k.screen && <Ionicons name="chevron-forward" size={16} color="#57534E" />}
               </TouchableOpacity>
             ))}
           </View>
@@ -457,16 +486,16 @@ export default function HomeScreen({ navigation }: any) {
             <View style={s.card}>
               {(data.pendingSignupList ?? []).map((u, i) => (
                 <View key={u.id} style={[s.kraRow, i > 0 && { borderTopWidth: 1, borderTopColor: LINE }]}>
-                  <View style={s.bdayAvatar}><Text style={{ color: ORANGE, fontWeight: "600", fontSize: 14 }}>{u.name[0]?.toUpperCase()}</Text></View>
+                  <View style={s.bdayAvatar}><Text style={{ color: ORANGE, fontWeight: "700", fontSize: 16 }}>{u.name[0]?.toUpperCase()}</Text></View>
                   <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={{ fontSize: 15, fontWeight: "500", color: TEXT }} numberOfLines={1}>{u.name}</Text>
-                    <Text style={{ fontSize: 13, color: MUTED }} numberOfLines={1}>
+                    <Text style={{ fontSize: 17, fontWeight: "700", color: TEXT }} numberOfLines={1}>{u.name}</Text>
+                    <Text style={{ fontSize: 16, color: MUTED }} numberOfLines={1}>
                       {[u.designation, u.department?.name].filter(Boolean).join(" · ") || `@${u.username}`} · {new Date(u.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
                     </Text>
                   </View>
                   <TouchableOpacity onPress={() => approveSignup(u.id)} disabled={approvingId === u.id}
                     style={[s.bdayPill, { backgroundColor: ORANGE, opacity: approvingId === u.id ? 0.5 : 1 }]} accessibilityRole="button" accessibilityLabel={`Approve ${u.name}`}>
-                    <Text style={{ fontSize: 13, fontWeight: "600", color: "#fff" }}>{approvingId === u.id ? "…" : "Approve"}</Text>
+                    <Text style={{ fontSize: 16, fontWeight: "700", color: "#fff" }}>{approvingId === u.id ? "…" : "Approve"}</Text>
                   </TouchableOpacity>
                 </View>
               ))}
@@ -492,7 +521,7 @@ export default function HomeScreen({ navigation }: any) {
               {([["Casual", data.leaveBalance.casual], ["Sick", data.leaveBalance.sick], ["Earned", data.leaveBalance.earned]] as [string, number][]).map(([l, v]) => (
                 <View key={l} style={{ alignItems: "center", gap: 6 }}>
                   <View style={s.leaveCircle}><Text style={s.leaveNum}>{Math.round(Number(v))}</Text></View>
-                  <Text style={{ fontSize: 14, color: MUTED }}>{l}</Text>
+                  <Text style={{ fontSize: 16, color: MUTED }}>{l}</Text>
                 </View>
               ))}
             </View>
@@ -503,8 +532,8 @@ export default function HomeScreen({ navigation }: any) {
             <View style={s.card}>
               {(data.currentMonthRatings ?? []).map((r, i) => (
                 <View key={i} style={[s.kraRow, i > 0 && { borderTopWidth: 1, borderTopColor: LINE }]}>
-                  <Text style={{ flex: 1, fontSize: 14, color: TEXT }} numberOfLines={2}>{r.kraPoint?.pointText}</Text>
-                  <Text style={{ fontSize: 14, color: MUTED }}>Self <Text style={{ fontWeight: "600", color: TEXT }}>{r.selfRating ?? "—"}</Text>  HOD <Text style={{ fontWeight: "600", color: TEXT }}>{r.hodRating ?? "—"}</Text></Text>
+                  <Text style={{ flex: 1, fontSize: 16, color: TEXT }} numberOfLines={2}>{r.kraPoint?.pointText}</Text>
+                  <Text style={{ fontSize: 16, color: MUTED }}>Self <Text style={{ fontWeight: "700", color: TEXT }}>{r.selfRating ?? "—"}</Text>  HOD <Text style={{ fontWeight: "700", color: TEXT }}>{r.hodRating ?? "—"}</Text></Text>
                 </View>
               ))}
             </View>
@@ -517,13 +546,13 @@ export default function HomeScreen({ navigation }: any) {
             <View style={s.card}>
               {(data.birthdays ?? []).map((b, i) => (
                 <View key={i} style={[s.kraRow, i > 0 && { borderTopWidth: 1, borderTopColor: LINE }]}>
-                  <View style={s.bdayAvatar}><Text style={{ color: ORANGE, fontWeight: "600", fontSize: 16 }}>{b.name[0]?.toUpperCase()}</Text></View>
+                  <View style={s.bdayAvatar}><Text style={{ color: ORANGE, fontWeight: "700", fontSize: 17 }}>{b.name[0]?.toUpperCase()}</Text></View>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontSize: 15, fontWeight: "600", color: TEXT }}>{b.name}</Text>
-                    <Text style={{ fontSize: 13, color: MUTED }}>{new Date(b.dob).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}</Text>
+                    <Text style={{ fontSize: 17, fontWeight: "700", color: TEXT }}>{b.name}</Text>
+                    <Text style={{ fontSize: 16, color: MUTED }}>{new Date(b.dob).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}</Text>
                   </View>
                   <View style={[s.bdayPill, b.daysLeft === 0 && { backgroundColor: ORANGE }]}>
-                    <Text style={{ fontSize: 13, fontWeight: "600", color: b.daysLeft === 0 ? "#fff" : ORANGE }}>
+                    <Text style={{ fontSize: 16, fontWeight: "700", color: b.daysLeft === 0 ? "#fff" : ORANGE }}>
                       {b.daysLeft === 0 ? "Today!" : `in ${b.daysLeft} day${b.daysLeft === 1 ? "" : "s"}`}
                     </Text>
                   </View>
@@ -554,8 +583,8 @@ export default function HomeScreen({ navigation }: any) {
       )}
       <Animated.View style={[s.drawer, { transform: [{ translateX: drawerX }] }]} pointerEvents={drawerOpen ? "auto" : "none"}>
         <View style={[s.drawerHead, GRADIENT, { paddingTop: insets.top + 24 }]}>
-          <Text style={{ color: "#fff", fontSize: 18, fontWeight: "600" }} numberOfLines={1}>{user?.name}</Text>
-          <Text style={{ color: "#fff", fontSize: 14, opacity: 0.9 }}>{titleCase(role)} · Sarthi HRMS</Text>
+          <Text style={{ color: "#fff", fontSize: 19, fontWeight: "700" }} numberOfLines={1}>{user?.name}</Text>
+          <Text style={{ color: "#fff", fontSize: 16, opacity: 0.9 }}>{titleCase(role)} · Sarthi HRMS</Text>
         </View>
         <ScrollView contentContainerStyle={{ padding: 12, paddingBottom: 24 }}>
           {drawerItems.map((item) => (
@@ -578,51 +607,55 @@ export default function HomeScreen({ navigation }: any) {
 const s = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: BG },
   iconBtn: { width: TAP, height: TAP, borderRadius: R_SM, backgroundColor: CARD, alignItems: "center", justifyContent: "center", ...SHADOW },
-  brand: { fontSize: 18, fontWeight: "600", color: TEXT, letterSpacing: -0.2 },
-  brandSub: { fontSize: 12, color: MUTED, letterSpacing: 0.5 },
+  brand: { fontSize: 19, fontWeight: "700", color: TEXT, letterSpacing: -0.2 },
+  brandSub: { fontSize: 15, color: MUTED, letterSpacing: 0.5 },
   avatar: { width: TAP, height: TAP, borderRadius: R_SM, backgroundColor: ORANGE, alignItems: "center", justifyContent: "center" },
-  avatarText: { color: "#fff", fontWeight: "600", fontSize: 18 },
+  avatarText: { color: "#fff", fontWeight: "700", fontSize: 19 },
 
-  errBanner: { padding: 12, borderRadius: R_SM, backgroundColor: DANGER_BG, color: "#B91C1C", fontSize: 14 },
+  errBanner: { padding: 12, borderRadius: R_SM, backgroundColor: DANGER_BG, color: "#B91C1C", fontSize: 16 },
 
   hero: { backgroundColor: ORANGE, borderRadius: R, padding: 20, overflow: "hidden", ...SHADOW },
   heroGlow: { position: "absolute", right: -50, top: -50, width: 200, height: 200, borderRadius: 100, backgroundColor: AMBER, opacity: 0.55 },
   heroTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  heroTopText: { color: "#fff", fontSize: 14, opacity: 0.95 },
-  heroName: { color: "#fff", fontSize: 26, fontWeight: "600", lineHeight: 32, marginTop: 8 },
+  heroTopText: { color: "#fff", fontSize: 16, opacity: 0.95 },
+  heroName: { color: "#fff", fontSize: 26, fontWeight: "700", lineHeight: 32, marginTop: 8 },
   heroRole: { alignSelf: "flex-start", marginTop: 12, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.22)" },
-  heroRoleText: { color: "#fff", fontSize: 12, fontWeight: "600" },
+  heroRoleText: { color: "#fff", fontSize: 15, fontWeight: "700" },
   heroStatus: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 16, padding: 12, borderRadius: R_SM, backgroundColor: "rgba(255,255,255,0.2)" },
-  heroStatusText: { flex: 1, color: "#fff", fontSize: 14, fontWeight: "500" },
-  chip: { minHeight: 36, paddingHorizontal: 12, borderRadius: 999, backgroundColor: "#fff", justifyContent: "center" },
-  chipText: { color: ORANGE, fontSize: 14, fontWeight: "600" },
+  heroStatusText: { flex: 1, color: "#fff", fontSize: 16, fontWeight: "700" },
+  chip: { minHeight: 48, paddingHorizontal: 16, borderRadius: 999, backgroundColor: "#fff", justifyContent: "center" },
+  chipText: { color: ORANGE, fontSize: 16, fontWeight: "700" },
 
+  muted: { fontSize: 16, color: MUTED },
+  bigTime: { fontSize: 26, fontWeight: "700", color: TEXT },
+  bigBtn: { minHeight: 56, borderRadius: R_SM, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 },
+  bigBtnTxt: { color: "#fff", fontSize: 19, fontWeight: "700" },
   secHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  secTitle: { fontSize: 20, fontWeight: "600", color: TEXT },
+  secTitle: { fontSize: 22, fontWeight: "700", color: TEXT },
   secLinkBtn: { minHeight: TAP, justifyContent: "center" },
-  secLink: { fontSize: 14, fontWeight: "600", color: ORANGE },
+  secLink: { fontSize: 16, fontWeight: "700", color: ORANGE },
 
   kpis: { backgroundColor: CARD, borderRadius: R, overflow: "hidden", ...SHADOW },
-  kpi: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingVertical: 10, paddingHorizontal: 14 },
+  kpi: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingVertical: 10, paddingHorizontal: 14 },
   kpiDivider: { borderTopWidth: 1, borderTopColor: LINE },
-  kpiVal: { fontSize: 22, fontWeight: "600", color: TEXT, minWidth: 30, textAlign: "right" },
-  kpiLabel: { flex: 1, fontSize: 14, fontWeight: "500", color: "#334155" },
+  kpiVal: { fontSize: 22, fontWeight: "700", color: TEXT, minWidth: 30, textAlign: "right" },
+  kpiLabel: { flex: 1, fontSize: 16, fontWeight: "700", color: "#44403C" },
 
   card: { backgroundColor: CARD, borderRadius: R, padding: 20, ...SHADOW },
-  empty: { fontSize: 14, color: MUTED, paddingVertical: 8 },
+  empty: { fontSize: 16, color: MUTED, paddingVertical: 8 },
   kraRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },
   leaveCircle: { width: 64, height: 64, borderRadius: 32, backgroundColor: ORANGE_SOFT, alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: AMBER },
-  leaveNum: { fontSize: 20, fontWeight: "600", color: ORANGE },
+  leaveNum: { fontSize: 22, fontWeight: "700", color: ORANGE },
   bdayAvatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: ORANGE_SOFT, alignItems: "center", justifyContent: "center" },
-  bdayPill: { backgroundColor: ORANGE_SOFT, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+  bdayPill: { backgroundColor: ORANGE_SOFT, borderRadius: 999, paddingHorizontal: 14, minHeight: 48, justifyContent: "center" },
 
   actions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
   action: { width: "48%", minHeight: 104, backgroundColor: CARD, borderRadius: R, padding: 16, justifyContent: "space-between", ...SHADOW },
-  actionLabel: { fontSize: 14, fontWeight: "600", color: TEXT },
+  actionLabel: { fontSize: 16, fontWeight: "700", color: TEXT },
 
   scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: "#1F2933" },
   drawer: { position: "absolute", top: 0, bottom: 0, left: 0, width: "64%", maxWidth: 250, backgroundColor: CARD, shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 14, shadowOffset: { width: 4, height: 0 }, elevation: 20 },
   drawerHead: { backgroundColor: ORANGE, paddingHorizontal: 16, paddingBottom: 16, gap: 6 },
-  menuItem: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44, paddingVertical: 8, paddingHorizontal: 10, borderRadius: R_SM },
-  menuLabel: { flex: 1, fontSize: 14, fontWeight: "500", color: TEXT },
+  menuItem: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 48, paddingVertical: 8, paddingHorizontal: 10, borderRadius: R_SM },
+  menuLabel: { flex: 1, fontSize: 16, fontWeight: "700", color: TEXT },
 });

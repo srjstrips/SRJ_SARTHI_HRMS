@@ -3,7 +3,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiJson, authFetch } from "@/lib/api";
 import { KaizenCreateSchema, uploadWithPresign } from "@sarthi/shared";
-import { Button, Card, Input, Textarea, Select, Field, PageHeader } from "@/components/ui";
+import { Button, Input, Textarea, Select, Field } from "@/components/ui";
+import { CARD, PageTitle } from "@/components/kit";
 
 const CATEGORIES = [
   { v: "cost_reduction", label: "Cost Reduction" },
@@ -55,13 +56,13 @@ export default function NewKaizenPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="New Kaizen" subtitle="Share an improvement idea" />
-      <Card className="p-6 space-y-5">
+      <PageTitle title="Share a new idea" subtitle="Tell us the problem and your idea. Fill every box." />
+      <div className={`${CARD} space-y-6 p-5 sm:p-6`}>
         <div>
-          <p className="mb-2 text-[13px] font-medium text-ink">Categories</p>
+          <p className="mb-2 text-[1.1875rem] font-bold">Categories</p>
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.map((c) => (
-              <Button key={c.v} type="button" variant={form.categories.includes(c.v) ? "primary" : "secondary"} size="sm" onClick={() => setForm({ ...form, categories: toggle(form.categories, c.v) })}>
+              <Button key={c.v} type="button" variant={form.categories.includes(c.v) ? "primary" : "secondary"} size="lg" onClick={() => setForm({ ...form, categories: toggle(form.categories, c.v) })}>
                 {c.label}
               </Button>
             ))}
@@ -69,10 +70,10 @@ export default function NewKaizenPage() {
         </div>
 
         <div>
-          <p className="mb-2 text-[13px] font-medium text-ink">Potential benefits</p>
+          <p className="mb-2 text-[1.1875rem] font-bold">Potential benefits</p>
           <div className="flex flex-wrap gap-2">
             {BENEFITS.map((b) => (
-              <Button key={b.v} type="button" variant={form.benefits.includes(b.v) ? "primary" : "secondary"} size="sm" onClick={() => setForm({ ...form, benefits: toggle(form.benefits, b.v) })}>
+              <Button key={b.v} type="button" variant={form.benefits.includes(b.v) ? "primary" : "secondary"} size="lg" onClick={() => setForm({ ...form, benefits: toggle(form.benefits, b.v) })}>
                 {b.label}
               </Button>
             ))}
@@ -90,8 +91,8 @@ export default function NewKaizenPage() {
           <Field label="Contact (10 digits)"><Input value={form.contactNumber} onChange={(e) => setForm({ ...form, contactNumber: e.target.value.replace(/\D/g, "").slice(0, 10) })} /></Field>
         </div>
 
-        <label className="flex items-center gap-2 text-[13px] text-ink-secondary">
-          <input type="checkbox" checked={form.isOriginal} onChange={(e) => setForm({ ...form, isOriginal: e.target.checked })} className="accent-brand" />
+        <label className="flex items-center gap-2 text-[1.125rem]">
+          <input type="checkbox" checked={form.isOriginal} onChange={(e) => setForm({ ...form, isOriginal: e.target.checked })} className="h-6 w-6 accent-brand" />
           I confirm this is my original work
         </label>
 
@@ -103,21 +104,22 @@ export default function NewKaizenPage() {
           </Select>
         </Field>
 
+        {/* TODO(backend): voice input ("Speak instead of typing") not available yet. */}
         <Field label="Attachments">
-          <input type="file" multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []))} className="text-[13px]" />
+          <input type="file" multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []))} className="text-[1.0625rem]" />
           {files.length > 0 && (
-            <ul className="mt-2 text-[12px] text-ink-muted">
+            <ul className="mt-2 text-[1rem] text-ink-muted">
               {files.map((f) => <li key={f.name}>{f.name} · {(f.size / 1024).toFixed(0)} KB</li>)}
             </ul>
           )}
         </Field>
 
-        {err && <p className="text-[13px] text-danger">{err}</p>}
-        <div className="flex justify-end gap-2">
+        {err && <p className="text-[1.0625rem] font-bold text-danger">{err}</p>}
+        <div className="flex flex-wrap justify-end gap-3">
           <Button variant="secondary" onClick={() => router.back()}>Cancel</Button>
-          <Button onClick={submit} disabled={busy}>{busy ? "Submitting…" : "Submit kaizen"}</Button>
+          <Button onClick={submit} disabled={busy}>{busy ? "Sending…" : "Send idea to my HOD"}</Button>
         </div>
-      </Card>
+      </div>
     </div>
   );
 }

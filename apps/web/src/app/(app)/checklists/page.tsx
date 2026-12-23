@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { apiJson } from "@/lib/api";
-import { Button, Card, Input, Select, Textarea, Modal, Badge, Field, PageHeader, EmptyState } from "@/components/ui";
-import { PlusIcon, ChecklistIcon } from "@/components/icons";
+import { Button, Input, Select, Textarea, Modal, Field } from "@/components/ui";
+import { CARD, BTN_PRIMARY, BTN_OUTLINE, Chip, PageTitle, Empty, INPUT } from "@/components/kit";
 import { toast } from "@/lib/toast";
 
 type Item = { id: number; position: number; text: string };
@@ -41,54 +41,126 @@ export default function ChecklistsPage() {
   }
   const isChecked = (itemId: number) => run?.completions.some((c) => c.itemId === itemId && c.checked) ?? false;
 
+  // TODO(backend): API has no "problem" state or photo. "Problem" is kept on screen only; OK is saved with the same tick call as before.
+  const [problems, setProblems] = useState<Record<number, string>>({});
+  const [idx, setIdx] = useState(0);
+  useEffect(() => { setIdx(0); setProblems({}); }, [selected?.id]);
+
+  function pickOk(itemId: number) {
+    setProblems((p) => { const n = { ...p }; delete n[itemId]; return n; });
+    if (!isChecked(itemId)) tick(itemId, true);
+  }
+  function pickProblem(itemId: number) {
+    if (isChecked(itemId)) tick(itemId, false);
+    setProblems((p) => (itemId in p ? p : { ...p, [itemId]: "" }));
+  }
+
+  const items = selected?.items ?? [];
+  const done = run?.completedCount ?? 0;
+  const total = run?.totalCount ?? items.length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const cur = items[Math.min(idx, Math.max(items.length - 1, 0))];
+
+  const okBtn = (on: boolean) => `min-h-[56px] rounded-[12px] border-2 px-6 text-[1.125rem] font-bold ${on ? "border-success bg-success text-white" : "border-line bg-white text-ink hover:bg-[#F5F5F4]"}`;
+  const badBtn = (on: boolean) => `min-h-[56px] rounded-[12px] border-2 px-6 text-[1.125rem] font-bold ${on ? "border-danger bg-danger text-white" : "border-line bg-white text-ink hover:bg-[#F5F5F4]"}`;
+
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Checklists"
-        subtitle="Daily, weekly and monthly routines"
-        action={role && CAN_MANAGE.includes(role) && (
-          <Button onClick={() => setShowNew(true)}><PlusIcon size={16} /> New template</Button>
+      <PageTitle title="Checklists" subtitle="Tick each point: OK, or Problem if something is wrong.">
+        {role && CAN_MANAGE.includes(role) && (
+          <button onClick={() => setShowNew(true)} className={BTN_PRIMARY}>+ New checklist</button>
         )}
-      />
+      </PageTitle>
 
-      <div className="grid gap-6 md:grid-cols-[260px_1fr]">
-        <aside className="space-y-2">
-          {templates.length === 0 && (
-            <Card className="py-5"><EmptyState icon={<ChecklistIcon size={38} />} title="No checklists assigned" /></Card>
-          )}
-          {templates.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setSelected(t)}
-              className={`block w-full rounded-card border p-3 text-left transition-colors ${selected?.id === t.id ? "border-brand bg-brand-light" : "border-line bg-card hover:bg-kpi"}`}
-            >
-              <div className="text-[14px] font-medium text-ink">{t.title}</div>
-              <div className="mt-0.5 text-[12px] text-ink-muted capitalize">{t.frequency}</div>
-            </button>
-          ))}
-        </aside>
+      {templates.length === 0 ? (
+        <div className={`${CARD} p-6`}><Empty title="No checklists assigned" hint="Your HOD will assign checklists to you." /></div>
+      ) : (
+        <div className="grid gap-5 lg:grid-cols-[320px_1fr]">
+          <aside className="space-y-3">
+            {templates.map((t) => {
+              const on = selected?.id === t.id;
+              return (
+                <button key={t.id} onClick={() => setSelected(t)} aria-pressed={on}
+                  className={`block w-full rounded-[16px] border-2 p-4 text-left ${on ? "border-brand bg-brand-light" : "border-line bg-white hover:bg-[#F5F5F4]"}`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <b className="text-[1.1875rem]">{t.title}</b>
+                    <Chip tone={on && done >= total && total > 0 ? "success" : "neutral"}>{t.frequency === "daily" ? "Today" : t.frequency === "weekly" ? "Weekly" : "Monthly"}</Chip>
+                  </div>
+                  {on && run && (
+                    <>
+                      <div className="mt-3 h-3 overflow-hidden rounded-full bg-[#E7E1D8]"><div className="h-full bg-brand" style={{ width: `${pct}%` }} /></div>
+                      <div className="mt-1.5 text-[1rem] text-ink-muted">{done} of {total} points done</div>
+                    </>
+                  )}
+                </button>
+              );
+            })}
+          </aside>
 
-        <Card className="p-5">
-          {selected && run ? (
-            <>
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-[18px] font-medium">{selected.title}</h2>
-                <Badge tone="brand">{run.completedCount}/{run.totalCount} · {run.periodKey}</Badge>
-              </div>
-              <ul className="mt-4 space-y-2">
-                {selected.items.map((item) => (
-                  <li key={item.id} className="flex items-start gap-3 rounded-lg border border-divider bg-white px-3 py-2.5">
-                    <input type="checkbox" checked={isChecked(item.id)} onChange={(e) => tick(item.id, e.target.checked)} className="mt-1 h-4 w-4 accent-brand" />
-                    <span className={`text-[14px] ${isChecked(item.id) ? "text-ink-muted line-through" : "text-ink"}`}>{item.text}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <EmptyState title="Select a checklist" />
-          )}
-        </Card>
-      </div>
+          <section className={`${CARD} p-5`}>
+            {selected && run ? (
+              <>
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="text-[1.5rem] font-bold">{selected.title}</h2>
+                  <span className="text-[1.125rem] font-bold">{done} / {total}</span>
+                </div>
+
+                {/* Phone: one point at a time */}
+                {cur && (
+                  <div className="mt-4 space-y-4 md:hidden">
+                    <div>
+                      <div className="flex justify-between text-[1.0625rem] font-bold"><span>Point {Math.min(idx, items.length - 1) + 1} of {items.length}</span><span className="text-success">{done} done</span></div>
+                      <div className="mt-2 h-3 overflow-hidden rounded-full bg-[#E7E1D8]"><div className="h-full bg-brand" style={{ width: `${pct}%` }} /></div>
+                    </div>
+                    <div className="rounded-[16px] border border-line bg-[#FFF1E6] p-5 text-[1.375rem] font-bold leading-snug">{cur.text}</div>
+                    <button onClick={() => pickOk(cur.id)} className={`${okBtn(isChecked(cur.id))} !min-h-[96px] w-full !text-[1.5rem]`}>✓ Yes, OK</button>
+                    <button onClick={() => pickProblem(cur.id)} className={`${badBtn(cur.id in problems)} !min-h-[96px] w-full !text-[1.5rem]`}>No, problem</button>
+                    {cur.id in problems && (
+                      <input aria-label="What is the problem?" placeholder="What is the problem?" value={problems[cur.id]} onChange={(e) => setProblems({ ...problems, [cur.id]: e.target.value })} className={INPUT} />
+                    )}
+                    <div className="flex gap-3">
+                      <button disabled={idx === 0} onClick={() => setIdx(idx - 1)} className={`${BTN_OUTLINE} flex-1`}>‹ Previous</button>
+                      <button disabled={idx >= items.length - 1} onClick={() => setIdx(idx + 1)} className={`${BTN_PRIMARY} flex-1`}>Next ›</button>
+                    </div>
+                    {/* TODO(backend): "Add photo" needs an upload field on checklist items. */}
+                  </div>
+                )}
+
+                {/* Desktop: all points */}
+                <ul className="mt-4 hidden space-y-3 md:block">
+                  {items.map((item, n) => {
+                    const bad = item.id in problems;
+                    return (
+                      <li key={item.id} className={`rounded-[12px] border-2 p-4 ${bad ? "border-[#FCA5A5] bg-[#FEE2E2]" : "border-line bg-white"}`}>
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <span className="min-w-0 flex-1 text-[1.1875rem] font-bold">{n + 1}. {item.text}</span>
+                          <div className="flex gap-2">
+                            <button onClick={() => pickOk(item.id)} aria-pressed={isChecked(item.id)} className={okBtn(isChecked(item.id))}>✓ OK</button>
+                            <button onClick={() => pickProblem(item.id)} aria-pressed={bad} className={badBtn(bad)}>{bad ? "! Problem" : "Problem"}</button>
+                          </div>
+                        </div>
+                        {bad && (
+                          <div className="mt-3 flex flex-wrap gap-3">
+                            <input aria-label="What is the problem?" placeholder="What is the problem?" value={problems[item.id]} onChange={(e) => setProblems({ ...problems, [item.id]: e.target.value })} className={`${INPUT} min-w-0 flex-1`} />
+                            <button type="button" disabled className={`${BTN_OUTLINE} opacity-60`}>Add photo</button>
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-[1.0625rem] text-ink-muted">Saved automatically</span>
+                  {/* TODO(backend): no submit endpoint; each OK is already saved when you tap it. */}
+                </div>
+              </>
+            ) : (
+              <Empty title="Select a checklist" />
+            )}
+          </section>
+        </div>
+      )}
 
       {showNew && <NewTemplateModal onClose={() => setShowNew(false)} onCreated={load} />}
     </div>

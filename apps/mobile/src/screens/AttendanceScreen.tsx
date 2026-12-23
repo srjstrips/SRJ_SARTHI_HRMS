@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View, RefreshControl } from "react-native";
-import { Text, Card, Button, Chip, Divider } from "react-native-paper";
+import { Text, Card, Chip, Divider } from "react-native-paper";
+import Button from "../components/Button";
 import { api } from "../api/client";
 
 interface AttRecord {
@@ -18,7 +19,7 @@ function dur(cin: string | null, cout: string | null) {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  present: "#10b981", absent: "#ef4444", half_day: "#f59e0b", wfh: "#3b82f6", holiday: "#8b5cf6",
+  present: "#15803D", absent: "#B91C1C", half_day: "#f59e0b", wfh: "#3b82f6", holiday: "#8b5cf6",
 };
 
 export default function AttendanceScreen() {
@@ -63,32 +64,32 @@ export default function AttendanceScreen() {
       {/* Today card */}
       <Card style={styles.card}>
         <Card.Content>
-          <Text variant="titleSmall" style={{ fontWeight: "600", marginBottom: 12 }}>
+          <Text variant="titleSmall" style={{ fontWeight: "700", marginBottom: 12 }}>
             Today — {new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}
           </Text>
           <View style={{ flexDirection: "row", justifyContent: "space-around", marginBottom: 16 }}>
             <View style={{ alignItems: "center" }}>
               <Text variant="labelSmall" style={{ color: "#888" }}>Check In</Text>
-              <Text variant="titleMedium" style={{ fontWeight: "600", color: "#1d4ed8" }}>{fmt(todayRec?.checkIn ?? null)}</Text>
+              <Text variant="titleMedium" style={{ fontWeight: "700", color: "#1d4ed8" }}>{fmt(todayRec?.checkIn ?? null)}</Text>
             </View>
             <View style={{ alignItems: "center" }}>
               <Text variant="labelSmall" style={{ color: "#888" }}>Check Out</Text>
-              <Text variant="titleMedium" style={{ fontWeight: "600", color: "#7c3aed" }}>{fmt(todayRec?.checkOut ?? null)}</Text>
+              <Text variant="titleMedium" style={{ fontWeight: "700", color: "#7c3aed" }}>{fmt(todayRec?.checkOut ?? null)}</Text>
             </View>
             {todayRec?.checkIn && todayRec?.checkOut && (
               <View style={{ alignItems: "center" }}>
                 <Text variant="labelSmall" style={{ color: "#888" }}>Duration</Text>
-                <Text variant="titleMedium" style={{ fontWeight: "600", color: "#059669" }}>{dur(todayRec.checkIn, todayRec.checkOut)}</Text>
+                <Text variant="titleMedium" style={{ fontWeight: "700", color: "#059669" }}>{dur(todayRec.checkIn, todayRec.checkOut)}</Text>
               </View>
             )}
           </View>
           {!checkedIn && (
             <Button mode="contained" onPress={checkIn} loading={busy} disabled={busy}
-              style={{ backgroundColor: "#10b981" }} icon="login">Check In</Button>
+              style={{ backgroundColor: "#15803D" }} icon="login">Check In</Button>
           )}
           {checkedIn && !checkedOut && (
             <Button mode="contained" onPress={checkOut} loading={busy} disabled={busy}
-              style={{ backgroundColor: "#ef4444" }} icon="logout">Check Out</Button>
+              style={{ backgroundColor: "#B91C1C" }} icon="logout">Check Out</Button>
           )}
           {checkedIn && checkedOut && (
             <Button mode="outlined" disabled icon="check-circle">Done for today ✓</Button>
@@ -100,19 +101,19 @@ export default function AttendanceScreen() {
       <View style={styles.statsRow}>
         <Card style={styles.statCard}>
           <Card.Content style={{ alignItems: "center" }}>
-            <Text variant="headlineSmall" style={{ fontWeight: "600", color: "#10b981" }}>{present}</Text>
+            <Text variant="headlineSmall" style={{ fontWeight: "700", color: "#15803D" }}>{present}</Text>
             <Text variant="labelSmall" style={{ color: "#666" }}>Present</Text>
           </Card.Content>
         </Card>
         <Card style={styles.statCard}>
           <Card.Content style={{ alignItems: "center" }}>
-            <Text variant="headlineSmall" style={{ fontWeight: "600", color: "#3b82f6" }}>{wfh}</Text>
+            <Text variant="headlineSmall" style={{ fontWeight: "700", color: "#3b82f6" }}>{wfh}</Text>
             <Text variant="labelSmall" style={{ color: "#666" }}>WFH</Text>
           </Card.Content>
         </Card>
         <Card style={styles.statCard}>
           <Card.Content style={{ alignItems: "center" }}>
-            <Text variant="headlineSmall" style={{ fontWeight: "600", color: "#6b7280" }}>{history.length}</Text>
+            <Text variant="headlineSmall" style={{ fontWeight: "700", color: "#6b7280" }}>{history.length}</Text>
             <Text variant="labelSmall" style={{ color: "#666" }}>Total</Text>
           </Card.Content>
         </Card>
@@ -124,7 +125,7 @@ export default function AttendanceScreen() {
         <Card key={r.id} style={[styles.card, { marginTop: 4 }]}>
           <Card.Content style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
             <View>
-              <Text variant="bodyMedium" style={{ fontWeight: "600" }}>
+              <Text variant="bodyMedium" style={{ fontWeight: "700" }}>
                 {new Date(r.date).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}
               </Text>
               <Text variant="bodySmall" style={{ color: "#666", marginTop: 2 }}>
@@ -132,7 +133,7 @@ export default function AttendanceScreen() {
                 {r.checkIn && r.checkOut ? `  (${dur(r.checkIn, r.checkOut)})` : ""}
               </Text>
             </View>
-            <Chip compact textStyle={{ fontSize: 12, color: STATUS_COLORS[r.status] ?? "#666" }}
+            <Chip compact textStyle={{ fontSize: 15, color: STATUS_COLORS[r.status] ?? "#666" }}
               style={{ backgroundColor: `${STATUS_COLORS[r.status] ?? "#666"}22` }}>
               {r.status.replace("_", " ")}
             </Chip>
@@ -144,9 +145,9 @@ export default function AttendanceScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#FAF7F2" },
+  container: { flex: 1, backgroundColor: "#FBF8F3" },
   card: { margin: 12, marginBottom: 0 },
   statsRow: { flexDirection: "row", padding: 12, gap: 8 },
   statCard: { flex: 1 },
-  sectionTitle: { paddingHorizontal: 12, paddingTop: 12, paddingBottom: 4, fontWeight: "600", color: "#555" },
+  sectionTitle: { paddingHorizontal: 12, paddingTop: 12, paddingBottom: 4, fontWeight: "700", color: "#555" },
 });

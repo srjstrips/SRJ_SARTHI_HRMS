@@ -19,7 +19,7 @@ export default function SelectList({ label, options, value, onChange, placeholde
       </TouchableOpacity>
       {open && (
         <View style={s.panel}>
-          <TextInput style={s.search} value={q} onChangeText={setQ} placeholder="Search…" placeholderTextColor="#9CA3AF" />
+          <TextInput style={s.search} value={q} onChangeText={setQ} placeholder="Search…" placeholderTextColor="#57534E" />
           <ScrollView style={{ maxHeight: 200 }} nestedScrollEnabled keyboardShouldPersistTaps="handled">
             {filtered.length === 0 && <Text style={s.none}>No matches</Text>}
             {filtered.map((o) => (
@@ -36,15 +36,15 @@ export default function SelectList({ label, options, value, onChange, placeholde
 }
 
 const s = StyleSheet.create({
-  label: { fontSize: 12, color: "#6B7280", marginBottom: 6, fontWeight: "500" },
-  box: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#F9FAFB", borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 11 },
-  val: { color: "#111827", fontSize: 14, flex: 1 },
-  ph: { color: "#9CA3AF", fontSize: 14, flex: 1 },
-  caret: { color: "#6B7280", fontSize: 12, marginLeft: 8 },
-  panel: { borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 10, marginTop: 6, backgroundColor: "#fff", padding: 8 },
-  search: { backgroundColor: "#F9FAFB", borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB", padding: 8, fontSize: 13, marginBottom: 6, color: "#111827" },
-  none: { textAlign: "center", color: "#9CA3AF", padding: 10, fontSize: 13 },
-  opt: { paddingVertical: 9, paddingHorizontal: 6, borderBottomWidth: 1, borderBottomColor: "#F3F4F6" },
-  optText: { fontSize: 14, color: "#111827" },
-  optSub: { fontSize: 12, color: "#6B7280", marginTop: 1 },
+  label: { fontSize: 15, color: "#57534E", marginBottom: 6, fontWeight: "700" },
+  box: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#FBF8F3", borderWidth: 1, borderColor: "#E7E1D8", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 11 },
+  val: { color: "#1C1917", fontSize: 16, flex: 1 },
+  ph: { color: "#57534E", fontSize: 16, flex: 1 },
+  caret: { color: "#57534E", fontSize: 15, marginLeft: 8 },
+  panel: { borderWidth: 1, borderColor: "#E7E1D8", borderRadius: 10, marginTop: 6, backgroundColor: "#fff", padding: 8 },
+  search: { backgroundColor: "#FBF8F3", borderRadius: 8, borderWidth: 1, borderColor: "#E7E1D8", padding: 8, fontSize: 16, marginBottom: 6, color: "#1C1917" },
+  none: { textAlign: "center", color: "#57534E", padding: 10, fontSize: 16 },
+  opt: { paddingVertical: 9, paddingHorizontal: 6, borderBottomWidth: 1, borderBottomColor: "#F5F5F4" },
+  optText: { fontSize: 16, color: "#1C1917" },
+  optSub: { fontSize: 15, color: "#57534E", marginTop: 1 },
 });

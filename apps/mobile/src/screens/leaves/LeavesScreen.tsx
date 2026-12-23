@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View, RefreshControl } from "react-native";
-import { Text, Card, Chip, FAB, Button, TextInput } from "react-native-paper";
+import { Text, Card, Chip, FAB, TextInput } from "react-native-paper";
+import Button from "../../components/Button";
 import { api } from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
 
@@ -19,8 +20,8 @@ interface Balance { casual: string; sick: string; earned: string; year: number }
 const STATUS_COLORS: Record<string, string> = {
   pending: "#f59e0b",
   hod_approved: "#3b82f6",
-  approved: "#10b981",
-  rejected: "#ef4444",
+  approved: "#15803D",
+  rejected: "#B91C1C",
   cancelled: "#9ca3af",
 };
 
@@ -30,10 +31,10 @@ function LeaveCard({ item, showUser, actions }: { item: Leave; showUser?: boolea
     <Card style={styles.card}>
       <Card.Content>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-          <Text variant="titleSmall" style={{ fontWeight: "600", textTransform: "capitalize" }}>
+          <Text variant="titleSmall" style={{ fontWeight: "700", textTransform: "capitalize" }}>
             {showUser && item.user ? `${item.user.name} · ` : ""}{item.type.replace("_", " ")}
           </Text>
-          <Chip compact textStyle={{ fontSize: 12, color }} style={{ backgroundColor: `${color}22` }}>
+          <Chip compact textStyle={{ fontSize: 15, color }} style={{ backgroundColor: `${color}22` }}>
             {item.status.replace("_", " ")}
           </Chip>
         </View>
@@ -97,12 +98,12 @@ export default function LeavesScreen({ navigation }: any) {
   const queueActions = (id: number, who: "hod" | "hr") => (
     <>
       <Button compact onPress={() => decide(id, who, "approve")}>Approve</Button>
-      <Button compact textColor="#ef4444" onPress={() => decide(id, who, "reject")}>Reject</Button>
+      <Button compact textColor="#B91C1C" onPress={() => decide(id, who, "reject")}>Reject</Button>
     </>
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#FAF7F2" }}>
+    <View style={{ flex: 1, backgroundColor: "#FBF8F3" }}>
       <ScrollView
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         contentContainerStyle={styles.list}
@@ -114,7 +115,7 @@ export default function LeavesScreen({ navigation }: any) {
             {(["casual", "sick", "earned"] as const).map((k) => (
               <Card key={k} style={styles.balCard}>
                 <Card.Content style={{ alignItems: "center" }}>
-                  <Text variant="headlineSmall" style={{ fontWeight: "600" }}>{Number(balance[k])}</Text>
+                  <Text variant="headlineSmall" style={{ fontWeight: "700" }}>{Number(balance[k])}</Text>
                   <Text variant="labelSmall" style={{ color: "#888", textTransform: "capitalize" }}>{k}</Text>
                 </Card.Content>
               </Card>
@@ -168,9 +169,9 @@ export default function LeavesScreen({ navigation }: any) {
 const styles = StyleSheet.create({
   list: { padding: 12, paddingBottom: 90 },
   card: { marginBottom: 10 },
-  section: { marginTop: 16, marginBottom: 8, fontWeight: "600", color: "#555" },
+  section: { marginTop: 16, marginBottom: 8, fontWeight: "700", color: "#555" },
   empty: { textAlign: "center", marginVertical: 16, color: "#888" },
-  err: { color: "#DC2626", textAlign: "center", marginBottom: 8 },
+  err: { color: "#B91C1C", textAlign: "center", marginBottom: 8 },
   balRow: { flexDirection: "row", gap: 8 },
   balCard: { flex: 1 },
   fab: { position: "absolute", right: 16, bottom: 24 },

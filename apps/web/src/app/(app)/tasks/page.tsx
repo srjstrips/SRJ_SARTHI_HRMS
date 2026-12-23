@@ -1,10 +1,10 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { apiJson } from "@/lib/api";
-import { Button, Kpi, Card, Input, Select, Badge, Modal, Table, Thead, Tr, Th, Td, Field, Textarea, PageHeader, EmptyState } from "@/components/ui";
-import { TasksIcon, PlusIcon, InboxIcon } from "@/components/icons";
+import { Button, Card, Input, Select, Modal, Field, Textarea } from "@/components/ui";
 import { toast } from "@/lib/toast";
+import { CARD, BTN, BTN_PRIMARY, BTN_OUTLINE, Chip, Empty, PageTitle, dueInfo } from "@/components/kit";
 
 type Task = {
   id: number;
@@ -15,145 +15,151 @@ type Task = {
   dueDate: string | null;
   assignedBy: { id: number; name: string };
   assignedTo: { id: number; name: string };
-};
-type Stats = { myOpen: number; overdue: number; doneThisWeek: number };
-
-const STATUS_LABEL: Record<Task["status"], string> = {
-  pending: "Pending", in_progress: "In progress", completed: "Completed", cancelled: "Cancelled",
+  subtasks?: { id: number; status: string }[];
 };
 
 /** Roles that may hand out tasks. Employees cannot. */
 const CAN_ASSIGN = ["super_admin", "director", "hr", "hod", "sub_hod"];
+const CAN_SEE_TEAM = ["hod", "super_admin", "director", "hr"];
 type Scope = "own_department" | "any_department";
+type Tab = "mine" | "assigned_by_me" | "team";
+type Filter = "all" | "today" | "late" | "done";
 
-const SCOPES = [
-  { v: "mine", label: "My tasks" },
-  { v: "assigned_by_me", label: "Assigned by me" },
-  { v: "team", label: "Team" },
-] as const;
+const isOpen = (t: Task) => t.status === "pending" || t.status === "in_progress";
+const STEPS: { v: Task["status"]; label: string }[] = [
+  { v: "pending", label: "Not started" },
+  { v: "in_progress", label: "Working on it" },
+  { v: "completed", label: "Done" },
+];
 
 export default function TasksPage() {
-  const [scope, setScope] = useState<(typeof SCOPES)[number]["v"]>("mine");
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [stats, setStats] = useState<Stats>({ myOpen: 0, overdue: 0, doneThisWeek: 0 });
-  const [showNew, setShowNew] = useState(false);
   const [role, setRole] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>("mine");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [lists, setLists] = useState<Record<Tab, Task[] | null>>({ mine: null, assigned_by_me: null, team: null });
+  const [showNew, setShowNew] = useState(false);
+  const [acting, setActing] = useState<number | null>(null);
 
-  async function load() {
-    const [t, s] = await Promise.all([
-      apiJson<Task[]>(`/tasks?scope=${scope}`),
-      apiJson<Stats>("/tasks/stats"),
-    ]);
-    setTasks(t);
-    setStats(s);
+  async function load(r = role) {
+    const tabs: Tab[] = ["mine", "assigned_by_me", ...(r && CAN_SEE_TEAM.includes(r) ? (["team"] as Tab[]) : [])];
+    const res = await Promise.all(tabs.map((t) => apiJson<Task[]>(`/tasks?scope=${t}`).catch(() => [] as Task[])));
+    setLists((prev) => ({ ...prev, ...Object.fromEntries(tabs.map((t, i) => [t, res[i]])) }));
   }
-  useEffect(() => { setRole(localStorage.getItem("role")); load().catch((e) => toast.error(e.message)); }, [scope]);
+  useEffect(() => { const r = localStorage.getItem("role"); setRole(r); load(r).catch((e) => toast.error(e.message)); }, []);
+  useEffect(() => { setFilter("all"); }, [tab]);
 
   async function setStatus(id: number, status: Task["status"]) {
+    setActing(id);
     try {
       await apiJson(`/tasks/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) });
+      toast.success(status === "completed" ? "Task marked as done" : status === "in_progress" ? "Task started" : "Task moved back to not started");
       await load();
-    } catch (e) { toast.error((e as Error).message); }
+    } catch (e) { toast.error((e as Error).message); } finally { setActing(null); }
   }
 
-  const priorityTone = (p: Task["priority"]) => p === "high" ? "danger" : p === "medium" ? "warning" : "neutral";
-  const statusTone = (s: Task["status"]) => s === "completed" ? "success" : s === "in_progress" ? "info" : s === "cancelled" ? "danger" : "neutral";
+  const all = lists[tab] ?? [];
+  const counts = useMemo(() => ({
+    all: all.filter(isOpen).length,
+    today: all.filter((t) => isOpen(t) && dueInfo(t.dueDate)?.label === "Due today").length,
+    late: all.filter((t) => isOpen(t) && dueInfo(t.dueDate)?.label === "Late").length,
+    done: all.filter((t) => t.status === "completed").length,
+  }), [all]);
+  const shown = all.filter((t) =>
+    filter === "done" ? t.status === "completed"
+    : filter === "today" ? isOpen(t) && dueInfo(t.dueDate)?.label === "Due today"
+    : filter === "late" ? isOpen(t) && dueInfo(t.dueDate)?.label === "Late"
+    : isOpen(t));
+
+  const tabs: { v: Tab; label: string; n?: number }[] = [
+    { v: "mine", label: "For me", n: (lists.mine ?? []).filter(isOpen).length },
+    { v: "assigned_by_me", label: "Given by me", n: (lists.assigned_by_me ?? []).filter(isOpen).length },
+    ...(role && CAN_SEE_TEAM.includes(role) ? [{ v: "team" as Tab, label: "My team" }] : []),
+  ];
+  const pills: { v: Filter; label: string; n: number }[] = [
+    { v: "all", label: "All", n: counts.all }, { v: "today", label: "Due today", n: counts.today },
+    { v: "late", label: "Late", n: counts.late }, { v: "done", label: "Done", n: counts.done },
+  ];
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Tasks"
-        subtitle="Manage work assigned to you and your team"
-        action={role && CAN_ASSIGN.includes(role) && (
-          <Button onClick={() => setShowNew(true)}><PlusIcon size={16} /> New task</Button>
-        )}
-      />
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Kpi label="Open" value={stats.myOpen} icon={<TasksIcon size={20} />} />
-        <Kpi label="Overdue" value={stats.overdue} icon={<TasksIcon size={20} />} />
-        <Kpi label="Done this week" value={stats.doneThisWeek} icon={<TasksIcon size={20} />} />
-      </div>
+      <PageTitle title="Tasks" subtitle="Work given to you, and work you gave to others.">
+        {role && CAN_ASSIGN.includes(role) && <button type="button" onClick={() => setShowNew(true)} className={BTN_PRIMARY}>+ New task</button>}
+      </PageTitle>
 
       {role === "super_admin" && <AssignRuleCard />}
 
-      <div className="flex flex-wrap gap-2">
-        {SCOPES.filter((s) => s.v !== "team" || ["hod", "super_admin", "director", "hr"].includes(role ?? "")).map((s) => (
-          <Button key={s.v} variant={scope === s.v ? "primary" : "secondary"} size="sm" onClick={() => setScope(s.v)}>
-            {s.label}
-          </Button>
+      <div role="tablist" aria-label="Task lists" className="flex gap-1 overflow-x-auto border-b-2 border-line">
+        {tabs.map((t) => (
+          <button key={t.v} role="tab" type="button" aria-selected={tab === t.v} onClick={() => setTab(t.v)}
+            className={`-mb-0.5 min-h-[56px] whitespace-nowrap border-b-4 px-4 text-[1.1875rem] font-bold sm:px-6 ${tab === t.v ? "border-brand text-brand-600" : "border-transparent text-ink-secondary hover:text-ink"}`}>
+            {t.label}{t.n !== undefined ? ` (${t.n})` : ""}
+          </button>
         ))}
       </div>
 
-      {tasks.length === 0 ? (
-        <Card className="py-6"><EmptyState icon={<InboxIcon size={38} />} title="No tasks" /></Card>
+      <div className="flex flex-wrap gap-2.5" role="group" aria-label="Filter">
+        {pills.map((p) => (
+          <button key={p.v} type="button" onClick={() => setFilter(p.v)} aria-pressed={filter === p.v}
+            className={`${BTN} min-h-[48px] border-2 px-4 text-[1.0625rem] ${filter === p.v ? "border-brand bg-brand-light text-brand-600" : "border-line bg-white text-ink-secondary hover:bg-surface"}`}>
+            {p.label} · {p.n}
+          </button>
+        ))}
+      </div>
+
+      {lists[tab] === null ? <p className="text-ink-muted">Loading tasks…</p> : shown.length === 0 ? (
+        <div className={`${CARD} p-8`}>
+          <Empty title={filter === "done" ? "Nothing finished yet" : "No tasks here"} hint={tab === "mine" ? "New tasks from your HOD will show here." : undefined} />
+          {role && CAN_ASSIGN.includes(role) && <div className="mt-4 text-center"><button type="button" onClick={() => setShowNew(true)} className={BTN_PRIMARY}>+ New task</button></div>}
+        </div>
       ) : (
-        <>
-        {/* Phones: one card per task */}
-        <div className="space-y-3 md:hidden">
-          {tasks.map((t) => (
-            <Card key={t.id} className="space-y-2 p-4">
-              <div className="flex items-start justify-between gap-2">
-                <Link href={`/tasks/${t.id}`} className="font-medium text-ink hover:text-brand">{t.title}</Link>
-                <Badge tone={statusTone(t.status)} className="shrink-0">{STATUS_LABEL[t.status] ?? t.status}</Badge>
-              </div>
-              {t.description && <div className="line-clamp-2 text-[12px] text-ink-muted">{t.description}</div>}
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-secondary">
-                <span>{t.assignedTo.name}</span>
-                <span>Due {t.dueDate ? new Date(t.dueDate).toLocaleDateString("en-IN") : "—"}</span>
-                <Badge tone={priorityTone(t.priority)} className="capitalize">{t.priority}</Badge>
-              </div>
-              <div className="flex gap-4 border-t border-line pt-2">
-                <Link href={`/tasks/${t.id}`} className="text-[13px] text-ink-secondary hover:text-ink">View</Link>
-                {t.status === "pending" && (
-                  <button onClick={() => setStatus(t.id, "in_progress")} className="text-[13px] text-brand">Start</button>
-                )}
-                {t.status !== "completed" && t.status !== "cancelled" && (
-                  <button onClick={() => setStatus(t.id, "completed")} className="text-[13px] text-success">Complete</button>
-                )}
-              </div>
-            </Card>
-          ))}
-        </div>
-        {/* Tablets and desktops: table */}
-        <div className="hidden md:block">
-        <Table>
-          <Thead>
-            <tr>
-              <Th>Title</Th><Th>Assignee</Th><Th>Priority</Th><Th>Due</Th><Th>Status</Th><Th align="right">Actions</Th>
-            </tr>
-          </Thead>
-          <tbody>
-            {tasks.map((t) => (
-              <Tr key={t.id}>
-                <Td className="min-w-[16rem]">
-                  <Link href={`/tasks/${t.id}`} className="font-medium text-ink hover:text-brand">{t.title}</Link>
-                  {t.description && <div className="line-clamp-2 text-[12px] text-ink-muted">{t.description}</div>}
-                </Td>
-                <Td className="whitespace-nowrap">{t.assignedTo.name}</Td>
-                <Td><Badge tone={priorityTone(t.priority)} className="capitalize">{t.priority}</Badge></Td>
-                <Td className="whitespace-nowrap">{t.dueDate ? new Date(t.dueDate).toLocaleDateString("en-IN") : "—"}</Td>
-                <Td className="whitespace-nowrap"><Badge tone={statusTone(t.status)}>{STATUS_LABEL[t.status] ?? t.status}</Badge></Td>
-                <Td align="right">
-                  <div className="flex justify-end gap-3 whitespace-nowrap">
-                    <Link href={`/tasks/${t.id}`} className="text-[13px] text-ink-secondary hover:text-ink">View</Link>
-                    {t.status === "pending" && (
-                      <button onClick={() => setStatus(t.id, "in_progress")} className="text-[13px] text-brand hover:text-brand-hover">Start</button>
-                    )}
-                    {t.status !== "completed" && t.status !== "cancelled" && (
-                      <button onClick={() => setStatus(t.id, "completed")} className="text-[13px] text-success">Complete</button>
-                    )}
+        <div className="space-y-4">
+          {shown.map((t) => {
+            const due = dueInfo(t.dueDate);
+            const subs = t.subtasks ?? [];
+            const subDone = subs.filter((x) => x.status === "completed").length;
+            const mineTab = tab === "mine";
+            return (
+              <article key={t.id} className={`${CARD} p-5 sm:p-6`}>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <h2 className="min-w-0 flex-1 text-[1.3125rem] font-bold"><Link href={`/tasks/${t.id}`} className="hover:text-brand-600">{t.title}</Link></h2>
+                  {t.status === "completed" ? <Chip tone="success">Done</Chip> : due ? <Chip tone={due.tone}>{due.label}</Chip> : null}
+                </div>
+                {t.description && <p className="mt-2 line-clamp-2 text-[1.0625rem] text-ink-secondary">{t.description}</p>}
+                {subs.length > 0 && (
+                  <div className="mt-3 flex items-center gap-3.5">
+                    <div className="h-3 flex-1 overflow-hidden rounded-full bg-[#F5F5F4]" role="progressbar" aria-valuenow={subDone} aria-valuemin={0} aria-valuemax={subs.length}>
+                      <div className="h-full rounded-full bg-success" style={{ width: `${(subDone / subs.length) * 100}%` }} />
+                    </div>
+                    <span className="text-[1.0625rem] font-bold">{subDone} of {subs.length} done</span>
                   </div>
-                </Td>
-              </Tr>
-            ))}
-          </tbody>
-        </Table>
+                )}
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-[1.0625rem] text-ink-muted">
+                    {mineTab ? `Given by ${t.assignedBy.name}` : `For ${t.assignedTo.name} · given by ${t.assignedBy.name}`}
+                  </span>
+                  {t.status !== "cancelled" && (
+                    <div role="group" aria-label="Task status" className="flex w-full overflow-hidden rounded-[12px] border-2 border-line sm:w-auto">
+                      {STEPS.map((st, i) => {
+                        const on = t.status === st.v;
+                        return (
+                          <button key={st.v} type="button" disabled={acting === t.id || on} aria-pressed={on} onClick={() => setStatus(t.id, st.v)}
+                            className={`min-h-[52px] flex-1 px-3 text-[1rem] font-bold sm:px-4 sm:text-[1.0625rem] ${i > 0 ? "border-l-2 border-line" : ""} ${
+                              on ? (st.v === "completed" ? "bg-success text-white" : st.v === "in_progress" ? "bg-[#1D4ED8] text-white" : "bg-[#44403C] text-white") : "bg-white text-ink-secondary hover:bg-surface"}`}>
+                            {st.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+                <div className="mt-3"><Link href={`/tasks/${t.id}`} className="text-[1.0625rem] font-bold text-brand-600 underline">Open details</Link></div>
+              </article>
+            );
+          })}
         </div>
-        </>
       )}
 
-      <NewTaskModal open={showNew} onClose={() => setShowNew(false)} onCreated={load} />
+      <NewTaskModal open={showNew} onClose={() => setShowNew(false)} onCreated={() => { toast.success("Task created"); load(); }} />
     </div>
   );
 }

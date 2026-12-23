@@ -39,7 +39,7 @@ export default function NoticesScreen({ navigation }: any) {
       renderItem={({ item }) => (
         <Card style={styles.card} onPress={() => navigation.navigate("NoticeDetail", { id: item.id })}>
           <Card.Content>
-            <Text variant="titleSmall" style={{ fontWeight: "600" }}>{item.title}</Text>
+            <Text variant="titleSmall" style={{ fontWeight: "700" }}>{item.title}</Text>
             <Text variant="bodySmall" style={{ color: "#555", marginTop: 4 }} numberOfLines={2}>{item.content}</Text>
             <Text variant="bodySmall" style={styles.meta}>
               {item.user?.name} · {new Date(item.createdAt).toLocaleDateString()} · ❤️ {item._count.likes} · 💬 {item._count.comments}
@@ -58,5 +58,5 @@ const styles = StyleSheet.create({
   fab: { position: "absolute", right: 16, bottom: 24 },
   card: { marginBottom: 10 },
   empty: { textAlign: "center", marginTop: 40, color: "#888" },
-  meta: { color: "#aaa", marginTop: 6, fontSize: 12 },
+  meta: { color: "#aaa", marginTop: 6, fontSize: 15 },
 });

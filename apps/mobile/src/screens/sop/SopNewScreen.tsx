@@ -38,7 +38,7 @@ export default function SopNewScreen({ navigation }: any) {
             multiline={f.multiline}
             value={form[f.key] ?? ""}
             onChangeText={(v) => setForm((x) => ({ ...x, [f.key]: v }))}
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor="#57534E"
           />
         </View>
       ))}
@@ -57,13 +57,13 @@ export default function SopNewScreen({ navigation }: any) {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9FAFB" },
-  label: { fontSize: 13, color: "#374151", fontWeight: "500", marginTop: 12, marginBottom: 6 },
-  input: { backgroundColor: "#fff", borderRadius: 12, borderWidth: 1, borderColor: "#E5E7EB", padding: 12, fontSize: 14, color: "#111827" },
-  hint: { fontSize: 12, color: "#6B7280", marginTop: 14 },
-  err: { color: "#DC2626", fontSize: 13, marginTop: 10 },
-  btn: { flex: 1, backgroundColor: "#FF8703", borderRadius: 24, paddingVertical: 13, alignItems: "center" },
-  btnText: { color: "#fff", fontWeight: "600" },
-  btnGhost: { flex: 1, borderWidth: 1, borderColor: "#E5E7EB", backgroundColor: "#fff", borderRadius: 24, paddingVertical: 13, alignItems: "center" },
-  btnGhostText: { color: "#374151", fontWeight: "600" },
+  container: { flex: 1, backgroundColor: "#FBF8F3" },
+  label: { fontSize: 16, color: "#44403C", fontWeight: "700", marginTop: 12, marginBottom: 6 },
+  input: { backgroundColor: "#fff", borderRadius: 12, borderWidth: 1, borderColor: "#E7E1D8", padding: 12, fontSize: 16, color: "#1C1917" },
+  hint: { fontSize: 15, color: "#57534E", marginTop: 14 },
+  err: { color: "#B91C1C", fontSize: 16, marginTop: 10 },
+  btn: { flex: 1, backgroundColor: "#C2410C", borderRadius: 24, paddingVertical: 13, alignItems: "center" },
+  btnText: { color: "#fff", fontWeight: "700" },
+  btnGhost: { flex: 1, borderWidth: 1, borderColor: "#E7E1D8", backgroundColor: "#fff", borderRadius: 24, paddingVertical: 13, alignItems: "center" },
+  btnGhostText: { color: "#44403C", fontWeight: "700" },
 });

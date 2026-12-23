@@ -1,4 +1,7 @@
-import { Platform, View } from "react-native";
+import { Platform, View, Text, TextInput } from "react-native";
+import { useFonts, AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold } from "@expo-google-fonts/atkinson-hyperlegible";
+import { C, FONT } from "./theme";
+import MoreScreen from "./screens/MoreScreen";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
@@ -55,7 +58,7 @@ import PendingSignupsScreen from "./screens/PendingSignupsScreen";
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-const BRAND = "#FF8703";
+const BRAND = "#C2410C";
 
 const theme = {
   ...MD3LightTheme,
@@ -63,21 +66,21 @@ const theme = {
     ...MD3LightTheme.colors,
     primary: BRAND,
     secondary: "#64748b",
-    background: "#FAF7F2",
-    primaryContainer: "#FFF4E6",
+    background: "#FBF8F3",
+    primaryContainer: "#FFF1E6",
     onPrimaryContainer: "#C2410C",
-    secondaryContainer: "#FFF4E6",
+    secondaryContainer: "#FFF1E6",
     onSecondaryContainer: "#C2410C",
-    surfaceVariant: "#FAF7F2",
+    surfaceVariant: "#FBF8F3",
     outline: "#CBD5E1",
     elevation: { ...MD3LightTheme.colors.elevation, level1: "#FFFFFF", level2: "#FFFFFF", level3: "#FFFFFF" },
   },
 };
 
 const HEADER = {
-  headerStyle: { backgroundColor: "#FFFFFF", borderBottomWidth: 1, borderBottomColor: "#E5E7EB" },
-  headerTintColor: "#0F1419",
-  headerTitleStyle: { fontWeight: "600" as const, color: "#0F1419" },
+  headerStyle: { backgroundColor: "#FFFFFF", borderBottomWidth: 1, borderBottomColor: "#E7E1D8" },
+  headerTintColor: "#1C1917",
+  headerTitleStyle: { fontWeight: "700" as const, color: "#1C1917" },
   headerShadowVisible: false,
 };
 
@@ -89,33 +92,33 @@ function MainTabs() {
         ...HEADER,
         headerShown: false,
         sceneStyle: Platform.OS === "web" || route.name === "Home" ? undefined : { paddingTop: 40 },
-        tabBarActiveTintColor: "#FF8A00",
-        tabBarInactiveTintColor: "#6B7280",
-        tabBarStyle: { height: Platform.OS === "web" ? 68 : 64, paddingTop: 6, paddingBottom: Platform.OS === "web" ? 8 : 6, backgroundColor: "#FFFFFF", borderTopWidth: 1, borderTopColor: "#F0E6D8" },
-        tabBarLabelStyle: { fontSize: 12, fontWeight: "600" },
-        tabBarIcon: ({ focused, color, size }) => {
+        tabBarActiveTintColor: C.primaryDark,
+        tabBarInactiveTintColor: C.muted,
+        tabBarStyle: { height: Platform.OS === "web" ? 78 : 74, paddingTop: 6, paddingBottom: Platform.OS === "web" ? 8 : 6, backgroundColor: "#FFFFFF", borderTopWidth: 1, borderTopColor: C.border },
+        tabBarLabelStyle: { fontSize: 15, fontWeight: "700" },
+        tabBarIcon: ({ focused, color }) => {
           const icons: Record<string, { active: any; inactive: any }> = {
             Home: { active: "home", inactive: "home-outline" },
+            AttendanceTab: { active: "time", inactive: "time-outline" },
+            LeavesTab: { active: "calendar", inactive: "calendar-outline" },
             TasksTab: { active: "checkbox", inactive: "checkbox-outline" },
-            NoticesTab: { active: "megaphone", inactive: "megaphone-outline" },
-            ChatTab: { active: "chatbubble-ellipses", inactive: "chatbubble-ellipses-outline" },
-            Profile: { active: "person", inactive: "person-outline" },
+            More: { active: "menu", inactive: "menu-outline" },
           };
           const icon = icons[route.name];
           return (
-            <View style={{ width: 52, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: focused ? "#FFF1E0" : "transparent" }}>
-              <Ionicons name={focused ? icon?.active : icon?.inactive} size={22} color={color} />
+            <View style={{ width: 56, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: focused ? C.tintStrong : "transparent" }}>
+              <Ionicons name={focused ? icon?.active : icon?.inactive} size={24} color={color} />
             </View>
           );
         },
       })}
     >
       {/* Home renders its own full header (logo + avatar), so hide the native tab header here */}
-      <Tab.Screen name="Home" component={HomeScreen} options={{ title: "Dashboard", tabBarLabel: "Home", headerShown: false }} />
-      <Tab.Screen name="TasksTab" component={TasksScreen} options={{ title: "Tasks" }} />
-      <Tab.Screen name="NoticesTab" component={NoticesScreen} options={{ title: "Announcements", tabBarLabel: "Notices" }} />
-      <Tab.Screen name="ChatTab" component={ChatScreen} options={{ title: "Chat" }} />
-      <Tab.Screen name="Profile" component={ProfileScreen} options={{ title: "My Profile", tabBarLabel: "Profile" }} />
+      <Tab.Screen name="Home" component={HomeScreen} options={{ title: "Home", tabBarLabel: "Home" }} />
+      <Tab.Screen name="AttendanceTab" component={AttendanceScreen} options={{ title: "Attendance", tabBarLabel: "Attendance" }} />
+      <Tab.Screen name="LeavesTab" component={LeavesScreen} options={{ title: "Leave", tabBarLabel: "Leave" }} />
+      <Tab.Screen name="TasksTab" component={TasksScreen} options={{ title: "Tasks", tabBarLabel: "Tasks" }} />
+      <Tab.Screen name="More" component={MoreScreen} options={{ title: "More", tabBarLabel: "More" }} />
     </Tab.Navigator>
   );
 }
@@ -168,6 +171,7 @@ function AppNavigator() {
           <Stack.Screen name="Training" component={TrainingScreen} options={{ title: "Training" }} />
           <Stack.Screen name="Chat" component={ChatScreen} options={{ title: "Chat" }} />
           <Stack.Screen name="Security" component={SecurityScreen} options={{ title: "Security Logs" }} />
+          <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: "My profile" }} />
           <Stack.Screen name="PendingSignups" component={PendingSignupsScreen} options={{ title: "Pending Signups" }} />
         </>
       )}
@@ -175,7 +179,20 @@ function AppNavigator() {
   );
 }
 
+// Use Atkinson Hyperlegible for all text. System font scaling stays ON (never set allowFontScaling={false}).
+let fontApplied = false;
+function applyDefaultFont() {
+  if (fontApplied) return;
+  fontApplied = true;
+  const T: any = Text; const I: any = TextInput;
+  T.defaultProps = { ...(T.defaultProps ?? {}), style: [{ fontFamily: FONT.regular }, T.defaultProps?.style] };
+  I.defaultProps = { ...(I.defaultProps ?? {}), style: [{ fontFamily: FONT.regular }, I.defaultProps?.style] };
+}
+
 export default function App() {
+  const [fontsLoaded] = useFonts({ AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold });
+  if (!fontsLoaded) return null;
+  applyDefaultFont();
   return (
     <SafeAreaProvider>
       <PaperProvider theme={theme}>

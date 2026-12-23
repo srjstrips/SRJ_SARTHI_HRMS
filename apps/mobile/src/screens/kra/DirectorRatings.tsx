@@ -58,8 +58,8 @@ function HodCard({ entry, points, month, onSaved }: { entry: HodEntry; points: K
           <Text style={k.sub}>{entry.hod.department?.name ?? "—"}</Text>
         </View>
         {sc.grade ? (
-          <View style={[k.grade, { borderColor: GRADE_COLOR[sc.grade] ?? "#6B7280" }]}>
-            <Text style={[k.gradeText, { color: GRADE_COLOR[sc.grade] ?? "#6B7280" }]}>{sc.grade}</Text>
+          <View style={[k.grade, { borderColor: GRADE_COLOR[sc.grade] ?? "#57534E" }]}>
+            <Text style={[k.gradeText, { color: GRADE_COLOR[sc.grade] ?? "#57534E" }]}>{sc.grade}</Text>
           </View>
         ) : <Text style={k.sub}>Not rated</Text>}
       </View>
@@ -86,7 +86,7 @@ function HodCard({ entry, points, month, onSaved }: { entry: HodEntry; points: K
                   style={[k.input, k.numInput, { marginTop: 6 }]}
                   value={draft[pt.id] ?? ""}
                   onChangeText={(t) => setDraft((d) => ({ ...d, [pt.id]: t }))}
-                  keyboardType="number-pad" maxLength={3} placeholder="0-100" placeholderTextColor="#9CA3AF"
+                  keyboardType="number-pad" maxLength={3} placeholder="0-100" placeholderTextColor="#57534E"
                 />
               </View>
             );
@@ -117,7 +117,7 @@ export default function DirectorRatings({ month }: { month: string }) {
   }
   useEffect(() => { setHods(null); load(); }, [month]);
 
-  if (hods === null) return <View style={{ padding: 40 }}><ActivityIndicator color="#FF8703" size="large" /></View>;
+  if (hods === null) return <View style={{ padding: 40 }}><ActivityIndicator color="#C2410C" size="large" /></View>;
 
   return (
     <ScrollView contentContainerStyle={k.scroll} keyboardShouldPersistTaps="handled">

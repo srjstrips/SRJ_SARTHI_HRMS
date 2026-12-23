@@ -83,10 +83,10 @@ function Attachment({ m, mine }: { m: Message; mine: boolean }) {
       {isImg && (src
         ? <button onClick={() => open(false)} aria-label={`Open image ${m.attachmentName ?? ""}`}><img src={src} alt={m.attachmentName ?? "image"} className="max-h-64 max-w-full rounded-md" /></button>
         : <div className="h-32 w-48 animate-pulse rounded-md bg-black/10" />)}
-      <button onClick={() => open(true)} className={`mt-1 flex max-w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[14px] ${mine ? "bg-white/20" : "bg-black/5"}`}>
+      <button onClick={() => open(true)} className={`mt-1 flex max-w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[1.0625rem] bg-black/5`}>
         <span aria-hidden>📎</span>
         <span className="min-w-0 flex-1 truncate">{m.attachmentName ?? "file"}</span>
-        <span className="shrink-0 text-[12px] opacity-70">{sizeText(m.attachmentSize)} ⬇</span>
+        <span className="shrink-0 text-[0.9375rem] opacity-70">{sizeText(m.attachmentSize)} ⬇</span>
       </button>
     </div>
   );
@@ -410,38 +410,38 @@ export default function ChatPage() {
       } />
 
       {chatOff && (
-        <div role="status" className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-[14px] text-red-900">
+        <div role="status" className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-[1.0625rem] text-red-900">
           Chat is turned off by the administrator. You can read old messages, but sending is disabled.
         </div>
       )}
       {!connected && (
-        <div role="status" className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[14px] text-amber-900">
+        <div role="status" className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[1.0625rem] text-amber-900">
           Connection lost — reconnecting… Messages you send still go through; new messages may be delayed.
         </div>
       )}
 
-      <div className="flex h-[calc(100dvh-14rem)] min-h-[420px] overflow-hidden rounded-card border border-line bg-card">
-        <aside className={`${active ? "hidden md:block" : "block"} w-full overflow-y-auto border-r border-line bg-sidebar md:w-72`}>
+      <div className="flex h-[calc(100dvh-13rem)] min-h-[460px] overflow-hidden rounded-[16px] border border-line bg-card lg:h-[calc(100dvh-19rem)]">
+        <aside className={`${active ? "hidden md:block" : "block"} w-full overflow-y-auto border-r border-line bg-[#FCFAF7] md:w-[22rem]`}>
           <ul>
             {rooms.map((r) => (
               <li key={r.id}>
-                <button onClick={() => openRoom(r)} className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-colors ${active?.id === r.id ? "bg-brand-light" : "hover:bg-brand-light/50"}`}>
+                <button onClick={() => openRoom(r)} className={`flex w-full items-center gap-3 border-b border-divider px-4 py-4 text-left transition-colors ${active?.id === r.id ? "bg-brand-light shadow-[inset_4px_0_0_#C2410C]" : "hover:bg-surface"}`}>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className={`truncate text-[15px] ${r.unreadCount > 0 ? "font-bold" : "font-medium"} text-ink`}>
+                      <span className={`truncate text-[1.1875rem] ${r.unreadCount > 0 ? "font-bold" : "font-bold"} text-ink`}>
                         {r.peer?.online && <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-green-500" aria-label="online" />}
                         {roomLabel(r)}{r.isMuted ? " 🔕" : ""}
                       </span>
-                      {r.lastMessage && <span className="shrink-0 text-[12px] text-ink-muted">{timeOf(r.lastMessage.createdAt)}</span>}
+                      {r.lastMessage && <span className="shrink-0 text-[0.9375rem] text-ink-muted">{timeOf(r.lastMessage.createdAt)}</span>}
                     </div>
                     {r.lastMessage?.message && (
-                      <div className="truncate text-[13px] text-ink-muted">
+                      <div className="truncate text-[1rem] text-ink-muted">
                         {r.isGroup && r.lastMessage.senderName ? `${r.lastMessage.senderId === me?.id ? "You" : r.lastMessage.senderName}: ` : ""}{r.lastMessage.message}
                       </div>
                     )}
                   </div>
                   {r.unreadCount > 0 && (
-                    <span aria-label={`${r.unreadCount} unread`} className={`min-w-[22px] rounded-full px-1.5 py-0.5 text-center text-[12px] font-bold text-white ${r.isMuted ? "bg-gray-400" : "bg-brand"}`}>
+                    <span aria-label={`${r.unreadCount} unread`} className={`min-w-[22px] rounded-full px-1.5 py-0.5 text-center text-[0.9375rem] font-bold text-white ${r.isMuted ? "bg-gray-400" : "bg-brand"}`}>
                       {r.unreadCount > 99 ? "99+" : r.unreadCount}
                     </span>
                   )}
@@ -458,27 +458,27 @@ export default function ChatPage() {
           ) : (
             <>
               <header className="flex items-center gap-3 border-b border-divider px-3 py-3 md:px-5">
-                <button onClick={() => { stopTyping(active.id); setActive(null); }} aria-label="Back to chats" className="-ml-1 rounded-lg px-2 py-1 text-[22px] leading-none text-ink md:hidden">‹</button>
+                <button onClick={() => { stopTyping(active.id); setActive(null); }} aria-label="Back to chats" className="-ml-1 grid h-12 w-12 place-items-center rounded-[12px] text-[1.75rem] leading-none text-ink hover:bg-surface md:hidden">‹</button>
                 <div className={`min-w-0 flex-1 ${active.isGroup ? "cursor-pointer" : ""}`} onClick={() => active.isGroup && setShowInfo(true)} role={active.isGroup ? "button" : undefined} aria-label={active.isGroup ? "Group info" : undefined}>
-                  <div className="truncate font-display text-[16px] font-medium text-ink">{roomLabel(active)}</div>
-                  {typingName ? <div className="text-[13px] text-ink-muted">{typingName} is typing…</div>
-                    : !active.isGroup ? <div className={`text-[12px] ${rooms.find((r) => r.id === active.id)?.peer?.online ? "text-green-600" : "text-ink-muted"}`}>{lastSeenText(rooms.find((r) => r.id === active.id)?.peer ?? active.peer)}</div>
-                    : <div className="truncate text-[12px] text-ink-muted">{active.members.map((m) => m.name).join(", ")}</div>}
+                  <div className="truncate font-display text-[1.25rem] font-bold text-ink">{roomLabel(active)}</div>
+                  {typingName ? <div className="text-[1rem] text-ink-muted">{typingName} is typing…</div>
+                    : !active.isGroup ? <div className={`text-[0.9375rem] ${rooms.find((r) => r.id === active.id)?.peer?.online ? "text-green-600" : "text-ink-muted"}`}>{lastSeenText(rooms.find((r) => r.id === active.id)?.peer ?? active.peer)}</div>
+                    : <div className="truncate text-[0.9375rem] text-ink-muted">{active.members.map((m) => m.name).join(", ")}</div>}
                 </div>
-                <button onClick={toggleMute} aria-label={active.isMuted ? "Unmute chat" : "Mute chat"} title={active.isMuted ? "Unmute" : "Mute"} className="rounded-lg px-3 py-2 text-[18px] hover:bg-brand-light/50">{active.isMuted ? "🔕" : "🔔"}</button>
+                <button onClick={toggleMute} aria-label={active.isMuted ? "Unmute chat" : "Mute chat"} title={active.isMuted ? "Unmute" : "Mute"} className="rounded-lg px-3 py-2 text-[1.25rem] hover:bg-brand-light/50">{active.isMuted ? "🔕" : "🔔"}</button>
               </header>
 
               {pinned && (
-                <div className="flex items-center gap-2 border-b border-divider bg-brand-light/40 px-4 py-2 text-[14px]">
+                <div className="flex items-center gap-2 border-b border-divider bg-brand-light/40 px-4 py-2 text-[1.0625rem]">
                   <span aria-hidden>📌</span>
                   <span className="min-w-0 flex-1 truncate text-ink"><b>{pinned.sender.name}:</b> {pinned.message}</span>
                   <button onClick={() => togglePin(pinned)} aria-label="Unpin message" className="px-2 text-ink-muted hover:text-ink">✕</button>
                 </div>
               )}
 
-              <div className="flex flex-1 flex-col-reverse gap-2 overflow-y-auto p-3 md:p-4">
-                {loadingMsgs && <div className="py-6 text-center text-[14px] text-ink-muted">Loading messages…</div>}
-                {!loadingMsgs && messages.length === 0 && <div className="py-6 text-center text-[14px] text-ink-muted">No messages yet — say hello 👋</div>}
+              <div className="flex flex-1 flex-col-reverse gap-3 overflow-y-auto bg-background p-3 md:p-5">
+                {loadingMsgs && <div className="py-6 text-center text-[1.0625rem] text-ink-muted">Loading messages…</div>}
+                {!loadingMsgs && messages.length === 0 && <div className="py-6 text-center text-[1.0625rem] text-ink-muted">No messages yet — say hello 👋</div>}
                 {messages.map((m, i) => {
                   const mine = m.sender.id === me?.id;
                   const older = messages[i + 1];
@@ -487,18 +487,18 @@ export default function ChatPage() {
                   if (m.isSystem) {
                     return (
                       <div key={m.id} className="contents">
-                        <div className="text-center text-[13px] text-ink-muted"><span className="rounded-full bg-kpi px-3 py-1">{m.message}</span></div>
-                        {newDay && <div className="my-1 text-center text-[12px] font-medium text-ink-muted"><span className="rounded-full bg-kpi px-3 py-1">{dayLabel(m.createdAt)}</span></div>}
+                        <div className="text-center text-[1rem] text-ink-muted"><span className="rounded-full bg-kpi px-3 py-1">{m.message}</span></div>
+                        {newDay && <div className="my-1 text-center text-[0.9375rem] font-medium text-ink-muted"><span className="rounded-full bg-kpi px-3 py-1">{dayLabel(m.createdAt)}</span></div>}
                       </div>
                     );
                   }
                   return (
                     <div key={m.id} className="contents">
                       <div className={`group relative flex ${mine ? "justify-end" : "justify-start"}`}>
-                        <div className={`relative max-w-[85%] rounded-lg px-3 py-2 text-[15px] md:max-w-[70%] ${mine ? "bg-brand text-white" : "bg-kpi text-ink"}`}>
-                          {!mine && active.isGroup && <div className="text-[12px] font-semibold opacity-70">{m.sender.name}</div>}
+                        <div className={`relative max-w-[85%] rounded-[18px] px-4 py-3 text-[1.1875rem] leading-snug md:max-w-[70%] ${mine ? "bg-[#FFEDD5] text-ink rounded-tr-[4px]" : "border border-line bg-white text-ink rounded-tl-[4px]"}`}>
+                          {!mine && active.isGroup && <div className="text-[0.9375rem] font-semibold opacity-70">{m.sender.name}</div>}
                           {m.replyTo && !m.deleted && (
-                            <div className={`mb-1 rounded border-l-4 px-2 py-1 text-[13px] ${mine ? "border-white/70 bg-white/15" : "border-brand bg-black/5"}`}>
+                            <div className={`mb-1 rounded border-l-4 px-2 py-1 text-[1rem] border-brand bg-black/5`}>
                               <div className="font-semibold">{m.replyTo.sender.name}</div>
                               <div className="line-clamp-2 opacity-80">{m.replyTo.deleted ? "This message was deleted" : m.replyTo.message}</div>
                             </div>
@@ -508,22 +508,22 @@ export default function ChatPage() {
                           {reactions.length > 0 && (
                             <div className="mt-1 flex flex-wrap gap-1">
                               {reactions.map(([emoji, r]) => (
-                                <button key={emoji} onClick={() => react(m, emoji)} className={`rounded-full border px-2 py-0.5 text-[13px] ${r.mine ? "border-brand bg-white text-ink" : "border-line bg-white/80 text-ink"}`}>{emoji} {r.count}</button>
+                                <button key={emoji} onClick={() => react(m, emoji)} className={`rounded-full border px-2 py-0.5 text-[1rem] ${r.mine ? "border-brand bg-white text-ink" : "border-line bg-white/80 text-ink"}`}>{emoji} {r.count}</button>
                               ))}
                             </div>
                           )}
-                          <div className={`mt-1 flex items-center justify-end gap-1 text-[12px] ${mine ? "text-white/80" : "text-ink-muted"}`}>
+                          <div className={`mt-1 flex items-center justify-end gap-1 text-[0.9375rem] ${mine ? "text-[#7C2D12]" : "text-ink-muted"}`}>
                             {m.isPinned && <span aria-label="pinned">📌</span>}
                             {m.starred && <span aria-label="starred">★</span>}
                             {m.isEdited && !m.deleted && <span>edited</span>}
                             <span>{timeOf(m.createdAt)}</span>
                           </div>
                           <button onClick={() => setMenuId(menuId === m.id ? null : m.id)} aria-label="Message options" aria-expanded={menuId === m.id}
-                            className={`absolute -top-2 ${mine ? "-left-2" : "-right-2"} h-7 w-7 rounded-full border border-line bg-white text-[15px] leading-none text-ink shadow md:opacity-0 md:group-hover:opacity-100 ${menuId === m.id ? "md:opacity-100" : ""}`}>⋯</button>
+                            className={`absolute -top-2 ${mine ? "-left-2" : "-right-2"} h-10 w-10 rounded-full border border-line bg-white text-[1.0625rem] leading-none text-ink shadow md:opacity-0 md:group-hover:opacity-100 ${menuId === m.id ? "md:opacity-100" : ""}`}>⋯</button>
                           {menuId === m.id && (
                             <>
                               <div className="fixed inset-0 z-10" onClick={() => setMenuId(null)} />
-                              <div className={`absolute z-20 top-6 ${mine ? "right-0" : "left-0"} w-52 rounded-xl border border-line bg-white py-1 text-[14px] text-ink shadow-lg`}>
+                              <div className={`absolute z-20 top-6 ${mine ? "right-0" : "left-0"} w-52 rounded-xl border border-line bg-white py-1 text-[1.0625rem] text-ink shadow-lg`}>
                                 {!m.deleted && (
                                   <div className="flex justify-around border-b border-line px-1 pb-1 pt-1">
                                     {EMOJIS.map((e) => <button key={e} onClick={() => react(m, e)} className="rounded-lg px-1.5 py-1 text-[20px] hover:bg-brand-light/50" aria-label={`React ${e}`}>{e}</button>)}
@@ -542,18 +542,18 @@ export default function ChatPage() {
                         </div>
                       </div>
                       {newDay && (
-                        <div className="my-1 text-center text-[12px] font-medium text-ink-muted"><span className="rounded-full bg-kpi px-3 py-1">{dayLabel(m.createdAt)}</span></div>
+                        <div className="my-1 text-center text-[0.9375rem] font-medium text-ink-muted"><span className="rounded-full bg-kpi px-3 py-1">{dayLabel(m.createdAt)}</span></div>
                       )}
                     </div>
                   );
                 })}
                 {hasMore && !loadingMsgs && (
-                  <button onClick={loadOlder} className="mx-auto my-2 rounded-full border border-line px-4 py-2 text-[14px] text-ink hover:bg-brand-light/50">Load older messages</button>
+                  <button onClick={loadOlder} className="mx-auto my-2 rounded-full border border-line px-4 py-2 text-[1.0625rem] text-ink hover:bg-brand-light/50">Load older messages</button>
                 )}
               </div>
 
               {(replyTo || editing) && (
-                <div className="flex items-center gap-2 border-t border-divider bg-kpi px-4 py-2 text-[14px]">
+                <div className="flex items-center gap-2 border-t border-divider bg-kpi px-4 py-2 text-[1.0625rem]">
                   <div className="min-w-0 flex-1 border-l-4 border-brand pl-2">
                     <div className="font-semibold text-ink">{editing ? "Editing message" : `Replying to ${replyTo!.sender.name}`}</div>
                     <div className="truncate text-ink-muted">{(editing ?? replyTo)!.message}</div>
@@ -566,18 +566,19 @@ export default function ChatPage() {
                 return opts.length ? (
                   <ul role="listbox" aria-label="Mention someone" className="max-h-48 overflow-y-auto border-t border-divider bg-white">
                     {opts.map((u) => (
-                      <li key={u.id}><button type="button" role="option" aria-selected={false} onClick={() => pickMention(u.name, u.id)} className="block w-full px-4 py-2 text-left text-[15px] text-ink hover:bg-brand-light/50">@{u.name}</button></li>
+                      <li key={u.id}><button type="button" role="option" aria-selected={false} onClick={() => pickMention(u.name, u.id)} className="block w-full px-4 py-2 text-left text-[1.0625rem] text-ink hover:bg-brand-light/50">@{u.name}</button></li>
                     ))}
                   </ul>
                 ) : null;
               })()}
-              <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex items-center gap-2 border-t border-divider p-3">
+              <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex items-center gap-2.5 border-t border-line bg-white p-3 md:p-4">
                 <input ref={fileRef} type="file" className="hidden" onChange={(e) => sendFile(e.target.files?.[0])} />
                 {!editing && (
-                  <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading} aria-label="Attach a file" title="Attach a file (max 25 MB)" className="shrink-0 rounded-lg px-2 py-2 text-[22px] leading-none hover:bg-brand-light/50 disabled:opacity-50">{uploading ? "⏳" : "📎"}</button>
+                  <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading} aria-label="Attach a file" title="Attach a file (max 25 MB)" className="grid h-[56px] w-[56px] shrink-0 place-items-center rounded-[12px] border-2 border-line bg-white text-[1.5rem] leading-none hover:bg-surface disabled:opacity-50">{uploading ? "⏳" : "📎"}</button>
                 )}
                 <Input value={draft} maxLength={4000} onChange={(e) => onDraftChange(e.target.value)} placeholder={editing ? "Edit message…" : active.isGroup ? "Message… (type @ to mention)" : "Message…"} aria-label="Type a message" />
-                <Button type="submit" disabled={sending || !draft.trim()}>{sending ? "Sending…" : editing ? "Save" : "Send"}</Button>
+                {/* TODO(backend): voice message button (microphone) once audio upload is supported */}
+                <Button type="submit" size="lg" disabled={sending || !draft.trim()}>{sending ? "Sending…" : editing ? "Save" : "Send"}</Button>
               </form>
             </>
           )}
@@ -631,15 +632,15 @@ function StarredModal({ rooms, me, onClose, onOpen }: { rooms: Room[]; me: { id:
   };
   return (
     <Modal open={true} onClose={onClose} title="Starred messages" footer={<Button variant="secondary" onClick={onClose}>Close</Button>}>
-      {items === null ? <p className="text-[14px] text-ink-muted">Loading…</p> : items.length === 0 ? (
-        <p className="text-[14px] text-ink-muted">No starred messages yet. Open a message’s ⋯ menu and choose Star.</p>
+      {items === null ? <p className="text-[1.0625rem] text-ink-muted">Loading…</p> : items.length === 0 ? (
+        <p className="text-[1.0625rem] text-ink-muted">No starred messages yet. Open a message’s ⋯ menu and choose Star.</p>
       ) : (
         <ul className="max-h-80 divide-y divide-line overflow-y-auto">
           {items.map((m) => (
             <li key={m.id}>
               <button onClick={() => onOpen(m.roomId)} className="block w-full px-1 py-3 text-left hover:bg-brand-light/40">
-                <div className="text-[12px] text-ink-muted">{label(m.roomId)} · {m.sender.name} · {dayLabel(m.createdAt)}</div>
-                <div className="text-[15px] text-ink">{m.message}</div>
+                <div className="text-[0.9375rem] text-ink-muted">{label(m.roomId)} · {m.sender.name} · {dayLabel(m.createdAt)}</div>
+                <div className="text-[1.0625rem] text-ink">{m.message}</div>
               </button>
             </li>
           ))}
@@ -685,21 +686,21 @@ function NewChatModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
       <div className="space-y-3">
         {picked.length > 1 || name ? (
           <Field label="Group name"><Input value={name} onChange={(e) => setName(e.target.value)} /></Field>
-        ) : <p className="text-[12px] text-ink-muted">Pick one person for a direct chat, or several for a group.</p>}
+        ) : <p className="text-[0.9375rem] text-ink-muted">Pick one person for a direct chat, or several for a group.</p>}
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search people…" />
         <ul className="max-h-64 overflow-y-auto divide-y divide-line rounded-lg border border-line">
           {shown.map((c) => (
             <li key={c.id}>
-              <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-[14px] hover:bg-surface-hover">
+              <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-[1.0625rem] hover:bg-surface-hover">
                 <input type="checkbox" checked={picked.includes(c.id)} onChange={() => toggle(c.id)} className="accent-brand" />
                 <span className="text-ink">{c.name}</span>
-                {c.designation && <span className="text-[12px] text-ink-muted">{c.designation}</span>}
+                {c.designation && <span className="text-[0.9375rem] text-ink-muted">{c.designation}</span>}
               </label>
             </li>
           ))}
-          {shown.length === 0 && <li className="px-3 py-4 text-center text-[13px] text-ink-muted">No people found</li>}
+          {shown.length === 0 && <li className="px-3 py-4 text-center text-[1rem] text-ink-muted">No people found</li>}
         </ul>
-        {err && <p className="text-[13px] text-danger">{err}</p>}
+        {err && <p className="text-[1rem] text-danger">{err}</p>}
       </div>
     </Modal>
   );
@@ -741,11 +742,11 @@ function GroupInfoModal({ room, me, onClose, onChanged, onLeft }: {
               <Button disabled={busy || !name.trim() || name.trim() === room.name} onClick={() => run(() => call("", "PATCH", { name: name.trim() }), "Group renamed")}>Save</Button>
             </div>
           </Field>
-        ) : <div className="font-display text-[17px] text-ink">{room.name}</div>}
+        ) : <div className="font-display text-[1.25rem] text-ink">{room.name}</div>}
 
         <div>
           <div className="mb-1 flex items-center justify-between">
-            <span className="text-[14px] font-semibold text-ink">{room.members.length} members</span>
+            <span className="text-[1.0625rem] font-semibold text-ink">{room.members.length} members</span>
             {isAdmin && !adding && <Button variant="secondary" onClick={() => setAdding(true)}><PlusIcon size={14} /> Add</Button>}
           </div>
           {adding && (
@@ -753,11 +754,11 @@ function GroupInfoModal({ room, me, onClose, onChanged, onLeft }: {
               <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search employees…" aria-label="Search employees" />
               <ul className="mt-2 max-h-40 overflow-y-auto">
                 {candidates.map((c) => (
-                  <li key={c.id}><label className="flex cursor-pointer items-center gap-2 px-2 py-1.5 text-[15px] text-ink hover:bg-brand-light/50">
+                  <li key={c.id}><label className="flex cursor-pointer items-center gap-2 px-2 py-1.5 text-[1.0625rem] text-ink hover:bg-brand-light/50">
                     <input type="checkbox" className="accent-brand" checked={picked.includes(c.id)} onChange={() => setPicked((p) => (p.includes(c.id) ? p.filter((x) => x !== c.id) : [...p, c.id]))} />{c.name}
                   </label></li>
                 ))}
-                {candidates.length === 0 && <li className="px-2 py-2 text-[14px] text-ink-muted">No one to add</li>}
+                {candidates.length === 0 && <li className="px-2 py-2 text-[1.0625rem] text-ink-muted">No one to add</li>}
               </ul>
               <div className="mt-2 flex justify-end gap-2">
                 <Button variant="secondary" onClick={() => { setAdding(false); setPicked([]); }}>Cancel</Button>
@@ -767,13 +768,13 @@ function GroupInfoModal({ room, me, onClose, onChanged, onLeft }: {
           )}
           <ul className="max-h-64 divide-y divide-divider overflow-y-auto">
             {room.members.map((m) => (
-              <li key={m.id} className="flex items-center gap-2 py-2 text-[15px] text-ink">
+              <li key={m.id} className="flex items-center gap-2 py-2 text-[1.0625rem] text-ink">
                 <span className="min-w-0 flex-1 truncate">{m.name}{m.id === me?.id ? " (You)" : ""}</span>
-                {m.isAdmin && <span className="rounded-full bg-brand-light px-2 py-0.5 text-[12px] font-semibold text-brand">Admin</span>}
+                {m.isAdmin && <span className="rounded-full bg-brand-light px-2 py-0.5 text-[0.9375rem] font-semibold text-brand">Admin</span>}
                 {isAdmin && m.id !== me?.id && (
                   <>
-                    <button disabled={busy} onClick={() => run(() => call(`/admins/${m.id}`, "POST", { admin: !m.isAdmin }))} className="rounded px-2 py-1 text-[13px] text-ink-muted hover:bg-brand-light/50">{m.isAdmin ? "Remove admin" : "Make admin"}</button>
-                    <button disabled={busy} onClick={() => { if (confirm(`Remove ${m.name} from the group?`)) run(() => call(`/members/${m.id}`, "DELETE")); }} className="rounded px-2 py-1 text-[13px] text-red-600 hover:bg-red-50">Remove</button>
+                    <button disabled={busy} onClick={() => run(() => call(`/admins/${m.id}`, "POST", { admin: !m.isAdmin }))} className="rounded px-2 py-1 text-[1rem] text-ink-muted hover:bg-brand-light/50">{m.isAdmin ? "Remove admin" : "Make admin"}</button>
+                    <button disabled={busy} onClick={() => { if (confirm(`Remove ${m.name} from the group?`)) run(() => call(`/members/${m.id}`, "DELETE")); }} className="rounded px-2 py-1 text-[1rem] text-red-600 hover:bg-red-50">Remove</button>
                   </>
                 )}
               </li>

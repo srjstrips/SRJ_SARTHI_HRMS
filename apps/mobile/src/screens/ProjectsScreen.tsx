@@ -19,10 +19,10 @@ interface Project {
 }
 
 const STATUS_COLOR: Record<string, string> = {
-  planning: "#6B7280", in_progress: "#16a34a", completed: "#2563eb", on_hold: "#d97706", cancelled: "#dc2626",
+  planning: "#57534E", in_progress: "#15803D", completed: "#2563eb", on_hold: "#92400E", cancelled: "#B91C1C",
 };
 const STATUS_BG: Record<string, string> = {
-  planning: "#F3F4F6", in_progress: "#DCFCE7", completed: "#DBEAFE", on_hold: "#FEF3C7", cancelled: "#FEE2E2",
+  planning: "#F5F5F4", in_progress: "#DCFCE7", completed: "#DBEAFE", on_hold: "#FEF3C7", cancelled: "#FEE2E2",
 };
 
 export default function ProjectsScreen({ navigation }: any) {
@@ -56,7 +56,7 @@ export default function ProjectsScreen({ navigation }: any) {
       </View>
 
       {loading ? (
-        <View style={styles.center}><ActivityIndicator color="#FF8703" size="large" /></View>
+        <View style={styles.center}><ActivityIndicator color="#C2410C" size="large" /></View>
       ) : projects.length === 0 ? (
         <View style={styles.center}><Text style={err ? styles.errText : styles.emptyText}>{err ?? "No projects yet"}</Text></View>
       ) : (
@@ -65,8 +65,8 @@ export default function ProjectsScreen({ navigation }: any) {
             <TouchableOpacity key={p.id} style={styles.card} onPress={() => navigation.navigate("ProjectDetail", { id: p.id })}>
               <View style={styles.cardHeader}>
                 <Text style={styles.cardTitle} numberOfLines={1}>{p.title}</Text>
-                <View style={[styles.statusBadge, { backgroundColor: STATUS_BG[p.status] ?? "#F3F4F6" }]}>
-                  <Text style={[styles.statusText, { color: STATUS_COLOR[p.status] ?? "#6B7280" }]}>
+                <View style={[styles.statusBadge, { backgroundColor: STATUS_BG[p.status] ?? "#F5F5F4" }]}>
+                  <Text style={[styles.statusText, { color: STATUS_COLOR[p.status] ?? "#57534E" }]}>
                     {p.status.replace("_", " ")}
                   </Text>
                 </View>
@@ -128,7 +128,7 @@ function NewProjectModal({ visible, onClose, onCreated }: { visible: boolean; on
                 value={(form as any)[key]}
                 onChangeText={(v) => setForm((f) => ({ ...f, [key]: v }))}
                 placeholder={label}
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor="#57534E"
                 multiline={key === "description"}
               />
               )}
@@ -145,46 +145,46 @@ function NewProjectModal({ visible, onClose, onCreated }: { visible: boolean; on
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9FAFB" },
+  container: { flex: 1, backgroundColor: "#FBF8F3" },
   topBar: {
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
-    backgroundColor: "#fff", padding: sc(16), borderBottomWidth: 1, borderBottomColor: "#F3F4F6",
+    backgroundColor: "#fff", padding: sc(16), borderBottomWidth: 1, borderBottomColor: "#F5F5F4",
   },
-  topTitle: { fontSize: sc(16), fontWeight: "600", color: "#111827" },
-  addBtn: { backgroundColor: "#FF8703", borderRadius: sc(20), paddingHorizontal: sc(16), paddingVertical: sc(7) },
-  addBtnText: { color: "#fff", fontWeight: "600", fontSize: sc(13) },
+  topTitle: { fontSize: sc(16), fontWeight: "700", color: "#1C1917" },
+  addBtn: { backgroundColor: "#C2410C", borderRadius: sc(20), paddingHorizontal: sc(16), paddingVertical: sc(7) },
+  addBtnText: { color: "#fff", fontWeight: "700", fontSize: sc(13) },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  emptyText: { fontSize: sc(14), color: "#6B7280" },
+  emptyText: { fontSize: sc(14), color: "#57534E" },
   card: {
     backgroundColor: "#fff", borderRadius: sc(16), padding: sc(16),
-    marginBottom: sc(12), borderWidth: 1, borderColor: "#F3F4F6",
+    marginBottom: sc(12), borderWidth: 1, borderColor: "#F5F5F4",
     shadowColor: "#000", shadowOpacity: 0.04, shadowRadius: sc(8), elevation: 2,
   },
   cardHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: sc(6) },
-  cardTitle: { fontSize: sc(15), fontWeight: "600", color: "#111827", flex: 1, marginRight: sc(8) },
+  cardTitle: { fontSize: sc(15), fontWeight: "700", color: "#1C1917", flex: 1, marginRight: sc(8) },
   statusBadge: { borderRadius: sc(12), paddingHorizontal: sc(10), paddingVertical: sc(3) },
-  statusText: { fontSize: sc(12), fontWeight: "600", textTransform: "capitalize" },
-  desc: { fontSize: sc(13), color: "#6B7280", lineHeight: sc(19), marginBottom: sc(10) },
+  statusText: { fontSize: sc(12), fontWeight: "700", textTransform: "capitalize" },
+  desc: { fontSize: sc(13), color: "#57534E", lineHeight: sc(19), marginBottom: sc(10) },
   progressRow: { flexDirection: "row", alignItems: "center", gap: sc(8), marginBottom: sc(10) },
-  progressTrack: { flex: 1, height: sc(6), backgroundColor: "#F3F4F6", borderRadius: sc(3), overflow: "hidden" },
-  progressFill: { height: "100%", backgroundColor: "#FF8703", borderRadius: sc(3) },
-  progressText: { fontSize: sc(12), color: "#6B7280", fontWeight: "600", width: sc(32) },
+  progressTrack: { flex: 1, height: sc(6), backgroundColor: "#F5F5F4", borderRadius: sc(3), overflow: "hidden" },
+  progressFill: { height: "100%", backgroundColor: "#C2410C", borderRadius: sc(3) },
+  progressText: { fontSize: sc(12), color: "#57534E", fontWeight: "700", width: sc(32) },
   metaRow: { flexDirection: "row", flexWrap: "wrap", gap: sc(10) },
-  meta: { fontSize: sc(12), color: "#6B7280" },
+  meta: { fontSize: sc(12), color: "#57534E" },
   modal: { flex: 1, backgroundColor: "#fff" },
   modalHeader: {
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
-    padding: sc(20), borderBottomWidth: 1, borderBottomColor: "#F3F4F6",
+    padding: sc(20), borderBottomWidth: 1, borderBottomColor: "#F5F5F4",
   },
-  modalTitle: { fontSize: sc(18), fontWeight: "600", color: "#111827" },
-  modalClose: { fontSize: sc(18), color: "#6B7280", padding: sc(4) },
+  modalTitle: { fontSize: sc(18), fontWeight: "700", color: "#1C1917" },
+  modalClose: { fontSize: sc(18), color: "#57534E", padding: sc(4) },
   modalBody: { padding: sc(20), paddingBottom: sc(40) },
-  fieldLabel: { fontSize: sc(13), color: "#374151", fontWeight: "500", marginBottom: sc(6) },
+  fieldLabel: { fontSize: sc(13), color: "#44403C", fontWeight: "700", marginBottom: sc(6) },
   input: {
-    backgroundColor: "#F9FAFB", borderRadius: sc(12), borderWidth: 1,
-    borderColor: "#E5E7EB", padding: sc(12), fontSize: sc(14), color: "#111827", marginBottom: sc(14),
+    backgroundColor: "#FBF8F3", borderRadius: sc(12), borderWidth: 1,
+    borderColor: "#E7E1D8", padding: sc(12), fontSize: sc(14), color: "#1C1917", marginBottom: sc(14),
   },
-  errText: { color: "#DC2626", fontSize: sc(13), marginBottom: sc(8) },
-  submitBtn: { backgroundColor: "#FF8703", borderRadius: sc(26), paddingVertical: sc(14), alignItems: "center", marginTop: sc(8) },
-  submitBtnText: { color: "#fff", fontWeight: "600", fontSize: sc(15) },
+  errText: { color: "#B91C1C", fontSize: sc(13), marginBottom: sc(8) },
+  submitBtn: { backgroundColor: "#C2410C", borderRadius: sc(26), paddingVertical: sc(14), alignItems: "center", marginTop: sc(8) },
+  submitBtnText: { color: "#fff", fontWeight: "700", fontSize: sc(15) },
 });

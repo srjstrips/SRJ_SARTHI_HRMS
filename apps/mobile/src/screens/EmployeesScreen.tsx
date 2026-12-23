@@ -25,7 +25,7 @@ const ROLE_LABELS: Record<string, string> = {
   hod: "HOD", employee: "Employee",
 };
 
-const STATUS_COLOR: Record<string, string> = { active: "#16a34a", pending: "#d97706", inactive: "#dc2626" };
+const STATUS_COLOR: Record<string, string> = { active: "#15803D", pending: "#92400E", inactive: "#B91C1C" };
 const STATUS_BG: Record<string, string> = { active: "#DCFCE7", pending: "#FEF3C7", inactive: "#FEE2E2" };
 
 export default function EmployeesScreen({ navigation }: any) {
@@ -72,7 +72,7 @@ export default function EmployeesScreen({ navigation }: any) {
           value={search}
           onChangeText={setSearch}
           placeholder="Search name, username…"
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor="#57534E"
           returnKeyType="search"
         />
         {canManage && (
@@ -96,7 +96,7 @@ export default function EmployeesScreen({ navigation }: any) {
       {err ? <Text style={[styles.errText, { textAlign: "center", marginTop: sc(8) }]}>{err}</Text> : null}
 
       {loading ? (
-        <View style={styles.center}><ActivityIndicator color="#FF8703" size="large" /></View>
+        <View style={styles.center}><ActivityIndicator color="#C2410C" size="large" /></View>
       ) : employees.length === 0 ? (
         <View style={styles.center}><Text style={styles.emptyText}>No employees found</Text></View>
       ) : (
@@ -179,7 +179,7 @@ function AddEmployeeModal({ visible, onClose, onDone }: { visible: boolean; onCl
                 secureTextEntry={secure}
                 keyboardType={keyboard}
                 autoCapitalize="none"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor="#57534E"
                 placeholder={label}
               />
             </View>
@@ -203,72 +203,72 @@ function AddEmployeeModal({ visible, onClose, onDone }: { visible: boolean; onCl
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9FAFB" },
+  container: { flex: 1, backgroundColor: "#FBF8F3" },
   searchBar: {
     flexDirection: "row", alignItems: "center", gap: sc(10),
-    backgroundColor: "#fff", padding: sc(12), borderBottomWidth: 1, borderBottomColor: "#F3F4F6",
+    backgroundColor: "#fff", padding: sc(12), borderBottomWidth: 1, borderBottomColor: "#F5F5F4",
   },
   searchInput: {
-    flex: 1, backgroundColor: "#F3F4F6", borderRadius: sc(20),
+    flex: 1, backgroundColor: "#F5F5F4", borderRadius: sc(20),
     paddingHorizontal: sc(14), paddingVertical: sc(9),
-    fontSize: sc(14), color: "#111827",
+    fontSize: sc(14), color: "#1C1917",
   },
-  addBtn: { backgroundColor: "#FF8703", borderRadius: sc(20), paddingHorizontal: sc(14), paddingVertical: sc(9) },
-  addBtnText: { color: "#fff", fontWeight: "600", fontSize: sc(13) },
-  filterBar: { backgroundColor: "#fff", paddingVertical: sc(10), borderBottomWidth: 1, borderBottomColor: "#F3F4F6", maxHeight: sc(50) },
+  addBtn: { backgroundColor: "#C2410C", borderRadius: sc(20), paddingHorizontal: sc(14), paddingVertical: sc(9) },
+  addBtnText: { color: "#fff", fontWeight: "700", fontSize: sc(13) },
+  filterBar: { backgroundColor: "#fff", paddingVertical: sc(10), borderBottomWidth: 1, borderBottomColor: "#F5F5F4", maxHeight: sc(50) },
   filterChip: {
     borderRadius: sc(16), paddingHorizontal: sc(12), paddingVertical: sc(5),
-    backgroundColor: "#F3F4F6", borderWidth: 1, borderColor: "#E5E7EB",
+    backgroundColor: "#F5F5F4", borderWidth: 1, borderColor: "#E7E1D8",
   },
-  filterChipActive: { backgroundColor: "#FF8703", borderColor: "#FF8703" },
-  filterChipText: { fontSize: sc(12), color: "#374151", fontWeight: "500" },
+  filterChipActive: { backgroundColor: "#C2410C", borderColor: "#C2410C" },
+  filterChipText: { fontSize: sc(12), color: "#44403C", fontWeight: "700" },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  emptyText: { fontSize: sc(14), color: "#6B7280" },
+  emptyText: { fontSize: sc(14), color: "#57534E" },
   card: {
     backgroundColor: "#fff", borderRadius: sc(16), padding: sc(14),
-    marginBottom: sc(10), borderWidth: 1, borderColor: "#F3F4F6",
+    marginBottom: sc(10), borderWidth: 1, borderColor: "#F5F5F4",
     flexDirection: "row", alignItems: "flex-start", gap: sc(12),
     shadowColor: "#000", shadowOpacity: 0.04, shadowRadius: sc(6), elevation: 2,
   },
   avatar: {
     width: sc(44), height: sc(44), borderRadius: sc(22),
-    backgroundColor: "#FF8703", alignItems: "center", justifyContent: "center",
+    backgroundColor: "#C2410C", alignItems: "center", justifyContent: "center",
   },
-  avatarText: { color: "#fff", fontSize: sc(18), fontWeight: "600" },
+  avatarText: { color: "#fff", fontSize: sc(18), fontWeight: "700" },
   nameRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  empName: { fontSize: sc(15), fontWeight: "600", color: "#111827", flex: 1 },
-  empUsername: { fontSize: sc(12), color: "#6B7280", marginTop: 2 },
+  empName: { fontSize: sc(15), fontWeight: "700", color: "#1C1917", flex: 1 },
+  empUsername: { fontSize: sc(12), color: "#57534E", marginTop: 2 },
   statusBadge: { borderRadius: sc(12), paddingHorizontal: sc(8), paddingVertical: sc(3) },
-  statusText: { fontSize: sc(12), fontWeight: "600", textTransform: "capitalize" },
+  statusText: { fontSize: sc(12), fontWeight: "700", textTransform: "capitalize" },
   metaRow: { flexDirection: "row", alignItems: "center", gap: sc(8), marginTop: sc(6) },
   roleBadge: { backgroundColor: "#EFF6FF", borderRadius: sc(10), paddingHorizontal: sc(8), paddingVertical: sc(3) },
-  roleText: { fontSize: sc(12), color: "#2563EB", fontWeight: "600" },
-  dept: { fontSize: sc(12), color: "#6B7280" },
-  designation: { fontSize: sc(12), color: "#6B7280", marginTop: sc(2) },
-  phone: { fontSize: sc(12), color: "#6B7280", marginTop: sc(2) },
+  roleText: { fontSize: sc(12), color: "#2563EB", fontWeight: "700" },
+  dept: { fontSize: sc(12), color: "#57534E" },
+  designation: { fontSize: sc(12), color: "#57534E", marginTop: sc(2) },
+  phone: { fontSize: sc(12), color: "#57534E", marginTop: sc(2) },
   actionRow: { flexDirection: "row", gap: sc(8), marginTop: sc(8) },
   actionBtn: {
-    borderWidth: 1, borderColor: "#E5E7EB", borderRadius: sc(12),
+    borderWidth: 1, borderColor: "#E7E1D8", borderRadius: sc(12),
     paddingHorizontal: sc(10), paddingVertical: sc(4),
   },
-  actionBtnText: { fontSize: sc(12), color: "#374151" },
+  actionBtnText: { fontSize: sc(12), color: "#44403C" },
   modal: { flex: 1, backgroundColor: "#fff" },
   modalHeader: {
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
-    padding: sc(20), borderBottomWidth: 1, borderBottomColor: "#F3F4F6",
+    padding: sc(20), borderBottomWidth: 1, borderBottomColor: "#F5F5F4",
   },
-  modalTitle: { fontSize: sc(18), fontWeight: "600", color: "#111827" },
-  modalClose: { fontSize: sc(18), color: "#6B7280", padding: sc(4) },
+  modalTitle: { fontSize: sc(18), fontWeight: "700", color: "#1C1917" },
+  modalClose: { fontSize: sc(18), color: "#57534E", padding: sc(4) },
   modalBody: { padding: sc(20), paddingBottom: sc(40) },
-  fieldLabel: { fontSize: sc(13), color: "#374151", fontWeight: "500", marginBottom: sc(6) },
+  fieldLabel: { fontSize: sc(13), color: "#44403C", fontWeight: "700", marginBottom: sc(6) },
   input: {
-    backgroundColor: "#F9FAFB", borderRadius: sc(12), borderWidth: 1,
-    borderColor: "#E5E7EB", padding: sc(12), fontSize: sc(14), color: "#111827", marginBottom: sc(14),
+    backgroundColor: "#FBF8F3", borderRadius: sc(12), borderWidth: 1,
+    borderColor: "#E7E1D8", padding: sc(12), fontSize: sc(14), color: "#1C1917", marginBottom: sc(14),
   },
-  errText: { color: "#DC2626", fontSize: sc(13), marginBottom: sc(8) },
+  errText: { color: "#B91C1C", fontSize: sc(13), marginBottom: sc(8) },
   submitBtn: {
-    backgroundColor: "#FF8703", borderRadius: sc(26), paddingVertical: sc(14),
+    backgroundColor: "#C2410C", borderRadius: sc(26), paddingVertical: sc(14),
     alignItems: "center", marginTop: sc(8),
   },
-  submitBtnText: { color: "#fff", fontWeight: "600", fontSize: sc(15) },
+  submitBtnText: { color: "#fff", fontWeight: "700", fontSize: sc(15) },
 });

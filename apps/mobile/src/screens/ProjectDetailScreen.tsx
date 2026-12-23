@@ -51,7 +51,7 @@ export default function ProjectDetailScreen({ route }: any) {
   }
 
   if (err && !p) return <View style={s.center}><Text style={s.err}>{err}</Text></View>;
-  if (!p) return <View style={s.center}><ActivityIndicator color="#FF8703" size="large" /></View>;
+  if (!p) return <View style={s.center}><ActivityIndicator color="#C2410C" size="large" /></View>;
 
   const isLead = user?.role === "super_admin" || user?.role === "director" ||
     p.members.some((m) => m.userId === user?.id && m.projectRole === "lead");
@@ -103,7 +103,7 @@ export default function ProjectDetailScreen({ route }: any) {
       <View style={s.tabs}>
         {(["updates", "decisions", "members"] as const).map((t) => (
           <TouchableOpacity key={t} onPress={() => { setTab(t); setFormErr(null); }} style={[s.tab, tab === t && s.tabOn]}>
-            <Text style={[s.tabText, tab === t && { color: "#FF8703" }]}>{t}</Text>
+            <Text style={[s.tabText, tab === t && { color: "#C2410C" }]}>{t}</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -111,10 +111,10 @@ export default function ProjectDetailScreen({ route }: any) {
       {tab !== "members" && (
         <View style={s.card}>
           <TextInput style={[s.input, { minHeight: 70, textAlignVertical: "top" }]} multiline value={text} onChangeText={setText}
-            placeholder={tab === "updates" ? "Post an update…" : "Record a decision…"} placeholderTextColor="#9CA3AF" />
+            placeholder={tab === "updates" ? "Post an update…" : "Record a decision…"} placeholderTextColor="#57534E" />
           {tab === "updates" && (
             <TextInput style={[s.input, { marginTop: 8, width: 140 }]} value={progress} onChangeText={setProgress}
-              keyboardType="number-pad" maxLength={3} placeholder="Progress % (opt.)" placeholderTextColor="#9CA3AF" />
+              keyboardType="number-pad" maxLength={3} placeholder="Progress % (opt.)" placeholderTextColor="#57534E" />
           )}
           {formErr ? <Text style={s.err}>{formErr}</Text> : null}
           <TouchableOpacity style={[s.btn, (busy || !text.trim()) && { opacity: 0.5 }]} onPress={post} disabled={busy || !text.trim()}>
@@ -165,26 +165,26 @@ export default function ProjectDetailScreen({ route }: any) {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9FAFB" },
+  container: { flex: 1, backgroundColor: "#FBF8F3" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
-  card: { backgroundColor: "#fff", borderRadius: 16, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: "#F3F4F6" },
-  title: { fontSize: 18, fontWeight: "600", color: "#111827" },
-  desc: { fontSize: 14, color: "#4B5563", marginTop: 6, lineHeight: 20 },
-  meta: { fontSize: 12, color: "#6B7280", marginTop: 4 },
-  name: { fontSize: 14, fontWeight: "600", color: "#111827" },
+  card: { backgroundColor: "#fff", borderRadius: 16, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: "#F5F5F4" },
+  title: { fontSize: 19, fontWeight: "700", color: "#1C1917" },
+  desc: { fontSize: 16, color: "#4B5563", marginTop: 6, lineHeight: 20 },
+  meta: { fontSize: 15, color: "#57534E", marginTop: 4 },
+  name: { fontSize: 16, fontWeight: "700", color: "#1C1917" },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  track: { height: 6, backgroundColor: "#F3F4F6", borderRadius: 3, overflow: "hidden", marginTop: 12 },
-  fill: { height: "100%", backgroundColor: "#FF8703" },
-  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: "#F3F4F6", marginRight: 8 },
-  chipOn: { backgroundColor: "#FF8703" },
-  chipText: { fontSize: 12, fontWeight: "600", color: "#374151", textTransform: "capitalize" },
-  tabs: { flexDirection: "row", marginBottom: 12, borderBottomWidth: 1, borderBottomColor: "#E5E7EB" },
+  track: { height: 6, backgroundColor: "#F5F5F4", borderRadius: 3, overflow: "hidden", marginTop: 12 },
+  fill: { height: "100%", backgroundColor: "#C2410C" },
+  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: "#F5F5F4", marginRight: 8 },
+  chipOn: { backgroundColor: "#C2410C" },
+  chipText: { fontSize: 15, fontWeight: "700", color: "#44403C", textTransform: "capitalize" },
+  tabs: { flexDirection: "row", marginBottom: 12, borderBottomWidth: 1, borderBottomColor: "#E7E1D8" },
   tab: { paddingVertical: 10, paddingHorizontal: 14 },
-  tabOn: { borderBottomWidth: 2, borderBottomColor: "#FF8703" },
-  tabText: { fontSize: 14, fontWeight: "600", color: "#6B7280", textTransform: "capitalize" },
-  input: { backgroundColor: "#F9FAFB", borderRadius: 10, borderWidth: 1, borderColor: "#E5E7EB", padding: 10, fontSize: 14, color: "#111827" },
-  btn: { backgroundColor: "#FF8703", borderRadius: 20, paddingVertical: 10, alignItems: "center", marginTop: 10 },
-  btnText: { color: "#fff", fontWeight: "600" },
-  err: { color: "#DC2626", fontSize: 13, marginTop: 8 },
-  empty: { textAlign: "center", color: "#6B7280", padding: 30 },
+  tabOn: { borderBottomWidth: 2, borderBottomColor: "#C2410C" },
+  tabText: { fontSize: 16, fontWeight: "700", color: "#57534E", textTransform: "capitalize" },
+  input: { backgroundColor: "#FBF8F3", borderRadius: 10, borderWidth: 1, borderColor: "#E7E1D8", padding: 10, fontSize: 16, color: "#1C1917" },
+  btn: { backgroundColor: "#C2410C", borderRadius: 20, paddingVertical: 10, alignItems: "center", marginTop: 10 },
+  btnText: { color: "#fff", fontWeight: "700" },
+  err: { color: "#B91C1C", fontSize: 16, marginTop: 8 },
+  empty: { textAlign: "center", color: "#57534E", padding: 30 },
 });

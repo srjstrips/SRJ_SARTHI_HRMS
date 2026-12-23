@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View, RefreshControl } from "react-native";
-import { Text, Card, Button, TextInput } from "react-native-paper";
+import { Text, Card, TextInput } from "react-native-paper";
+import Button from "../../components/Button";
 import { api } from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
 
@@ -60,7 +61,7 @@ export default function NoticeDetailScreen({ route, navigation }: any) {
   }
 
   if (!notice) {
-    return <Text style={{ textAlign: "center", marginTop: 40, color: err ? "#DC2626" : undefined }}>{err ?? "Loading…"}</Text>;
+    return <Text style={{ textAlign: "center", marginTop: 40, color: err ? "#B91C1C" : undefined }}>{err ?? "Loading…"}</Text>;
   }
 
   const isAdmin = me?.role === "super_admin" || me?.role === "hr";
@@ -68,12 +69,12 @@ export default function NoticeDetailScreen({ route, navigation }: any) {
   const likedByMe = meId != null && notice.likes.some((l) => l.userId === meId);
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: "#FAF7F2" }}
+    <ScrollView style={{ flex: 1, backgroundColor: "#FBF8F3" }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
       {err ? <Text style={styles.err}>{err}</Text> : null}
       <Card style={styles.card}>
         <Card.Content>
-          <Text variant="titleMedium" style={{ fontWeight: "600" }}>{notice.title}</Text>
+          <Text variant="titleMedium" style={{ fontWeight: "700" }}>{notice.title}</Text>
           <Text variant="bodySmall" style={{ color: "#888", marginTop: 4 }}>
             {notice.user?.name} · {new Date(notice.createdAt).toLocaleDateString()}
           </Text>
@@ -84,12 +85,12 @@ export default function NoticeDetailScreen({ route, navigation }: any) {
             icon={likedByMe ? "heart" : "heart-outline"}
             onPress={toggleLike}
             compact
-            textColor={likedByMe ? "#ef4444" : undefined}
+            textColor={likedByMe ? "#B91C1C" : undefined}
           >
             {notice.likes.length}
           </Button>
           <Button icon="comment-outline" compact>{notice.comments.length}</Button>
-          {canDelete && <Button icon="delete-outline" compact textColor="#DC2626" onPress={removeNotice}>Delete</Button>}
+          {canDelete && <Button icon="delete-outline" compact textColor="#B91C1C" onPress={removeNotice}>Delete</Button>}
         </Card.Actions>
       </Card>
 
@@ -101,19 +102,19 @@ export default function NoticeDetailScreen({ route, navigation }: any) {
           )}
           {notice.comments.map((c) => (
             <View key={c.id} style={styles.commentRow}>
-              <Text variant="labelMedium" style={{ fontWeight: "600" }}>{c.user?.name}</Text>
+              <Text variant="labelMedium" style={{ fontWeight: "700" }}>{c.user?.name}</Text>
               <Text variant="bodySmall" style={{ color: "#555", marginTop: 2 }}>{c.content}</Text>
               {(isAdmin || c.userId === me?.id) && (
-                <Text style={{ color: "#DC2626", fontSize: 12, marginTop: 2 }} onPress={() => removeComment(c.id)}>Delete comment</Text>
+                <Text style={{ color: "#B91C1C", fontSize: 15, marginTop: 2 }} onPress={() => removeComment(c.id)}>Delete comment</Text>
               )}
-              <Text variant="bodySmall" style={{ color: "#bbb", fontSize: 12, marginTop: 2 }}>
+              <Text variant="bodySmall" style={{ color: "#bbb", fontSize: 15, marginTop: 2 }}>
                 {new Date(c.createdAt).toLocaleDateString()}
               </Text>
             </View>
           ))}
           <View style={{ flexDirection: "row", gap: 8, marginTop: 12 }}>
             <TextInput value={comment} onChangeText={setComment} placeholder="Write a comment…"
-              style={{ flex: 1, height: 40 }} dense />
+              style={{ flex: 1, height: 48 }} />
             <Button mode="contained-tonal" onPress={postComment} loading={postBusy} compact style={{ alignSelf: "center" }}>Post</Button>
           </View>
         </Card.Content>
@@ -124,7 +125,7 @@ export default function NoticeDetailScreen({ route, navigation }: any) {
 
 const styles = StyleSheet.create({
   card: { margin: 12, marginBottom: 0 },
-  sectionTitle: { marginLeft: 12, marginTop: 16, marginBottom: 4, fontWeight: "600", color: "#555" },
+  sectionTitle: { marginLeft: 12, marginTop: 16, marginBottom: 4, fontWeight: "700", color: "#555" },
   commentRow: { paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: "#f0f0f0" },
-  err: { color: "#DC2626", textAlign: "center", marginTop: 12, marginHorizontal: 12 },
+  err: { color: "#B91C1C", textAlign: "center", marginTop: 12, marginHorizontal: 12 },
 });

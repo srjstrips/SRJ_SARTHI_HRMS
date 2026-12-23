@@ -4,12 +4,12 @@ import {
 } from "react-native";
 import { api } from "../../api/client";
 
-const BRAND = "#FF8703";
-const BRAND_LIGHT = "#FFF4E6";
-const INK = "#0F1419";
-const TEXT_SECONDARY = "#334155";
-const TEXT_MUTED = "#64748B";
-const BORDER = "#E2E8F0";
+const BRAND = "#C2410C";
+const BRAND_LIGHT = "#FFF1E6";
+const INK = "#1C1917";
+const TEXT_SECONDARY = "#44403C";
+const TEXT_MUTED = "#57534E";
+const BORDER = "#E7E1D8";
 
 const CATEGORIES = [
   { v: "cost_reduction", label: "Cost Reduction" },
@@ -87,7 +87,7 @@ export default function KaizenSubmitScreen({ navigation }: any) {
   );
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: "#FAF7F2" }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: "#FBF8F3" }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={s.container} keyboardShouldPersistTaps="handled">
         <View style={s.card}>
           <Text style={s.label}>Categories</Text>
@@ -97,26 +97,26 @@ export default function KaizenSubmitScreen({ navigation }: any) {
           {chips(BENEFITS, benefits, setBenefits)}
 
           <Text style={s.label}>Idea title</Text>
-          <TextInput value={ideaTitle} onChangeText={setIdeaTitle} placeholder="Short name for your idea" placeholderTextColor="#94A3B8" style={[s.input, webReset]} />
+          <TextInput value={ideaTitle} onChangeText={setIdeaTitle} placeholder="Short name for your idea" placeholderTextColor="#78716C" style={[s.input, webReset]} />
 
           <Text style={s.label}>Description of idea</Text>
-          <TextInput value={descriptionOfIdea} onChangeText={setDescription} placeholder="Describe the improvement..." placeholderTextColor="#94A3B8"
+          <TextInput value={descriptionOfIdea} onChangeText={setDescription} placeholder="Describe the improvement..." placeholderTextColor="#78716C"
             multiline style={[s.input, s.textarea, webReset]} />
 
           <Text style={s.label}>Benefit details</Text>
-          <TextInput value={benefitsDetails} onChangeText={setBenefitsDetails} placeholder="What will improve and by how much?" placeholderTextColor="#94A3B8"
+          <TextInput value={benefitsDetails} onChangeText={setBenefitsDetails} placeholder="What will improve and by how much?" placeholderTextColor="#78716C"
             multiline style={[s.input, s.textarea, webReset]} />
 
           <Text style={s.label}>Implementation suggestions</Text>
-          <TextInput value={implementationSuggestions} onChangeText={setSuggestions} placeholder="How can this be implemented?" placeholderTextColor="#94A3B8"
+          <TextInput value={implementationSuggestions} onChangeText={setSuggestions} placeholder="How can this be implemented?" placeholderTextColor="#78716C"
             multiline style={[s.input, s.textarea, webReset]} />
 
           <Text style={s.label}>Your name</Text>
-          <TextInput value={signatureName} onChangeText={setSignatureName} placeholder="Name" placeholderTextColor="#94A3B8" style={[s.input, webReset]} />
+          <TextInput value={signatureName} onChangeText={setSignatureName} placeholder="Name" placeholderTextColor="#78716C" style={[s.input, webReset]} />
 
           <Text style={s.label}>Contact number</Text>
           <TextInput value={contactNumber} onChangeText={(t) => setContactNumber(t.replace(/\D/g, ""))} maxLength={10}
-            keyboardType="phone-pad" placeholder="10-digit mobile number" placeholderTextColor="#94A3B8" style={[s.input, webReset]} />
+            keyboardType="phone-pad" placeholder="10-digit mobile number" placeholderTextColor="#78716C" style={[s.input, webReset]} />
 
           <Text style={s.label}>Visibility</Text>
           <View style={s.chips}>
@@ -146,16 +146,16 @@ export default function KaizenSubmitScreen({ navigation }: any) {
 const s = StyleSheet.create({
   container: { padding: 16 },
   card: { backgroundColor: "#fff", borderRadius: 18, padding: 18, borderWidth: 1, borderColor: BORDER },
-  label: { fontSize: 13, fontWeight: "600", color: TEXT_SECONDARY, marginBottom: 8, marginTop: 12 },
-  input: { borderWidth: 1.5, borderColor: BORDER, backgroundColor: "#FAF7F2", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: INK },
+  label: { fontSize: 16, fontWeight: "700", color: TEXT_SECONDARY, marginBottom: 8, marginTop: 12 },
+  input: { borderWidth: 1.5, borderColor: BORDER, backgroundColor: "#FBF8F3", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 17, color: INK },
   textarea: { minHeight: 90, textAlignVertical: "top" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: BRAND_LIGHT, borderWidth: 1, borderColor: "#FED7AA" },
   chipOn: { backgroundColor: BRAND, borderColor: BRAND },
-  chipText: { fontSize: 13, fontWeight: "600", color: BRAND },
-  err: { color: "#DC2626", fontSize: 13, marginTop: 12 },
+  chipText: { fontSize: 16, fontWeight: "700", color: BRAND },
+  err: { color: "#B91C1C", fontSize: 16, marginTop: 12 },
   btn: { backgroundColor: BRAND, borderRadius: 999, paddingVertical: 15, alignItems: "center", marginTop: 20 },
-  btnText: { color: "#fff", fontSize: 15, fontWeight: "600" },
+  btnText: { color: "#fff", fontSize: 17, fontWeight: "700" },
   cancel: { alignItems: "center", paddingVertical: 12 },
-  cancelText: { color: TEXT_MUTED, fontSize: 14, fontWeight: "600" },
+  cancelText: { color: TEXT_MUTED, fontSize: 16, fontWeight: "700" },
 });

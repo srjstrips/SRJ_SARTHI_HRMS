@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FlatList, StyleSheet, View, RefreshControl } from "react-native";
-import { Text, Card, Chip, FAB, Searchbar, Button } from "react-native-paper";
+import { Text, Card, Chip, FAB, Searchbar } from "react-native-paper";
+import Button from "../../components/Button";
 import { useAuth } from "../../auth/AuthContext";
 import { api } from "../../api/client";
 
@@ -11,7 +12,7 @@ interface Task {
 }
 
 const PRIORITY_COLORS: Record<string, string> = {
-  low: "#6b7280", medium: "#f59e0b", high: "#f97316", urgent: "#ef4444",
+  low: "#6b7280", medium: "#f59e0b", high: "#f97316", urgent: "#B91C1C",
 };
 
 type Scope = "mine" | "assigned_by_me" | "team";
@@ -64,11 +65,11 @@ export default function TasksScreen({ navigation }: any) {
     : tasks;
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#FAF7F2" }}>
+    <View style={{ flex: 1, backgroundColor: "#FBF8F3" }}>
       {stats && (
         <View style={styles.stats}>
-          {[["Open", stats.myOpen, "#2563eb"], ["Overdue", stats.overdue, "#dc2626"], ["Done (7d)", stats.doneThisWeek, "#16a34a"]].map(([l, v, c]) => (
-            <View key={String(l)} style={styles.stat}><Text style={{ fontSize: 20, fontWeight: "600", color: String(c) }}>{String(v)}</Text><Text style={{ fontSize: 12, color: "#6b7280" }}>{String(l)}</Text></View>
+          {[["Open", stats.myOpen, "#2563eb"], ["Overdue", stats.overdue, "#B91C1C"], ["Done (7d)", stats.doneThisWeek, "#15803D"]].map(([l, v, c]) => (
+            <View key={String(l)} style={styles.stat}><Text style={{ fontSize: 22, fontWeight: "700", color: String(c) }}>{String(v)}</Text><Text style={{ fontSize: 15, color: "#6b7280" }}>{String(l)}</Text></View>
           ))}
         </View>
       )}
@@ -79,12 +80,12 @@ export default function TasksScreen({ navigation }: any) {
       </View>
       {hodScope && (
         <View style={styles.setting}>
-          <Text style={{ fontWeight: "600", fontSize: 13 }}>HODs can assign tasks to</Text>
+          <Text style={{ fontWeight: "700", fontSize: 16 }}>HODs can assign tasks to</Text>
           <View style={{ flexDirection: "row", gap: 8, marginTop: 6 }}>
             <Button compact mode={hodScope === "own_department" ? "contained" : "outlined"} onPress={() => changeScope("own_department")}>Own dept</Button>
             <Button compact mode={hodScope === "any_department" ? "contained" : "outlined"} onPress={() => changeScope("any_department")}>Any dept</Button>
           </View>
-          {settingErr ? <Text style={{ color: "#DC2626", fontSize: 12, marginTop: 4 }}>{settingErr}</Text> : null}
+          {settingErr ? <Text style={{ color: "#B91C1C", fontSize: 15, marginTop: 4 }}>{settingErr}</Text> : null}
         </View>
       )}
       <Searchbar placeholder="Search tasks…" value={search} onChangeText={setSearch} style={styles.search} />
@@ -100,14 +101,14 @@ export default function TasksScreen({ navigation }: any) {
           <Card style={styles.card} onPress={() => navigation.navigate("TaskDetail", { id: item.id })}>
             <Card.Content>
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
-                <Text variant="titleSmall" style={{ flex: 1, fontWeight: "600", marginRight: 8 }}>{item.title}</Text>
-                <Chip compact textStyle={{ fontSize: 12, color: PRIORITY_COLORS[item.priority] ?? "#666" }}
+                <Text variant="titleSmall" style={{ flex: 1, fontWeight: "700", marginRight: 8 }}>{item.title}</Text>
+                <Chip compact textStyle={{ fontSize: 15, color: PRIORITY_COLORS[item.priority] ?? "#666" }}
                   style={{ backgroundColor: `${PRIORITY_COLORS[item.priority] ?? "#666"}22` }}>
                   {item.priority}
                 </Chip>
               </View>
               <View style={{ flexDirection: "row", gap: 8, marginTop: 6 }}>
-                <Chip compact textStyle={{ fontSize: 12 }} style={{ backgroundColor: "#e5e7eb" }}>
+                <Chip compact textStyle={{ fontSize: 15 }} style={{ backgroundColor: "#e5e7eb" }}>
                   {item.status.replace("_", " ")}
                 </Chip>
                 {item.dueDate && (

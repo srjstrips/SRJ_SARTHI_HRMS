@@ -49,12 +49,12 @@ export default function KraHub() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9FAFB" },
+  container: { flex: 1, backgroundColor: "#FBF8F3" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
-  muted: { color: "#6B7280", fontSize: 14 },
+  muted: { color: "#57534E", fontSize: 16 },
   tabBar: { backgroundColor: "#fff", paddingVertical: 8 },
-  tab: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, marginRight: 8, backgroundColor: "#F3F4F6" },
-  tabActive: { backgroundColor: "#FF8703" },
-  tabText: { fontSize: 13, fontWeight: "600", color: "#374151" },
+  tab: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, marginRight: 8, backgroundColor: "#F5F5F4" },
+  tabActive: { backgroundColor: "#C2410C" },
+  tabText: { fontSize: 16, fontWeight: "700", color: "#44403C" },
   tabTextActive: { color: "#fff" },
 });

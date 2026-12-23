@@ -16,7 +16,7 @@ interface SecurityLog {
 interface Summary { last24h: { failedLogins: number; rateLimitHits: number; otpBlocked: number } }
 
 const EVENT_COLOR: Record<string, string> = {
-  failed_login: "#DC2626", rate_limit_hit: "#D97706", suspicious_activity: "#DC2626", otp_blocked: "#EA580C",
+  failed_login: "#B91C1C", rate_limit_hit: "#D97706", suspicious_activity: "#B91C1C", otp_blocked: "#EA580C",
 };
 const EVENT_BG: Record<string, string> = {
   failed_login: "#FEE2E2", rate_limit_hit: "#FEF3C7", suspicious_activity: "#FEE2E2", otp_blocked: "#FFEDD5",
@@ -49,15 +49,15 @@ export default function SecurityScreen() {
   return (
     <View style={styles.container}>
       {loading ? (
-        <View style={styles.center}><ActivityIndicator color="#FF8703" size="large" /></View>
+        <View style={styles.center}><ActivityIndicator color="#C2410C" size="large" /></View>
       ) : (
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: sc(16), paddingBottom: sc(32) }}>
-          {err ? <Text style={{ color: "#DC2626", marginBottom: 12 }}>{err}</Text> : null}
+          {err ? <Text style={{ color: "#B91C1C", marginBottom: 12 }}>{err}</Text> : null}
           {/* Summary cards */}
           {summary && (
             <View style={styles.summaryRow}>
               {[
-                { label: "Failed logins (24h)", value: summary.last24h.failedLogins, color: "#DC2626" },
+                { label: "Failed logins (24h)", value: summary.last24h.failedLogins, color: "#B91C1C" },
                 { label: "Rate-limit hits (24h)", value: summary.last24h.rateLimitHits, color: "#D97706" },
                 { label: "OTP blocked (24h)", value: summary.last24h.otpBlocked, color: "#EA580C" },
                 { label: "Events loaded", value: logs.length, color: "#2563EB" },
@@ -86,8 +86,8 @@ export default function SecurityScreen() {
           {filtered.map((log) => (
             <View key={log.id} style={styles.logCard}>
               <View style={styles.logHeader}>
-                <View style={[styles.eventBadge, { backgroundColor: EVENT_BG[log.eventType] ?? "#F3F4F6" }]}>
-                  <Text style={[styles.eventText, { color: EVENT_COLOR[log.eventType] ?? "#6B7280" }]}>
+                <View style={[styles.eventBadge, { backgroundColor: EVENT_BG[log.eventType] ?? "#F5F5F4" }]}>
+                  <Text style={[styles.eventText, { color: EVENT_COLOR[log.eventType] ?? "#57534E" }]}>
                     {log.eventType.replace(/_/g, " ")}
                   </Text>
                 </View>
@@ -111,34 +111,34 @@ export default function SecurityScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9FAFB" },
+  container: { flex: 1, backgroundColor: "#FBF8F3" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: sc(24) },
-  emptyText: { fontSize: sc(14), color: "#6B7280" },
+  emptyText: { fontSize: sc(14), color: "#57534E" },
   summaryRow: { flexDirection: "row", flexWrap: "wrap", gap: sc(10), marginBottom: sc(16) },
   summaryCard: {
     flex: 1, minWidth: (width - sc(48)) / 2,
     backgroundColor: "#fff", borderRadius: sc(14), padding: sc(14),
-    alignItems: "center", borderWidth: 1, borderColor: "#F3F4F6",
+    alignItems: "center", borderWidth: 1, borderColor: "#F5F5F4",
     shadowColor: "#000", shadowOpacity: 0.04, shadowRadius: sc(6), elevation: 2,
   },
-  summaryNum: { fontSize: sc(26), fontWeight: "600" },
-  summaryLabel: { fontSize: sc(12), color: "#6B7280", marginTop: 2, textAlign: "center" },
+  summaryNum: { fontSize: sc(26), fontWeight: "700" },
+  summaryLabel: { fontSize: sc(12), color: "#57534E", marginTop: 2, textAlign: "center" },
   filterBar: { marginBottom: sc(14) },
   filterChip: {
     borderRadius: sc(16), paddingHorizontal: sc(12), paddingVertical: sc(6),
-    backgroundColor: "#F3F4F6", marginRight: sc(8), borderWidth: 1, borderColor: "#E5E7EB",
+    backgroundColor: "#F5F5F4", marginRight: sc(8), borderWidth: 1, borderColor: "#E7E1D8",
   },
-  filterChipActive: { backgroundColor: "#FF8703", borderColor: "#FF8703" },
-  filterChipText: { fontSize: sc(12), color: "#374151", fontWeight: "500" },
+  filterChipActive: { backgroundColor: "#C2410C", borderColor: "#C2410C" },
+  filterChipText: { fontSize: sc(12), color: "#44403C", fontWeight: "700" },
   logCard: {
     backgroundColor: "#fff", borderRadius: sc(14), padding: sc(14),
-    marginBottom: sc(10), borderWidth: 1, borderColor: "#F3F4F6",
+    marginBottom: sc(10), borderWidth: 1, borderColor: "#F5F5F4",
   },
   logHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: sc(8) },
   eventBadge: { borderRadius: sc(10), paddingHorizontal: sc(10), paddingVertical: sc(4) },
-  eventText: { fontSize: sc(12), fontWeight: "600" },
-  logTime: { fontSize: sc(12), color: "#6B7280" },
-  logUser: { fontSize: sc(13), color: "#374151", marginBottom: sc(3) },
-  logIp: { fontSize: sc(12), color: "#6B7280", marginBottom: sc(3) },
-  logDetails: { fontSize: sc(12), color: "#9CA3AF", fontStyle: "italic" },
+  eventText: { fontSize: sc(12), fontWeight: "700" },
+  logTime: { fontSize: sc(12), color: "#57534E" },
+  logUser: { fontSize: sc(13), color: "#44403C", marginBottom: sc(3) },
+  logIp: { fontSize: sc(12), color: "#57534E", marginBottom: sc(3) },
+  logDetails: { fontSize: sc(12), color: "#57534E", fontStyle: "italic" },
 });
