@@ -9,7 +9,6 @@ import {
 } from "./icons";
 import { disconnectSocket } from "@/lib/socket";
 import { toast } from "@/lib/toast";
-import { TEXT_SCALES, getTextScale, setTextScale, type TextScale } from "@/lib/session";
 
 export type Role = "super_admin" | "director" | "hr" | "hod" | "sub_hod" | "employee" | null;
 
@@ -141,22 +140,6 @@ export function useMe() {
   return { role, name, designation, initials };
 }
 
-export function TextSizeControl({ className = "" }: { className?: string }) {
-  const [scale, setScale] = useState<TextScale>(100);
-  useEffect(() => { setScale(getTextScale()); }, []);
-  function apply(n: TextScale) { setScale(n); setTextScale(n); }
-  const idx = TEXT_SCALES.indexOf(scale);
-  const btn = "h-[48px] w-[52px] font-bold text-ink-secondary hover:bg-surface focus-visible:z-10";
-  return (
-    <div role="group" aria-label="Text size" className={`flex items-center overflow-hidden rounded-[12px] border-2 border-line bg-white ${className}`}>
-      <button type="button" aria-label="Smaller text" disabled={idx === 0} onClick={() => apply(TEXT_SCALES[idx - 1])} className={`${btn} text-[1.0625rem] disabled:opacity-40`}>A−</button>
-      <button type="button" aria-label="Normal text" onClick={() => apply(100)} aria-pressed={scale === 100}
-        className={`${btn} border-x-2 border-line text-[1.25rem] ${scale === 100 ? "bg-brand-light text-brand-600" : ""}`}>A</button>
-      <button type="button" aria-label="Bigger text" disabled={idx === TEXT_SCALES.length - 1} onClick={() => apply(TEXT_SCALES[idx + 1])} className={`${btn} text-[1.4375rem] disabled:opacity-40`}>A+</button>
-    </div>
-  );
-}
-
 function Logo({ size = 40 }: { size?: number }) {
   return (
     <span style={{ width: size, height: size }} className="grid shrink-0 place-items-center rounded-[12px] bg-brand text-[1.375rem] font-bold text-white" aria-hidden>S</span>
@@ -260,7 +243,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               className="min-w-0 flex-1 border-0 bg-transparent text-[1.125rem] text-ink outline-none placeholder:text-ink-muted" />
           </form>
           <div className="flex-1" />
-          <TextSizeControl />
           {Bell}
           <div className="flex items-center gap-3 pl-2">
             <span className="grid h-12 w-12 place-items-center rounded-full bg-ink-800 text-[1.125rem] font-bold text-white" aria-hidden>{initials}</span>

@@ -73,13 +73,13 @@ html {
 html, body {
   background: var(--background);
   color: var(--text);
-  font-family: var(--font-atkinson), system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 1rem;
   -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, h4, h5 {
-  font-family: var(--font-atkinson), system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--text);
 }
 

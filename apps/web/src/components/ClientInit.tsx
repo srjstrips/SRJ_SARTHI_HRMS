@@ -1,12 +1,12 @@
 "use client";
 import { useLayoutEffect } from "react";
-import { enforceSessionOnly, getTextScale, setTextScale } from "@/lib/session";
+import { enforceSessionOnly } from "@/lib/session";
 
-/** Applies the saved text size and drops a "session only" login after the browser was closed. */
+/** Drops a "session only" login after the browser was closed, and clears any text size saved by the old A-/A+ control. */
 export default function ClientInit() {
   useLayoutEffect(() => {
     enforceSessionOnly();
-    setTextScale(getTextScale());
+    document.documentElement.style.fontSize = "";
   }, []);
   return null;
 }

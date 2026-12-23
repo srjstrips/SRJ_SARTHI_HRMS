@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { visibleGroups, useMe, TextSizeControl, confirmLogout, doLogout } from "@/components/AppShell";
+import { visibleGroups, useMe, confirmLogout, doLogout } from "@/components/AppShell";
 
 // Phone "More" page: profile card, big tiles for everything not in the bottom bar, text size, log out.
 const TILE_HREFS = ["/chat", "/notices", "/sops", "/checklists", "/kaizen", "/complaints", "/kra"];
@@ -51,11 +51,6 @@ export default function MorePage() {
           </div>
         </section>
       )}
-
-      <div className="flex items-center justify-between gap-4 rounded-[16px] border border-line bg-white p-5">
-        <span className="text-[1.125rem] font-bold">Text size</span>
-        <TextSizeControl />
-      </div>
 
       <button type="button" onClick={() => { if (confirmLogout()) doLogout(router); }}
         className="flex min-h-[56px] w-full items-center justify-center rounded-[12px] border-2 border-[#FCA5A5] bg-white text-[1.1875rem] font-bold text-[#991B1B] hover:bg-[#FEE2E2]">
