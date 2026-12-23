@@ -32,7 +32,7 @@ export default function PostPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1180px] space-y-4">
+    <div className="max-w-[1180px] space-y-4">
       <Link href="/notices" className="inline-flex items-center gap-1 text-base text-ink-secondary hover:text-ink">
         <ChevronLeft size={16} /> Announcements
       </Link>

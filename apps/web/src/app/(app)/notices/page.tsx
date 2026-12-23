@@ -172,7 +172,7 @@ function AnnouncementsPage() {
   const posts = [...pinned, ...items];
 
   return (
-    <div className="mx-auto flex max-w-[1240px] gap-8">
+    <div className="flex gap-8">
       {/* ── main column ── */}
       <div className="min-w-0 flex-1 lg:max-w-[760px]">
         <div className="flex items-start justify-between gap-4">

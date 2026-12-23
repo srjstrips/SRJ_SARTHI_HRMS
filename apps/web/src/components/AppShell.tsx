@@ -235,7 +235,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar (desktop) */}
-        <header className="hidden min-h-[84px] shrink-0 flex-wrap items-center gap-4 border-b border-line bg-white px-10 py-3.5 lg:flex">
+        <header className="hidden min-h-[84px] shrink-0 flex-wrap items-center gap-4 border-b border-line bg-white px-8 py-3.5 lg:flex">
           <form onSubmit={search} role="search" className="flex h-[44px] max-w-[520px] flex-1 items-center gap-2.5 rounded-[12px] border-2 border-line bg-background px-4 text-ink-muted focus-within:border-brand-600">
             <SearchIcon size={22} />
             <label className="sr-only" htmlFor="shell-search">Search</label>
@@ -271,8 +271,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           )}
         </header>
 
-        <main className={`flex-1 overflow-y-auto px-4 pt-6 sm:px-6 lg:px-10 lg:pb-10 lg:pt-8 ${hideTabs ? "pb-6" : "pb-28"}`}>
-          <div className="mx-auto w-full max-w-[1440px]">{children}</div>
+        <main className={`flex-1 overflow-y-auto px-4 pt-6 sm:px-6 lg:px-8 lg:pb-10 lg:pt-8 ${hideTabs ? "pb-6" : "pb-28"}`}>
+          <div className="w-full">{children}</div>
         </main>
 
         {/* Bottom tab bar (phone / tablet) */}
