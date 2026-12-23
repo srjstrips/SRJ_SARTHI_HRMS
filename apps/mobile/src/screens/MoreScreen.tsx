@@ -1,6 +1,8 @@
+import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../auth/AuthContext";
+import { api } from "../api/client";
 import { C } from "../theme";
 
 type Tile = { label: string; icon: any; screen: string; roles?: string[] };
@@ -16,7 +18,8 @@ const TILES: Tile[] = [
   { label: "Training", icon: "school-outline", screen: "Training" },
   { label: "Projects", icon: "briefcase-outline", screen: "Projects" },
   { label: "Employees", icon: "people-outline", screen: "Employees", roles: MANAGERS },
-  { label: "Pending signups", icon: "person-add-outline", screen: "PendingSignups", roles: ["super_admin", "director", "hr"] },
+  // Super admin + approvers assigned by Super admin (checked below)
+  { label: "Pending signups", icon: "person-add-outline", screen: "PendingSignups" },
   { label: "Reports", icon: "bar-chart-outline", screen: "Reports", roles: MANAGERS },
   { label: "My profile", icon: "person-outline", screen: "Profile" },
 ];
@@ -24,7 +27,11 @@ const TILES: Tile[] = [
 export default function MoreScreen({ navigation }: any) {
   const { user, signOut } = useAuth();
   const role = user?.role ?? "";
-  const tiles = TILES.filter((t) => !t.roles || t.roles.includes(role));
+  const [canApprove, setCanApprove] = useState(role === "super_admin");
+  useEffect(() => {
+    api<{ canApprove: boolean }>("/signup/my-scope").then((r) => setCanApprove(!!r?.canApprove)).catch(() => undefined);
+  }, []);
+  const tiles = TILES.filter((t) => (!t.roles || t.roles.includes(role)) && (t.screen !== "PendingSignups" || canApprove));
   return (
     <ScrollView style={s.page} contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
       <Text style={s.title}>More</Text>

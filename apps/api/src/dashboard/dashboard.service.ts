@@ -6,11 +6,33 @@ export class DashboardService {
   constructor(private prisma: PrismaService) {}
 
   async get(userId: number, role: string, deptId?: number) {
-    const [dashData, birthdays] = await Promise.all([
+    const [dashData, birthdays, signups] = await Promise.all([
       this.getRoleData(userId, role, deptId),
       this.upcomingBirthdays(),
+      this.signupsFor(userId, role),
     ]);
-    return { ...dashData, birthdays };
+    // Sign-up numbers depend on who may approve them, not on the role.
+    return { ...dashData, ...signups, birthdays };
+  }
+
+  /** Pending sign-ups this person may approve: Super admin all, others only their assigned departments. */
+  private async signupsFor(userId: number, role: string) {
+    let where: { status: "pending"; departmentId?: { in: number[] } } | null = { status: "pending" };
+    if (role !== "super_admin") {
+      const rows = await this.prisma.signupApprover.findMany({ where: { userId }, select: { departmentId: true } });
+      where = rows.length ? { status: "pending", departmentId: { in: rows.map((r) => r.departmentId) } } : null;
+    }
+    if (!where) return { canApproveSignups: false, pendingSignups: 0, pendingSignupList: [] };
+    const [pendingSignups, pendingSignupList] = await Promise.all([
+      this.prisma.user.count({ where }),
+      this.prisma.user.findMany({
+        where,
+        orderBy: { id: "desc" },
+        take: 5,
+        select: { id: true, name: true, username: true, designation: true, createdAt: true, department: { select: { name: true } } },
+      }),
+    ]);
+    return { canApproveSignups: true, pendingSignups, pendingSignupList };
   }
 
   private async getRoleData(userId: number, role: string, deptId?: number) {

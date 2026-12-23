@@ -47,7 +47,10 @@ export class UsersService {
     });
     if (!user) throw new NotFoundException();
     const { passwordHash: _ph, ...rest } = user;
-    return rest;
+    // Super admin approves all sign-ups; others only if assigned departments.
+    const canApproveSignups =
+      user.role === "super_admin" || (await this.prisma.signupApprover.count({ where: { userId } })) > 0;
+    return { ...rest, canApproveSignups };
   }
 
   async list(

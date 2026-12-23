@@ -1,7 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import * as argon2 from "argon2";
 import { PrismaService } from "../prisma/prisma.service";
 import { OtpService } from "../otp/otp.service";
+import { PushService } from "../notifications/push.service";
 import type { SignupInput } from "@sarthi/shared";
 
 @Injectable()
@@ -9,6 +10,7 @@ export class SignupService {
   constructor(
     private prisma: PrismaService,
     private otp: OtpService,
+    private push: PushService,
   ) {}
 
   async submit(input: SignupInput) {
@@ -54,6 +56,8 @@ export class SignupService {
       return u;
     });
 
+    this.notifyApprovers(user.id, user.name, input.departmentId).catch(() => undefined);
+
     return {
       success: true,
       userId: user.id,
@@ -61,14 +65,38 @@ export class SignupService {
     };
   }
 
-  async listPending(actorRole: string, actorId: number, companyId?: number) {
-    // HR sees only their own company's pending signups; super_admin/director see all
-    let companyFilter: object = {};
-    if ((actorRole === "hr" || actorRole === "hod") && companyId) {
-      companyFilter = { companyMap: { some: { companyId } } };
+  // ── Who can approve what ───────────────────────────────────────────────
+  // Super admin approves every sign-up. Anyone else only for the departments
+  // Super admin assigned to them (SignupApprover rows).
+
+  async scope(userId: number, role: string) {
+    if (role === "super_admin") {
+      return { canApprove: true, all: true, departments: [] as { id: number; name: string }[] };
     }
+    const rows = await this.prisma.signupApprover.findMany({
+      where: { userId },
+      include: { department: { select: { id: true, name: true } } },
+      orderBy: { department: { name: "asc" } },
+    });
+    const departments = rows.map((r) => r.department);
+    return { canApprove: departments.length > 0, all: false, departments };
+  }
+
+  /** Prisma filter for the pending sign-ups this person may see, or null if none. */
+  async pendingWhere(userId: number, role: string) {
+    const sc = await this.scope(userId, role);
+    if (!sc.canApprove) return null;
+    return {
+      status: "pending" as const,
+      ...(sc.all ? {} : { departmentId: { in: sc.departments.map((d) => d.id) } }),
+    };
+  }
+
+  async listPending(userId: number, role: string) {
+    const where = await this.pendingWhere(userId, role);
+    if (!where) return [];
     return this.prisma.user.findMany({
-      where: { status: "pending", ...companyFilter },
+      where,
       select: {
         id: true,
         name: true,
@@ -85,27 +113,79 @@ export class SignupService {
     });
   }
 
-  async approve(id: number, approvedById: number) {
-    const user = await this.prisma.user.findUnique({ where: { id } });
+  private async assertCanDecide(id: number, userId: number, role: string) {
+    const user = await this.prisma.user.findUnique({ where: { id }, select: { id: true, status: true, departmentId: true } });
     if (!user) throw new NotFoundException("User not found");
+    if (user.status !== "pending") throw new BadRequestException("This sign-up has already been handled");
+    const sc = await this.scope(userId, role);
+    if (sc.all) return user;
+    if (!user.departmentId || !sc.departments.some((d) => d.id === user.departmentId)) {
+      throw new ForbiddenException("You can only approve sign-ups for the departments assigned to you");
+    }
+    return user;
+  }
 
-    await this.prisma.user.update({
-      where: { id },
-      data: { status: "active" },
-    });
-
+  async approve(id: number, actorId: number, actorRole: string) {
+    await this.assertCanDecide(id, actorId, actorRole);
+    await this.prisma.user.update({ where: { id }, data: { status: "active" } });
     return { success: true, message: "User approved" };
   }
 
-  async reject(id: number, approvedById: number, reason?: string) {
-    const user = await this.prisma.user.findUnique({ where: { id } });
-    if (!user) throw new NotFoundException("User not found");
-
-    await this.prisma.user.update({
-      where: { id },
-      data: { status: "inactive" },
-    });
-
+  async reject(id: number, actorId: number, actorRole: string, _reason?: string) {
+    await this.assertCanDecide(id, actorId, actorRole);
+    await this.prisma.user.update({ where: { id }, data: { status: "inactive" } });
     return { success: true, message: "User rejected" };
+  }
+
+  // ── Super admin: manage approvers ──────────────────────────────────────
+
+  async listApprovers() {
+    const rows = await this.prisma.signupApprover.findMany({
+      include: {
+        user: { select: { id: true, name: true, username: true, role: true, designation: true, status: true } },
+        department: { select: { id: true, name: true } },
+      },
+      orderBy: [{ user: { name: "asc" } }, { department: { name: "asc" } }],
+    });
+    const byUser = new Map<number, { user: (typeof rows)[number]["user"]; departments: { id: number; name: string }[] }>();
+    for (const r of rows) {
+      const e = byUser.get(r.userId) ?? { user: r.user, departments: [] };
+      e.departments.push(r.department);
+      byUser.set(r.userId, e);
+    }
+    return [...byUser.values()];
+  }
+
+  async setApprover(userId: number, departmentIds: number[]) {
+    const ids = [...new Set((departmentIds ?? []).map(Number).filter((n) => Number.isInteger(n) && n > 0))];
+    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { id: true, role: true, status: true } });
+    if (!user) throw new NotFoundException("User not found");
+    if (user.status !== "active") throw new BadRequestException("Only active employees can approve sign-ups");
+    if (ids.length) {
+      const found = await this.prisma.department.count({ where: { id: { in: ids } } });
+      if (found !== ids.length) throw new BadRequestException("One or more departments were not found");
+    }
+    await this.prisma.$transaction([
+      this.prisma.signupApprover.deleteMany({ where: { userId } }),
+      ...(ids.length
+        ? [this.prisma.signupApprover.createMany({ data: ids.map((departmentId) => ({ userId, departmentId })) })]
+        : []),
+    ]);
+    return { ok: true, userId, departmentIds: ids };
+  }
+
+  /** New sign-up: push to Super admins and to the approvers of that department. */
+  private async notifyApprovers(newUserId: number, name: string, departmentId: number) {
+    const [admins, approvers] = await Promise.all([
+      this.prisma.user.findMany({ where: { role: "super_admin", status: "active" }, select: { id: true } }),
+      this.prisma.signupApprover.findMany({ where: { departmentId }, select: { userId: true } }),
+    ]);
+    const ids = [...new Set([...admins.map((a) => a.id), ...approvers.map((a) => a.userId)])];
+    if (!ids.length) return;
+    await this.push.sendToUsers(ids, {
+      title: "New sign-up waiting for approval",
+      body: `${name} has signed up and is waiting for your approval.`,
+      data: { type: "signup", userId: newUserId },
+    });
   }
 }

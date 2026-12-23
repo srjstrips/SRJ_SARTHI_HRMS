@@ -9,8 +9,8 @@ const TAB_HREFS = ["/dashboard", "/leave", "/tasks"];
 
 export default function MorePage() {
   const router = useRouter();
-  const { role, name, designation, initials } = useMe();
-  const groups = visibleGroups(role);
+  const { role, name, designation, initials, flags } = useMe();
+  const groups = visibleGroups(role, flags);
   const all = groups.flatMap((g) => g.items);
   const seen = new Set<string>();
   const unique = all.filter((i) => (seen.has(i.href) ? false : (seen.add(i.href), true)));

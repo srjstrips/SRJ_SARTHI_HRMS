@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Post, Req, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Param, ParseIntPipe, Post, Put, Req, UseGuards } from "@nestjs/common";
 import { Throttle } from "@nestjs/throttler";
 import { z } from "zod";
 import { SignupService } from "./signup.service";
@@ -31,32 +31,52 @@ export class SignupController {
     return this.signup.submit(body);
   }
 
-  // ── HR/Admin: manage pending signups ─────────────────────────────────────
+  // ── Approvers: Super admin, plus people assigned per department ─────────
+  // Access is decided in the service (department scope), not by role.
+
+  /** What the current user may approve: { canApprove, all, departments }. */
+  @Get("my-scope")
+  @UseGuards(JwtAuthGuard)
+  myScope(@Req() req: AuthedRequest) {
+    return this.signup.scope(req.user.sub, req.user.role);
+  }
+
   @Get("pending")
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles("super_admin", "director", "hr", "hod")
+  @UseGuards(JwtAuthGuard)
   listPending(@Req() req: AuthedRequest) {
-    return this.signup.listPending(req.user.role, req.user.sub, (req.user as any).companyId);
+    return this.signup.listPending(req.user.sub, req.user.role);
   }
 
   @Post(":id/approve")
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles("super_admin", "director", "hr", "hod")
-  approve(
-    @Param("id", ParseIntPipe) id: number,
-    @Req() req: AuthedRequest,
-  ) {
-    return this.signup.approve(id, req.user.sub);
+  @UseGuards(JwtAuthGuard)
+  approve(@Param("id", ParseIntPipe) id: number, @Req() req: AuthedRequest) {
+    return this.signup.approve(id, req.user.sub, req.user.role);
   }
 
   @Post(":id/reject")
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles("super_admin", "director", "hr", "hod")
+  @UseGuards(JwtAuthGuard)
   reject(
     @Param("id", ParseIntPipe) id: number,
     @Req() req: AuthedRequest,
     @Body() body: { reason?: string },
   ) {
-    return this.signup.reject(id, req.user.sub, body.reason);
+    return this.signup.reject(id, req.user.sub, req.user.role, body?.reason);
+  }
+
+  // ── Super admin: who approves which departments ──────────────────────────
+
+  @Get("approvers")
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles("super_admin")
+  listApprovers() {
+    return this.signup.listApprovers();
+  }
+
+  /** Replace a person's departments. Empty list removes them as an approver. */
+  @Put("approvers/:userId")
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles("super_admin")
+  setApprover(@Param("userId", ParseIntPipe) userId: number, @Body("departmentIds") departmentIds: number[]) {
+    return this.signup.setApprover(userId, Array.isArray(departmentIds) ? departmentIds : []);
   }
 }

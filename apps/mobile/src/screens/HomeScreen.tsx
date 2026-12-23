@@ -36,6 +36,7 @@ const GRADIENT: any = {};
 interface DashData {
   totalEmployees?: number;
   pendingSignups?: number;
+  canApproveSignups?: boolean;
   pendingSignupList?: { id: number; name: string; username: string; designation: string | null; createdAt: string; department?: { name: string } | null }[];
   openLeaves?: number;
   openComplaints?: number;
@@ -73,7 +74,8 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Leave Balances", screen: "LeaveBalances", icon: "calendar-outline", roles: TOP },
   { label: "Masters", screen: "Masters", icon: "settings-outline", roles: ["super_admin", "hr"] },
   { label: "Assignments", screen: "Assignments", icon: "git-network-outline", roles: TOP },
-  { label: "Pending Signups", screen: "PendingSignups", icon: "person-add-outline", roles: MGMT },
+  // shown to Super admin and to the approvers Super admin assigned (see canApproveSignups)
+  { label: "Pending Signups", screen: "PendingSignups", icon: "person-add-outline" },
 ];
 
 const BOTTOM_TAB_SCREENS = ["Notices", "Chat"];
@@ -361,6 +363,7 @@ export default function HomeScreen({ navigation }: any) {
   const seen = new Set<string>();
   const available = NAV_ITEMS.filter((i) => {
     if (i.roles && !i.roles.includes(role)) return false;
+    if (i.screen === "PendingSignups" && !data.canApproveSignups) return false;
     if (BOTTOM_TAB_SCREENS.includes(i.screen) || kpiScreens.has(i.screen) || seen.has(i.screen)) return false;
     seen.add(i.screen);
     return true;

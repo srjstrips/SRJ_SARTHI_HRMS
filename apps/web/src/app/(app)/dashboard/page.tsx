@@ -27,9 +27,13 @@ export default function DashboardPage() {
 
   const birthdays = <BirthdayCard birthdays={data.birthdays} />;
   if (role === "super_admin" || role === "hr") return <><HrHome data={data} pendingSignups={<PendingSignupsCard initial={data.pendingSignupList ?? []} />} />{birthdays}</>;
-  if (role === "director") return <><DirectorDashboard data={data} />{birthdays}</>;
-  if (role === "hod" || role === "sub_hod") return <><HodHome data={data} name={name} />{birthdays}</>;
-  return <><WorkerHome data={data} name={name} />{birthdays}</>;
+  // Sign-up approvers with other roles (e.g. an HR Manager) also see their pending sign-ups.
+  const signups = data.canApproveSignups && (data.pendingSignupList ?? []).length > 0
+    ? <div className="mb-7"><PendingSignupsCard initial={data.pendingSignupList} /></div>
+    : null;
+  if (role === "director") return <>{signups}<DirectorDashboard data={data} />{birthdays}</>;
+  if (role === "hod" || role === "sub_hod") return <>{signups}<HodHome data={data} name={name} />{birthdays}</>;
+  return <>{signups}<WorkerHome data={data} name={name} />{birthdays}</>;
 }
 
 function BirthdayCard({ birthdays }: { birthdays?: { name: string; dob: string; daysLeft: number }[] }) {

@@ -76,14 +76,15 @@ model Company {
 }
 
 model Department {
-  id             Int             @id @default(autoincrement())
-  name           String
-  companyId      Int
-  legacyId       Int?            @unique
-  company        Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  subDepartments SubDepartment[]
-  users          User[]
-  createdAt      DateTime        @default(now())
+  id              Int              @id @default(autoincrement())
+  name            String
+  companyId       Int
+  legacyId        Int?             @unique
+  company         Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  subDepartments  SubDepartment[]
+  users           User[]
+  signupApprovers SignupApprover[]
+  createdAt       DateTime         @default(now())
 
   @@unique([companyId, name])
 }
@@ -149,6 +150,7 @@ model User {
   noticeComments          NoticeComment[]
   noticeCommentLikes      NoticeCommentLike[]
   noticeViews             NoticeView[]
+  signupApproverDepts     SignupApprover[]
   chatReactions           ChatReaction[]
   chatHides               ChatMessageHide[]
   chatStars               ChatStarredMessage[]
@@ -1013,4 +1015,16 @@ model ChatAuditLog {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+// Who may approve new sign-ups, per department. Super admin can always approve all.
+model SignupApprover {
+  userId       Int
+  departmentId Int
+  createdAt    DateTime   @default(now())
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  @@id([userId, departmentId])
+  @@index([departmentId])
 }

@@ -104,21 +104,21 @@ export class UsersController {
 
   @Get("signups/pending")
   @UseGuards(RolesGuard)
-  @Roles(Role.SUPER_ADMIN, Role.DIRECTOR, Role.HR)
+  @Roles(Role.SUPER_ADMIN) // legacy route; approvers use /signup/* (department scoped)
   listPending() {
     return this.users.listPendingSignups();
   }
 
   @Post("signups/:id/approve")
   @UseGuards(RolesGuard)
-  @Roles(Role.SUPER_ADMIN, Role.DIRECTOR, Role.HR)
+  @Roles(Role.SUPER_ADMIN) // legacy route; approvers use /signup/* (department scoped)
   approve(@Param("id", ParseIntPipe) id: number) {
     return this.users.approveSignup(id);
   }
 
   @Post("signups/:id/reject")
   @UseGuards(RolesGuard)
-  @Roles(Role.SUPER_ADMIN, Role.DIRECTOR, Role.HR)
+  @Roles(Role.SUPER_ADMIN) // legacy route; approvers use /signup/* (department scoped)
   reject(@Param("id", ParseIntPipe) id: number) {
     return this.users.rejectSignup(id);
   }

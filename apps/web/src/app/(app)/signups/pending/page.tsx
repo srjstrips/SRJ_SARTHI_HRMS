@@ -15,8 +15,11 @@ interface Signup {
   profile?: { contactNumber: string | null } | null;
 }
 
+type Scope = { canApprove: boolean; all: boolean; departments: { id: number; name: string }[] };
+
 export default function PendingSignupsPage() {
   const [signups, setSignups] = useState<Signup[]>([]);
+  const [scope, setScope] = useState<Scope | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<number | null>(null);
   const [rejectId, setRejectId] = useState<number | null>(null);
@@ -25,8 +28,12 @@ export default function PendingSignupsPage() {
   async function load() {
     setLoading(true);
     try {
-      const data = await apiJson<Signup[]>("/signup/pending");
+      const [data, sc] = await Promise.all([
+        apiJson<Signup[]>("/signup/pending"),
+        apiJson<Scope>("/signup/my-scope"),
+      ]);
       setSignups(data ?? []);
+      setScope(sc);
     } catch (e) { toast.error((e as Error).message); } finally { setLoading(false); }
   }
 
@@ -55,13 +62,20 @@ export default function PendingSignupsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-[1.25rem] font-semibold text-ink">Pending Signups</h1>
-          <p className="text-base text-ink-muted mt-0.5">New employee registration requests awaiting approval</p>
+          <p className="text-base text-ink-muted mt-0.5">
+            {!scope ? "New employee registration requests awaiting approval"
+              : scope.all ? "You can approve sign-ups for all departments"
+              : scope.canApprove ? `You approve sign-ups for: ${scope.departments.map((d) => d.name).join(", ")}`
+              : "You are not set up to approve sign-ups"}
+          </p>
         </div>
         <span className="rounded-full bg-yellow-100 px-3 py-1 text-base font-medium text-yellow-800">{signups.length} pending</span>
       </div>
 
       {loading ? (
         <div className="py-20 text-center text-ink-muted">Loading…</div>
+      ) : scope && !scope.canApprove ? (
+        <div className="py-20 text-center text-ink-muted">Only Super admin and the approvers chosen by Super admin can approve sign-ups.</div>
       ) : signups.length === 0 ? (
         <div className="py-20 text-center text-ink-muted">No pending signups — all caught up!</div>
       ) : (

@@ -17,8 +17,10 @@ type NavItem = {
   label: string;
   icon: React.ComponentType<{ className?: string; size?: number }>;
   roles?: Role[]; // visible to these roles; omit = everyone
+  needs?: "signupApprover"; // also requires this permission from /users/me
 };
 type NavGroup = { name: string; roles?: Role[]; items: NavItem[] };
+export type NavFlags = { signupApprover?: boolean };
 
 const MGMT: Role[] = ["super_admin", "director", "hr", "hod"];
 const ADMIN: Role[] = ["super_admin", "director", "hr"];
@@ -57,17 +59,23 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/leave", label: "Approvals", icon: LeaveIcon },
       { href: "/employees", label: "Team members", icon: UsersIcon },
-      { href: "/signups/pending", label: "Pending signups", icon: UsersIcon, roles: ["hod"] },
       { href: "/projects", label: "Projects", icon: ReportIcon, roles: ["hod"] },
       { href: "/kra/insights", label: "KRA insights", icon: ReportIcon, roles: ["hod"] },
       { href: "/reports", label: "Reports", icon: ReportIcon, roles: ["hod"] },
     ],
   },
   {
+    // Anyone Super admin has made a sign-up approver, whatever their role.
+    name: "Approvals",
+    items: [
+      { href: "/signups/pending", label: "Pending signups", icon: UsersIcon, needs: "signupApprover" },
+    ],
+  },
+  {
     name: "HR admin",
     roles: ADMIN,
     items: [
-      { href: "/signups/pending", label: "Pending signups", icon: UsersIcon },
+      { href: "/admin/signup-approvers", label: "Signup approvers", icon: SettingsIcon, roles: ["super_admin"] },
       { href: "/employees", label: "Employees", icon: UsersIcon },
       { href: "/reports", label: "Reports", icon: ReportIcon },
       { href: "/training", label: "Training", icon: ReportIcon },
@@ -90,10 +98,12 @@ const TABS = [
   { href: "/more", label: "More", icon: MenuIcon },
 ];
 
-export function visibleGroups(role: Role): NavGroup[] {
+export function visibleGroups(role: Role, flags: NavFlags = {}): NavGroup[] {
+  const allowed = (i: NavItem) =>
+    (!i.roles || (role && i.roles.includes(role))) && (i.needs !== "signupApprover" || !!flags.signupApprover);
   return NAV_GROUPS
     .filter((g) => !g.roles || (role && g.roles.includes(role)))
-    .map((g) => ({ ...g, items: g.items.filter((i) => !i.roles || (role && i.roles.includes(role))) }))
+    .map((g) => ({ ...g, items: g.items.filter(allowed) }))
     .filter((g) => g.items.length > 0);
 }
 
@@ -118,8 +128,10 @@ export function useMe() {
   const [role, setRole] = useState<Role>(null);
   const [name, setName] = useState("");
   const [designation, setDesignation] = useState("");
+  const [flags, setFlags] = useState<NavFlags>({});
   useEffect(() => {
     setRole(localStorage.getItem("role") as Role);
+    setFlags({ signupApprover: localStorage.getItem("canApproveSignups") === "1" });
     const cached = localStorage.getItem("userName");
     if (cached) setName(cached);
     const token = localStorage.getItem("accessToken");
@@ -130,12 +142,17 @@ export function useMe() {
           if (u?.role) { setRole(u.role as Role); localStorage.setItem("role", u.role); } // server is the source of truth
           if (u?.name) { setName(u.name); localStorage.setItem("userName", u.name); }
           if (u?.designation) setDesignation(u.designation);
+          if (u) {
+            const can = !!u.canApproveSignups;
+            setFlags({ signupApprover: can });
+            localStorage.setItem("canApproveSignups", can ? "1" : "0");
+          }
         })
         .catch(() => {});
     }
   }, []);
   const initials = name.split(" ").map((p) => p[0]).filter(Boolean).slice(0, 2).join("").toUpperCase() || "—";
-  return { role, name, designation, initials };
+  return { role, name, designation, initials, flags };
 }
 
 function Logo({ size = 40 }: { size?: number }) {
@@ -147,10 +164,10 @@ function Logo({ size = 40 }: { size?: number }) {
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { role, name, designation, initials } = useMe();
+  const { role, name, designation, initials, flags } = useMe();
   const [query, setQuery] = useState("");
 
-  const groups = useMemo(() => visibleGroups(role), [role]);
+  const groups = useMemo(() => visibleGroups(role, flags), [role, flags]);
   const allItems = useMemo(() => groups.flatMap((g) => g.items), [groups]);
 
   // The most specific matching item is the active one (so /kra/hod-self does not also light up /kra).
