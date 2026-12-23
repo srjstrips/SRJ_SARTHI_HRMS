@@ -60,7 +60,7 @@ function PhotoCarousel({ media, fill, onOpen }: { media: Media[]; fill: boolean;
 
       {n > 1 && (
         <>
-          <span className="absolute right-3 top-3 rounded-full border border-white/40 bg-black/50 px-2 py-0.5 text-[1.125rem] font-medium text-white">
+          <span className="absolute right-3 top-3 rounded-full border border-white/40 bg-black/50 px-2 py-0.5 text-base font-medium text-white">
             {i + 1} / {n}
           </span>
           {i > 0 && (
@@ -165,11 +165,11 @@ function VideoPlayer({ media, reel, fill }: { media: Media; reel: boolean; fill:
           }}
           className="h-full w-full cursor-pointer object-cover"
         />
-        <span className="pointer-events-none absolute left-2 top-2 rounded-full border border-white/40 bg-black/50 px-2 py-0.5 text-[1.125rem] font-medium text-white">
+        <span className="pointer-events-none absolute left-2 top-2 rounded-full border border-white/40 bg-black/50 px-2 py-0.5 text-base font-medium text-white">
           Reel
         </span>
         {duration > 0 && (
-          <span className="pointer-events-none absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[1.125rem] font-medium text-white">
+          <span className="pointer-events-none absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-base font-medium text-white">
             {fmt(duration)}
           </span>
         )}

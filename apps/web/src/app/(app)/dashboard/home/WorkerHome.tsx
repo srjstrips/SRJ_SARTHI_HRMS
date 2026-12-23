@@ -69,14 +69,14 @@ export default function WorkerHome({ data, name }: { data: any; name: string }) 
             <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2" /></svg>
           </div>
           <div>
-            {att === undefined ? <h2 className="text-[1.5rem] font-bold">Checking today…</h2>
-              : !checkedIn ? (<><h2 className="text-[1.5rem] font-bold">You have not checked in yet</h2><p className="mt-1 text-[1.125rem] text-ink-muted">Tap the green button when you reach the plant.</p></>)
-              : att?.checkOut ? (<><h2 className="text-[1.5rem] font-bold">You checked out at {timeOf(att.checkOut)}</h2><p className="mt-1 text-[1.125rem] text-ink-muted">Checked in at {timeOf(checkedIn)}. See you tomorrow.</p></>)
-              : (<><h2 className="text-[1.5rem] font-bold">You checked in at {timeOf(checkedIn)}</h2><p className="mt-1 text-[1.125rem] text-ink-muted">Check out from the Attendance page when you leave.</p></>)}
+            {att === undefined ? <h2 className="text-[1.25rem] font-bold">Checking today…</h2>
+              : !checkedIn ? (<><h2 className="text-[1.25rem] font-bold">You have not checked in yet</h2><p className="mt-1 text-base text-ink-muted">Tap the green button when you reach the plant.</p></>)
+              : att?.checkOut ? (<><h2 className="text-[1.25rem] font-bold">You checked out at {timeOf(att.checkOut)}</h2><p className="mt-1 text-base text-ink-muted">Checked in at {timeOf(checkedIn)}. See you tomorrow.</p></>)
+              : (<><h2 className="text-[1.25rem] font-bold">You checked in at {timeOf(checkedIn)}</h2><p className="mt-1 text-base text-ink-muted">Check out from the Attendance page when you leave.</p></>)}
           </div>
         </div>
         {att !== undefined && !checkedIn && (
-          <button type="button" onClick={checkIn} disabled={busy} className={`${BTN_GREEN} min-h-[64px] px-9 text-[1.5rem]`}>
+          <button type="button" onClick={checkIn} disabled={busy} className={`${BTN_GREEN} min-h-[44px] px-9 text-[1.25rem]`}>
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12l5 5 9-10" /></svg>
             {busy ? "Checking in…" : "Check in now"}
           </button>
@@ -86,14 +86,14 @@ export default function WorkerHome({ data, name }: { data: any; name: string }) 
       </section>
 
       <section>
-        <h2 className="mb-3.5 text-[1.5rem] font-bold">What do you want to do?</h2>
+        <h2 className="mb-3.5 text-[1.25rem] font-bold">What do you want to do?</h2>
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {TILES.map((t) => (
             <Link key={t.href} href={t.href} className={`${CARD} flex flex-col gap-3.5 p-5 hover:bg-surface sm:p-[22px]`}>
-              <span className={`grid h-[52px] w-[52px] place-items-center rounded-[14px] ${t.bg}`}>
+              <span className={`grid h-[44px] w-[52px] place-items-center rounded-[14px] ${t.bg}`}>
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={t.d} /></svg>
               </span>
-              <span className="text-[1.125rem] font-bold sm:text-[1.125rem]">{t.label}</span>
+              <span className="text-base font-bold sm:text-base">{t.label}</span>
             </Link>
           ))}
         </div>
@@ -102,8 +102,8 @@ export default function WorkerHome({ data, name }: { data: any; name: string }) 
       <div className="flex flex-wrap items-start gap-6">
         <section className={`${CARD} min-w-0 flex-[3_1_440px] p-6 sm:px-7`}>
           <div className="mb-2 flex items-center justify-between gap-3">
-            <h2 className="text-[1.5rem] font-bold">My tasks for today</h2>
-            <Link href="/tasks" className="text-[1.125rem] font-bold text-brand-600 underline">See all tasks</Link>
+            <h2 className="text-[1.25rem] font-bold">My tasks for today</h2>
+            <Link href="/tasks" className="text-base font-bold text-brand-600 underline">See all tasks</Link>
           </div>
           {tasks === null ? <p className="py-6 text-ink-muted">Loading tasks…</p>
             : open.length === 0 ? <Empty title="No tasks right now" hint="New tasks from your HOD will show here." />
@@ -112,11 +112,11 @@ export default function WorkerHome({ data, name }: { data: any; name: string }) 
                 return (
                   <div key={t.id} className={`flex flex-wrap items-center gap-4 py-[18px] ${i < open.length - 1 ? "border-b border-divider" : ""}`}>
                     <div className="min-w-0 flex-[1_1_220px]">
-                      <div className="text-[1.125rem] font-bold">{t.title}</div>
-                      <div className="mt-1 text-[1.125rem] text-ink-muted">{[t.assignedBy?.name && `Given by ${t.assignedBy.name}`, due?.label].filter(Boolean).join(" · ") || "—"}</div>
+                      <div className="text-base font-bold">{t.title}</div>
+                      <div className="mt-1 text-base text-ink-muted">{[t.assignedBy?.name && `Given by ${t.assignedBy.name}`, due?.label].filter(Boolean).join(" · ") || "—"}</div>
                     </div>
                     {t.status === "in_progress" ? <Chip tone="info">In progress</Chip> : due && due.tone !== "neutral" ? <Chip tone={due.tone}>{due.label}</Chip> : <Chip>Not started</Chip>}
-                    <button type="button" onClick={() => moveTask(t)} disabled={acting === t.id} className={`${BTN_OUTLINE} min-h-[48px]`}>
+                    <button type="button" onClick={() => moveTask(t)} disabled={acting === t.id} className={`${BTN_OUTLINE} min-h-[44px]`}>
                       {t.status === "pending" ? "Start" : "Mark done"}
                     </button>
                   </div>
@@ -126,13 +126,13 @@ export default function WorkerHome({ data, name }: { data: any; name: string }) 
 
         <div className="flex min-w-0 flex-[2_1_300px] flex-col gap-6">
           <section className={`${CARD} p-6 sm:px-7`}>
-            <h2 className="mb-4 text-[1.5rem] font-bold">Leave left this year</h2>
+            <h2 className="mb-4 text-[1.25rem] font-bold">Leave left this year</h2>
             {bal ? (
               <div className="grid grid-cols-3 gap-3 text-center">
                 {[["Casual", bal.casual], ["Sick", bal.sick], ["Earned", bal.earned]].map(([l, v]) => (
                   <div key={l as string} className="rounded-[12px] bg-background px-1.5 py-3.5">
-                    <div className="text-[2.125rem] font-bold">{Math.round(Number(v))}</div>
-                    <div className="text-[1.125rem] text-ink-muted">{l}</div>
+                    <div className="text-[1.75rem] font-bold">{Math.round(Number(v))}</div>
+                    <div className="text-base text-ink-muted">{l}</div>
                   </div>
                 ))}
               </div>
@@ -140,14 +140,14 @@ export default function WorkerHome({ data, name }: { data: any; name: string }) 
           </section>
 
           <section className={`${CARD} p-6 sm:px-7`}>
-            <h2 className="mb-3 text-[1.5rem] font-bold">Latest notice</h2>
+            <h2 className="mb-3 text-[1.25rem] font-bold">Latest notice</h2>
             {notice === undefined ? <p className="text-ink-muted">Loading…</p>
-              : notice === null ? <p className="text-[1.125rem] text-ink-muted">No notices right now.</p>
+              : notice === null ? <p className="text-base text-ink-muted">No notices right now.</p>
               : (<>
-                  <p className="text-[1.125rem] font-bold">{notice.title}</p>
-                  <p className="mb-3.5 mt-1.5 line-clamp-3 text-[1.125rem] leading-relaxed text-ink-muted">{notice.content}</p>
+                  <p className="text-base font-bold">{notice.title}</p>
+                  <p className="mb-3.5 mt-1.5 line-clamp-3 text-base leading-relaxed text-ink-muted">{notice.content}</p>
                 </>)}
-            <Link href="/notices" className="text-[1.125rem] font-bold text-brand-600 underline">Read all notices</Link>
+            <Link href="/notices" className="text-base font-bold text-brand-600 underline">Read all notices</Link>
           </section>
         </div>
       </div>

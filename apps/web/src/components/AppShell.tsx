@@ -142,7 +142,7 @@ export function useMe() {
 
 function Logo({ size = 40 }: { size?: number }) {
   return (
-    <span style={{ width: size, height: size }} className="grid shrink-0 place-items-center rounded-[12px] bg-brand text-[1.5rem] font-bold text-white" aria-hidden>S</span>
+    <span style={{ width: size, height: size }} className="grid shrink-0 place-items-center rounded-[12px] bg-brand text-[1.25rem] font-bold text-white" aria-hidden>S</span>
   );
 }
 
@@ -178,7 +178,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   const Bell = (
-    <Link href="/notices" aria-label="Notices" className="relative grid h-[52px] w-[52px] place-items-center rounded-[12px] border-2 border-line bg-white text-ink-secondary hover:bg-surface">
+    <Link href="/notices" aria-label="Notices" className="relative grid h-[44px] w-[52px] place-items-center rounded-[12px] border-2 border-line bg-white text-ink-secondary hover:bg-surface">
       <BellIcon size={24} />
       {/* TODO(backend): unread notice count badge */}
     </Link>
@@ -191,15 +191,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <div className="border-b border-divider px-7 pb-5 pt-6">
           <div className="flex items-center gap-2.5">
             <Logo />
-            <span className="text-[1.5rem] font-bold tracking-wide text-ink">SARTHI</span>
+            <span className="text-[1.25rem] font-bold tracking-wide text-ink">SARTHI</span>
           </div>
-          <div className="mt-2 text-[1.125rem] text-ink-muted">SRJ Steel · HR system</div>
+          <div className="mt-2 text-base text-ink-muted">SRJ Steel · HR system</div>
         </div>
 
         <nav className="flex-1 space-y-5 overflow-y-auto px-4 py-5">
           {groups.map((g) => (
             <div key={g.name}>
-              <div className="px-3.5 pb-1.5 text-[1.125rem] font-bold uppercase tracking-wider text-ink-muted">{g.name}</div>
+              <div className="px-3.5 pb-1.5 text-xs font-semibold uppercase tracking-wider text-ink-muted">{g.name}</div>
               <ul className="space-y-1">
                 {g.items.map((item) => {
                   const active = item.href === activeHref;
@@ -209,7 +209,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                       <Link
                         href={item.href}
                         aria-current={active ? "page" : undefined}
-                        className={`relative flex min-h-[50px] items-center gap-3.5 rounded-[12px] px-3.5 text-[1.125rem] ${
+                        className={`relative flex min-h-[40px] items-center gap-3 rounded-[10px] px-3 text-[15px] ${
                           active ? "bg-brand-light font-bold text-brand-600" : "text-ink-secondary hover:bg-surface"
                         }`}
                       >
@@ -227,7 +227,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="border-t border-divider p-4">
-          <button type="button" onClick={logout} className="flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-[12px] border-2 border-line text-[1.125rem] font-bold text-ink-secondary hover:bg-surface">
+          <button type="button" onClick={logout} className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-[10px] border border-line text-[15px] font-semibold text-ink-secondary hover:bg-surface">
             <LogoutIcon size={22} /> Log out
           </button>
         </div>
@@ -236,19 +236,19 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar (desktop) */}
         <header className="hidden min-h-[84px] shrink-0 flex-wrap items-center gap-4 border-b border-line bg-white px-10 py-3.5 lg:flex">
-          <form onSubmit={search} role="search" className="flex h-[52px] max-w-[520px] flex-1 items-center gap-2.5 rounded-[12px] border-2 border-line bg-background px-4 text-ink-muted focus-within:border-brand-600">
+          <form onSubmit={search} role="search" className="flex h-[44px] max-w-[520px] flex-1 items-center gap-2.5 rounded-[12px] border-2 border-line bg-background px-4 text-ink-muted focus-within:border-brand-600">
             <SearchIcon size={22} />
             <label className="sr-only" htmlFor="shell-search">Search</label>
             <input id="shell-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search people, SOPs, tasks…"
-              className="min-w-0 flex-1 border-0 bg-transparent text-[1.125rem] text-ink outline-none placeholder:text-ink-muted" />
+              className="min-w-0 flex-1 border-0 bg-transparent text-base text-ink outline-none placeholder:text-ink-muted" />
           </form>
           <div className="flex-1" />
           {Bell}
           <div className="flex items-center gap-3 pl-2">
-            <span className="grid h-12 w-12 place-items-center rounded-full bg-ink-800 text-[1.125rem] font-bold text-white" aria-hidden>{initials}</span>
+            <span className="grid h-12 w-12 place-items-center rounded-full bg-ink-800 text-base font-bold text-white" aria-hidden>{initials}</span>
             <div className="leading-tight">
-              <div className="text-[1.125rem] font-bold">{name || "User"}</div>
-              <div className="text-[1.125rem] text-ink-muted">{designation || (role ?? "")}</div>
+              <div className="text-base font-bold">{name || "User"}</div>
+              <div className="text-sm text-ink-muted">{designation || (role ?? "")}</div>
             </div>
           </div>
         </header>
@@ -258,7 +258,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           {isTabRoot ? (
             <>
               <Logo size={40} />
-              <span className="flex-1 text-[1.5rem] font-bold tracking-wide">SARTHI</span>
+              <span className="flex-1 text-[1.25rem] font-bold tracking-wide">SARTHI</span>
               {Bell}
             </>
           ) : (
@@ -266,7 +266,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <button type="button" onClick={() => router.back()} aria-label="Go back" className="grid h-12 w-12 place-items-center rounded-[12px] text-ink hover:bg-surface">
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 5l-7 7 7 7" /></svg>
               </button>
-              <h1 className="flex-1 truncate text-[1.5rem] font-bold">{pageTitle}</h1>
+              <h1 className="flex-1 truncate text-[1.25rem] font-bold">{pageTitle}</h1>
             </>
           )}
         </header>
@@ -282,7 +282,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             const Icon = t.icon;
             return (
               <Link key={t.href} href={t.href} aria-current={active ? "page" : undefined}
-                className={`flex flex-col items-center justify-center gap-1 text-[1.125rem] font-bold ${active ? "text-brand-600" : "text-ink-secondary"}`}>
+                className={`flex flex-col items-center justify-center gap-1 text-xs font-semibold ${active ? "text-brand-600" : "text-ink-secondary"}`}>
                 <span className={`grid h-9 w-14 place-items-center rounded-full ${active ? "bg-[#FFEDD5]" : ""}`}><Icon size={26} /></span>
                 {t.label}
               </Link>

@@ -27,6 +27,6 @@ const s = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: "#F5F5F4",
   },
   arrow: { padding: 8 },
-  arrowText: { fontSize: 22, color: "#C2410C", fontWeight: "700" },
-  label: { fontSize: 17, fontWeight: "700", color: "#1C1917" },
+  arrowText: { fontSize: 18, color: "#C2410C", fontWeight: "700" },
+  label: { fontSize: 15, fontWeight: "700", color: "#1C1917" },
 });

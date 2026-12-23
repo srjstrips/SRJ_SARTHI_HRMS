@@ -8,7 +8,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, Props>(
     const [show, setShow] = useState(false);
     return (
       <div
-        className={`flex h-[58px] items-center overflow-hidden rounded-[12px] bg-white border-2 transition-colors ${error ? "border-danger" : "border-[var(--input-border)]"} focus-within:border-brand-600 ${disabled ? "opacity-60" : ""}`}
+        className={`flex h-[44px] items-center overflow-hidden rounded-[12px] bg-white border-2 transition-colors ${error ? "border-danger" : "border-[var(--input-border)]"} focus-within:border-brand-600 ${disabled ? "opacity-60" : ""}`}
       >
         <span className="pl-3 text-ink-muted">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -20,14 +20,14 @@ export const PasswordInput = forwardRef<HTMLInputElement, Props>(
           ref={ref}
           type={show ? "text" : "password"}
           disabled={disabled}
-          className="min-w-0 flex-1 bg-transparent px-4 text-[1.125rem] text-ink outline-none placeholder:text-ink-muted"
+          className="min-w-0 flex-1 bg-transparent px-4 text-base text-ink outline-none placeholder:text-ink-muted"
           {...rest}
         />
         <button
           type="button"
           onClick={() => setShow((s) => !s)}
           aria-label={show ? "Hide password" : "Show password"}
-          className="h-full border-l-2 border-[var(--input-border)] px-5 text-[1.125rem] font-bold text-ink-secondary hover:bg-surface"
+          className="h-full border-l-2 border-[var(--input-border)] px-5 text-base font-bold text-ink-secondary hover:bg-surface"
         >
           {show ? "Hide" : "Show"}
         </button>
@@ -60,7 +60,7 @@ export function StrengthMeter({ value }: { value: 0 | 1 | 2 | 3 | 4 }) {
           />
         ))}
       </div>
-      {value > 0 && <p className="mt-1 text-[1.125rem] text-ink-muted">Strength: {labels[value]}</p>}
+      {value > 0 && <p className="mt-1 text-base text-ink-muted">Strength: {labels[value]}</p>}
     </div>
   );
 }

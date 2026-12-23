@@ -78,12 +78,12 @@ export default function SopsPage() {
   const decider = (s: Sop): "hod" | "director" => (s.hodApproval === "submitted" ? "hod" : "director");
 
   const pill = (active: boolean) =>
-    `inline-flex min-h-[48px] items-center rounded-full border-2 px-5 text-[1.125rem] font-bold transition-colors ${active ? "border-brand bg-brand text-white" : "border-line bg-white text-ink hover:bg-brand-light"}`;
+    `inline-flex min-h-[44px] items-center rounded-full border-2 px-5 text-base font-bold transition-colors ${active ? "border-brand bg-brand text-white" : "border-line bg-white text-ink hover:bg-brand-light"}`;
 
   const Actions = ({ s }: { s: Sop }) => canDecide(s) ? (
     <div className="flex flex-wrap gap-2">
-      <button disabled={busy === s.id} onClick={() => decide(s.id, decider(s), "approve")} className="min-h-[48px] rounded-[12px] bg-success px-4 text-[1.125rem] font-bold text-white disabled:opacity-50">Approve</button>
-      <button disabled={busy === s.id} onClick={() => decide(s.id, decider(s), "reject")} className="min-h-[48px] rounded-[12px] border-2 border-[#FCA5A5] bg-white px-4 text-[1.125rem] font-bold text-[#991B1B] disabled:opacity-50">Reject</button>
+      <button disabled={busy === s.id} onClick={() => decide(s.id, decider(s), "approve")} className="min-h-[44px] rounded-[12px] bg-success px-4 text-base font-bold text-white disabled:opacity-50">Approve</button>
+      <button disabled={busy === s.id} onClick={() => decide(s.id, decider(s), "reject")} className="min-h-[44px] rounded-[12px] border-2 border-[#FCA5A5] bg-white px-4 text-base font-bold text-[#991B1B] disabled:opacity-50">Reject</button>
     </div>
   ) : null;
 
@@ -108,10 +108,10 @@ export default function SopsPage() {
 
       {dupeTitles.size > 0 && (
         <div className="flex flex-wrap items-center gap-3 rounded-[12px] border-2 border-[#FDE68A] bg-[#FEF3C7] px-4 py-3 text-[#92400E]">
-          <span className="min-w-0 flex-1 text-[1.125rem]">
+          <span className="min-w-0 flex-1 text-base">
             <b>{dupeTitles.size} {dupeTitles.size === 1 ? "SOP title looks" : "SOP titles look"} like duplicates.</b> Same title appears more than once.
           </span>
-          <button onClick={() => setShowDupes((v) => !v)} className="min-h-[48px] rounded-[12px] border-2 border-[#92400E] bg-white px-4 text-[1.125rem] font-bold">
+          <button onClick={() => setShowDupes((v) => !v)} className="min-h-[44px] rounded-[12px] border-2 border-[#92400E] bg-white px-4 text-base font-bold">
             {showDupes ? "Show all" : "Review duplicates"}
           </button>
         </div>
@@ -129,7 +129,7 @@ export default function SopsPage() {
           <section className={`${CARD} hidden overflow-hidden md:block`}>
             <table className="w-full text-left">
               <thead>
-                <tr className="border-b border-line bg-[#F5F5F4] text-[1.125rem]">
+                <tr className="border-b border-line bg-[#F5F5F4] text-base">
                   <th scope="col" className="px-5 py-3 font-bold">SOP no.</th>
                   <th scope="col" className="px-5 py-3 font-bold">Title</th>
                   <th scope="col" className="px-5 py-3 font-bold">Dept</th>
@@ -140,19 +140,19 @@ export default function SopsPage() {
               <tbody>
                 {shown.map((s) => (
                   <tr key={s.id} className="border-b border-line last:border-0 align-top">
-                    <td className="whitespace-nowrap px-5 py-4 text-[1.125rem] font-bold">{s.sopNo || "—"}</td>
-                    <th scope="row" className="px-5 py-4 text-[1.125rem] font-bold">
+                    <td className="whitespace-nowrap px-5 py-4 text-base font-bold">{s.sopNo || "—"}</td>
+                    <th scope="row" className="px-5 py-4 text-base font-bold">
                       <Link href={`/sops/${s.id}`} className="hover:text-brand-600">{cleanTitle(s.title)}</Link>
-                      <div className="mt-1 text-[1.125rem] font-normal text-ink-muted">
+                      <div className="mt-1 text-base font-normal text-ink-muted">
                         {s.owner.name} · {dateOf(s.createdAt)}
                         {dupeTitles.has(normTitle(s.title)) && <span className="ml-2 font-bold text-[#92400E]">same title as another SOP</span>}
                       </div>
                     </th>
-                    <td className="whitespace-nowrap px-5 py-4 text-[1.125rem]">{s.sopDepartment || "—"}</td>
+                    <td className="whitespace-nowrap px-5 py-4 text-base">{s.sopDepartment || "—"}</td>
                     <td className="px-5 py-4"><Chip tone={TONE[s.hodApproval] ?? "neutral"}>{LABEL[s.hodApproval] ?? s.hodApproval}</Chip></td>
                     <td className="px-5 py-4">
                       <div className="flex flex-wrap items-center gap-2">
-                        <button onClick={() => openPdf(s.id)} className={`${BTN_OUTLINE} !min-h-[48px]`}>Open PDF</button>
+                        <button onClick={() => openPdf(s.id)} className={`${BTN_OUTLINE} !min-h-[44px]`}>Open PDF</button>
                         <Actions s={s} />
                       </div>
                     </td>
@@ -171,13 +171,13 @@ export default function SopsPage() {
                     <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5" /></svg>
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[1.125rem] font-bold leading-snug">{cleanTitle(s.title)}</span>
-                    <span className="mt-0.5 block text-[1.125rem] text-ink-muted">{s.sopNo || "—"} · {LABEL[s.hodApproval] ?? s.hodApproval}</span>
+                    <span className="block text-base font-bold leading-snug">{cleanTitle(s.title)}</span>
+                    <span className="mt-0.5 block text-base text-ink-muted">{s.sopNo || "—"} · {LABEL[s.hodApproval] ?? s.hodApproval}</span>
                   </span>
-                  <span aria-hidden className="text-[1.75rem] text-ink-muted">›</span>
+                  <span aria-hidden className="text-[1.375rem] text-ink-muted">›</span>
                 </Link>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <button onClick={() => openPdf(s.id)} className={`${BTN_OUTLINE} !min-h-[48px]`}>Open PDF</button>
+                  <button onClick={() => openPdf(s.id)} className={`${BTN_OUTLINE} !min-h-[44px]`}>Open PDF</button>
                   <Actions s={s} />
                 </div>
               </li>

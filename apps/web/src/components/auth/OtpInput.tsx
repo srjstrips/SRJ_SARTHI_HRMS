@@ -62,7 +62,7 @@ export function OtpInput({
           onPaste={onPaste}
           aria-label={`Digit ${i + 1}`}
           disabled={disabled}
-          className={`h-12 w-12 rounded-[10px] bg-surface text-center text-[1.125rem] font-semibold text-ink outline-none transition-all ${
+          className={`h-12 w-12 rounded-[10px] bg-surface text-center text-base font-semibold text-ink outline-none transition-all ${
             error ? "border-[1.5px] border-danger" : "border-[1.5px] border-[var(--border)]"
           } focus:border-brand-500 focus:shadow-[0_0_0_3px_rgba(255,135,3,0.15)] disabled:opacity-60`}
         />

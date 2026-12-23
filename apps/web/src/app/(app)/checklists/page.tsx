@@ -61,8 +61,8 @@ export default function ChecklistsPage() {
   const pct = total ? Math.round((done / total) * 100) : 0;
   const cur = items[Math.min(idx, Math.max(items.length - 1, 0))];
 
-  const okBtn = (on: boolean) => `min-h-[56px] rounded-[12px] border-2 px-6 text-[1.125rem] font-bold ${on ? "border-success bg-success text-white" : "border-line bg-white text-ink hover:bg-[#F5F5F4]"}`;
-  const badBtn = (on: boolean) => `min-h-[56px] rounded-[12px] border-2 px-6 text-[1.125rem] font-bold ${on ? "border-danger bg-danger text-white" : "border-line bg-white text-ink hover:bg-[#F5F5F4]"}`;
+  const okBtn = (on: boolean) => `min-h-[44px] rounded-[12px] border-2 px-6 text-base font-bold ${on ? "border-success bg-success text-white" : "border-line bg-white text-ink hover:bg-[#F5F5F4]"}`;
+  const badBtn = (on: boolean) => `min-h-[44px] rounded-[12px] border-2 px-6 text-base font-bold ${on ? "border-danger bg-danger text-white" : "border-line bg-white text-ink hover:bg-[#F5F5F4]"}`;
 
   return (
     <div className="space-y-6">
@@ -83,13 +83,13 @@ export default function ChecklistsPage() {
                 <button key={t.id} onClick={() => setSelected(t)} aria-pressed={on}
                   className={`block w-full rounded-[16px] border-2 p-4 text-left ${on ? "border-brand bg-brand-light" : "border-line bg-white hover:bg-[#F5F5F4]"}`}>
                   <div className="flex items-center justify-between gap-2">
-                    <b className="text-[1.125rem]">{t.title}</b>
+                    <b className="text-base">{t.title}</b>
                     <Chip tone={on && done >= total && total > 0 ? "success" : "neutral"}>{t.frequency === "daily" ? "Today" : t.frequency === "weekly" ? "Weekly" : "Monthly"}</Chip>
                   </div>
                   {on && run && (
                     <>
                       <div className="mt-3 h-3 overflow-hidden rounded-full bg-[#E7E1D8]"><div className="h-full bg-brand" style={{ width: `${pct}%` }} /></div>
-                      <div className="mt-1.5 text-[1.125rem] text-ink-muted">{done} of {total} points done</div>
+                      <div className="mt-1.5 text-base text-ink-muted">{done} of {total} points done</div>
                     </>
                   )}
                 </button>
@@ -101,20 +101,20 @@ export default function ChecklistsPage() {
             {selected && run ? (
               <>
                 <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-[1.5rem] font-bold">{selected.title}</h2>
-                  <span className="text-[1.125rem] font-bold">{done} / {total}</span>
+                  <h2 className="text-[1.25rem] font-bold">{selected.title}</h2>
+                  <span className="text-base font-bold">{done} / {total}</span>
                 </div>
 
                 {/* Phone: one point at a time */}
                 {cur && (
                   <div className="mt-4 space-y-4 md:hidden">
                     <div>
-                      <div className="flex justify-between text-[1.125rem] font-bold"><span>Point {Math.min(idx, items.length - 1) + 1} of {items.length}</span><span className="text-success">{done} done</span></div>
+                      <div className="flex justify-between text-base font-bold"><span>Point {Math.min(idx, items.length - 1) + 1} of {items.length}</span><span className="text-success">{done} done</span></div>
                       <div className="mt-2 h-3 overflow-hidden rounded-full bg-[#E7E1D8]"><div className="h-full bg-brand" style={{ width: `${pct}%` }} /></div>
                     </div>
-                    <div className="rounded-[16px] border border-line bg-[#FFF1E6] p-5 text-[1.5rem] font-bold leading-snug">{cur.text}</div>
-                    <button onClick={() => pickOk(cur.id)} className={`${okBtn(isChecked(cur.id))} !min-h-[96px] w-full !text-[1.5rem]`}>✓ Yes, OK</button>
-                    <button onClick={() => pickProblem(cur.id)} className={`${badBtn(cur.id in problems)} !min-h-[96px] w-full !text-[1.5rem]`}>No, problem</button>
+                    <div className="rounded-[16px] border border-line bg-[#FFF1E6] p-5 text-[1.25rem] font-bold leading-snug">{cur.text}</div>
+                    <button onClick={() => pickOk(cur.id)} className={`${okBtn(isChecked(cur.id))} !min-h-[96px] w-full !text-[1.25rem]`}>✓ Yes, OK</button>
+                    <button onClick={() => pickProblem(cur.id)} className={`${badBtn(cur.id in problems)} !min-h-[96px] w-full !text-[1.25rem]`}>No, problem</button>
                     {cur.id in problems && (
                       <input aria-label="What is the problem?" placeholder="What is the problem?" value={problems[cur.id]} onChange={(e) => setProblems({ ...problems, [cur.id]: e.target.value })} className={INPUT} />
                     )}
@@ -133,7 +133,7 @@ export default function ChecklistsPage() {
                     return (
                       <li key={item.id} className={`rounded-[12px] border-2 p-4 ${bad ? "border-[#FCA5A5] bg-[#FEE2E2]" : "border-line bg-white"}`}>
                         <div className="flex flex-wrap items-center justify-between gap-3">
-                          <span className="min-w-0 flex-1 text-[1.125rem] font-bold">{n + 1}. {item.text}</span>
+                          <span className="min-w-0 flex-1 text-base font-bold">{n + 1}. {item.text}</span>
                           <div className="flex gap-2">
                             <button onClick={() => pickOk(item.id)} aria-pressed={isChecked(item.id)} className={okBtn(isChecked(item.id))}>✓ OK</button>
                             <button onClick={() => pickProblem(item.id)} aria-pressed={bad} className={badBtn(bad)}>{bad ? "! Problem" : "Problem"}</button>
@@ -151,7 +151,7 @@ export default function ChecklistsPage() {
                 </ul>
 
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-[1.125rem] text-ink-muted">Saved automatically</span>
+                  <span className="text-base text-ink-muted">Saved automatically</span>
                   {/* TODO(backend): no submit endpoint; each OK is already saved when you tap it. */}
                 </div>
               </>
@@ -205,7 +205,7 @@ function NewTemplateModal({ onClose, onCreated }: { onClose: () => void; onCreat
         <Field label="Items (one per line)">
           <Textarea rows={6} value={form.itemsText} onChange={(e) => setForm({ ...form, itemsText: e.target.value })} />
         </Field>
-        {err && <p className="text-[1.125rem] text-danger">{err}</p>}
+        {err && <p className="text-base text-danger">{err}</p>}
       </div>
     </Modal>
   );

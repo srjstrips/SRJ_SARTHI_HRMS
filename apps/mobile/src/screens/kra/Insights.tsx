@@ -24,7 +24,7 @@ function ScoredList({ title, items }: { title: string; items: Scored[] }) {
       {items.map((t, i) => (
         <View key={i} style={k.listRow}>
           <Text style={k.listName}>{t.user?.name ?? `#${i + 1}`}</Text>
-          <Text style={{ color: BUCKET_COLOR[t.bucket], fontWeight: "700", fontSize: 17 }}>{t.score}% · {t.month}</Text>
+          <Text style={{ color: BUCKET_COLOR[t.bucket], fontWeight: "700", fontSize: 15 }}>{t.score}% · {t.month}</Text>
         </View>
       ))}
     </View>
@@ -64,7 +64,7 @@ export default function Insights() {
                 <Text style={k.listName}>{h.user.name}</Text>
                 <Text style={k.sub}>{h.user.department?.name ?? "—"} · {h.month ?? "—"}</Text>
               </View>
-              <Text style={{ fontSize: 17, color: "#44403C" }}>
+              <Text style={{ fontSize: 15, color: "#44403C" }}>
                 {h.selfPercentage ?? "—"} / {h.directorPercentage ?? "pending"} {h.trend === "up" ? "▲" : h.trend === "down" ? "▼" : ""}
               </Text>
             </View>

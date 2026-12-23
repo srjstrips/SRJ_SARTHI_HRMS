@@ -121,8 +121,8 @@ export default function ChecklistScreen({ navigation }: any) {
               key={t.id}
               selected={selected?.id === t.id}
               onPress={() => { setTeam(null); loadRun(t); }}
-              style={{ marginRight: 8, minHeight: 48, justifyContent: "center" }}
-              textStyle={{ fontSize: 17 }}
+              style={{ marginRight: 8, minHeight: 44, justifyContent: "center" }}
+              textStyle={{ fontSize: 15 }}
             >
               {t.title}
             </Chip>
@@ -191,14 +191,14 @@ const styles = StyleSheet.create({
   card: { marginBottom: 12 },
   empty: { textAlign: "center", marginTop: 40, color: "#888" },
   err: { color: "#B91C1C", marginBottom: 12, textAlign: "center" },
-  listTitle: { fontSize: 22, fontWeight: "700", color: "#1C1917" },
-  stepTxt: { fontSize: 17, fontWeight: "700", color: "#1C1917" },
+  listTitle: { fontSize: 18, fontWeight: "700", color: "#1C1917" },
+  stepTxt: { fontSize: 15, fontWeight: "700", color: "#1C1917" },
   track: { height: 12, borderRadius: 6, backgroundColor: "#E7E1D8", marginTop: 8, overflow: "hidden" },
   fill: { height: 12, backgroundColor: "#C2410C" },
   question: { backgroundColor: "#FFF1E6", borderRadius: 16, padding: 20, borderWidth: 1, borderColor: "#FED7AA" },
-  questionTxt: { fontSize: 22, fontWeight: "700", color: "#1C1917", lineHeight: 30 },
+  questionTxt: { fontSize: 18, fontWeight: "700", color: "#1C1917", lineHeight: 30 },
   big: { minHeight: 96, borderRadius: 16, borderWidth: 2, alignItems: "center", justifyContent: "center" },
-  bigTxt: { fontSize: 24, fontWeight: "700" },
-  saved: { textAlign: "center", fontSize: 17, color: "#57534E" },
+  bigTxt: { fontSize: 22, fontWeight: "700" },
+  saved: { textAlign: "center", fontSize: 15, color: "#57534E" },
   itemRow: { flexDirection: "row", alignItems: "flex-start", paddingVertical: 2 },
 });

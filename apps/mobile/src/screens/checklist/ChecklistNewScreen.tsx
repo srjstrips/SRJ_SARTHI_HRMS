@@ -58,7 +58,7 @@ export default function ChecklistNewScreen({ navigation }: any) {
             onChangeText={(v) => setItems((arr) => arr.map((x, j) => (j === i ? v : x)))} />
           {items.length > 1 && (
             <TouchableOpacity onPress={() => setItems((arr) => arr.filter((_, j) => j !== i))} style={{ padding: 8 }}>
-              <Text style={{ color: "#B91C1C", fontSize: 19 }}>✕</Text>
+              <Text style={{ color: "#B91C1C", fontSize: 18 }}>✕</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -77,14 +77,14 @@ export default function ChecklistNewScreen({ navigation }: any) {
 
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FBF8F3" },
-  label: { fontSize: 17, color: "#44403C", fontWeight: "700", marginTop: 14, marginBottom: 6 },
-  input: { backgroundColor: "#fff", borderRadius: 12, borderWidth: 1, borderColor: "#E7E1D8", padding: 12, fontSize: 17, color: "#1C1917" },
+  label: { fontSize: 15, color: "#44403C", fontWeight: "700", marginTop: 14, marginBottom: 6 },
+  input: { backgroundColor: "#fff", borderRadius: 12, borderWidth: 1, borderColor: "#E7E1D8", padding: 12, fontSize: 15, color: "#1C1917" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, backgroundColor: "#F5F5F4" },
   chipOn: { backgroundColor: "#C2410C" },
-  chipText: { fontSize: 17, fontWeight: "700", color: "#44403C", textTransform: "capitalize" },
+  chipText: { fontSize: 15, fontWeight: "700", color: "#44403C", textTransform: "capitalize" },
   itemRow: { flexDirection: "row", alignItems: "center", marginBottom: 8 },
-  err: { color: "#B91C1C", fontSize: 17, marginTop: 12 },
+  err: { color: "#B91C1C", fontSize: 15, marginTop: 12 },
   btn: { backgroundColor: "#C2410C", borderRadius: 24, paddingVertical: 13, alignItems: "center", marginTop: 16 },
   btnText: { color: "#fff", fontWeight: "700" },
 });

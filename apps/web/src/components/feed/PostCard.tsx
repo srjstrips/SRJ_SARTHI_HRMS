@@ -112,13 +112,13 @@ export function PostCard({ post, ...a }: { post: Post } & PostActions) {
       )}
     >
       {pinned && (
-        <div className="flex items-center gap-1.5 border-b border-dashed border-brand/30 bg-brand-light px-4 py-2 text-[1.125rem] font-medium text-brand">
+        <div className="flex items-center gap-1.5 border-b border-dashed border-brand/30 bg-brand-light px-4 py-2 text-base font-medium text-brand">
           <PinIcon size={14} />
           {post.expiresAt ? `Pinned to top until ${shortDate(post.expiresAt)}` : "Pinned to top"}
         </div>
       )}
       {isDraft && (
-        <div className="flex items-center gap-1.5 border-b border-dashed border-line bg-sidebar px-4 py-2 text-[1.125rem] font-medium text-ink-secondary">
+        <div className="flex items-center gap-1.5 border-b border-dashed border-line bg-sidebar px-4 py-2 text-base font-medium text-ink-secondary">
           <ClockIcon size={14} /> Draft · only you can see this · last saved {timeAgo(post.updatedAt)}
         </div>
       )}
@@ -127,8 +127,8 @@ export function PostCard({ post, ...a }: { post: Post } & PostActions) {
       <header className="flex items-center gap-3 px-4 py-3">
         <Avatar name={post.author.name} />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[1.125rem] font-semibold text-ink">{post.author.name}</div>
-          <div className="truncate text-[1.125rem] text-ink-muted">
+          <div className="truncate text-base font-semibold text-ink">{post.author.name}</div>
+          <div className="truncate text-base text-ink-muted">
             {personLine(post.author)}
             {!isDraft && post.publishedAt && <> · {timeAgo(post.publishedAt)}</>}
           </div>
@@ -154,12 +154,12 @@ export function PostCard({ post, ...a }: { post: Post } & PostActions) {
       {!hasMedia && (
         <div className="px-4 pb-3">
           {post.title && (
-            <button type="button" onClick={() => a.onOpen(post)} className="block text-left font-heading text-[1.125rem] font-semibold text-ink hover:text-brand">
+            <button type="button" onClick={() => a.onOpen(post)} className="block text-left font-heading text-base font-semibold text-ink hover:text-brand">
               {post.title}
             </button>
           )}
           {post.content && (
-            <p className="mt-1 text-[1.125rem] leading-relaxed text-ink-secondary">
+            <p className="mt-1 text-base leading-relaxed text-ink-secondary">
               <RichText text={post.content} clamp={320} />
             </p>
           )}
@@ -174,23 +174,23 @@ export function PostCard({ post, ...a }: { post: Post } & PostActions) {
 
       {/* actions */}
       {!isDraft && (
-        <div className="flex items-center gap-4 px-4 pt-3 text-[1.125rem] text-ink-secondary">
+        <div className="flex items-center gap-4 px-4 pt-3 text-base text-ink-secondary">
           <button
             type="button"
             onClick={toggleLike}
             aria-label={post.likedByMe ? "Unlike" : "Like"}
-            className={cx("flex min-h-[48px] items-center gap-2 font-bold hover:text-ink", post.likedByMe && "text-brand-600 hover:text-brand-600")}
+            className={cx("flex min-h-[44px] items-center gap-2 font-bold hover:text-ink", post.likedByMe && "text-brand-600 hover:text-brand-600")}
           >
             <HeartIcon size={24} filled={post.likedByMe} /> {compact(post.likeCount)}
           </button>
-          <button type="button" onClick={() => a.onOpen(post)} aria-label="Comments" className="flex min-h-[48px] items-center gap-2 font-bold hover:text-ink">
+          <button type="button" onClick={() => a.onOpen(post)} aria-label="Comments" className="flex min-h-[44px] items-center gap-2 font-bold hover:text-ink">
             <CommentIcon size={24} /> {compact(post.commentCount)}
           </button>
           <button
             type="button"
             disabled={!showSeen}
             onClick={() => a.onShowViewers(post)}
-            className={cx("ml-auto flex min-h-[48px] items-center gap-1.5 text-[1.125rem] text-ink-muted", showSeen && "hover:text-ink")}
+            className={cx("ml-auto flex min-h-[44px] items-center gap-1.5 text-base text-ink-muted", showSeen && "hover:text-ink")}
           >
             <EyeIcon size={15} />
             {isVideo ? `${compact(post.viewCount)} views` : `Seen by ${compact(post.viewCount)}`}
@@ -200,7 +200,7 @@ export function PostCard({ post, ...a }: { post: Post } & PostActions) {
 
       {/* caption under media */}
       {hasMedia && (post.title || post.content) && (
-        <div className="px-4 pt-2 text-[1.125rem] text-ink">
+        <div className="px-4 pt-2 text-base text-ink">
           {post.title && <div className="font-semibold">{post.title}</div>}
           {post.content && (
             <p>
@@ -213,17 +213,17 @@ export function PostCard({ post, ...a }: { post: Post } & PostActions) {
 
       {isDraft ? (
         <div className="flex gap-2 px-4 py-3">
-          <button type="button" onClick={() => a.onEdit(post)} className="min-h-[48px] rounded-[12px] border-2 border-line px-4 text-[1.125rem] font-bold text-ink hover:bg-sidebar">
+          <button type="button" onClick={() => a.onEdit(post)} className="min-h-[44px] rounded-[12px] border-2 border-line px-4 text-base font-bold text-ink hover:bg-sidebar">
             Edit & post
           </button>
-          <button type="button" onClick={() => a.onDelete(post)} className="min-h-[48px] rounded-[12px] border-2 border-[#FCA5A5] px-4 text-[1.125rem] font-bold text-[#991B1B] hover:bg-[#FEE2E2]">
+          <button type="button" onClick={() => a.onDelete(post)} className="min-h-[44px] rounded-[12px] border-2 border-[#FCA5A5] px-4 text-base font-bold text-[#991B1B] hover:bg-[#FEE2E2]">
             Delete
           </button>
         </div>
       ) : (
         <>
           {post.commentCount > 0 && (
-            <button type="button" onClick={() => a.onOpen(post)} className="min-h-[48px] px-4 text-left text-[1.125rem] font-bold text-ink-muted hover:text-ink">
+            <button type="button" onClick={() => a.onOpen(post)} className="min-h-[44px] px-4 text-left text-base font-bold text-ink-muted hover:text-ink">
               View all {post.commentCount} comment{post.commentCount === 1 ? "" : "s"}
             </button>
           )}
@@ -237,12 +237,12 @@ export function PostCard({ post, ...a }: { post: Post } & PostActions) {
               onChange={(e) => setComment(e.target.value)}
               maxLength={1000}
               placeholder="Add a comment…"
-              className="min-h-[48px] min-w-0 flex-1 bg-transparent text-[1.125rem] text-ink placeholder:text-ink-muted focus:outline-none"
+              className="min-h-[44px] min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-ink-muted focus:outline-none"
             />
             <button
               type="submit"
               disabled={!comment.trim() || sending}
-              className="min-h-[48px] px-2 text-[1.125rem] font-bold text-brand-600 disabled:text-ink-muted"
+              className="min-h-[44px] px-2 text-base font-bold text-brand-600 disabled:text-ink-muted"
             >
               Post
             </button>

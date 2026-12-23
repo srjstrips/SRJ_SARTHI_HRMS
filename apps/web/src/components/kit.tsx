@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 
 export const CARD = "rounded-[16px] border border-line bg-white";
-export const BTN = "inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-[12px] px-[22px] text-[1.125rem] font-bold transition-colors disabled:opacity-50";
+export const BTN = "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] px-4 text-[15px] font-semibold transition-colors disabled:opacity-50";
 export const BTN_PRIMARY = `${BTN} bg-brand text-white hover:bg-brand-600`;
 export const BTN_GREEN = `${BTN} bg-success text-white hover:brightness-95`;
 export const BTN_OUTLINE = `${BTN} border-2 border-brand bg-white text-brand-600 hover:bg-brand-light`;
@@ -19,7 +19,7 @@ const TONES = {
 export type Tone = keyof typeof TONES;
 
 export function Chip({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
-  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-3 py-1 text-[1.125rem] font-bold ${TONES[tone]}`}>{children}</span>;
+  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${TONES[tone]}`}>{children}</span>;
 }
 
 export function greeting(): string {
@@ -39,8 +39,8 @@ export function PageTitle({ title, subtitle, children }: { title: string; subtit
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-[1.6875rem] font-bold leading-tight sm:text-[2.25rem]">{title}</h1>
-        {subtitle && <p className="mt-1.5 text-[1.125rem] text-ink-muted sm:text-[1.125rem]">{subtitle}</p>}
+        <h1 className="text-[1.375rem] font-bold leading-tight sm:text-[1.75rem]">{title}</h1>
+        {subtitle && <p className="mt-1.5 text-base text-ink-muted sm:text-base">{subtitle}</p>}
       </div>
       {children}
     </div>
@@ -50,8 +50,8 @@ export function PageTitle({ title, subtitle, children }: { title: string; subtit
 export function Empty({ title, hint }: { title: string; hint?: string }) {
   return (
     <div className="rounded-[12px] border-2 border-dashed border-line px-5 py-8 text-center">
-      <p className="text-[1.125rem] font-bold">{title}</p>
-      {hint && <p className="mt-1 text-[1.125rem] text-ink-muted">{hint}</p>}
+      <p className="text-base font-bold">{title}</p>
+      {hint && <p className="mt-1 text-base text-ink-muted">{hint}</p>}
     </div>
   );
 }
@@ -72,5 +72,5 @@ export function dueInfo(dueDate: string | null): { label: string; tone: Tone } |
 }
 
 /** Big check/radio-style option card used by the new forms. */
-export const FIELD_LABEL = "block text-[1.125rem] font-bold";
-export const INPUT = "h-[58px] w-full rounded-[12px] border-2 border-[var(--input-border)] bg-white px-4 text-[1.125rem] text-ink focus:border-brand-600 focus:outline-none";
+export const FIELD_LABEL = "block text-sm font-semibold";
+export const INPUT = "h-[44px] w-full rounded-[10px] border border-[var(--input-border)] bg-white px-3.5 text-base text-ink focus:border-brand-600 focus:outline-none";

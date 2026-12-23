@@ -6,8 +6,8 @@ export default function Button({ contentStyle, labelStyle, style, ...rest }: But
     <PaperButton
       {...rest}
       style={[{ borderRadius: 12 }, style]}
-      contentStyle={[{ minHeight: 48 }, contentStyle]}
-      labelStyle={[{ fontSize: 17, fontWeight: "700", lineHeight: 22 }, labelStyle]}
+      contentStyle={[{ minHeight: 44 }, contentStyle]}
+      labelStyle={[{ fontSize: 15, fontWeight: "600", lineHeight: 20 }, labelStyle]}
     />
   );
 }

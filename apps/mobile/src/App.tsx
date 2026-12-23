@@ -94,8 +94,8 @@ function MainTabs() {
         sceneStyle: Platform.OS === "web" || route.name === "Home" ? undefined : { paddingTop: 40 },
         tabBarActiveTintColor: C.primaryDark,
         tabBarInactiveTintColor: C.muted,
-        tabBarStyle: { height: Platform.OS === "web" ? 78 : 74, paddingTop: 6, paddingBottom: Platform.OS === "web" ? 8 : 6, backgroundColor: "#FFFFFF", borderTopWidth: 1, borderTopColor: C.border },
-        tabBarLabelStyle: { fontSize: 17, fontWeight: "700" },
+        tabBarStyle: { height: Platform.OS === "web" ? 64 : 60, paddingTop: 6, paddingBottom: Platform.OS === "web" ? 8 : 6, backgroundColor: "#FFFFFF", borderTopWidth: 1, borderTopColor: C.border },
+        tabBarLabelStyle: { fontSize: 12, fontWeight: "600" },
         tabBarIcon: ({ focused, color }) => {
           const icons: Record<string, { active: any; inactive: any }> = {
             Home: { active: "home", inactive: "home-outline" },

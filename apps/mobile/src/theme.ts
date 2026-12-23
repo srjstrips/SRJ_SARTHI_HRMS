@@ -10,6 +10,6 @@ export const C = {
   neutralTint: "#F5F5F4",
 };
 export const FONT = { regular: "Inter_400Regular", bold: "Inter_700Bold" };
-export const SIZE = { min: 15, body: 17, large: 19, title: 24, h1: 28 };
+export const SIZE = { tiny: 12, label: 13, body: 15, button: 15, section: 18, title: 22, number: 26 };
 export const RADIUS = { control: 12, card: 16 };
-export const TAP = { min: 48, button: 56 };
+export const TAP = { min: 44, button: 44 };

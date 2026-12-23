@@ -88,15 +88,15 @@ export default function EmployeesPage() {
   return (
     <div className="p-6 space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-[1.5rem] font-semibold text-ink">Employees</h1>
+        <h1 className="text-[1.25rem] font-semibold text-ink">Employees</h1>
         <div className="flex gap-2">
-          <label className={`cursor-pointer rounded-lg border border-line px-3 py-2 text-[1.125rem] font-medium text-ink-secondary hover:bg-surface-hover ${importBusy ? "opacity-50 pointer-events-none" : ""}`}>
+          <label className={`cursor-pointer rounded-lg border border-line px-3 py-2 text-base font-medium text-ink-secondary hover:bg-surface-hover ${importBusy ? "opacity-50 pointer-events-none" : ""}`}>
             {importBusy ? "Importing…" : "Import Excel"}
             <input ref={fileRef} type="file" accept=".xlsx,.xls" className="hidden" onChange={handleImport} />
           </label>
           <button
             onClick={() => setShowAdd(true)}
-            className="rounded-lg bg-brand-500 px-4 py-2 text-[1.125rem] font-medium text-white hover:bg-brand-600"
+            className="rounded-lg bg-brand-500 px-4 py-2 text-base font-medium text-white hover:bg-brand-600"
           >
             + Add Employee
           </button>
@@ -108,12 +108,12 @@ export default function EmployeesPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search by name, username, email…"
-          className="flex-1 rounded-lg border border-line bg-card px-3 py-2 text-[1.125rem] text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-brand-500"
+          className="flex-1 rounded-lg border border-line bg-card px-3 py-2 text-base text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
         <select
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
-          className="rounded-lg border border-line bg-card px-3 py-2 text-[1.125rem] text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
+          className="rounded-lg border border-line bg-card px-3 py-2 text-base text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
         >
           {ROLES.map((r) => <option key={r} value={r}>{r || "All Roles"}</option>)}
         </select>
@@ -125,7 +125,7 @@ export default function EmployeesPage() {
         <div className="py-20 text-center text-ink-muted">No employees found</div>
       ) : (
         <div className="overflow-hidden rounded-card border border-line bg-card">
-          <table className="w-full text-[1.125rem]">
+          <table className="w-full text-base">
             <thead className="border-b border-line bg-surface">
               <tr>
                 {["Name", "Username", "Role", "Company", "Department", "Designation", "Phone", "Status", ""].map((h) => (
@@ -141,7 +141,7 @@ export default function EmployeesPage() {
                   </td>
                   <td className="px-4 py-3 text-ink-secondary">{emp.username}</td>
                   <td className="px-4 py-3">
-                    <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[1.125rem] font-medium text-brand-700 capitalize">{emp.role}</span>
+                    <span className="rounded-full bg-brand-50 px-2 py-0.5 text-base font-medium text-brand-700 capitalize">{emp.role}</span>
                   </td>
                   <td className="px-4 py-3 text-ink-secondary">
                     {emp.companyMap?.[0]?.company?.name ?? "—"}
@@ -149,12 +149,12 @@ export default function EmployeesPage() {
                   <td className="px-4 py-3 text-ink-secondary">
                     <div>{emp.department?.name ?? "—"}</div>
                     {emp.subDepartment?.name && (
-                      <div className="text-[1.125rem] text-ink-muted">{emp.subDepartment.name}</div>
+                      <div className="text-base text-ink-muted">{emp.subDepartment.name}</div>
                     )}
                     {emp.role === "hod" && emp.hodOfSubDepartments && emp.hodOfSubDepartments.length > 0 && (
                       <div className="mt-0.5 flex flex-wrap gap-1">
                         {emp.hodOfSubDepartments.map((h, i) => (
-                          <span key={i} className="rounded bg-orange-50 px-1.5 py-0.5 text-[1.125rem] text-orange-700">HOD: {h.subDepartment.name}</span>
+                          <span key={i} className="rounded bg-orange-50 px-1.5 py-0.5 text-base text-orange-700">HOD: {h.subDepartment.name}</span>
                         ))}
                       </div>
                     )}
@@ -162,7 +162,7 @@ export default function EmployeesPage() {
                   <td className="px-4 py-3 text-ink-secondary">{emp.designation ?? "—"}</td>
                   <td className="px-4 py-3 text-ink-secondary">{emp.profile?.contactNumber ?? "—"}</td>
                   <td className="px-4 py-3">
-                    <span className={`rounded-full px-2 py-0.5 text-[1.125rem] font-medium capitalize ${
+                    <span className={`rounded-full px-2 py-0.5 text-base font-medium capitalize ${
                       emp.status === "active" ? "bg-green-50 text-green-700"
                       : emp.status === "pending" ? "bg-yellow-50 text-yellow-700"
                       : "bg-red-50 text-red-600"
@@ -172,12 +172,12 @@ export default function EmployeesPage() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex gap-2">
-                      <a href={`/employees/${emp.id}`} className="text-[1.125rem] text-brand-500 hover:underline">View</a>
-                      <button onClick={() => toggleActive(emp.id, emp.status === "active")} className="text-[1.125rem] text-ink-muted hover:text-ink">
+                      <a href={`/employees/${emp.id}`} className="text-base text-brand-500 hover:underline">View</a>
+                      <button onClick={() => toggleActive(emp.id, emp.status === "active")} className="text-base text-ink-muted hover:text-ink">
                         {emp.status === "active" ? "Deactivate" : "Activate"}
                       </button>
                       {canDelete && (
-                        <button onClick={() => deleteEmployee(emp.id, emp.name)} className="text-[1.125rem] text-red-500 hover:text-red-700">
+                        <button onClick={() => deleteEmployee(emp.id, emp.name)} className="text-base text-red-500 hover:text-red-700">
                           Delete
                         </button>
                       )}
@@ -212,7 +212,7 @@ function AddEmployeeModal({ onClose, onDone }: { onClose: () => void; onDone: ()
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
       <div className="w-full max-w-md rounded-card bg-card p-6 shadow-xl">
-        <h2 className="mb-4 text-[1.125rem] font-semibold text-ink">Add Employee</h2>
+        <h2 className="mb-4 text-base font-semibold text-ink">Add Employee</h2>
         <form onSubmit={submit} className="space-y-3">
           {[
             { label: "Full Name", key: "name", type: "text" },
@@ -222,29 +222,29 @@ function AddEmployeeModal({ onClose, onDone }: { onClose: () => void; onDone: ()
             { label: "Phone", key: "contactNumber", type: "tel" },
           ].map(({ label, key, type }) => (
             <div key={key}>
-              <label className="mb-1 block text-[1.125rem] font-medium text-ink-secondary">{label}</label>
+              <label className="mb-1 block text-base font-medium text-ink-secondary">{label}</label>
               <input
                 type={type}
                 value={(form as never)[key]}
                 onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-[1.125rem] text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
+                className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-base text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
               />
             </div>
           ))}
           <div>
-            <label className="mb-1 block text-[1.125rem] font-medium text-ink-secondary">Role</label>
+            <label className="mb-1 block text-base font-medium text-ink-secondary">Role</label>
             <select
               value={form.role}
               onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}
-              className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-[1.125rem] text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-base text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
             >
               {ROLES.filter(Boolean).map((r) => <option key={r} value={r}>{r}</option>)}
             </select>
           </div>
-          {err && <p className="text-[1.125rem] text-red-500">{err}</p>}
+          {err && <p className="text-base text-red-500">{err}</p>}
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={onClose} className="rounded-lg border border-line px-4 py-2 text-[1.125rem] text-ink-secondary hover:bg-surface-hover">Cancel</button>
-            <button type="submit" disabled={busy} className="rounded-lg bg-brand-500 px-4 py-2 text-[1.125rem] font-medium text-white hover:bg-brand-600 disabled:opacity-50">
+            <button type="button" onClick={onClose} className="rounded-lg border border-line px-4 py-2 text-base text-ink-secondary hover:bg-surface-hover">Cancel</button>
+            <button type="submit" disabled={busy} className="rounded-lg bg-brand-500 px-4 py-2 text-base font-medium text-white hover:bg-brand-600 disabled:opacity-50">
               {busy ? "Creating…" : "Create"}
             </button>
           </div>

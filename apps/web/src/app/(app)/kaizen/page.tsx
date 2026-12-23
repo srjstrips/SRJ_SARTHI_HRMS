@@ -43,7 +43,7 @@ export default function KaizenPage() {
       </PageTitle>
       <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
         <section className="space-y-3">
-          <h2 className="text-[1.5rem] font-bold">My ideas</h2>
+          <h2 className="text-[1.25rem] font-bold">My ideas</h2>
           {loading ? (
             <div className={`${CARD} p-6`}><Empty title="Loading…" /></div>
           ) : list.length === 0 ? (
@@ -51,17 +51,17 @@ export default function KaizenPage() {
           ) : list.map((k) => (
             <Link key={k.id} href={`/kaizen/${k.id}`} className={`${CARD} block p-5 hover:bg-[#F5F5F4]`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <b className="min-w-0 flex-1 text-[1.125rem]">{k.ideaTitle}</b>
+                <b className="min-w-0 flex-1 text-base">{k.ideaTitle}</b>
                 <Chip tone={STATUS_TONE[k.status] ?? "neutral"}>{STATUS_LABELS[k.status] ?? k.status}</Chip>
               </div>
-              <p className="mt-1.5 line-clamp-2 text-[1.125rem] text-ink-secondary">{k.descriptionOfIdea}</p>
-              <p className="mt-2 text-[1.125rem] text-ink-muted">By {k.owner.name} · Sent on {new Date(k.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</p>
+              <p className="mt-1.5 line-clamp-2 text-base text-ink-secondary">{k.descriptionOfIdea}</p>
+              <p className="mt-2 text-base text-ink-muted">By {k.owner.name} · Sent on {new Date(k.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</p>
             </Link>
           ))}
         </section>
         <aside className={`${CARD} h-fit p-5`}>
-          <b className="text-[1.125rem]">How it works</b>
-          <ol className="mt-3 list-decimal space-y-2 pl-6 text-[1.125rem]">
+          <b className="text-base">How it works</b>
+          <ol className="mt-3 list-decimal space-y-2 pl-6 text-base">
             <li>You send the idea</li>
             <li>Your HOD checks it</li>
             <li>The best ideas are shown to everyone</li>

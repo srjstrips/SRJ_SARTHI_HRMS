@@ -58,5 +58,5 @@ const styles = StyleSheet.create({
   fab: { position: "absolute", right: 16, bottom: 24 },
   card: { marginBottom: 10 },
   empty: { textAlign: "center", marginTop: 40, color: "#888" },
-  meta: { color: "#aaa", marginTop: 6, fontSize: 17 },
+  meta: { color: "#aaa", marginTop: 6, fontSize: 15 },
 });

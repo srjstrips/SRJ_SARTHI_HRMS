@@ -94,5 +94,5 @@ const styles = StyleSheet.create({
   sub: { textAlign: "center", color: "#666", marginBottom: 16 },
   input: { marginTop: 12 },
   btn: { marginTop: 20 },
-  err: { color: "red", marginTop: 8, fontSize: 17 },
+  err: { color: "red", marginTop: 8, fontSize: 15 },
 });

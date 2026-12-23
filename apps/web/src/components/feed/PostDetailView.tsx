@@ -55,8 +55,8 @@ export function PostDetailView({
   };
   const toggleLike = useLike(post ?? ({} as Post), update);
 
-  if (error) return <div className="p-10 text-center text-[1.125rem] text-ink-secondary">{error}</div>;
-  if (!post) return <div className="p-10 text-center text-[1.125rem] text-ink-muted">Loading…</div>;
+  if (error) return <div className="p-10 text-center text-base text-ink-secondary">{error}</div>;
+  if (!post) return <div className="p-10 text-center text-base text-ink-muted">Loading…</div>;
 
   const hasMedia = post.attachments.length > 0 && post.type !== "text";
   const isVideo = post.type === "video" || post.type === "reel";
@@ -133,8 +133,8 @@ export function PostDetailView({
     <div className="flex items-center gap-3 border-b border-line px-4 py-3">
       <Avatar name={post.author.name} />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[1.125rem] font-semibold text-ink">{post.author.name}</div>
-        <div className="truncate text-[1.125rem] text-ink-muted">{personLine(post.author)}</div>
+        <div className="truncate text-base font-semibold text-ink">{post.author.name}</div>
+        <div className="truncate text-base text-ink-muted">{personLine(post.author)}</div>
       </div>
       {post.visibility !== "all" && <Chip className="hidden max-w-[150px] truncate sm:inline-flex">{audienceLabel(post, deptName)}</Chip>}
       <MoreMenu items={menu} />
@@ -145,11 +145,11 @@ export function PostDetailView({
     <div key={c.id} className={cx("flex gap-3", isReply && "mt-3")}>
       <Avatar name={c.user.name} size={isReply ? 28 : 32} />
       <div className="min-w-0 flex-1">
-        <p className="text-[1.125rem] text-ink">
+        <p className="text-base text-ink">
           <span className="mr-1 font-semibold">{c.user.name}</span>
           <RichText text={c.content} />
         </p>
-        <div className="mt-1 flex items-center gap-3 text-[1.125rem] text-ink-muted">
+        <div className="mt-1 flex items-center gap-3 text-base text-ink-muted">
           <span>{timeAgo(c.createdAt)}</span>
           {c.likeCount > 0 && <span>{c.likeCount} like{c.likeCount === 1 ? "" : "s"}</span>}
           <button
@@ -193,19 +193,19 @@ export function PostDetailView({
                 {post.expiresAt && <Chip><ClockIcon size={12} /> Expires {shortDate(post.expiresAt)}</Chip>}
               </div>
             )}
-            {post.title && <div className="font-heading text-[1.125rem] font-semibold text-ink">{post.title}</div>}
+            {post.title && <div className="font-heading text-base font-semibold text-ink">{post.title}</div>}
             {post.content && (
-              <p className="text-[1.125rem] text-ink">
+              <p className="text-base text-ink">
                 {hasMedia && <span className="mr-1 font-semibold">{post.author.name}</span>}
                 <RichText text={post.content} />
               </p>
             )}
-            <div className="mt-1 text-[1.125rem] text-ink-muted">{timeAgo(post.publishedAt ?? post.createdAt)}</div>
+            <div className="mt-1 text-base text-ink-muted">{timeAgo(post.publishedAt ?? post.createdAt)}</div>
           </div>
         </div>
       )}
       {post.comments.length === 0 && (
-        <p className="py-6 text-center text-[1.125rem] text-ink-muted">No comments yet. Start the conversation.</p>
+        <p className="py-6 text-center text-base text-ink-muted">No comments yet. Start the conversation.</p>
       )}
       {post.comments.map((c) => (
         <div key={c.id}>
@@ -218,7 +218,7 @@ export function PostDetailView({
                 <button
                   type="button"
                   onClick={() => setOpenReplies((s) => new Set(s).add(c.id))}
-                  className="mt-2 flex items-center gap-2 text-[1.125rem] font-semibold text-ink-muted hover:text-ink"
+                  className="mt-2 flex items-center gap-2 text-base font-semibold text-ink-muted hover:text-ink"
                 >
                   <span className="h-px w-6 bg-ink-muted" /> View {c.replies.length} repl{c.replies.length === 1 ? "y" : "ies"}
                 </button>
@@ -249,22 +249,22 @@ export function PostDetailView({
           type="button"
           disabled={!showSeen}
           onClick={() => onShowViewers(post)}
-          className={cx("ml-auto flex items-center gap-1.5 text-[1.125rem] text-ink-muted", showSeen && "hover:text-ink")}
+          className={cx("ml-auto flex items-center gap-1.5 text-base text-ink-muted", showSeen && "hover:text-ink")}
         >
           <EyeIcon size={15} />
           {isVideo ? `${compact(post.viewCount)} views` : `Seen by ${compact(post.viewCount)}`}
         </button>
       </div>
       <div className="px-4 pb-3 pt-1.5">
-        <div className="text-[1.125rem] font-semibold text-ink">{post.likeCount} like{post.likeCount === 1 ? "" : "s"}</div>
-        {post.publishedAt && <div className="text-[1.125rem] text-ink-muted">{longDate(post.publishedAt)}</div>}
+        <div className="text-base font-semibold text-ink">{post.likeCount} like{post.likeCount === 1 ? "" : "s"}</div>
+        {post.publishedAt && <div className="text-base text-ink-muted">{longDate(post.publishedAt)}</div>}
       </div>
       <form
         onSubmit={(e) => { e.preventDefault(); send(); }}
         className="border-t border-line px-4 py-2.5"
       >
         {replyTo && (
-          <div className="mb-1.5 flex items-center justify-between text-[1.125rem] text-ink-muted">
+          <div className="mb-1.5 flex items-center justify-between text-base text-ink-muted">
             <span>Replying to <span className="font-semibold text-ink">{replyTo.name}</span></span>
             <button type="button" onClick={() => { setReplyTo(null); setText(""); }} className="hover:text-ink">Cancel</button>
           </div>
@@ -277,9 +277,9 @@ export function PostDetailView({
             onChange={(e) => setText(e.target.value)}
             maxLength={1000}
             placeholder="Add a comment…"
-            className="min-w-0 flex-1 bg-transparent text-[1.125rem] text-ink placeholder:text-ink-muted focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-ink-muted focus:outline-none"
           />
-          <button type="submit" disabled={!text.trim() || sending} className="text-[1.125rem] font-semibold text-brand disabled:text-ink-muted">
+          <button type="submit" disabled={!text.trim() || sending} className="text-base font-semibold text-brand disabled:text-ink-muted">
             Post
           </button>
         </div>

@@ -54,15 +54,15 @@ export default function MoreScreen({ navigation }: any) {
 
 const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: C.page },
-  title: { fontSize: 28, fontWeight: "700", color: C.ink, marginBottom: 12 },
+  title: { fontSize: 22, fontWeight: "700", color: C.ink, marginBottom: 12 },
   profile: { flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: C.card, borderRadius: 16, borderWidth: 1, borderColor: C.border, padding: 16, marginBottom: 16 },
   avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
-  avatarTxt: { color: "#fff", fontSize: 24, fontWeight: "700" },
-  name: { fontSize: 19, fontWeight: "700", color: C.ink },
-  role: { fontSize: 17, color: C.muted, textTransform: "capitalize" },
+  avatarTxt: { color: "#fff", fontSize: 22, fontWeight: "700" },
+  name: { fontSize: 18, fontWeight: "700", color: C.ink },
+  role: { fontSize: 15, color: C.muted, textTransform: "capitalize" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   tile: { width: "47.8%", minHeight: 104, backgroundColor: C.card, borderRadius: 16, borderWidth: 1, borderColor: C.border, padding: 14, justifyContent: "space-between" },
-  tileTxt: { fontSize: 17, fontWeight: "700", color: C.ink, marginTop: 8 },
-  logout: { marginTop: 20, minHeight: 56, borderRadius: 12, borderWidth: 2, borderColor: C.dangerBorder, backgroundColor: "#fff", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 },
-  logoutTxt: { fontSize: 18, fontWeight: "700", color: C.dangerText },
+  tileTxt: { fontSize: 15, fontWeight: "700", color: C.ink, marginTop: 8 },
+  logout: { marginTop: 20, minHeight: 44, borderRadius: 12, borderWidth: 2, borderColor: C.dangerBorder, backgroundColor: "#fff", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 },
+  logoutTxt: { fontSize: 16, fontWeight: "700", color: C.dangerText },
 });

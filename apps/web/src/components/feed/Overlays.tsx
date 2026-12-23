@@ -48,24 +48,24 @@ export function ViewersModal({ post, onClose }: { post: Post; onClose: () => voi
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
       <div className="flex max-h-[80vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-line bg-card" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-line px-5 py-3">
-          <h3 className="font-heading text-[1.125rem] font-semibold text-ink">
+          <h3 className="font-heading text-base font-semibold text-ink">
             Seen by {rows ? rows.length : post.viewCount}
           </h3>
           <button type="button" aria-label="Close" onClick={onClose} className="text-ink-muted hover:text-ink"><CloseIcon size={18} /></button>
         </div>
         <div className="flex-1 overflow-y-auto px-5 py-3">
-          {error && <p className="py-6 text-center text-[1.125rem] text-ink-secondary">{error}</p>}
-          {!error && !rows && <p className="py-6 text-center text-[1.125rem] text-ink-muted">Loading…</p>}
-          {rows && rows.length === 0 && <p className="py-6 text-center text-[1.125rem] text-ink-muted">Nobody has seen this yet.</p>}
+          {error && <p className="py-6 text-center text-base text-ink-secondary">{error}</p>}
+          {!error && !rows && <p className="py-6 text-center text-base text-ink-muted">Loading…</p>}
+          {rows && rows.length === 0 && <p className="py-6 text-center text-base text-ink-muted">Nobody has seen this yet.</p>}
           <ul className="space-y-3">
             {rows?.map((r) => (
               <li key={r.id} className="flex items-center gap-3">
                 <Avatar name={r.name} size={34} />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[1.125rem] font-medium text-ink">{r.name}</div>
-                  <div className="truncate text-[1.125rem] text-ink-muted">{personLine(r)}</div>
+                  <div className="truncate text-base font-medium text-ink">{r.name}</div>
+                  <div className="truncate text-base text-ink-muted">{personLine(r)}</div>
                 </div>
-                <span className="shrink-0 text-[1.125rem] text-ink-muted">{timeAgo(r.seenAt)}</span>
+                <span className="shrink-0 text-base text-ink-muted">{timeAgo(r.seenAt)}</span>
               </li>
             ))}
           </ul>

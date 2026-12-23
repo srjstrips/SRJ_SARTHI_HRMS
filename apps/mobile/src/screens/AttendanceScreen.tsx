@@ -133,7 +133,7 @@ export default function AttendanceScreen() {
                 {r.checkIn && r.checkOut ? `  (${dur(r.checkIn, r.checkOut)})` : ""}
               </Text>
             </View>
-            <Chip compact textStyle={{ fontSize: 17, color: STATUS_COLORS[r.status] ?? "#666" }}
+            <Chip compact textStyle={{ fontSize: 15, color: STATUS_COLORS[r.status] ?? "#666" }}
               style={{ backgroundColor: `${STATUS_COLORS[r.status] ?? "#666"}22` }}>
               {r.status.replace("_", " ")}
             </Chip>

@@ -52,15 +52,15 @@ export default function LoginPage() {
     <section className={shake ? "shake" : ""}>
       {/* Header */}
       <div className="mb-7">
-        <h1 className="text-[2.25rem] font-bold leading-tight text-ink">Log in</h1>
-        <p className="mt-2 text-[1.125rem] text-ink-muted">Use your employee ID or username.</p>
+        <h1 className="text-[1.75rem] font-bold leading-tight text-ink">Log in</h1>
+        <p className="mt-2 text-base text-ink-muted">Use your employee ID or username.</p>
       </div>
 
       {/* Error banner */}
       {banner && (
         <div
           role="alert"
-          className="mb-5 flex items-start gap-3 rounded-[12px] border-2 border-[#FCA5A5] bg-[#FEE2E2] px-4 py-3 text-[1.125rem] font-bold text-[#991B1B]"
+          className="mb-5 flex items-start gap-3 rounded-[12px] border-2 border-[#FCA5A5] bg-[#FEE2E2] px-4 py-3 text-base font-bold text-[#991B1B]"
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0">
             <circle cx="12" cy="12" r="10" />
@@ -68,7 +68,7 @@ export default function LoginPage() {
             <line x1="12" y1="16" x2="12.01" y2="16" />
           </svg>
           <p className="flex-1">{banner}</p>
-          <button onClick={() => setBanner(null)} aria-label="Dismiss" className="shrink-0 px-2 text-[1.125rem]">&#x2715;</button>
+          <button onClick={() => setBanner(null)} aria-label="Dismiss" className="shrink-0 px-2 text-base">&#x2715;</button>
         </div>
       )}
 
@@ -83,7 +83,7 @@ export default function LoginPage() {
         )}
       </div>
 
-      <div className="mt-6 flex flex-wrap justify-between gap-3 text-[1.125rem] font-bold">
+      <div className="mt-6 flex flex-wrap justify-between gap-3 text-base font-bold">
         <Link href="/forgot-password" className="text-brand-600 underline">Forgot password?</Link>
         <Link href="/signup" className="text-brand-600 underline">New employee? Sign up</Link>
       </div>
@@ -93,7 +93,7 @@ export default function LoginPage() {
 
 function KeepLoggedIn({ keep, setKeep }: { keep: boolean; setKeep: (v: boolean) => void }) {
   return (
-    <label className="flex cursor-pointer items-center gap-3 text-[1.125rem]">
+    <label className="flex cursor-pointer items-center gap-3 text-base">
       <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="h-[26px] w-[26px] accent-[#C2410C]" />
       Keep me logged in on this computer
     </label>
@@ -250,7 +250,7 @@ function OtpForm({
         <div>
           <FieldLabel htmlFor="phone">WhatsApp Number</FieldLabel>
           <PhoneInput id="phone" value={phone} onChange={setPhone} placeholder="98765 43210" disabled={busy} error={!!errPhone} />
-          <p className="mt-1.5 text-[1.125rem] text-ink-muted">We&apos;ll send a 6-digit OTP on WhatsApp</p>
+          <p className="mt-1.5 text-base text-ink-muted">We&apos;ll send a 6-digit OTP on WhatsApp</p>
           <FieldError>{errPhone}</FieldError>
         </div>
         <KeepLoggedIn keep={keep} setKeep={setKeep} />
@@ -264,7 +264,7 @@ function OtpForm({
   const masked = `+91 ${phone.slice(0, 2)}●●●●● ${phone.slice(-3)}`;
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between text-[1.125rem]">
+      <div className="flex items-center justify-between text-base">
         <span className="text-ink-muted">OTP sent to {masked}</span>
         <button onClick={() => { setStage("phone"); setOtp(""); }} className="font-bold text-brand-600 underline">
           Change number
@@ -272,7 +272,7 @@ function OtpForm({
       </div>
       <OtpInput value={otp} onChange={setOtp} disabled={busy} error={!!errOtp} />
       <FieldError>{errOtp}</FieldError>
-      <div className="text-center text-[1.125rem]">
+      <div className="text-center text-base">
         {resend > 0 ? (
           <span className="text-ink-muted">Resend OTP in {resend}s</span>
         ) : (

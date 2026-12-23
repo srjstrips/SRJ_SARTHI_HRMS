@@ -66,14 +66,14 @@ export default function TrainingPage() {
   return (
     <div className="p-6 space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-[1.5rem] font-semibold text-ink">Training Feedback</h1>
-        <label className={`cursor-pointer rounded-lg border border-line px-3 py-2 text-[1.125rem] font-medium text-ink-secondary hover:bg-surface-hover ${importBusy ? "opacity-50 pointer-events-none" : ""}`}>
+        <h1 className="text-[1.25rem] font-semibold text-ink">Training Feedback</h1>
+        <label className={`cursor-pointer rounded-lg border border-line px-3 py-2 text-base font-medium text-ink-secondary hover:bg-surface-hover ${importBusy ? "opacity-50 pointer-events-none" : ""}`}>
           {importBusy ? "Importing…" : "Import Excel"}
           <input ref={fileRef} type="file" accept=".xlsx,.xls" className="hidden" onChange={handleImport} />
         </label>
       </div>
 
-      {err && <p className="text-[1.125rem] text-red-500">{err}</p>}
+      {err && <p className="text-base text-red-500">{err}</p>}
 
       {loading ? (
         <div className="py-20 text-center text-ink-muted">Loading…</div>
@@ -81,7 +81,7 @@ export default function TrainingPage() {
         <div className="py-20 text-center text-ink-muted">No training feedback yet</div>
       ) : (
         <div className="rounded-card border border-line bg-card overflow-hidden">
-          <table className="w-full text-[1.125rem]">
+          <table className="w-full text-base">
             <thead className="border-b border-line bg-surface">
               <tr>
                 {["Training", "Submitted by", "Rating", "Comments", "Date", "Source"].map((h) => (
@@ -92,13 +92,13 @@ export default function TrainingPage() {
             <tbody className="divide-y divide-line">
               {feedbacks.map((f) => (
                 <tr key={f.id} className="hover:bg-surface-hover">
-                  <td className="px-4 py-3 font-medium text-ink">{f.trainingName}{f.trainerName ? <span className="block text-[1.125rem] font-normal text-ink-muted">Trainer: {f.trainerName}</span> : null}</td>
-                  <td className="px-4 py-3 text-ink-secondary">{f.submittedBy ?? "—"}{f.department ? <span className="block text-[1.125rem] text-ink-muted">{f.department}</span> : null}</td>
+                  <td className="px-4 py-3 font-medium text-ink">{f.trainingName}{f.trainerName ? <span className="block text-base font-normal text-ink-muted">Trainer: {f.trainerName}</span> : null}</td>
+                  <td className="px-4 py-3 text-ink-secondary">{f.submittedBy ?? "—"}{f.department ? <span className="block text-base text-ink-muted">{f.department}</span> : null}</td>
                   <td className="px-4 py-3"><Stars rating={f.rating} /></td>
                   <td className="px-4 py-3 text-ink-secondary max-w-xs truncate">{f.comments ?? "—"}</td>
                   <td className="px-4 py-3 text-ink-muted">{new Date(f.date ?? f.createdAt).toLocaleDateString()}</td>
                   <td className="px-4 py-3">
-                    <span className="rounded-full bg-surface px-2 py-0.5 text-[1.125rem] capitalize text-ink-secondary">{f.source}</span>
+                    <span className="rounded-full bg-surface px-2 py-0.5 text-base capitalize text-ink-secondary">{f.source}</span>
                   </td>
                 </tr>
               ))}

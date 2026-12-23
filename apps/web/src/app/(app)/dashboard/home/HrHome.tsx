@@ -11,9 +11,9 @@ type Dept = { name: string; staff: number; present: number };
 function BigStat({ label, value, tone, href, cta }: { label: string; value: number; tone: string; href: string; cta: string }) {
   return (
     <Link href={href} className={`${CARD} flex flex-col gap-1 px-6 py-[22px] hover:bg-surface`}>
-      <span className="text-[1.125rem] text-ink-muted">{label}</span>
-      <span className={`text-[2.75rem] font-bold leading-tight ${tone}`}>{value}</span>
-      <span className="text-[1.125rem] font-bold text-brand-600">{cta} →</span>
+      <span className="text-base text-ink-muted">{label}</span>
+      <span className={`text-[2rem] font-bold leading-tight ${tone}`}>{value}</span>
+      <span className="text-base font-bold text-brand-600">{cta} →</span>
     </Link>
   );
 }
@@ -83,8 +83,8 @@ export default function HrHome({ data, pendingSignups }: { data: any; pendingSig
           <span className="grid h-11 w-11 place-items-center rounded-full bg-[#DCFCE7] text-[#166534]" aria-hidden>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10" /></svg>
           </span>
-          <div className="flex-[1_1_300px] text-[1.125rem]"><b>All clear:</b> no pending sign-ups, no leave requests waiting and no open complaints.</div>
-          <span className="text-[1.125rem] text-[#166534]">Kaizen ideas this month: {data.kaizenThisMonth ?? 0}</span>
+          <div className="flex-[1_1_300px] text-base"><b>All clear:</b> no pending sign-ups, no leave requests waiting and no open complaints.</div>
+          <span className="text-base text-[#166534]">Kaizen ideas this month: {data.kaizenThisMonth ?? 0}</span>
         </section>
       ) : (
         <div className="grid gap-4 sm:grid-cols-3">
@@ -96,18 +96,18 @@ export default function HrHome({ data, pendingSignups }: { data: any; pendingSig
 
       <section className={`${CARD} px-6 pb-3 pt-6 sm:px-7`} aria-label="Attendance today by department">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-[1.5rem] font-bold">Attendance today by department</h2>
-          <button type="button" onClick={download} disabled={depts.length === 0} className="inline-flex min-h-[46px] items-center gap-2 rounded-[12px] border-2 border-line bg-white px-5 text-[1.125rem] font-bold text-ink-secondary hover:bg-surface disabled:opacity-50">
+          <h2 className="text-[1.25rem] font-bold">Attendance today by department</h2>
+          <button type="button" onClick={download} disabled={depts.length === 0} className="inline-flex min-h-[46px] items-center gap-2 rounded-[12px] border-2 border-line bg-white px-5 text-base font-bold text-ink-secondary hover:bg-surface disabled:opacity-50">
             Download Excel
           </button>
         </div>
-        {rows === null ? <p className="py-6 text-ink-muted">Loading…</p> : depts.length === 0 ? <p className="py-6 text-[1.125rem] text-ink-muted">No attendance data for today yet.</p> : (
+        {rows === null ? <p className="py-6 text-ink-muted">Loading…</p> : depts.length === 0 ? <p className="py-6 text-base text-ink-muted">No attendance data for today yet.</p> : (
           <>
             {/* Table on desktop, cards on phone */}
             <div className="hidden overflow-x-auto sm:block">
-              <table className="w-full min-w-[560px] text-[1.125rem]">
+              <table className="w-full min-w-[560px] text-base">
                 <thead>
-                  <tr className="text-left text-[1.125rem] text-ink-muted">
+                  <tr className="text-left text-base text-ink-muted">
                     {["Department", "Staff", "Present", "Not in", "Status"].map((h) => <th key={h} scope="col" className="border-b border-divider px-4 py-3.5 font-bold">{h}</th>)}
                   </tr>
                 </thead>
@@ -126,7 +126,7 @@ export default function HrHome({ data, pendingSignups }: { data: any; pendingSig
             <ul className="divide-y divide-divider sm:hidden">
               {depts.map((d) => { const s = status(d); return (
                 <li key={d.name} className="flex items-center justify-between gap-3 py-4">
-                  <div><div className="text-[1.125rem] font-bold">{d.name}</div><div className="text-[1.125rem] text-ink-muted">{d.present} of {d.staff} present</div></div>
+                  <div><div className="text-base font-bold">{d.name}</div><div className="text-base text-ink-muted">{d.present} of {d.staff} present</div></div>
                   <Chip tone={s.tone}>{s.label}</Chip>
                 </li>); })}
             </ul>
@@ -137,10 +137,10 @@ export default function HrHome({ data, pendingSignups }: { data: any; pendingSig
 
       {sops !== null && (
         <section className={`${CARD} p-6 sm:px-7`} aria-label="SOPs waiting">
-          <h2 className="mb-3.5 text-[1.5rem] font-bold">SOPs waiting for director sign-off</h2>
+          <h2 className="mb-3.5 text-[1.25rem] font-bold">SOPs waiting for director sign-off</h2>
           <div className="flex flex-wrap items-center gap-4">
-            <span className={`text-[2.75rem] font-bold ${sops > 0 ? "text-[#A16207]" : "text-[#15803D]"}`}>{sops}</span>
-            <span className="flex-[1_1_280px] text-[1.125rem] text-ink-secondary">{sops > 0 ? "These SOPs were reviewed by the HOD and need the director." : "Nothing is waiting right now."}</span>
+            <span className={`text-[2rem] font-bold ${sops > 0 ? "text-[#A16207]" : "text-[#15803D]"}`}>{sops}</span>
+            <span className="flex-[1_1_280px] text-base text-ink-secondary">{sops > 0 ? "These SOPs were reviewed by the HOD and need the director." : "Nothing is waiting right now."}</span>
             <Link href="/sops" className={BTN_OUTLINE}>Review SOPs</Link>
           </div>
         </section>

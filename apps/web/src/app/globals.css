@@ -77,9 +77,9 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Default text size for everything without its own size class: 18px (rem stays 16px). */
+/* Default text size: 16px. */
 body {
-  font-size: 1.125rem;
+  font-size: 1rem;
   line-height: 1.5;
 }
 

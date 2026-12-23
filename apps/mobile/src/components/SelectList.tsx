@@ -36,15 +36,15 @@ export default function SelectList({ label, options, value, onChange, placeholde
 }
 
 const s = StyleSheet.create({
-  label: { fontSize: 17, color: "#57534E", marginBottom: 6, fontWeight: "700" },
+  label: { fontSize: 15, color: "#57534E", marginBottom: 6, fontWeight: "700" },
   box: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#FBF8F3", borderWidth: 1, borderColor: "#E7E1D8", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 11 },
-  val: { color: "#1C1917", fontSize: 17, flex: 1 },
-  ph: { color: "#57534E", fontSize: 17, flex: 1 },
-  caret: { color: "#57534E", fontSize: 17, marginLeft: 8 },
+  val: { color: "#1C1917", fontSize: 15, flex: 1 },
+  ph: { color: "#57534E", fontSize: 15, flex: 1 },
+  caret: { color: "#57534E", fontSize: 15, marginLeft: 8 },
   panel: { borderWidth: 1, borderColor: "#E7E1D8", borderRadius: 10, marginTop: 6, backgroundColor: "#fff", padding: 8 },
-  search: { backgroundColor: "#FBF8F3", borderRadius: 8, borderWidth: 1, borderColor: "#E7E1D8", padding: 8, fontSize: 17, marginBottom: 6, color: "#1C1917" },
-  none: { textAlign: "center", color: "#57534E", padding: 10, fontSize: 17 },
+  search: { backgroundColor: "#FBF8F3", borderRadius: 8, borderWidth: 1, borderColor: "#E7E1D8", padding: 8, fontSize: 15, marginBottom: 6, color: "#1C1917" },
+  none: { textAlign: "center", color: "#57534E", padding: 10, fontSize: 15 },
   opt: { paddingVertical: 9, paddingHorizontal: 6, borderBottomWidth: 1, borderBottomColor: "#F5F5F4" },
-  optText: { fontSize: 17, color: "#1C1917" },
-  optSub: { fontSize: 17, color: "#57534E", marginTop: 1 },
+  optText: { fontSize: 15, color: "#1C1917" },
+  optSub: { fontSize: 15, color: "#57534E", marginTop: 1 },
 });

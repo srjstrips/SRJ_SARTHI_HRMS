@@ -63,8 +63,8 @@ export default function ForgotPasswordPage() {
     <section className="space-y-6">
       <div>
         <span aria-hidden className="mb-3 inline-block h-[3px] w-9 rounded-full bg-brand-500" />
-        <h1 className="font-display text-[28px] font-bold leading-tight text-ink">Reset Password</h1>
-        <p className="mt-1 text-[1.125rem] text-ink-muted">
+        <h1 className="font-display text-[1.375rem] font-bold leading-tight text-ink">Reset Password</h1>
+        <p className="mt-1 text-base text-ink-muted">
           {stage === "phone" && "Enter your registered WhatsApp number"}
           {stage === "otp" && "Enter the OTP sent to your WhatsApp"}
           {stage === "password" && "Set your new password"}
@@ -73,7 +73,7 @@ export default function ForgotPasswordPage() {
       </div>
 
       {banner && (
-        <div role="alert" className="flex items-start gap-3 rounded-[10px] border-l-4 border-danger bg-[#FEE2E2] px-4 py-3 text-[1.125rem] text-[#991B1B]">
+        <div role="alert" className="flex items-start gap-3 rounded-[10px] border-l-4 border-danger bg-[#FEE2E2] px-4 py-3 text-base text-[#991B1B]">
           <p className="flex-1">{banner}</p>
           <button onClick={() => setBanner(null)} className="shrink-0 text-[#991B1B]">✕</button>
         </div>
@@ -93,12 +93,12 @@ export default function ForgotPasswordPage() {
 
       {stage === "otp" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between text-[1.125rem]">
+          <div className="flex items-center justify-between text-base">
             <span className="text-ink-muted">OTP sent to +91 {phone.slice(0,2)}●●●●● {phone.slice(-3)}</span>
             <button onClick={() => setStage("phone")} className="font-medium text-brand-500 hover:underline">Change</button>
           </div>
           <OtpInput value={otp} onChange={setOtp} disabled={busy} />
-          <div className="text-center text-[1.125rem]">
+          <div className="text-center text-base">
             {resend > 0 ? (
               <span className="text-ink-muted">Resend in {resend}s</span>
             ) : (
@@ -135,12 +135,12 @@ export default function ForgotPasswordPage() {
               <path d="M20 6L9 17l-5-5" />
             </svg>
           </div>
-          <p className="text-[1.125rem] font-medium text-ink">Password reset successfully!</p>
+          <p className="text-base font-medium text-ink">Password reset successfully!</p>
           <AuthButton onClick={() => router.push("/login")}>Sign In</AuthButton>
         </div>
       )}
 
-      <p className="text-center text-[1.125rem] text-ink-muted">
+      <p className="text-center text-base text-ink-muted">
         Remember your password?{" "}
         <Link href="/login" className="font-medium text-brand-500 hover:underline">Sign in</Link>
       </p>

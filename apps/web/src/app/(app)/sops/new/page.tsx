@@ -58,7 +58,7 @@ export default function NewSopPage() {
             <Field label="Purpose / Objective"><Textarea rows={3} value={form.purposeObjective} onChange={(e) => setForm({ ...form, purposeObjective: e.target.value })} /></Field>
             <Field label="Scope"><Textarea rows={3} value={form.scopeText} onChange={(e) => setForm({ ...form, scopeText: e.target.value })} /></Field>
             <Field label="Reference standards (optional)"><Input value={form.referenceStandard} onChange={(e) => setForm({ ...form, referenceStandard: e.target.value })} /></Field>
-            {err && <p className="text-[1.125rem] text-danger">{err}</p>}
+            {err && <p className="text-base text-danger">{err}</p>}
             <div className="flex justify-end gap-2">
               <Button variant="secondary" disabled={busy} onClick={() => saveDraft(false)}>Save draft</Button>
               <Button disabled={busy} onClick={() => saveDraft(true)}>Submit for review</Button>
@@ -71,9 +71,9 @@ export default function NewSopPage() {
               <Field label="Department"><Input value={form.sopDepartment} onChange={(e) => setForm({ ...form, sopDepartment: e.target.value })} /></Field>
             </div>
             <Field label="File (PDF, DOC, DOCX, XLS, XLSX — max 10 MB)">
-              <input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-[1.125rem]" />
+              <input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-base" />
             </Field>
-            {err && <p className="text-[1.125rem] text-danger">{err}</p>}
+            {err && <p className="text-base text-danger">{err}</p>}
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={() => router.back()}>Cancel</Button>
               <Button disabled={busy} onClick={importFile}>{busy ? "Uploading…" : "Upload and submit"}</Button>

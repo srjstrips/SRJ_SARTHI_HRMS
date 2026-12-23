@@ -54,10 +54,10 @@ export default function PendingSignupsPage() {
     <div className="p-6 space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-[1.5rem] font-semibold text-ink">Pending Signups</h1>
-          <p className="text-[1.125rem] text-ink-muted mt-0.5">New employee registration requests awaiting approval</p>
+          <h1 className="text-[1.25rem] font-semibold text-ink">Pending Signups</h1>
+          <p className="text-base text-ink-muted mt-0.5">New employee registration requests awaiting approval</p>
         </div>
-        <span className="rounded-full bg-yellow-100 px-3 py-1 text-[1.125rem] font-medium text-yellow-800">{signups.length} pending</span>
+        <span className="rounded-full bg-yellow-100 px-3 py-1 text-base font-medium text-yellow-800">{signups.length} pending</span>
       </div>
 
       {loading ? (
@@ -66,7 +66,7 @@ export default function PendingSignupsPage() {
         <div className="py-20 text-center text-ink-muted">No pending signups — all caught up!</div>
       ) : (
         <div className="rounded-card border border-line bg-card overflow-hidden">
-          <table className="w-full text-[1.125rem]">
+          <table className="w-full text-base">
             <thead className="border-b border-line bg-surface">
               <tr>
                 {["Name", "Username", "Phone", "Department", "Designation", "Requested On", ""].map((h) => (
@@ -79,7 +79,7 @@ export default function PendingSignupsPage() {
                 <tr key={s.id} className="hover:bg-surface-hover">
                   <td className="px-4 py-3">
                     <div className="font-medium text-ink">{s.name}</div>
-                    {s.email && <div className="text-[1.125rem] text-ink-muted">{s.email}</div>}
+                    {s.email && <div className="text-base text-ink-muted">{s.email}</div>}
                   </td>
                   <td className="px-4 py-3 text-ink-secondary">{s.username}</td>
                   <td className="px-4 py-3 text-ink-secondary">{s.profile?.contactNumber ?? "—"}</td>
@@ -91,14 +91,14 @@ export default function PendingSignupsPage() {
                       <button
                         onClick={() => approve(s.id)}
                         disabled={busy === s.id}
-                        className="rounded-lg bg-green-500 px-3 py-1.5 text-[1.125rem] font-medium text-white hover:bg-green-600 disabled:opacity-50"
+                        className="rounded-lg bg-green-500 px-3 py-1.5 text-base font-medium text-white hover:bg-green-600 disabled:opacity-50"
                       >
                         {busy === s.id ? "…" : "Approve"}
                       </button>
                       <button
                         onClick={() => { setRejectId(s.id); setRejectReason(""); }}
                         disabled={busy === s.id}
-                        className="rounded-lg bg-red-50 border border-red-200 px-3 py-1.5 text-[1.125rem] font-medium text-red-600 hover:bg-red-100 disabled:opacity-50"
+                        className="rounded-lg bg-red-50 border border-red-200 px-3 py-1.5 text-base font-medium text-red-600 hover:bg-red-100 disabled:opacity-50"
                       >
                         Reject
                       </button>
@@ -115,18 +115,18 @@ export default function PendingSignupsPage() {
       {rejectId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div className="w-full max-w-sm rounded-card bg-card p-6 shadow-xl space-y-4">
-            <h2 className="text-[1.125rem] font-semibold text-ink">Reject Signup</h2>
-            <p className="text-[1.125rem] text-ink-muted">Optionally provide a reason (will be recorded).</p>
+            <h2 className="text-base font-semibold text-ink">Reject Signup</h2>
+            <p className="text-base text-ink-muted">Optionally provide a reason (will be recorded).</p>
             <textarea
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               rows={3}
               placeholder="Reason for rejection…"
-              className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-[1.125rem] text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-base text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
             <div className="flex justify-end gap-2">
-              <button onClick={() => setRejectId(null)} className="rounded-lg border border-line px-4 py-2 text-[1.125rem] text-ink-secondary hover:bg-surface-hover">Cancel</button>
-              <button onClick={confirmReject} disabled={!!busy} className="rounded-lg bg-red-500 px-4 py-2 text-[1.125rem] font-medium text-white hover:bg-red-600 disabled:opacity-50">
+              <button onClick={() => setRejectId(null)} className="rounded-lg border border-line px-4 py-2 text-base text-ink-secondary hover:bg-surface-hover">Cancel</button>
+              <button onClick={confirmReject} disabled={!!busy} className="rounded-lg bg-red-500 px-4 py-2 text-base font-medium text-white hover:bg-red-600 disabled:opacity-50">
                 Confirm Reject
               </button>
             </div>

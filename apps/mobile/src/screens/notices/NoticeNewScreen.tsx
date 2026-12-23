@@ -56,12 +56,12 @@ export default function NoticeNewScreen({ navigation }: any) {
 
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FBF8F3" },
-  label: { fontSize: 17, color: "#44403C", fontWeight: "700", marginTop: 14, marginBottom: 6 },
-  input: { backgroundColor: "#fff", borderRadius: 12, borderWidth: 1, borderColor: "#E7E1D8", padding: 12, fontSize: 17, color: "#1C1917" },
+  label: { fontSize: 15, color: "#44403C", fontWeight: "700", marginTop: 14, marginBottom: 6 },
+  input: { backgroundColor: "#fff", borderRadius: 12, borderWidth: 1, borderColor: "#E7E1D8", padding: 12, fontSize: 15, color: "#1C1917" },
   chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, backgroundColor: "#F5F5F4" },
   chipOn: { backgroundColor: "#C2410C" },
-  chipText: { fontSize: 17, fontWeight: "700", color: "#44403C" },
-  err: { color: "#B91C1C", fontSize: 17, marginTop: 12 },
+  chipText: { fontSize: 15, fontWeight: "700", color: "#44403C" },
+  err: { color: "#B91C1C", fontSize: 15, marginTop: 12 },
   btn: { backgroundColor: "#C2410C", borderRadius: 24, paddingVertical: 13, alignItems: "center", marginTop: 20 },
   btnText: { color: "#fff", fontWeight: "700" },
 });

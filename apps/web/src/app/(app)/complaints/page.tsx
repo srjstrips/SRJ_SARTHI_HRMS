@@ -49,14 +49,14 @@ export default function ComplaintsPage() {
             <div key={c.id} className={`${CARD} p-5`}>
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <h3 className="text-[1.125rem] font-bold">{c.title}</h3>
-                  <p className="mt-1 text-[1.125rem] text-ink-muted">
+                  <h3 className="text-base font-bold">{c.title}</h3>
+                  <p className="mt-1 text-base text-ink-muted">
                     By {c.isAnonymous ? "Anonymous" : c.user.name} · {new Date(c.createdAt).toLocaleString()}
                   </p>
                 </div>
                 <Chip tone={STATUS_TONE[c.status]}>{STATUS_LABEL[c.status]}</Chip>
               </div>
-              <p className="mt-3 whitespace-pre-wrap text-[1.125rem]">{c.description}</p>
+              <p className="mt-3 whitespace-pre-wrap text-base">{c.description}</p>
               {role && CAN_RESOLVE.includes(role) && NEXT_STATUS[c.status].length > 0 && (
                 <div className="mt-4 flex flex-wrap gap-3">
                   {NEXT_STATUS[c.status].map((s) => (
@@ -95,11 +95,11 @@ function NewComplaintModal({ onClose, onCreated }: { onClose: () => void; onCrea
       <div className="space-y-3">
         <Field label="Title"><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></Field>
         <Field label="Description"><Textarea rows={6} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></Field>
-        <label className="flex items-center gap-2 text-[1.125rem]">
+        <label className="flex items-center gap-2 text-base">
           <input type="checkbox" checked={form.isAnonymous} onChange={(e) => setForm({ ...form, isAnonymous: e.target.checked })} className="h-6 w-6 accent-brand" />
           Submit anonymously (your name is hidden from reviewers)
         </label>
-        {err && <p className="text-[1.125rem] font-bold text-danger">{err}</p>}
+        {err && <p className="text-base font-bold text-danger">{err}</p>}
       </div>
     </Modal>
   );

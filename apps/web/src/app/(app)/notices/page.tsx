@@ -177,14 +177,14 @@ function AnnouncementsPage() {
       <div className="min-w-0 flex-1 lg:max-w-[760px]">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-[1.6875rem] font-bold leading-tight text-ink sm:text-[2.25rem]">Notices</h1>
-            <p className="mt-1.5 text-[1.125rem] text-ink-muted">News, photos and short videos from across the company.</p>
+            <h1 className="text-[1.375rem] font-bold leading-tight text-ink sm:text-[1.75rem]">Notices</h1>
+            <p className="mt-1.5 text-base text-ink-muted">News, photos and short videos from across the company.</p>
           </div>
           <button
             type="button"
             disabled={!me}
             onClick={() => setComposer({ type: "photo", editing: null })}
-            className="inline-flex min-h-[52px] shrink-0 items-center gap-2.5 rounded-[12px] bg-brand px-5 text-[1.125rem] font-bold text-white hover:bg-brand-600 disabled:opacity-50"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-[12px] bg-brand px-5 text-base font-bold text-white hover:bg-brand-600 disabled:opacity-50"
           >
             <PlusIcon size={18} /> New post
           </button>
@@ -198,7 +198,7 @@ function AnnouncementsPage() {
               type="button"
               onClick={() => changeTab(t.v)}
               className={cx(
-                "shrink-0 whitespace-nowrap rounded-full border-2 px-5 min-h-[48px] text-[1.125rem] font-bold transition-colors",
+                "shrink-0 whitespace-nowrap rounded-full border-2 px-5 min-h-[44px] text-base font-bold transition-colors",
                 tab === t.v ? "border-brand bg-brand text-white" : "border-line bg-white text-ink hover:bg-brand-light",
               )}
             >
@@ -215,7 +215,7 @@ function AnnouncementsPage() {
               <button
                 type="button"
                 onClick={() => setComposer({ type: "text", editing: null })}
-                className="min-h-[56px] flex-1 truncate rounded-full border-2 border-[var(--input-border)] bg-white px-5 text-left text-[1.125rem] text-ink-muted hover:bg-brand-light"
+                className="min-h-[44px] flex-1 truncate rounded-full border-2 border-[var(--input-border)] bg-white px-5 text-left text-base text-ink-muted hover:bg-brand-light"
               >
                 Share an update, photo or reel with your team…
               </button>
@@ -230,7 +230,7 @@ function AnnouncementsPage() {
                   key={b.t}
                   type="button"
                   onClick={() => setComposer({ type: b.t, editing: null })}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-[12px] border-2 border-line bg-white px-4 text-[1.125rem] font-bold text-ink hover:border-brand hover:text-brand-600"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-[12px] border-2 border-line bg-white px-4 text-base font-bold text-ink hover:border-brand hover:text-brand-600"
                 >
                   <span className="text-brand">{b.icon}</span> {b.label}
                 </button>
@@ -263,9 +263,9 @@ function AnnouncementsPage() {
           {posts.map((p) => <PostCard key={p.id} post={p} {...actions} />)}
 
           <div ref={sentinel} />
-          {loadingMore && <p className="py-4 text-center text-[1.125rem] text-ink-muted">Loading more…</p>}
+          {loadingMore && <p className="py-4 text-center text-base text-ink-muted">Loading more…</p>}
           {!loading && !cursor && posts.length > 3 && (
-            <p className="py-4 text-center text-[1.125rem] text-ink-muted">You&apos;re all caught up</p>
+            <p className="py-4 text-center text-base text-ink-muted">You&apos;re all caught up</p>
           )}
         </div>
       </div>
@@ -275,8 +275,8 @@ function AnnouncementsPage() {
         <div className="sticky top-0 space-y-5">
           <div className="rounded-[16px] border border-line bg-white p-5">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-[1.5rem] font-bold text-ink">Reels</h2>
-              <button type="button" onClick={() => changeTab("reels")} className="min-h-[48px] inline-flex items-center text-[1.125rem] font-bold text-brand-600 hover:underline">
+              <h2 className="text-[1.25rem] font-bold text-ink">Reels</h2>
+              <button type="button" onClick={() => changeTab("reels")} className="min-h-[44px] inline-flex items-center text-base font-bold text-brand-600 hover:underline">
                 See all
               </button>
             </div>
@@ -284,7 +284,7 @@ function AnnouncementsPage() {
               <button
                 type="button"
                 onClick={() => setComposer({ type: "reel", editing: null })}
-                className="w-full min-h-[56px] rounded-[12px] border-2 border-dashed border-line py-6 text-[1.125rem] text-ink-muted hover:border-brand hover:text-brand-600"
+                className="w-full min-h-[44px] rounded-[12px] border-2 border-dashed border-line py-6 text-base text-ink-muted hover:border-brand hover:text-brand-600"
               >
                 No reels yet — post the first one
               </button>
@@ -301,7 +301,7 @@ function AnnouncementsPage() {
                     >
                       {v && <video src={`${v.url}#t=0.1`} muted preload="metadata" className="h-full w-full object-cover" />}
                       <span className="absolute inset-0 flex items-center justify-center text-white"><PlayIcon size={18} /></span>
-                      <span className="absolute bottom-1 left-1.5 text-[1.125rem] font-semibold text-white drop-shadow">
+                      <span className="absolute bottom-1 left-1.5 text-base font-semibold text-white drop-shadow">
                         {compact(r.viewCount)}
                       </span>
                     </button>
@@ -312,8 +312,8 @@ function AnnouncementsPage() {
           </div>
 
           <div className="rounded-[16px] border border-line bg-white p-5">
-            <h2 className="mb-2 text-[1.5rem] font-bold text-ink">Posting guidelines</h2>
-            <ul className="list-disc space-y-1.5 pl-5 text-[1.125rem] text-ink-secondary marker:text-brand">
+            <h2 className="mb-2 text-[1.25rem] font-bold text-ink">Posting guidelines</h2>
+            <ul className="list-disc space-y-1.5 pl-5 text-base text-ink-secondary marker:text-brand">
               <li>Posts go live straight away — keep them respectful and work-related</li>
               <li>Only HR and HODs can mark a post official or pin it</li>
               <li>Up to 10 photos per post · reels up to 60 s · videos up to 100 MB</li>
