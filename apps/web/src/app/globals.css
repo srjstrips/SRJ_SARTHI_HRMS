@@ -91,6 +91,10 @@ h1, h2, h3, h4, h5 {
 button, input, select, textarea { font-family: inherit; }
 
 :focus-visible { outline: 3px solid #9A3412; outline-offset: 2px; }
+/* Text boxes already show focus with a coloured border: no second outline around them. */
+input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+textarea:focus-visible,
+select:focus-visible { outline: none; }
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
