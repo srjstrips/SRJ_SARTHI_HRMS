@@ -148,7 +148,7 @@ export default function ChecklistScreen({ navigation }: any) {
                 {team.map((r) => (
                   <View key={r.id} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 6 }}>
                     <Text>{r.user.name}</Text>
-                    <Text style={{ fontWeight: "700" }}>{r.completedCount}/{r.totalCount}</Text>
+                    <Text style={{ fontWeight: "600" }}>{r.completedCount}/{r.totalCount}</Text>
                   </View>
                 ))}
               </Card.Content>

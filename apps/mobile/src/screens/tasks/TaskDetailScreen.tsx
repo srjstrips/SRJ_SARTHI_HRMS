@@ -70,7 +70,7 @@ export default function TaskDetailScreen({ route }: any) {
       {err ? <Text style={styles.err}>{err}</Text> : null}
       <Card style={styles.card}>
         <Card.Content>
-          <Text variant="titleMedium" style={{ fontWeight: "bold" }}>{task.title}</Text>
+          <Text variant="titleMedium" style={{ fontWeight: "600" }}>{task.title}</Text>
           <View style={{ flexDirection: "row", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
             <Chip compact>{label(task.status)}</Chip>
             <Chip compact>{task.priority}</Chip>

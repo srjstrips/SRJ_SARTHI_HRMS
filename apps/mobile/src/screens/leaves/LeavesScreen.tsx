@@ -33,7 +33,7 @@ function LeaveCard({ item, showUser, actions }: { item: Leave; showUser?: boolea
           <Text variant="titleSmall" style={{ fontWeight: "600", textTransform: "capitalize" }}>
             {showUser && item.user ? `${item.user.name} · ` : ""}{item.type.replace("_", " ")}
           </Text>
-          <Chip compact textStyle={{ fontSize: 11, color }} style={{ backgroundColor: `${color}22` }}>
+          <Chip compact textStyle={{ fontSize: 12, color }} style={{ backgroundColor: `${color}22` }}>
             {item.status.replace("_", " ")}
           </Chip>
         </View>
@@ -114,7 +114,7 @@ export default function LeavesScreen({ navigation }: any) {
             {(["casual", "sick", "earned"] as const).map((k) => (
               <Card key={k} style={styles.balCard}>
                 <Card.Content style={{ alignItems: "center" }}>
-                  <Text variant="headlineSmall" style={{ fontWeight: "700" }}>{Number(balance[k])}</Text>
+                  <Text variant="headlineSmall" style={{ fontWeight: "600" }}>{Number(balance[k])}</Text>
                   <Text variant="labelSmall" style={{ color: "#888", textTransform: "capitalize" }}>{k}</Text>
                 </Card.Content>
               </Card>

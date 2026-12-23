@@ -69,16 +69,16 @@ export default function AttendanceScreen() {
           <View style={{ flexDirection: "row", justifyContent: "space-around", marginBottom: 16 }}>
             <View style={{ alignItems: "center" }}>
               <Text variant="labelSmall" style={{ color: "#888" }}>Check In</Text>
-              <Text variant="titleMedium" style={{ fontWeight: "bold", color: "#1d4ed8" }}>{fmt(todayRec?.checkIn ?? null)}</Text>
+              <Text variant="titleMedium" style={{ fontWeight: "600", color: "#1d4ed8" }}>{fmt(todayRec?.checkIn ?? null)}</Text>
             </View>
             <View style={{ alignItems: "center" }}>
               <Text variant="labelSmall" style={{ color: "#888" }}>Check Out</Text>
-              <Text variant="titleMedium" style={{ fontWeight: "bold", color: "#7c3aed" }}>{fmt(todayRec?.checkOut ?? null)}</Text>
+              <Text variant="titleMedium" style={{ fontWeight: "600", color: "#7c3aed" }}>{fmt(todayRec?.checkOut ?? null)}</Text>
             </View>
             {todayRec?.checkIn && todayRec?.checkOut && (
               <View style={{ alignItems: "center" }}>
                 <Text variant="labelSmall" style={{ color: "#888" }}>Duration</Text>
-                <Text variant="titleMedium" style={{ fontWeight: "bold", color: "#059669" }}>{dur(todayRec.checkIn, todayRec.checkOut)}</Text>
+                <Text variant="titleMedium" style={{ fontWeight: "600", color: "#059669" }}>{dur(todayRec.checkIn, todayRec.checkOut)}</Text>
               </View>
             )}
           </View>
@@ -100,19 +100,19 @@ export default function AttendanceScreen() {
       <View style={styles.statsRow}>
         <Card style={styles.statCard}>
           <Card.Content style={{ alignItems: "center" }}>
-            <Text variant="headlineSmall" style={{ fontWeight: "bold", color: "#10b981" }}>{present}</Text>
+            <Text variant="headlineSmall" style={{ fontWeight: "600", color: "#10b981" }}>{present}</Text>
             <Text variant="labelSmall" style={{ color: "#666" }}>Present</Text>
           </Card.Content>
         </Card>
         <Card style={styles.statCard}>
           <Card.Content style={{ alignItems: "center" }}>
-            <Text variant="headlineSmall" style={{ fontWeight: "bold", color: "#3b82f6" }}>{wfh}</Text>
+            <Text variant="headlineSmall" style={{ fontWeight: "600", color: "#3b82f6" }}>{wfh}</Text>
             <Text variant="labelSmall" style={{ color: "#666" }}>WFH</Text>
           </Card.Content>
         </Card>
         <Card style={styles.statCard}>
           <Card.Content style={{ alignItems: "center" }}>
-            <Text variant="headlineSmall" style={{ fontWeight: "bold", color: "#6b7280" }}>{history.length}</Text>
+            <Text variant="headlineSmall" style={{ fontWeight: "600", color: "#6b7280" }}>{history.length}</Text>
             <Text variant="labelSmall" style={{ color: "#666" }}>Total</Text>
           </Card.Content>
         </Card>
@@ -132,7 +132,7 @@ export default function AttendanceScreen() {
                 {r.checkIn && r.checkOut ? `  (${dur(r.checkIn, r.checkOut)})` : ""}
               </Text>
             </View>
-            <Chip compact textStyle={{ fontSize: 11, color: STATUS_COLORS[r.status] ?? "#666" }}
+            <Chip compact textStyle={{ fontSize: 12, color: STATUS_COLORS[r.status] ?? "#666" }}
               style={{ backgroundColor: `${STATUS_COLORS[r.status] ?? "#666"}22` }}>
               {r.status.replace("_", " ")}
             </Chip>

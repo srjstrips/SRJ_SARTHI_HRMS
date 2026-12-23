@@ -95,7 +95,7 @@ function PickerField({ placeholder, value, options, onSelect, disabled }: {
                   style={[styles.modalOption, o.id === value && styles.modalOptionActive]}
                   onPress={() => { onSelect(o.id); setOpen(false); }}
                 >
-                  <Text style={[styles.modalOptionText, o.id === value && { color: "#FF8703", fontWeight: "700" }]}>
+                  <Text style={[styles.modalOptionText, o.id === value && { color: "#FF8703", fontWeight: "600" }]}>
                     {o.name}
                   </Text>
                 </TouchableOpacity>
@@ -262,7 +262,7 @@ export default function SignupScreen({ navigation }: any) {
         <View style={styles.logoBox}>
           <Text style={styles.logoText}>SRJ</Text>
         </View>
-        <Text style={{ fontSize: ms(22), fontWeight: "700", color: "#111111", textAlign: "center", marginTop: vs(16), marginBottom: vs(10) }}>Account created!</Text>
+        <Text style={{ fontSize: ms(20), fontWeight: "600", color: "#111111", textAlign: "center", marginTop: vs(16), marginBottom: vs(10) }}>Account created!</Text>
         <Text style={{ fontSize: ms(14), color: "#6B7280", textAlign: "center", marginBottom: vs(28) }}>
           Your account is pending HR approval. You'll get a WhatsApp message once approved. This usually takes a few hours.
         </Text>
@@ -451,19 +451,19 @@ const styles = StyleSheet.create({
     shadowColor: "#FF8703", shadowOpacity: 0.45, shadowRadius: scale(10), shadowOffset: { width: 0, height: scale(4) },
     elevation: 8,
   },
-  logoText: { color: "#fff", fontSize: ms(20), fontWeight: "800", letterSpacing: 1 },
+  logoText: { color: "#fff", fontSize: ms(20), fontWeight: "600", letterSpacing: 1 },
   titleRow: { flexDirection: "row", alignItems: "baseline", marginBottom: vs(5) },
-  titleBlack: { fontSize: ms(24), fontWeight: "800", color: "#1A1A1A" },
-  titleOrange: { fontSize: ms(24), fontWeight: "800", color: "#FF8703" },
+  titleBlack: { fontSize: ms(24), fontWeight: "600", color: "#1A1A1A" },
+  titleOrange: { fontSize: ms(24), fontWeight: "600", color: "#FF8703" },
   subtitleRow: {
     flexDirection: "row", alignItems: "center",
     gap: scale(8), marginBottom: vs(20), width: "100%",
   },
   divLine: { flex: 1, height: 1, backgroundColor: "rgba(0,0,0,0.1)" },
-  subtitle: { fontSize: ms(11), color: "#6B7280", fontWeight: "500", letterSpacing: 0.3 },
+  subtitle: { fontSize: ms(12), color: "#6B7280", fontWeight: "500", letterSpacing: 0.3 },
   heading: {
     fontSize: ms(isSmall ? 20 : 23),
-    fontWeight: "800", color: "#111827",
+    fontWeight: "600", color: "#111827",
     letterSpacing: -0.3,
     alignSelf: "center", textAlign: "center",
     lineHeight: ms(isSmall ? 26 : 29),
@@ -475,7 +475,7 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     alignSelf: "flex-start",
-    fontSize: ms(11), fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.6,
+    fontSize: ms(13), fontWeight: "500",
     color: "#A3998F", marginTop: vs(14), marginBottom: vs(8),
   },
   fields: { width: "100%", gap: vs(12) },
@@ -500,7 +500,7 @@ const styles = StyleSheet.create({
     shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 20, elevation: 12,
   },
   modalTitle: {
-    fontSize: ms(13), fontWeight: "700", color: "#1A1A1A",
+    fontSize: ms(13), fontWeight: "600", color: "#1A1A1A",
     paddingHorizontal: scale(14), paddingBottom: vs(8),
   },
   modalEmpty: { padding: scale(16), color: "#9CA3AF", fontSize: ms(13) },
@@ -527,7 +527,7 @@ const styles = StyleSheet.create({
     shadowColor: "#FF8703", shadowOpacity: 0.5, shadowRadius: scale(12), shadowOffset: { width: 0, height: scale(5) },
     elevation: 7,
   },
-  btnPrimaryText: { color: "#fff", fontSize: ms(16), fontWeight: "700" },
+  btnPrimaryText: { color: "#fff", fontSize: ms(16), fontWeight: "600" },
   btnSecondary: {
     marginTop: vs(10), width: "100%",
     height: vs(isSmall ? 46 : 50),
@@ -543,6 +543,6 @@ const styles = StyleSheet.create({
     flexDirection: "row", alignItems: "center",
     width: "100%", marginTop: vs(20), marginBottom: vs(10),
   },
-  signupMuted: { fontSize: ms(11), color: "#9CA3AF", textAlign: "center", paddingHorizontal: scale(6) },
-  signupLink: { fontSize: ms(16), color: "#FF8703", fontWeight: "700" },
+  signupMuted: { fontSize: ms(12), color: "#9CA3AF", textAlign: "center", paddingHorizontal: scale(6) },
+  signupLink: { fontSize: ms(16), color: "#FF8703", fontWeight: "600" },
 });

@@ -74,7 +74,8 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   let res = await doFetch(token);
 
   // Auto-refresh on 401
-  if (res.status === 401 && token) {
+  // (also when no access token is stored but a stale "user" is, so the app returns to login)
+  if (res.status === 401) {
     const newToken = await refreshAccessToken();
     if (newToken) {
       res = await doFetch(newToken);

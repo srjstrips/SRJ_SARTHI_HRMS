@@ -68,7 +68,7 @@ export default function TasksScreen({ navigation }: any) {
       {stats && (
         <View style={styles.stats}>
           {[["Open", stats.myOpen, "#2563eb"], ["Overdue", stats.overdue, "#dc2626"], ["Done (7d)", stats.doneThisWeek, "#16a34a"]].map(([l, v, c]) => (
-            <View key={String(l)} style={styles.stat}><Text style={{ fontSize: 20, fontWeight: "700", color: String(c) }}>{String(v)}</Text><Text style={{ fontSize: 11, color: "#6b7280" }}>{String(l)}</Text></View>
+            <View key={String(l)} style={styles.stat}><Text style={{ fontSize: 20, fontWeight: "600", color: String(c) }}>{String(v)}</Text><Text style={{ fontSize: 12, color: "#6b7280" }}>{String(l)}</Text></View>
           ))}
         </View>
       )}
@@ -101,13 +101,13 @@ export default function TasksScreen({ navigation }: any) {
             <Card.Content>
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
                 <Text variant="titleSmall" style={{ flex: 1, fontWeight: "600", marginRight: 8 }}>{item.title}</Text>
-                <Chip compact textStyle={{ fontSize: 11, color: PRIORITY_COLORS[item.priority] ?? "#666" }}
+                <Chip compact textStyle={{ fontSize: 12, color: PRIORITY_COLORS[item.priority] ?? "#666" }}
                   style={{ backgroundColor: `${PRIORITY_COLORS[item.priority] ?? "#666"}22` }}>
                   {item.priority}
                 </Chip>
               </View>
               <View style={{ flexDirection: "row", gap: 8, marginTop: 6 }}>
-                <Chip compact textStyle={{ fontSize: 10 }} style={{ backgroundColor: "#e5e7eb" }}>
+                <Chip compact textStyle={{ fontSize: 12 }} style={{ backgroundColor: "#e5e7eb" }}>
                   {item.status.replace("_", " ")}
                 </Chip>
                 {item.dueDate && (

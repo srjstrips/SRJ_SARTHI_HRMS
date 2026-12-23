@@ -77,7 +77,7 @@ const theme = {
 const HEADER = {
   headerStyle: { backgroundColor: "#FFFFFF", borderBottomWidth: 1, borderBottomColor: "#E5E7EB" },
   headerTintColor: "#0F1419",
-  headerTitleStyle: { fontWeight: "800" as const, color: "#0F1419" },
+  headerTitleStyle: { fontWeight: "600" as const, color: "#0F1419" },
   headerShadowVisible: false,
 };
 

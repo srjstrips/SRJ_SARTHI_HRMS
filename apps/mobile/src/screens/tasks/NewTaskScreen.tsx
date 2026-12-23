@@ -112,8 +112,8 @@ export default function NewTaskScreen({ navigation }: any) {
 const s = StyleSheet.create({
   container: { padding: 16 },
   card: { backgroundColor: "#fff", borderRadius: 18, padding: 18, borderWidth: 1, borderColor: BORDER },
-  label: { fontSize: 13, fontWeight: "700", color: TEXT_SECONDARY, marginBottom: 8, marginTop: 12 },
-  input: { borderWidth: 1.5, borderColor: BORDER, backgroundColor: "#FAF7F2", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14.5, color: INK },
+  label: { fontSize: 13, fontWeight: "600", color: TEXT_SECONDARY, marginBottom: 8, marginTop: 12 },
+  input: { borderWidth: 1.5, borderColor: BORDER, backgroundColor: "#FAF7F2", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: INK },
   textarea: { minHeight: 80, textAlignVertical: "top" },
   pickList: { maxHeight: 200, marginTop: 8, borderWidth: 1, borderColor: BORDER, borderRadius: 12 },
   pickRow: { paddingHorizontal: 14, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#F1F5F9" },
@@ -124,10 +124,10 @@ const s = StyleSheet.create({
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: BRAND_LIGHT, borderWidth: 1, borderColor: "#FED7AA" },
   chipOn: { backgroundColor: BRAND, borderColor: BRAND },
-  chipText: { fontSize: 13, fontWeight: "700", color: BRAND },
+  chipText: { fontSize: 13, fontWeight: "600", color: BRAND },
   err: { color: "#DC2626", fontSize: 13, marginTop: 12 },
   btn: { backgroundColor: BRAND, borderRadius: 999, paddingVertical: 15, alignItems: "center", marginTop: 20 },
-  btnText: { color: "#fff", fontSize: 15, fontWeight: "800" },
+  btnText: { color: "#fff", fontSize: 15, fontWeight: "600" },
   cancel: { alignItems: "center", paddingVertical: 12 },
   cancelText: { color: TEXT_MUTED, fontSize: 14, fontWeight: "600" },
 });

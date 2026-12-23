@@ -40,11 +40,11 @@ const s = StyleSheet.create({
   box: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#F9FAFB", borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 11 },
   val: { color: "#111827", fontSize: 14, flex: 1 },
   ph: { color: "#9CA3AF", fontSize: 14, flex: 1 },
-  caret: { color: "#6B7280", fontSize: 11, marginLeft: 8 },
+  caret: { color: "#6B7280", fontSize: 12, marginLeft: 8 },
   panel: { borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 10, marginTop: 6, backgroundColor: "#fff", padding: 8 },
   search: { backgroundColor: "#F9FAFB", borderRadius: 8, borderWidth: 1, borderColor: "#E5E7EB", padding: 8, fontSize: 13, marginBottom: 6, color: "#111827" },
   none: { textAlign: "center", color: "#9CA3AF", padding: 10, fontSize: 13 },
   opt: { paddingVertical: 9, paddingHorizontal: 6, borderBottomWidth: 1, borderBottomColor: "#F3F4F6" },
   optText: { fontSize: 14, color: "#111827" },
-  optSub: { fontSize: 11, color: "#6B7280", marginTop: 1 },
+  optSub: { fontSize: 12, color: "#6B7280", marginTop: 1 },
 });

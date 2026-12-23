@@ -71,7 +71,7 @@ export default function DateField({
               return (
                 <TouchableOpacity key={i} style={s.cell} disabled={disabled} onPress={() => pick(v)} accessibilityLabel={pretty(v)}>
                   <View style={[s.day, sel && s.daySel, !sel && v === today && s.dayToday]}>
-                    <Text style={[s.dayTxt, sel && { color: "#fff", fontWeight: "700" }, disabled && { color: "#CBD5E1" }]}>{d}</Text>
+                    <Text style={[s.dayTxt, sel && { color: "#fff", fontWeight: "600" }, disabled && { color: "#CBD5E1" }]}>{d}</Text>
                   </View>
                 </TouchableOpacity>
               );
@@ -96,7 +96,7 @@ const s = StyleSheet.create({
   nav: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
   navBtn: { width: 48, height: 48, borderRadius: 24, backgroundColor: "#F1F5F9", alignItems: "center", justifyContent: "center" },
   navTxt: { fontSize: 28, color: "#0F172A", lineHeight: 32 },
-  month: { fontSize: 18, fontWeight: "700", color: "#0F172A" },
+  month: { fontSize: 18, fontWeight: "600", color: "#0F172A" },
   row: { flexDirection: "row" },
   dow: { width: "14.285%", textAlign: "center", fontSize: 13, color: "#64748B", paddingVertical: 6 },
   grid: { flexDirection: "row", flexWrap: "wrap" },

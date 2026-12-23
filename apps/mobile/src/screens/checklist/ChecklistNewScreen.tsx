@@ -64,7 +64,7 @@ export default function ChecklistNewScreen({ navigation }: any) {
         </View>
       ))}
       <TouchableOpacity onPress={() => setItems((a) => [...a, ""])} style={{ paddingVertical: 8 }}>
-        <Text style={{ color: "#FF8703", fontWeight: "700" }}>+ Add item</Text>
+        <Text style={{ color: "#FF8703", fontWeight: "600" }}>+ Add item</Text>
       </TouchableOpacity>
 
       {err ? <Text style={s.err}>{err}</Text> : null}
@@ -86,5 +86,5 @@ const s = StyleSheet.create({
   itemRow: { flexDirection: "row", alignItems: "center", marginBottom: 8 },
   err: { color: "#DC2626", fontSize: 13, marginTop: 12 },
   btn: { backgroundColor: "#FF8703", borderRadius: 24, paddingVertical: 13, alignItems: "center", marginTop: 16 },
-  btnText: { color: "#fff", fontWeight: "700" },
+  btnText: { color: "#fff", fontWeight: "600" },
 });

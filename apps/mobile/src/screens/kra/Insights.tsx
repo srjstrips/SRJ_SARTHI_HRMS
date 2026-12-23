@@ -24,7 +24,7 @@ function ScoredList({ title, items }: { title: string; items: Scored[] }) {
       {items.map((t, i) => (
         <View key={i} style={k.listRow}>
           <Text style={k.listName}>{t.user?.name ?? `#${i + 1}`}</Text>
-          <Text style={{ color: BUCKET_COLOR[t.bucket], fontWeight: "700", fontSize: 13 }}>{t.score}% · {t.month}</Text>
+          <Text style={{ color: BUCKET_COLOR[t.bucket], fontWeight: "600", fontSize: 13 }}>{t.score}% · {t.month}</Text>
         </View>
       ))}
     </View>

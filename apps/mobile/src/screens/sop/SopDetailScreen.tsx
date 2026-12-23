@@ -83,7 +83,7 @@ export default function SopDetailScreen({ route, navigation }: any) {
       {!!sop.definitionsJson?.length && (
         <View style={s.card}>
           <Text style={s.section}>Definitions</Text>
-          {sop.definitionsJson.map((d, i) => <Text key={i} style={s.value}><Text style={{ fontWeight: "700" }}>{d.term}: </Text>{d.meaning}</Text>)}
+          {sop.definitionsJson.map((d, i) => <Text key={i} style={s.value}><Text style={{ fontWeight: "600" }}>{d.term}: </Text>{d.meaning}</Text>)}
         </View>
       )}
       {!!sop.procedureJson?.length && (
@@ -91,7 +91,7 @@ export default function SopDetailScreen({ route, navigation }: any) {
           <Text style={s.section}>Procedure</Text>
           {sop.procedureJson.map((p, i) => (
             <View key={i} style={{ marginTop: i ? 12 : 4 }}>
-              <Text style={s.value}><Text style={{ fontWeight: "700" }}>{p.srNo}. {p.what}</Text></Text>
+              <Text style={s.value}><Text style={{ fontWeight: "600" }}>{p.srNo}. {p.what}</Text></Text>
               <Text style={s.meta}>Why: {p.why} · Who: {p.who} · When: {p.when} · Where: {p.where} · How: {p.how}{p.tools ? ` · Tools: ${p.tools}` : ""}</Text>
             </View>
           ))}
@@ -102,7 +102,7 @@ export default function SopDetailScreen({ route, navigation }: any) {
           <Text style={s.section}>RACI</Text>
           {sop.raciJson.map((r, i) => (
             <View key={i} style={{ marginTop: i ? 10 : 4 }}>
-              <Text style={[s.value, { fontWeight: "700" }]}>{r.activity}</Text>
+              <Text style={[s.value, { fontWeight: "600" }]}>{r.activity}</Text>
               <Text style={s.meta}>R: {r.responsible} · A: {r.accountable} · C: {r.consulted} · I: {r.informed}</Text>
             </View>
           ))}
@@ -140,16 +140,16 @@ const s = StyleSheet.create({
   card: { backgroundColor: "#fff", borderRadius: 16, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: "#F3F4F6" },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   badge: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 3 },
-  badgeText: { fontSize: 11, fontWeight: "700" },
-  title: { fontSize: 18, fontWeight: "700", color: "#111827", marginTop: 8 },
+  badgeText: { fontSize: 12, fontWeight: "600" },
+  title: { fontSize: 18, fontWeight: "600", color: "#111827", marginTop: 8 },
   meta: { fontSize: 12, color: "#6B7280", marginTop: 4, lineHeight: 18 },
   label: { fontSize: 12, color: "#6B7280", fontWeight: "600" },
   value: { fontSize: 14, color: "#111827", marginTop: 2, lineHeight: 20 },
-  section: { fontSize: 15, fontWeight: "700", color: "#111827", marginBottom: 6 },
+  section: { fontSize: 15, fontWeight: "600", color: "#111827", marginBottom: 6 },
   input: { backgroundColor: "#F9FAFB", borderRadius: 10, borderWidth: 1, borderColor: "#E5E7EB", padding: 10, minHeight: 60, textAlignVertical: "top", color: "#111827" },
   btn: { flex: 1, borderRadius: 20, paddingVertical: 11, alignItems: "center" },
-  btnText: { color: "#fff", fontWeight: "700" },
+  btnText: { color: "#fff", fontWeight: "600" },
   err: { color: "#DC2626", fontSize: 13, marginVertical: 8 },
   delBtn: { borderWidth: 1, borderColor: "#FCA5A5", borderRadius: 20, paddingVertical: 11, alignItems: "center", marginTop: 4 },
-  delText: { color: "#DC2626", fontWeight: "700" },
+  delText: { color: "#DC2626", fontWeight: "600" },
 });

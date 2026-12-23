@@ -63,7 +63,7 @@ const s = StyleSheet.create({
   hint: { fontSize: 12, color: "#6B7280", marginTop: 14 },
   err: { color: "#DC2626", fontSize: 13, marginTop: 10 },
   btn: { flex: 1, backgroundColor: "#FF8703", borderRadius: 24, paddingVertical: 13, alignItems: "center" },
-  btnText: { color: "#fff", fontWeight: "700" },
+  btnText: { color: "#fff", fontWeight: "600" },
   btnGhost: { flex: 1, borderWidth: 1, borderColor: "#E5E7EB", backgroundColor: "#fff", borderRadius: 24, paddingVertical: 13, alignItems: "center" },
-  btnGhostText: { color: "#374151", fontWeight: "700" },
+  btnGhostText: { color: "#374151", fontWeight: "600" },
 });

@@ -180,7 +180,7 @@ function Ring({ pct, label }: { pct: number; label: string }) {
         />
       ))}
       <View style={{ ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" }}>
-        <Text style={{ fontSize: 20, fontWeight: "800", color: TEXT }}>{label}</Text>
+        <Text style={{ fontSize: 20, fontWeight: "600", color: TEXT }}>{label}</Text>
       </View>
     </View>
   );
@@ -213,12 +213,12 @@ function TaskCompletion({ data }: { data: DashData }) {
       <View style={[s.card, { flexDirection: "row", alignItems: "center", gap: 20 }]}>
         <Ring pct={pct} label={total ? `${Math.round(pct * 100)}%` : "—"} />
         <View style={{ flex: 1, gap: 12 }}>
-          <Text style={{ fontSize: 16, fontWeight: "700", color: TEXT }}>Overall progress</Text>
+          <Text style={{ fontSize: 16, fontWeight: "600", color: TEXT }}>Overall progress</Text>
           {rows.map(([l, v, c]) => (
             <View key={l} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c }} />
               <Text style={{ fontSize: 14, color: TEXT }}>{l}</Text>
-              <Text style={{ marginLeft: "auto", fontSize: 14, fontWeight: "700", color: TEXT }}>{v}</Text>
+              <Text style={{ marginLeft: "auto", fontSize: 14, fontWeight: "600", color: TEXT }}>{v}</Text>
             </View>
           ))}
         </View>
@@ -243,7 +243,7 @@ function StackedBar({ title, segments }: { title: string; segments: { label: str
           {segments.map((x) => (
             <View key={x.label} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: x.color }} />
-              <Text style={{ fontSize: 14, color: TEXT }}>{x.label} <Text style={{ fontWeight: "800" }}>{x.value}</Text></Text>
+              <Text style={{ fontSize: 14, color: TEXT }}>{x.label} <Text style={{ fontWeight: "600" }}>{x.value}</Text></Text>
             </View>
           ))}
         </View>
@@ -473,7 +473,7 @@ export default function HomeScreen({ navigation }: any) {
               {(data.currentMonthRatings ?? []).map((r, i) => (
                 <View key={i} style={[s.kraRow, i > 0 && { borderTopWidth: 1, borderTopColor: LINE }]}>
                   <Text style={{ flex: 1, fontSize: 14, color: TEXT }} numberOfLines={2}>{r.kraPoint?.pointText}</Text>
-                  <Text style={{ fontSize: 14, color: MUTED }}>Self <Text style={{ fontWeight: "800", color: TEXT }}>{r.selfRating ?? "—"}</Text>  HOD <Text style={{ fontWeight: "800", color: TEXT }}>{r.hodRating ?? "—"}</Text></Text>
+                  <Text style={{ fontSize: 14, color: MUTED }}>Self <Text style={{ fontWeight: "600", color: TEXT }}>{r.selfRating ?? "—"}</Text>  HOD <Text style={{ fontWeight: "600", color: TEXT }}>{r.hodRating ?? "—"}</Text></Text>
                 </View>
               ))}
             </View>
@@ -486,13 +486,13 @@ export default function HomeScreen({ navigation }: any) {
             <View style={s.card}>
               {(data.birthdays ?? []).map((b, i) => (
                 <View key={i} style={[s.kraRow, i > 0 && { borderTopWidth: 1, borderTopColor: LINE }]}>
-                  <View style={s.bdayAvatar}><Text style={{ color: ORANGE, fontWeight: "800", fontSize: 16 }}>{b.name[0]?.toUpperCase()}</Text></View>
+                  <View style={s.bdayAvatar}><Text style={{ color: ORANGE, fontWeight: "600", fontSize: 16 }}>{b.name[0]?.toUpperCase()}</Text></View>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontSize: 15, fontWeight: "700", color: TEXT }}>{b.name}</Text>
+                    <Text style={{ fontSize: 15, fontWeight: "600", color: TEXT }}>{b.name}</Text>
                     <Text style={{ fontSize: 13, color: MUTED }}>{new Date(b.dob).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}</Text>
                   </View>
                   <View style={[s.bdayPill, b.daysLeft === 0 && { backgroundColor: ORANGE }]}>
-                    <Text style={{ fontSize: 13, fontWeight: "700", color: b.daysLeft === 0 ? "#fff" : ORANGE }}>
+                    <Text style={{ fontSize: 13, fontWeight: "600", color: b.daysLeft === 0 ? "#fff" : ORANGE }}>
                       {b.daysLeft === 0 ? "Today!" : `in ${b.daysLeft} day${b.daysLeft === 1 ? "" : "s"}`}
                     </Text>
                   </View>
@@ -523,7 +523,7 @@ export default function HomeScreen({ navigation }: any) {
       )}
       <Animated.View style={[s.drawer, { transform: [{ translateX: drawerX }] }]} pointerEvents={drawerOpen ? "auto" : "none"}>
         <View style={[s.drawerHead, GRADIENT, { paddingTop: insets.top + 24 }]}>
-          <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }} numberOfLines={1}>{user?.name}</Text>
+          <Text style={{ color: "#fff", fontSize: 18, fontWeight: "600" }} numberOfLines={1}>{user?.name}</Text>
           <Text style={{ color: "#fff", fontSize: 14, opacity: 0.9 }}>{titleCase(role)} · Sarthi HRMS</Text>
         </View>
         <ScrollView contentContainerStyle={{ padding: 12, paddingBottom: 24 }}>
@@ -547,10 +547,10 @@ export default function HomeScreen({ navigation }: any) {
 const s = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: BG },
   iconBtn: { width: TAP, height: TAP, borderRadius: R_SM, backgroundColor: CARD, alignItems: "center", justifyContent: "center", ...SHADOW },
-  brand: { fontSize: 18, fontWeight: "700", color: TEXT, letterSpacing: -0.2 },
+  brand: { fontSize: 18, fontWeight: "600", color: TEXT, letterSpacing: -0.2 },
   brandSub: { fontSize: 12, color: MUTED, letterSpacing: 0.5 },
   avatar: { width: TAP, height: TAP, borderRadius: R_SM, backgroundColor: ORANGE, alignItems: "center", justifyContent: "center" },
-  avatarText: { color: "#fff", fontWeight: "700", fontSize: 18 },
+  avatarText: { color: "#fff", fontWeight: "600", fontSize: 18 },
 
   errBanner: { padding: 12, borderRadius: R_SM, backgroundColor: DANGER_BG, color: "#B91C1C", fontSize: 14 },
 
@@ -558,29 +558,29 @@ const s = StyleSheet.create({
   heroGlow: { position: "absolute", right: -50, top: -50, width: 200, height: 200, borderRadius: 100, backgroundColor: AMBER, opacity: 0.55 },
   heroTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   heroTopText: { color: "#fff", fontSize: 14, opacity: 0.95 },
-  heroName: { color: "#fff", fontSize: 26, fontWeight: "700", lineHeight: 32, marginTop: 8 },
+  heroName: { color: "#fff", fontSize: 26, fontWeight: "600", lineHeight: 32, marginTop: 8 },
   heroRole: { alignSelf: "flex-start", marginTop: 12, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.22)" },
   heroRoleText: { color: "#fff", fontSize: 12, fontWeight: "600" },
   heroStatus: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 16, padding: 12, borderRadius: R_SM, backgroundColor: "rgba(255,255,255,0.2)" },
   heroStatusText: { flex: 1, color: "#fff", fontSize: 14, fontWeight: "500" },
   chip: { minHeight: 36, paddingHorizontal: 12, borderRadius: 999, backgroundColor: "#fff", justifyContent: "center" },
-  chipText: { color: ORANGE, fontSize: 14, fontWeight: "700" },
+  chipText: { color: ORANGE, fontSize: 14, fontWeight: "600" },
 
   secHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  secTitle: { fontSize: 20, fontWeight: "700", color: TEXT },
+  secTitle: { fontSize: 20, fontWeight: "600", color: TEXT },
   secLinkBtn: { minHeight: TAP, justifyContent: "center" },
   secLink: { fontSize: 14, fontWeight: "600", color: ORANGE },
 
   kpis: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
   kpi: { width: "48%", minHeight: 124, backgroundColor: CARD, borderRadius: R, padding: 16, justifyContent: "space-between", ...SHADOW },
-  kpiVal: { fontSize: 28, fontWeight: "800", color: TEXT, lineHeight: 32 },
+  kpiVal: { fontSize: 28, fontWeight: "600", color: TEXT, lineHeight: 32 },
   kpiLabel: { fontSize: 14, color: MUTED, marginTop: 2 },
 
   card: { backgroundColor: CARD, borderRadius: R, padding: 20, ...SHADOW },
   empty: { fontSize: 14, color: MUTED, paddingVertical: 8 },
   kraRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },
   leaveCircle: { width: 64, height: 64, borderRadius: 32, backgroundColor: ORANGE_SOFT, alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: AMBER },
-  leaveNum: { fontSize: 22, fontWeight: "800", color: ORANGE },
+  leaveNum: { fontSize: 20, fontWeight: "600", color: ORANGE },
   bdayAvatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: ORANGE_SOFT, alignItems: "center", justifyContent: "center" },
   bdayPill: { backgroundColor: ORANGE_SOFT, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
 

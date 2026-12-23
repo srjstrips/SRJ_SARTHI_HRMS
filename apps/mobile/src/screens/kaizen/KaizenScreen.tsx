@@ -53,7 +53,7 @@ export default function KaizenScreen({ navigation }: any) {
             <Card.Content>
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                 <Text variant="labelSmall" style={{ color: "#888" }}>{item.teamVisibility}</Text>
-                <Chip compact textStyle={{ fontSize: 11, color: STATUS_COLORS[item.status] ?? "#666" }}
+                <Chip compact textStyle={{ fontSize: 12, color: STATUS_COLORS[item.status] ?? "#666" }}
                   style={{ backgroundColor: `${STATUS_COLORS[item.status] ?? "#666"}22` }}>
                   {STATUS_LABELS[item.status] ?? item.status}
                 </Chip>

@@ -89,7 +89,7 @@ export default function ForgotPasswordScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, padding: 24, justifyContent: "center" },
-  title: { textAlign: "center", fontWeight: "bold", marginBottom: 8 },
+  title: { textAlign: "center", fontWeight: "600", marginBottom: 8 },
   sub: { textAlign: "center", color: "#666", marginBottom: 16 },
   input: { marginTop: 12 },
   btn: { marginTop: 20 },

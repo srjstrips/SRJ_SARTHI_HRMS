@@ -75,7 +75,7 @@ function Attachment({ m, mine, onError }: { m: Message; mine: boolean; onError: 
 
 function mentionParts(text: string, names: string[]) {
   const esc = names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
-  return text.split(new RegExp(`(@(?:${esc}))`, "g")).map((p, i) => (i % 2 ? <Text key={i} style={{ fontWeight: "800", backgroundColor: "rgba(255,214,0,0.45)", color: "#111827" }}>{p}</Text> : p));
+  return text.split(new RegExp(`(@(?:${esc}))`, "g")).map((p, i) => (i % 2 ? <Text key={i} style={{ fontWeight: "600", backgroundColor: "rgba(255,214,0,0.45)", color: "#111827" }}>{p}</Text> : p));
 }
 
 function lastSeenText(p?: Peer | null): string {
@@ -386,7 +386,7 @@ export default function ChatScreen() {
           {pinned && (
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: "#FFF4E6", borderBottomWidth: 1, borderBottomColor: "#F0E6D8" }}>
               <Text>📌</Text>
-              <Text style={{ flex: 1, fontSize: 14, color: "#1F2933" }} numberOfLines={1}><Text style={{ fontWeight: "700" }}>{pinned.sender.name}: </Text>{pinned.message}</Text>
+              <Text style={{ flex: 1, fontSize: 14, color: "#1F2933" }} numberOfLines={1}><Text style={{ fontWeight: "600" }}>{pinned.sender.name}: </Text>{pinned.message}</Text>
               <TouchableOpacity onPress={() => doPin(pinned)} style={{ padding: 6 }} accessibilityLabel="Unpin message"><Text style={{ color: "#6B7280" }}>✕</Text></TouchableOpacity>
             </View>
           )}
@@ -424,7 +424,7 @@ export default function ChatScreen() {
                     <View style={[styles.msgBubble, isMine ? styles.msgBubbleMine : styles.msgBubbleOther]}>
                       {m.replyTo && !m.deleted && (
                         <View style={{ borderLeftWidth: 4, borderLeftColor: isMine ? "rgba(255,255,255,0.7)" : "#FF8703", backgroundColor: isMine ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.05)", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4, marginBottom: 6 }}>
-                          <Text style={{ fontSize: 13, fontWeight: "700", color: fg }}>{m.replyTo.sender.name}</Text>
+                          <Text style={{ fontSize: 13, fontWeight: "600", color: fg }}>{m.replyTo.sender.name}</Text>
                           <Text style={{ fontSize: 13, color: fg, opacity: 0.8 }} numberOfLines={2}>{m.replyTo.deleted ? "This message was deleted" : m.replyTo.message}</Text>
                         </View>
                       )}
@@ -458,7 +458,7 @@ export default function ChatScreen() {
           {(replyTo || editing) && (
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: "#F3F4F6" }}>
               <View style={{ flex: 1, borderLeftWidth: 4, borderLeftColor: "#FF8703", paddingLeft: 8 }}>
-                <Text style={{ fontSize: 13, fontWeight: "700", color: "#111827" }}>{editing ? "Editing message" : `Replying to ${replyTo!.sender.name}`}</Text>
+                <Text style={{ fontSize: 13, fontWeight: "600", color: "#111827" }}>{editing ? "Editing message" : `Replying to ${replyTo!.sender.name}`}</Text>
                 <Text style={{ fontSize: 13, color: "#6B7280" }} numberOfLines={1}>{(editing ?? replyTo)!.message}</Text>
               </View>
               <TouchableOpacity onPress={() => { setReplyTo(null); setEditing(null); setDraft(""); }} style={{ padding: 8 }} accessibilityLabel="Cancel"><Text style={{ color: "#6B7280", fontSize: 16 }}>✕</Text></TouchableOpacity>
@@ -486,7 +486,7 @@ export default function ChatScreen() {
                   menuMsg.sender.id === me?.id && !menuMsg.deleted && { label: "🗑  Delete for everyone", danger: true, run: () => doDelete(menuMsg, "everyone") },
                 ].filter(Boolean) as { label: string; danger?: boolean; run: () => void }[]).map((it) => (
                   <TouchableOpacity key={it.label} onPress={it.run} style={{ minHeight: 52, justifyContent: "center", paddingHorizontal: 8 }} accessibilityRole="button">
-                    <Text style={{ fontSize: 17, color: it.danger ? "#DC2626" : "#111827" }}>{it.label}</Text>
+                    <Text style={{ fontSize: 16, color: it.danger ? "#DC2626" : "#111827" }}>{it.label}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -495,7 +495,7 @@ export default function ChatScreen() {
           <Sheet visible={showInfo} onClose={() => setShowInfo(false)}>
             {active.isGroup && (
               <View style={{ padding: 16, paddingBottom: 28, maxHeight: 560 }}>
-                <Text style={{ fontSize: 18, fontWeight: "800", color: "#111827", marginBottom: 8 }}>Group info</Text>
+                <Text style={{ fontSize: 18, fontWeight: "600", color: "#111827", marginBottom: 8 }}>Group info</Text>
                 {active.isAdmin && (
                   <View style={{ flexDirection: "row", gap: 8, marginBottom: 12 }}>
                     <TextInput value={renameTo} onChangeText={setRenameTo} maxLength={100} placeholder="Group name" placeholderTextColor="#9CA3AF"
@@ -503,13 +503,13 @@ export default function ChatScreen() {
                     <TouchableOpacity disabled={!renameTo.trim() || renameTo.trim() === active.name}
                       onPress={() => groupCall(() => api(`/chat/rooms/${active.id}`, { method: "PATCH", body: JSON.stringify({ name: renameTo.trim() }) }))}
                       style={{ justifyContent: "center", paddingHorizontal: 16, borderRadius: 10, backgroundColor: "#FF8703", opacity: !renameTo.trim() || renameTo.trim() === active.name ? 0.5 : 1 }}>
-                      <Text style={{ color: "#fff", fontWeight: "700" }}>Save</Text>
+                      <Text style={{ color: "#fff", fontWeight: "600" }}>Save</Text>
                     </TouchableOpacity>
                   </View>
                 )}
                 {addMode ? (
                   <View>
-                    <Text style={{ fontSize: 14, fontWeight: "700", color: "#111827", marginBottom: 4 }}>Add members</Text>
+                    <Text style={{ fontSize: 14, fontWeight: "600", color: "#111827", marginBottom: 4 }}>Add members</Text>
                     <FlatList
                       data={contacts.filter((c) => !active.members.some((m) => m.id === c.id))}
                       keyExtractor={(c) => String(c.id)} style={{ maxHeight: 280 }} keyboardShouldPersistTaps="handled"
@@ -525,16 +525,16 @@ export default function ChatScreen() {
                       }}
                     />
                     <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }}>
-                      <TouchableOpacity onPress={() => { setAddMode(false); setAddPicked([]); }} style={{ flex: 1, minHeight: 48, borderRadius: 10, borderWidth: 1, borderColor: "#E5E7EB", alignItems: "center", justifyContent: "center" }}><Text style={{ color: "#111827", fontWeight: "700" }}>Cancel</Text></TouchableOpacity>
+                      <TouchableOpacity onPress={() => { setAddMode(false); setAddPicked([]); }} style={{ flex: 1, minHeight: 48, borderRadius: 10, borderWidth: 1, borderColor: "#E5E7EB", alignItems: "center", justifyContent: "center" }}><Text style={{ color: "#111827", fontWeight: "600" }}>Cancel</Text></TouchableOpacity>
                       <TouchableOpacity disabled={!addPicked.length} onPress={() => groupCall(() => api(`/chat/rooms/${active.id}/members`, { method: "POST", body: JSON.stringify({ userIds: addPicked }) }), () => { setAddMode(false); setAddPicked([]); })}
-                        style={{ flex: 1, minHeight: 48, borderRadius: 10, backgroundColor: "#FF8703", alignItems: "center", justifyContent: "center", opacity: addPicked.length ? 1 : 0.5 }}><Text style={{ color: "#fff", fontWeight: "700" }}>Add {addPicked.length || ""}</Text></TouchableOpacity>
+                        style={{ flex: 1, minHeight: 48, borderRadius: 10, backgroundColor: "#FF8703", alignItems: "center", justifyContent: "center", opacity: addPicked.length ? 1 : 0.5 }}><Text style={{ color: "#fff", fontWeight: "600" }}>Add {addPicked.length || ""}</Text></TouchableOpacity>
                     </View>
                   </View>
                 ) : (
                   <>
                     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
-                      <Text style={{ fontSize: 14, fontWeight: "700", color: "#111827" }}>{active.members.length} members</Text>
-                      {active.isAdmin && <TouchableOpacity onPress={startAdd} style={{ paddingHorizontal: 12, minHeight: 36, justifyContent: "center" }}><Text style={{ color: "#FF8703", fontWeight: "700" }}>+ Add</Text></TouchableOpacity>}
+                      <Text style={{ fontSize: 14, fontWeight: "600", color: "#111827" }}>{active.members.length} members</Text>
+                      {active.isAdmin && <TouchableOpacity onPress={startAdd} style={{ paddingHorizontal: 12, minHeight: 36, justifyContent: "center" }}><Text style={{ color: "#FF8703", fontWeight: "600" }}>+ Add</Text></TouchableOpacity>}
                     </View>
                     <FlatList
                       data={active.members} keyExtractor={(m) => String(m.id)} style={{ maxHeight: 300 }}
@@ -542,7 +542,7 @@ export default function ChatScreen() {
                         <View style={{ paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: "#F3F4F6" }}>
                           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                             <Text style={{ flex: 1, fontSize: 16, color: "#111827" }} numberOfLines={1}>{m.name}{m.id === me?.id ? " (You)" : ""}</Text>
-                            {m.isAdmin && <Text style={{ fontSize: 12, fontWeight: "700", color: "#FF8703", backgroundColor: "#FFF4E6", borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2, overflow: "hidden" }}>Admin</Text>}
+                            {m.isAdmin && <Text style={{ fontSize: 12, fontWeight: "600", color: "#FF8703", backgroundColor: "#FFF4E6", borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2, overflow: "hidden" }}>Admin</Text>}
                           </View>
                           {active.isAdmin && m.id !== me?.id && (
                             <View style={{ flexDirection: "row", gap: 16, marginTop: 4 }}>
@@ -556,7 +556,7 @@ export default function ChatScreen() {
                     <TouchableOpacity
                       onPress={() => groupCall(() => api(`/chat/rooms/${active.id}/leave`, { method: "POST" }), () => { setShowInfo(false); setActive(null); })}
                       style={{ marginTop: 12, minHeight: 48, borderRadius: 10, borderWidth: 1, borderColor: "#DC2626", alignItems: "center", justifyContent: "center" }}>
-                      <Text style={{ color: "#DC2626", fontWeight: "700" }}>Leave group</Text>
+                      <Text style={{ color: "#DC2626", fontWeight: "600" }}>Leave group</Text>
                     </TouchableOpacity>
                   </>
                 )}
@@ -579,7 +579,7 @@ export default function ChatScreen() {
           <View style={styles.inputRow}>
             {!editing && (
               <TouchableOpacity onPress={attach} disabled={uploading} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }} accessibilityRole="button" accessibilityLabel="Attach a file">
-                <Text style={{ fontSize: 22 }}>{uploading ? "⏳" : "📎"}</Text>
+                <Text style={{ fontSize: 20 }}>{uploading ? "⏳" : "📎"}</Text>
               </TouchableOpacity>
             )}
             <TextInput
@@ -605,13 +605,13 @@ export default function ChatScreen() {
   return (
     <View style={styles.container}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", padding: sc(12), paddingBottom: 0 }}>
-        <Text style={{ fontSize: sc(16), fontWeight: "700", color: "#111827" }}>Chats</Text>
+        <Text style={{ fontSize: sc(16), fontWeight: "600", color: "#111827" }}>Chats</Text>
         <View style={{ flexDirection: "row", gap: 8 }}>
           <TouchableOpacity onPress={openStarred} style={{ borderRadius: 20, borderWidth: 1, borderColor: "#FF8703", paddingHorizontal: 14, paddingVertical: 7 }} accessibilityRole="button" accessibilityLabel="Starred messages">
-            <Text style={{ color: "#FF8703", fontWeight: "700", fontSize: sc(13) }}>★ Starred</Text>
+            <Text style={{ color: "#FF8703", fontWeight: "600", fontSize: sc(13) }}>★ Starred</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={openNew} style={{ backgroundColor: "#FF8703", borderRadius: 20, paddingHorizontal: 16, paddingVertical: 7 }}>
-            <Text style={{ color: "#fff", fontWeight: "700", fontSize: sc(13) }}>+ New chat</Text>
+            <Text style={{ color: "#fff", fontWeight: "600", fontSize: sc(13) }}>+ New chat</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -631,7 +631,7 @@ export default function ChatScreen() {
                 <Text style={styles.roomAvatarText}>{roomLabel(r).charAt(0).toUpperCase()}</Text>
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.roomName, !!r.unreadCount && { fontWeight: "800" }]} numberOfLines={1}>{r.peer?.online ? "🟢 " : ""}{roomLabel(r)}{r.isMuted ? " 🔕" : ""}</Text>
+                <Text style={[styles.roomName, !!r.unreadCount && { fontWeight: "600" }]} numberOfLines={1}>{r.peer?.online ? "🟢 " : ""}{roomLabel(r)}{r.isMuted ? " 🔕" : ""}</Text>
                 {r.lastMessage?.message && (
                   <Text style={styles.roomPreview} numberOfLines={1}>
                     {r.isGroup && r.lastMessage.senderName ? `${r.lastMessage.senderId === me?.id ? "You" : r.lastMessage.senderName}: ` : ""}{r.lastMessage.message}
@@ -640,7 +640,7 @@ export default function ChatScreen() {
               </View>
               {!!r.unreadCount && (
                 <View style={{ minWidth: 24, height: 24, borderRadius: 12, backgroundColor: "#FF8703", alignItems: "center", justifyContent: "center", paddingHorizontal: 6, marginRight: 8 }}>
-                  <Text style={{ color: "#fff", fontSize: 13, fontWeight: "800" }}>{r.unreadCount > 99 ? "99+" : r.unreadCount}</Text>
+                  <Text style={{ color: "#fff", fontSize: 13, fontWeight: "600" }}>{r.unreadCount > 99 ? "99+" : r.unreadCount}</Text>
                 </View>
               )}
               {r.lastMessage?.createdAt && (
@@ -655,7 +655,7 @@ export default function ChatScreen() {
 
       <Sheet visible={showStarred} onClose={() => setShowStarred(false)}>
         <View style={{ padding: 16, paddingBottom: 28, maxHeight: 520 }}>
-          <Text style={{ fontSize: 18, fontWeight: "800", color: "#111827", marginBottom: 8 }}>Starred messages</Text>
+          <Text style={{ fontSize: 18, fontWeight: "600", color: "#111827", marginBottom: 8 }}>Starred messages</Text>
           {starredItems === null ? (
             <ActivityIndicator color="#FF8703" style={{ marginVertical: 20 }} />
           ) : starredItems.length === 0 ? (
@@ -682,7 +682,7 @@ export default function ChatScreen() {
       </Sheet>
       <Sheet visible={showNew} onClose={() => setShowNew(false)}>
         <View style={{ padding: sc(16) }}>
-          <Text style={{ fontSize: sc(17), fontWeight: "700", color: "#111827", marginBottom: 4 }}>New chat</Text>
+          <Text style={{ fontSize: sc(16), fontWeight: "600", color: "#111827", marginBottom: 4 }}>New chat</Text>
           <Text style={{ fontSize: sc(12), color: "#6B7280", marginBottom: 10 }}>Pick one person for a direct chat, or several for a group.</Text>
           {(picked.length > 1 || groupName) ? (
             <TextInput value={groupName} onChangeText={setGroupName} placeholder="Group name" placeholderTextColor="#9CA3AF"
@@ -703,7 +703,7 @@ export default function ChatScreen() {
                   style={{ flexDirection: "row", alignItems: "center", paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#F3F4F6" }}>
                   <Text style={{ width: 26, fontSize: 18, color: on ? "#FF8703" : "#D1D5DB" }}>{on ? "☑" : "☐"}</Text>
                   <Text style={{ flex: 1, color: "#111827", fontSize: sc(14) }}>{c.name}</Text>
-                  {c.designation ? <Text style={{ color: "#6B7280", fontSize: sc(11) }}>{c.designation}</Text> : null}
+                  {c.designation ? <Text style={{ color: "#6B7280", fontSize: sc(12) }}>{c.designation}</Text> : null}
                 </TouchableOpacity>
               );
             }}
@@ -711,7 +711,7 @@ export default function ChatScreen() {
           {newErr ? <Text style={{ color: "#DC2626", marginTop: 8 }}>{newErr}</Text> : null}
           <TouchableOpacity onPress={createChat} disabled={newBusy}
             style={{ backgroundColor: "#FF8703", borderRadius: 24, paddingVertical: 12, alignItems: "center", marginTop: 12, opacity: newBusy ? 0.6 : 1 }}>
-            <Text style={{ color: "#fff", fontWeight: "700" }}>{newBusy ? "Creating…" : "Start chat"}</Text>
+            <Text style={{ color: "#fff", fontWeight: "600" }}>{newBusy ? "Creating…" : "Start chat"}</Text>
           </TouchableOpacity>
         </View>
       </Sheet>
@@ -735,16 +735,16 @@ const styles = StyleSheet.create({
     width: sc(36), height: sc(36), borderRadius: sc(18),
     backgroundColor: "#FF8703", alignItems: "center", justifyContent: "center",
   },
-  chatAvatarText: { color: "#fff", fontWeight: "700", fontSize: sc(15) },
-  chatHeaderName: { fontSize: sc(16), fontWeight: "600", color: "#111827" },
+  chatAvatarText: { color: "#fff", fontWeight: "600", fontSize: sc(14) },
+  chatHeaderName: { fontSize: sc(16), lineHeight: sc(22), fontWeight: "600", color: "#111827" },
   msgRow: { marginBottom: sc(10), alignItems: "flex-start" },
   msgRowMine: { alignItems: "flex-end" },
-  msgSender: { fontSize: sc(11), color: "#6B7280", marginBottom: sc(2), marginLeft: sc(4) },
+  msgSender: { fontSize: sc(12), color: "#6B7280", marginBottom: sc(2), marginLeft: sc(4) },
   msgBubble: { maxWidth: width * 0.72, borderRadius: sc(16), padding: sc(10) },
   msgBubbleMine: { backgroundColor: "#FF8703", borderBottomRightRadius: sc(4) },
   msgBubbleOther: { backgroundColor: "#fff", borderBottomLeftRadius: sc(4), borderWidth: 1, borderColor: "#F3F4F6" },
   msgText: { fontSize: sc(14), color: "#111827", lineHeight: sc(20) },
-  msgTime: { fontSize: sc(10), color: "#6B7280", marginTop: sc(2), textAlign: "right" },
+  msgTime: { fontSize: sc(12), color: "#6B7280", marginTop: sc(2), textAlign: "right" },
   inputRow: {
     flexDirection: "row", alignItems: "flex-end", gap: sc(8),
     backgroundColor: "#fff", padding: sc(10), borderTopWidth: 1, borderTopColor: "#F3F4F6",
@@ -768,8 +768,8 @@ const styles = StyleSheet.create({
     width: sc(44), height: sc(44), borderRadius: sc(22),
     backgroundColor: "#FF8703", alignItems: "center", justifyContent: "center",
   },
-  roomAvatarText: { color: "#fff", fontWeight: "700", fontSize: sc(18) },
-  roomName: { fontSize: sc(15), fontWeight: "600", color: "#111827" },
-  roomPreview: { fontSize: sc(13), color: "#6B7280", marginTop: 2 },
-  roomTime: { fontSize: sc(11), color: "#9CA3AF" },
+  roomAvatarText: { color: "#fff", fontWeight: "600", fontSize: sc(14) },
+  roomName: { fontSize: sc(15), lineHeight: sc(22), fontWeight: "500", color: "#111827" },
+  roomPreview: { fontSize: sc(13), lineHeight: sc(18), color: "#6B7280", marginTop: 2 },
+  roomTime: { fontSize: sc(12), color: "#9CA3AF" },
 });

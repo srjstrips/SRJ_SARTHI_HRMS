@@ -168,7 +168,7 @@ const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F9FAFB" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
   card: { backgroundColor: "#fff", borderRadius: 16, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: "#F3F4F6" },
-  title: { fontSize: 18, fontWeight: "700", color: "#111827" },
+  title: { fontSize: 18, fontWeight: "600", color: "#111827" },
   desc: { fontSize: 14, color: "#4B5563", marginTop: 6, lineHeight: 20 },
   meta: { fontSize: 12, color: "#6B7280", marginTop: 4 },
   name: { fontSize: 14, fontWeight: "600", color: "#111827" },

@@ -73,7 +73,7 @@ export default function NoticeDetailScreen({ route, navigation }: any) {
       {err ? <Text style={styles.err}>{err}</Text> : null}
       <Card style={styles.card}>
         <Card.Content>
-          <Text variant="titleMedium" style={{ fontWeight: "bold" }}>{notice.title}</Text>
+          <Text variant="titleMedium" style={{ fontWeight: "600" }}>{notice.title}</Text>
           <Text variant="bodySmall" style={{ color: "#888", marginTop: 4 }}>
             {notice.user?.name} · {new Date(notice.createdAt).toLocaleDateString()}
           </Text>
@@ -104,9 +104,9 @@ export default function NoticeDetailScreen({ route, navigation }: any) {
               <Text variant="labelMedium" style={{ fontWeight: "600" }}>{c.user?.name}</Text>
               <Text variant="bodySmall" style={{ color: "#555", marginTop: 2 }}>{c.content}</Text>
               {(isAdmin || c.userId === me?.id) && (
-                <Text style={{ color: "#DC2626", fontSize: 11, marginTop: 2 }} onPress={() => removeComment(c.id)}>Delete comment</Text>
+                <Text style={{ color: "#DC2626", fontSize: 12, marginTop: 2 }} onPress={() => removeComment(c.id)}>Delete comment</Text>
               )}
-              <Text variant="bodySmall" style={{ color: "#bbb", fontSize: 11, marginTop: 2 }}>
+              <Text variant="bodySmall" style={{ color: "#bbb", fontSize: 12, marginTop: 2 }}>
                 {new Date(c.createdAt).toLocaleDateString()}
               </Text>
             </View>

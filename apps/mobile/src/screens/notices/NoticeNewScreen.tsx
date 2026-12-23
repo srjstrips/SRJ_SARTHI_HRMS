@@ -63,5 +63,5 @@ const s = StyleSheet.create({
   chipText: { fontSize: 13, fontWeight: "600", color: "#374151" },
   err: { color: "#DC2626", fontSize: 13, marginTop: 12 },
   btn: { backgroundColor: "#FF8703", borderRadius: 24, paddingVertical: 13, alignItems: "center", marginTop: 20 },
-  btnText: { color: "#fff", fontWeight: "700" },
+  btnText: { color: "#fff", fontWeight: "600" },
 });

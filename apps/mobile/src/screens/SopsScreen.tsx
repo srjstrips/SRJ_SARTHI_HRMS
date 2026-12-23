@@ -71,7 +71,7 @@ export default function SopsScreen({ navigation }: any) {
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F9FAFB" },
   topBar: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: "#fff", padding: 16, borderBottomWidth: 1, borderBottomColor: "#F3F4F6" },
-  topTitle: { fontSize: 17, fontWeight: "700", color: "#111827" },
+  topTitle: { fontSize: 16, fontWeight: "600", color: "#111827" },
   addBtn: { backgroundColor: "#FF8703", borderRadius: 20, paddingHorizontal: 16, paddingVertical: 7 },
   addBtnText: { color: "#fff", fontWeight: "600", fontSize: 13 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
@@ -80,7 +80,7 @@ const s = StyleSheet.create({
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   sopNo: { fontSize: 12, color: "#6B7280", fontWeight: "600" },
   badge: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 3 },
-  badgeText: { fontSize: 11, fontWeight: "700" },
+  badgeText: { fontSize: 12, fontWeight: "600" },
   title: { fontSize: 15, fontWeight: "600", color: "#111827", marginTop: 6 },
   meta: { fontSize: 12, color: "#6B7280", marginTop: 4 },
 });
