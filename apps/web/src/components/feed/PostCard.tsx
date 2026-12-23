@@ -107,7 +107,7 @@ export function PostCard({ post, ...a }: { post: Post } & PostActions) {
     <article
       ref={ref}
       className={cx(
-        "overflow-hidden rounded-card border bg-card",
+        "overflow-hidden rounded-[16px] border bg-white",
         pinned ? "border-brand/50 ring-1 ring-brand/20" : isDraft ? "border-dashed border-line" : "border-line",
       )}
     >
@@ -179,18 +179,18 @@ export function PostCard({ post, ...a }: { post: Post } & PostActions) {
             type="button"
             onClick={toggleLike}
             aria-label={post.likedByMe ? "Unlike" : "Like"}
-            className={cx("flex items-center gap-1.5 hover:text-ink", post.likedByMe && "text-brand hover:text-brand")}
+            className={cx("flex min-h-[48px] items-center gap-2 font-bold hover:text-ink", post.likedByMe && "text-brand-600 hover:text-brand-600")}
           >
-            <HeartIcon size={20} filled={post.likedByMe} /> {compact(post.likeCount)}
+            <HeartIcon size={24} filled={post.likedByMe} /> {compact(post.likeCount)}
           </button>
-          <button type="button" onClick={() => a.onOpen(post)} aria-label="Comments" className="flex items-center gap-1.5 hover:text-ink">
-            <CommentIcon size={20} /> {compact(post.commentCount)}
+          <button type="button" onClick={() => a.onOpen(post)} aria-label="Comments" className="flex min-h-[48px] items-center gap-2 font-bold hover:text-ink">
+            <CommentIcon size={24} /> {compact(post.commentCount)}
           </button>
           <button
             type="button"
             disabled={!showSeen}
             onClick={() => a.onShowViewers(post)}
-            className={cx("ml-auto flex items-center gap-1.5 text-[1.125rem] text-ink-muted", showSeen && "hover:text-ink")}
+            className={cx("ml-auto flex min-h-[48px] items-center gap-1.5 text-[1.125rem] text-ink-muted", showSeen && "hover:text-ink")}
           >
             <EyeIcon size={15} />
             {isVideo ? `${compact(post.viewCount)} views` : `Seen by ${compact(post.viewCount)}`}
@@ -213,36 +213,36 @@ export function PostCard({ post, ...a }: { post: Post } & PostActions) {
 
       {isDraft ? (
         <div className="flex gap-2 px-4 py-3">
-          <button type="button" onClick={() => a.onEdit(post)} className="rounded-lg border border-line px-3 py-1.5 text-[1.125rem] font-medium text-ink hover:bg-sidebar">
+          <button type="button" onClick={() => a.onEdit(post)} className="min-h-[48px] rounded-[12px] border-2 border-line px-4 text-[1.125rem] font-bold text-ink hover:bg-sidebar">
             Edit & post
           </button>
-          <button type="button" onClick={() => a.onDelete(post)} className="rounded-lg border border-line px-3 py-1.5 text-[1.125rem] font-medium text-danger hover:bg-danger/5">
+          <button type="button" onClick={() => a.onDelete(post)} className="min-h-[48px] rounded-[12px] border-2 border-[#FCA5A5] px-4 text-[1.125rem] font-bold text-[#991B1B] hover:bg-[#FEE2E2]">
             Delete
           </button>
         </div>
       ) : (
         <>
           {post.commentCount > 0 && (
-            <button type="button" onClick={() => a.onOpen(post)} className="px-4 pt-1.5 text-[1.125rem] text-ink-muted hover:text-ink">
+            <button type="button" onClick={() => a.onOpen(post)} className="min-h-[48px] px-4 text-left text-[1.125rem] font-bold text-ink-muted hover:text-ink">
               View all {post.commentCount} comment{post.commentCount === 1 ? "" : "s"}
             </button>
           )}
           <form
             onSubmit={(e) => { e.preventDefault(); sendComment(); }}
-            className="mt-3 flex items-center gap-3 border-t border-divider px-4 py-2.5"
+            className="mt-2 flex items-center gap-3 border-t border-divider px-4 py-2.5"
           >
-            <Avatar name={a.me?.name ?? "?"} size={28} />
+            <Avatar name={a.me?.name ?? "?"} size={36} />
             <input
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               maxLength={1000}
               placeholder="Add a comment…"
-              className="min-w-0 flex-1 bg-transparent text-[1.125rem] text-ink placeholder:text-ink-muted focus:outline-none"
+              className="min-h-[48px] min-w-0 flex-1 bg-transparent text-[1.125rem] text-ink placeholder:text-ink-muted focus:outline-none"
             />
             <button
               type="submit"
               disabled={!comment.trim() || sending}
-              className="text-[1.125rem] font-semibold text-brand disabled:text-ink-muted"
+              className="min-h-[48px] px-2 text-[1.125rem] font-bold text-brand-600 disabled:text-ink-muted"
             >
               Post
             </button>

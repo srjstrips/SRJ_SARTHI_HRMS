@@ -172,34 +172,34 @@ function AnnouncementsPage() {
   const posts = [...pinned, ...items];
 
   return (
-    <div className="mx-auto flex max-w-[1120px] gap-8">
+    <div className="mx-auto flex max-w-[1240px] gap-8">
       {/* ── main column ── */}
-      <div className="min-w-0 flex-1 lg:max-w-[600px]">
+      <div className="min-w-0 flex-1 lg:max-w-[760px]">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="font-display text-h1 text-ink">Announcements</h1>
-            <p className="mt-1 text-[1.125rem] text-ink-secondary">Notices, photos and reels from across the company</p>
+            <h1 className="text-[1.6875rem] font-bold leading-tight text-ink sm:text-[2.25rem]">Notices</h1>
+            <p className="mt-1.5 text-[1.125rem] text-ink-muted">News, photos and short videos from across the company.</p>
           </div>
           <button
             type="button"
             disabled={!me}
             onClick={() => setComposer({ type: "photo", editing: null })}
-            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-brand px-4 text-[1.125rem] font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
+            className="inline-flex min-h-[52px] shrink-0 items-center gap-2.5 rounded-[12px] bg-brand px-5 text-[1.125rem] font-bold text-white hover:bg-brand-600 disabled:opacity-50"
           >
-            <PlusIcon size={16} /> New post
+            <PlusIcon size={18} /> New post
           </button>
         </div>
 
         {/* tabs */}
-        <div className="-mx-1 mt-5 flex gap-1 overflow-x-auto border-b border-line px-1 [scrollbar-width:none]">
+        <div className="-mx-1 mt-6 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
           {TABS.map((t) => (
             <button
               key={t.v}
               type="button"
               onClick={() => changeTab(t.v)}
               className={cx(
-                "-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 pb-2.5 pt-1 text-[1.125rem] transition-colors",
-                tab === t.v ? "border-brand font-semibold text-ink" : "border-transparent text-ink-secondary hover:text-ink",
+                "shrink-0 whitespace-nowrap rounded-full border-2 px-5 min-h-[48px] text-[1.125rem] font-bold transition-colors",
+                tab === t.v ? "border-brand bg-brand text-white" : "border-line bg-white text-ink hover:bg-brand-light",
               )}
             >
               {t.label}
@@ -209,18 +209,18 @@ function AnnouncementsPage() {
 
         {/* composer */}
         {me && tab !== "drafts" && (
-          <div className="mt-5 rounded-card border border-line bg-card p-4">
+          <div className="mt-5 rounded-[16px] border border-line bg-white p-5">
             <div className="flex items-center gap-3">
               <Avatar name={me.name} />
               <button
                 type="button"
                 onClick={() => setComposer({ type: "text", editing: null })}
-                className="h-11 flex-1 truncate rounded-full border border-line bg-sidebar/50 px-4 text-left text-[1.125rem] text-ink-muted hover:bg-sidebar"
+                className="min-h-[56px] flex-1 truncate rounded-full border-2 border-[var(--input-border)] bg-white px-5 text-left text-[1.125rem] text-ink-muted hover:bg-brand-light"
               >
                 Share an update, photo or reel with your team…
               </button>
             </div>
-            <div className="mt-3 flex gap-2 sm:pl-[52px]">
+            <div className="mt-3 flex flex-wrap gap-2 sm:pl-[52px]">
               {([
                 { t: "photo", label: "Photo", icon: <ImageIcon size={16} /> },
                 { t: "video", label: "Video", icon: <VideoIcon size={16} /> },
@@ -230,7 +230,7 @@ function AnnouncementsPage() {
                   key={b.t}
                   type="button"
                   onClick={() => setComposer({ type: b.t, editing: null })}
-                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-line px-3 text-[1.125rem] font-medium text-ink-secondary hover:border-brand hover:text-brand"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-[12px] border-2 border-line bg-white px-4 text-[1.125rem] font-bold text-ink hover:border-brand hover:text-brand-600"
                 >
                   <span className="text-brand">{b.icon}</span> {b.label}
                 </button>
@@ -242,7 +242,7 @@ function AnnouncementsPage() {
         {/* feed */}
         <div className="mt-5 space-y-5">
           {loading && posts.length === 0 && [0, 1].map((i) => (
-            <div key={i} className="animate-pulse rounded-card border border-line bg-card p-4">
+            <div key={i} className="animate-pulse rounded-[16px] border border-line bg-white p-4">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-full bg-divider" />
                 <div className="space-y-2"><div className="h-3 w-32 rounded bg-divider" /><div className="h-3 w-20 rounded bg-divider" /></div>
@@ -252,11 +252,11 @@ function AnnouncementsPage() {
           ))}
 
           {!loading && posts.length === 0 && (
-            <div className="rounded-card border border-dashed border-line bg-card px-6 py-14 text-center">
+            <div className="rounded-[16px] border-2 border-dashed border-line bg-white px-6 py-14 text-center">
               <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand-light text-brand">
                 {tab === "reels" ? <ReelIcon size={22} /> : <ImageIcon size={22} />}
               </div>
-              <p className="text-[1.125rem] text-ink-secondary">{EMPTY[tab]}</p>
+              <p className="text-[1.1875rem] font-bold">{EMPTY[tab]}</p>
             </div>
           )}
 
@@ -273,10 +273,10 @@ function AnnouncementsPage() {
       {/* ── right column ── */}
       <aside className="hidden w-[300px] shrink-0 lg:block">
         <div className="sticky top-0 space-y-5">
-          <div className="rounded-card border border-line bg-card p-4">
+          <div className="rounded-[16px] border border-line bg-white p-5">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-heading text-[1.125rem] font-semibold text-ink">Reels</h2>
-              <button type="button" onClick={() => changeTab("reels")} className="text-[1.125rem] font-medium text-brand hover:underline">
+              <h2 className="text-[1.5rem] font-bold text-ink">Reels</h2>
+              <button type="button" onClick={() => changeTab("reels")} className="min-h-[48px] inline-flex items-center text-[1.125rem] font-bold text-brand-600 hover:underline">
                 See all
               </button>
             </div>
@@ -284,7 +284,7 @@ function AnnouncementsPage() {
               <button
                 type="button"
                 onClick={() => setComposer({ type: "reel", editing: null })}
-                className="w-full rounded-lg border border-dashed border-line py-6 text-[1.125rem] text-ink-muted hover:border-brand hover:text-brand"
+                className="w-full min-h-[56px] rounded-[12px] border-2 border-dashed border-line py-6 text-[1.125rem] text-ink-muted hover:border-brand hover:text-brand-600"
               >
                 No reels yet — post the first one
               </button>
@@ -311,8 +311,8 @@ function AnnouncementsPage() {
             )}
           </div>
 
-          <div className="rounded-card border border-line bg-card p-4">
-            <h2 className="mb-2 font-heading text-[1.125rem] font-semibold text-ink">Posting guidelines</h2>
+          <div className="rounded-[16px] border border-line bg-white p-5">
+            <h2 className="mb-2 text-[1.5rem] font-bold text-ink">Posting guidelines</h2>
             <ul className="list-disc space-y-1.5 pl-5 text-[1.125rem] text-ink-secondary marker:text-brand">
               <li>Posts go live straight away — keep them respectful and work-related</li>
               <li>Only HR and HODs can mark a post official or pin it</li>
