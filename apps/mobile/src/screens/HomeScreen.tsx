@@ -421,20 +421,19 @@ export default function HomeScreen({ navigation }: any) {
         {/* Overview KPIs */}
         <Section title="Overview" link={kpis.length > 4 ? (showAll ? "Show less" : "View all ›") : undefined} onLink={() => setShowAll(!showAll)}>
           <View style={s.kpis}>
-            {shownKpis.map((k) => (
+            {shownKpis.map((k, i) => (
               <TouchableOpacity
                 key={k.label}
-                style={s.kpi}
+                style={[s.kpi, i > 0 && s.kpiDivider]}
                 activeOpacity={k.screen ? 0.7 : 1}
                 onPress={() => k.screen && go(k.screen)}
                 accessibilityRole={k.screen ? "button" : undefined}
                 accessibilityLabel={`${k.label}: ${k.value}`}
               >
                 <IconBox name={k.icon} alert={k.alert} />
-                <View>
-                  <Text style={s.kpiVal}>{k.value}</Text>
-                  <Text style={s.kpiLabel} numberOfLines={2}>{k.label}</Text>
-                </View>
+                <Text style={s.kpiLabel} numberOfLines={1}>{k.label}</Text>
+                <Text style={s.kpiVal}>{k.value}</Text>
+                {k.screen && <Ionicons name="chevron-forward" size={16} color="#CBD5E1" />}
               </TouchableOpacity>
             ))}
           </View>
@@ -571,10 +570,11 @@ const s = StyleSheet.create({
   secLinkBtn: { minHeight: TAP, justifyContent: "center" },
   secLink: { fontSize: 14, fontWeight: "600", color: ORANGE },
 
-  kpis: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
-  kpi: { width: "48%", minHeight: 124, backgroundColor: CARD, borderRadius: R, padding: 16, justifyContent: "space-between", ...SHADOW },
-  kpiVal: { fontSize: 28, fontWeight: "600", color: TEXT, lineHeight: 32 },
-  kpiLabel: { fontSize: 14, color: MUTED, marginTop: 2 },
+  kpis: { backgroundColor: CARD, borderRadius: R, overflow: "hidden", ...SHADOW },
+  kpi: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingVertical: 10, paddingHorizontal: 14 },
+  kpiDivider: { borderTopWidth: 1, borderTopColor: LINE },
+  kpiVal: { fontSize: 22, fontWeight: "600", color: TEXT, minWidth: 30, textAlign: "right" },
+  kpiLabel: { flex: 1, fontSize: 14, fontWeight: "500", color: "#334155" },
 
   card: { backgroundColor: CARD, borderRadius: R, padding: 20, ...SHADOW },
   empty: { fontSize: 14, color: MUTED, paddingVertical: 8 },
@@ -589,8 +589,8 @@ const s = StyleSheet.create({
   actionLabel: { fontSize: 14, fontWeight: "600", color: TEXT },
 
   scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: "#1F2933" },
-  drawer: { position: "absolute", top: 0, bottom: 0, left: 0, width: "84%", maxWidth: 320, backgroundColor: CARD, shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 14, shadowOffset: { width: 4, height: 0 }, elevation: 20 },
-  drawerHead: { backgroundColor: ORANGE, paddingHorizontal: 20, paddingBottom: 24, gap: 8 },
-  menuItem: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, padding: 12, borderRadius: R_SM },
-  menuLabel: { flex: 1, fontSize: 16, fontWeight: "500", color: TEXT },
+  drawer: { position: "absolute", top: 0, bottom: 0, left: 0, width: "64%", maxWidth: 250, backgroundColor: CARD, shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 14, shadowOffset: { width: 4, height: 0 }, elevation: 20 },
+  drawerHead: { backgroundColor: ORANGE, paddingHorizontal: 16, paddingBottom: 16, gap: 6 },
+  menuItem: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44, paddingVertical: 8, paddingHorizontal: 10, borderRadius: R_SM },
+  menuLabel: { flex: 1, fontSize: 14, fontWeight: "500", color: TEXT },
 });
