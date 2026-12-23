@@ -65,7 +65,7 @@
   --shadow-brand: 0 8px 24px rgba(194, 65, 12, 0.22);
 }
 
-/* Root font size drives all rem sizes. The A- / A / A+ control sets it (100% / 112% / 125%). */
+/* Root font size drives all rem sizes. */
 html {
   font-size: 16px;
 }
@@ -74,8 +74,13 @@ html, body {
   background: var(--background);
   color: var(--text);
   font-family: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-size: 1rem;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Default text size for everything without its own size class: 18px (rem stays 16px). */
+body {
+  font-size: 1.125rem;
+  line-height: 1.5;
 }
 
 h1, h2, h3, h4, h5 {
