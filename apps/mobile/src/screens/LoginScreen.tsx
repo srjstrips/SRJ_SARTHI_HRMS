@@ -5,6 +5,7 @@ import {
 } from "react-native";
 import { useAuth } from "../auth/AuthContext";
 import { api } from "../api/client";
+import { rememberedUsername } from "../auth/storage";
 import type { Role } from "@sarthi/shared";
 
 const { width, height } = Dimensions.get("window");
@@ -121,6 +122,11 @@ export default function LoginScreen({ navigation }: any) {
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
 
+  // Prefill the saved username (and tick the box) if the user chose "Remember me" last time.
+  useEffect(() => {
+    rememberedUsername.get().then((u) => { if (u) { setUsername(u); setRemember(true); } }).catch(() => {});
+  }, []);
+
   // otp tab state
   const [otpStage, setOtpStage] = useState<"phone" | "code">("phone");
   const [phone, setPhone] = useState("");
@@ -152,7 +158,8 @@ export default function LoginScreen({ navigation }: any) {
         method: "POST",
         body: JSON.stringify({ username, password }),
       });
-      await signIn(data.accessToken, data.refreshToken, data.user);
+      if (remember) await rememberedUsername.set(username.trim()); else await rememberedUsername.clear();
+      await signIn(data.accessToken, data.refreshToken, data.user, remember);
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   }
 

@@ -2,30 +2,12 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { Platform } from "react-native";
 import type { Role } from "@sarthi/shared";
 import { api, setSessionExpiredHandler } from "../api/client";
-
-// Web fallback: use localStorage instead of SecureStore
-const storage = {
-  async get(key: string): Promise<string | null> {
-    if (Platform.OS === "web") return localStorage.getItem(key);
-    const SS = await import("expo-secure-store");
-    return SS.getItemAsync(key);
-  },
-  async set(key: string, value: string): Promise<void> {
-    if (Platform.OS === "web") { localStorage.setItem(key, value); return; }
-    const SS = await import("expo-secure-store");
-    return SS.setItemAsync(key, value);
-  },
-  async del(key: string): Promise<void> {
-    if (Platform.OS === "web") { localStorage.removeItem(key); return; }
-    const SS = await import("expo-secure-store");
-    return SS.deleteItemAsync(key);
-  },
-};
+import { storage } from "./storage";
 
 type User = { id: number; name: string; username: string; role: Role };
 type Ctx = {
   user: User | null;
-  signIn: (accessToken: string, refreshToken: string, user: User) => Promise<void>;
+  signIn: (accessToken: string, refreshToken: string, user: User, remember?: boolean) => Promise<void>;
   signOut: () => Promise<void>;
   loading: boolean;
 };
@@ -65,7 +47,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     })();
   }, []);
 
-  const signIn: Ctx["signIn"] = async (access, refresh, u) => {
+  const signIn: Ctx["signIn"] = async (access, refresh, u, remember = true) => {
+    // Clear any previous session from both stores, then pick where this one lives.
+    await storage.del("accessToken"); await storage.del("refreshToken"); await storage.del("user");
+    storage.setMode(remember ? "persist" : "session");
     await storage.set("accessToken", access);
     await storage.set("refreshToken", refresh);
     await storage.set("user", JSON.stringify(u));

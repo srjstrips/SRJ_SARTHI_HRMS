@@ -1,4 +1,4 @@
-import { Platform } from "react-native";
+import { storage } from "../auth/storage";
 
 // EXPO_PUBLIC_API_URL (from .env) is inlined at bundle time and works on every
 // platform, including web — unlike app.json's extra.apiUrl, which expo-constants
@@ -11,24 +11,6 @@ const getBaseUrl = () => {
   } catch {
     return "http://187.53.130.173:8000";
   }
-};
-
-const storage = {
-  async get(key: string): Promise<string | null> {
-    if (Platform.OS === "web") return localStorage.getItem(key);
-    const SS = await import("expo-secure-store");
-    return SS.getItemAsync(key);
-  },
-  async set(key: string, value: string): Promise<void> {
-    if (Platform.OS === "web") { localStorage.setItem(key, value); return; }
-    const SS = await import("expo-secure-store");
-    return SS.setItemAsync(key, value);
-  },
-  async del(key: string): Promise<void> {
-    if (Platform.OS === "web") { localStorage.removeItem(key); return; }
-    const SS = await import("expo-secure-store");
-    return SS.deleteItemAsync(key);
-  },
 };
 
 // Called when the refresh token no longer works, so the app can drop the stale
