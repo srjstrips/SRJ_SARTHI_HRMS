@@ -177,7 +177,7 @@ function AnnouncementsPage() {
       <div className="min-w-0 flex-1 lg:max-w-[760px]">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-[1.375rem] font-bold leading-tight text-ink sm:text-[1.75rem]">Notices</h1>
+            <h1 className="text-[1.375rem] font-bold leading-tight text-ink sm:text-[1.75rem]">Explore</h1>
             <p className="mt-1.5 text-base text-ink-muted">News, photos and short videos from across the company.</p>
           </div>
           <button

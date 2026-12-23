@@ -34,7 +34,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/leave", label: "Leave", icon: LeaveIcon },
       { href: "/tasks", label: "Tasks", icon: TasksIcon },
       { href: "/chat", label: "Chat", icon: ChatIcon },
-      { href: "/notices", label: "Notices", icon: NoticeIcon },
+      { href: "/notices", label: "Explore", icon: NoticeIcon },
     ],
   },
   {
@@ -193,7 +193,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   const Bell = (
-    <Link href="/notices" aria-label="Notices" className="relative grid h-[44px] w-[52px] place-items-center rounded-[12px] border-2 border-line bg-white text-ink-secondary hover:bg-surface">
+    <Link href="/notices" aria-label="Explore" className="relative grid h-[44px] w-[52px] place-items-center rounded-[12px] border-2 border-line bg-white text-ink-secondary hover:bg-surface">
       <BellIcon size={24} />
       {/* TODO(backend): unread notice count badge */}
     </Link>

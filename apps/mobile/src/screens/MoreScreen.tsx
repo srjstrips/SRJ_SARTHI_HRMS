@@ -8,7 +8,7 @@ import { C } from "../theme";
 type Tile = { label: string; icon: any; screen: string; roles?: string[] };
 const MANAGERS = ["super_admin", "director", "hr", "hod"];
 const TILES: Tile[] = [
-  { label: "Notices", icon: "megaphone-outline", screen: "Notices" },
+  { label: "Explore", icon: "megaphone-outline", screen: "Notices" },
   { label: "Chat", icon: "chatbubble-ellipses-outline", screen: "Chat" },
   { label: "SOPs", icon: "document-text-outline", screen: "SOPs" },
   { label: "Checklists", icon: "checkbox-outline", screen: "Checklist" },

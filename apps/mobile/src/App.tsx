@@ -142,7 +142,7 @@ function AppNavigator() {
           <Stack.Screen name="Tasks" component={TasksScreen} options={{ title: "My Tasks" }} />
           <Stack.Screen name="TaskDetail" component={TaskDetailScreen} options={{ title: "Task Details" }} />
           <Stack.Screen name="NewTask" component={NewTaskScreen} options={{ title: "New Task" }} />
-          <Stack.Screen name="Notices" component={NoticesScreen} options={{ title: "Notices" }} />
+          <Stack.Screen name="Notices" component={NoticesScreen} options={{ title: "Explore" }} />
           <Stack.Screen name="NoticeDetail" component={NoticeDetailScreen} options={{ title: "Notice" }} />
           <Stack.Screen name="NoticeNew" component={NoticeNewScreen} options={{ title: "New notice" }} />
           <Stack.Screen name="Kaizen" component={KaizenScreen} options={{ title: "Kaizen" }} />
