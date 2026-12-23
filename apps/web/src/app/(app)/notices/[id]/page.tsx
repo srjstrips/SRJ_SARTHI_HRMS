@@ -1,119 +1,67 @@
 "use client";
-import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
-import { apiJson } from "@/lib/api";
+import { useState } from "react";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
 import { toast } from "@/lib/toast";
+import { feedApi, type Post } from "@/components/feed/lib";
+import { ChevronLeft } from "@/components/feed/bits";
+import { PostDetailView } from "@/components/feed/PostDetailView";
+import { CreatePostModal } from "@/components/feed/CreatePostModal";
+import { ViewersModal } from "@/components/feed/Overlays";
+import { useFeedBasics } from "@/components/feed/useFeedBasics";
 
-interface Notice {
-  id: number; title: string; content: string; createdAt: string;
-  user: { id: number; name: string };
-  attachments: { id: number; fileName: string; fileUrl: string }[];
-  likes: { userId: number }[];
-  comments: { id: number; content: string; createdAt: string; user: { name: string } }[];
-}
-
-export default function NoticeDetailPage() {
+/** Single post page — used by shared links and notifications. */
+export default function PostPage() {
   const { id } = useParams<{ id: string }>();
-  const [notice, setNotice] = useState<Notice | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [comment, setComment] = useState("");
-  const [postBusy, setPostBusy] = useState(false);
-  const [likeBusy, setLikeBusy] = useState(false);
-  const [meId, setMeId] = useState<number | null>(null);
+  const router = useRouter();
+  const postId = Number(id);
+  const { me, departments, deptName } = useFeedBasics();
+  const [editing, setEditing] = useState<Post | null>(null);
+  const [viewersOf, setViewersOf] = useState<Post | null>(null);
+  const [version, setVersion] = useState(0);
 
-  async function load() {
-    setLoading(true);
+  async function remove(p: Post) {
+    if (!confirm("Delete this post? Its photos, likes and comments will be removed too.")) return;
     try {
-      const data = await apiJson<Notice>(`/notices/${id}`);
-      setNotice(data);
-    } catch (e) { toast.error((e as Error).message); } finally { setLoading(false); }
+      await feedApi.remove(p.id);
+      toast.success("Post deleted");
+      router.push("/notices");
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
   }
-
-  useEffect(() => {
-    load();
-    apiJson<{ id: number }>("/users/me").then((u) => setMeId(u.id)).catch(() => {});
-  }, [id]);
-
-  async function toggleLike() {
-    if (!notice) return;
-    setLikeBusy(true);
-    try {
-      await apiJson(`/notices/${id}/like`, { method: "POST" });
-      setNotice(await apiJson<Notice>(`/notices/${id}`));
-    } catch (e) { toast.error((e as Error).message); } finally { setLikeBusy(false); }
-  }
-
-  async function postComment() {
-    if (!comment.trim()) return;
-    setPostBusy(true);
-    try {
-      await apiJson(`/notices/${id}/comments`, { method: "POST", body: JSON.stringify({ content: comment }) });
-      setComment("");
-      await load();
-    } catch (e) { toast.error((e as Error).message); } finally { setPostBusy(false); }
-  }
-
-  if (loading) return <div className="py-20 text-center text-ink-muted">Loading…</div>;
-  if (!notice) return <div className="py-20 text-center text-ink-muted">Notice not found</div>;
-  const likedByMe = meId != null && notice.likes.some((l) => l.userId === meId);
 
   return (
-    <div className="p-6 max-w-3xl space-y-4">
-      <a href="/notices" className="text-sm text-ink-muted hover:text-ink">← Notices</a>
+    <div className="mx-auto max-w-[1180px] space-y-4">
+      <Link href="/notices" className="inline-flex items-center gap-1 text-[14px] text-ink-secondary hover:text-ink">
+        <ChevronLeft size={16} /> Announcements
+      </Link>
+      {Number.isInteger(postId) && postId > 0 ? (
+        <PostDetailView
+          key={version}
+          postId={postId}
+          me={me}
+          deptName={deptName}
+          layout="page"
+          onEdit={setEditing}
+          onDelete={remove}
+          onShowViewers={setViewersOf}
+        />
+      ) : (
+        <p className="py-10 text-center text-[14px] text-ink-secondary">Post not found</p>
+      )}
 
-      <div className="rounded-card border border-line bg-card p-6">
-        <h1 className="text-xl font-semibold text-ink">{notice.title}</h1>
-        <div className="mt-1 flex gap-3 text-xs text-ink-muted">
-          <span>{notice.user?.name}</span>
-          <span>{new Date(notice.createdAt).toLocaleDateString()}</span>
-        </div>
-        <div className="mt-4 text-sm text-ink-secondary whitespace-pre-wrap">{notice.content}</div>
-
-        {notice.attachments?.length > 0 && (
-          <div className="mt-4 space-y-1">
-            <p className="text-xs font-medium text-ink-muted">Attachments</p>
-            {notice.attachments.map((a) => (
-              <a key={a.id} href={a.fileUrl} target="_blank" rel="noreferrer"
-                className="flex items-center gap-2 text-sm text-brand-500 hover:underline">
-                📎 {a.fileName}
-              </a>
-            ))}
-          </div>
-        )}
-
-        <div className="mt-4 flex items-center gap-4">
-          <button onClick={toggleLike} disabled={likeBusy}
-            className={`flex items-center gap-1 text-sm font-medium ${likedByMe ? "text-brand-500" : "text-ink-muted hover:text-ink"}`}>
-            {likedByMe ? "❤️" : "🤍"} {notice.likes.length}
-          </button>
-          <span className="text-sm text-ink-muted">💬 {notice.comments.length}</span>
-        </div>
-      </div>
-
-      <div className="rounded-card border border-line bg-card p-4 space-y-3">
-        <h2 className="font-medium text-ink">Comments</h2>
-        {notice.comments?.map((c) => (
-          <div key={c.id} className="border-b border-line pb-3 last:border-0 last:pb-0">
-            <div className="flex justify-between text-xs text-ink-muted mb-1">
-              <span className="font-medium text-ink-secondary">{c.user?.name}</span>
-              <span>{new Date(c.createdAt).toLocaleDateString()}</span>
-            </div>
-            <p className="text-sm text-ink">{c.content}</p>
-          </div>
-        ))}
-        {!notice.comments?.length && <p className="text-sm text-ink-muted">No comments yet</p>}
-
-        <div className="flex gap-2 pt-2">
-          <input value={comment} onChange={(e) => setComment(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && postComment()}
-            placeholder="Write a comment…"
-            className="flex-1 rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500" />
-          <button onClick={postComment} disabled={postBusy || !comment.trim()}
-            className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50">
-            Post
-          </button>
-        </div>
-      </div>
+      {editing && me && (
+        <CreatePostModal
+          me={me}
+          departments={departments}
+          initialType={editing.type}
+          editing={editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => setVersion((v) => v + 1)}
+        />
+      )}
+      {viewersOf && <ViewersModal post={viewersOf} onClose={() => setViewersOf(null)} />}
     </div>
   );
 }
