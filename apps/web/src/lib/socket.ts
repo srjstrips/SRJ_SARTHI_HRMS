@@ -5,6 +5,12 @@ let socket: Socket | null = null;
 
 /** Where the API (and its socket server) lives. NEXT_PUBLIC_API_URL is baked in at build time. */
 function apiUrl(): string {
+  // Opened through a domain on the normal ports (e.g. https://sarthi.srjworld.in):
+  // nginx forwards /socket.io/ to the API, so use the page's own origin.
+  // (Calling http://IP:8000 from an https page would be blocked by the browser.)
+  if (typeof window !== "undefined" && !window.location.port && !/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)) {
+    return window.location.origin;
+  }
   const env = process.env.NEXT_PUBLIC_API_URL;
   if (env && !/localhost|127\.0\.0\.1/.test(env)) return env;
   if (typeof window !== "undefined") {
