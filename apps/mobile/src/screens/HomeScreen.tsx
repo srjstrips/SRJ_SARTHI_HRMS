@@ -38,6 +38,7 @@ const GRADIENT: any = Platform.OS === "web"
 interface DashData {
   totalEmployees?: number;
   pendingSignups?: number;
+  pendingSignupList?: { id: number; name: string; username: string; designation: string | null; createdAt: string; department?: { name: string } | null }[];
   openLeaves?: number;
   openComplaints?: number;
   kaizenThisMonth?: number;
@@ -294,12 +295,20 @@ export default function HomeScreen({ navigation }: any) {
   const [loadErr, setLoadErr] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [showAll, setShowAll] = useState(false);
+  const [approvingId, setApprovingId] = useState<number | null>(null);
   const drawerX = useRef(new Animated.Value(DRAWER_OFF)).current;
   const overlayOpacity = useRef(new Animated.Value(0)).current;
 
   async function load() {
     try { const d = await api<DashData>("/dashboard"); setData(d); setLoadErr(null); }
     catch (e) { setLoadErr((e as Error).message || "Could not load dashboard"); }
+  }
+  async function approveSignup(id: number) {
+    setApprovingId(id);
+    try {
+      await api(`/signup/${id}/approve`, { method: "POST" });
+      setData((d) => ({ ...d, pendingSignups: Math.max(0, (d.pendingSignups ?? 1) - 1), pendingSignupList: (d.pendingSignupList ?? []).filter((x) => x.id !== id) }));
+    } catch (e) { setLoadErr((e as Error).message || "Could not approve signup"); } finally { setApprovingId(null); }
   }
   async function onRefresh() { setRefreshing(true); await load(); setRefreshing(false); }
   useEffect(() => { load(); }, []);
@@ -441,6 +450,29 @@ export default function HomeScreen({ navigation }: any) {
 
         {/* Task completion */}
         <TaskCompletion data={data} />
+
+        {/* Pending signups (HR / admin) */}
+        {(data.pendingSignupList ?? []).length > 0 && (
+          <Section title="Pending signups" link="View all ›" onLink={() => go("PendingSignups")}>
+            <View style={s.card}>
+              {(data.pendingSignupList ?? []).map((u, i) => (
+                <View key={u.id} style={[s.kraRow, i > 0 && { borderTopWidth: 1, borderTopColor: LINE }]}>
+                  <View style={s.bdayAvatar}><Text style={{ color: ORANGE, fontWeight: "600", fontSize: 14 }}>{u.name[0]?.toUpperCase()}</Text></View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={{ fontSize: 15, fontWeight: "500", color: TEXT }} numberOfLines={1}>{u.name}</Text>
+                    <Text style={{ fontSize: 13, color: MUTED }} numberOfLines={1}>
+                      {[u.designation, u.department?.name].filter(Boolean).join(" · ") || `@${u.username}`} · {new Date(u.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                    </Text>
+                  </View>
+                  <TouchableOpacity onPress={() => approveSignup(u.id)} disabled={approvingId === u.id}
+                    style={[s.bdayPill, { backgroundColor: ORANGE, opacity: approvingId === u.id ? 0.5 : 1 }]} accessibilityRole="button" accessibilityLabel={`Approve ${u.name}`}>
+                    <Text style={{ fontSize: 13, fontWeight: "600", color: "#fff" }}>{approvingId === u.id ? "…" : "Approve"}</Text>
+                  </TouchableOpacity>
+                </View>
+              ))}
+            </View>
+          </Section>
+        )}
 
         {rk === "director" && (
           <StackedBar
