@@ -9,7 +9,7 @@ export const C = {
   info: "#1D4ED8", infoTint: "#DBEAFE", infoText: "#1E40AF",
   neutralTint: "#F5F5F4",
 };
-export const FONT = { regular: "AtkinsonHyperlegible_400Regular", bold: "AtkinsonHyperlegible_700Bold" };
+export const FONT = { regular: "Inter_400Regular", bold: "Inter_700Bold" };
 export const SIZE = { min: 15, body: 17, large: 19, title: 24, h1: 28 };
 export const RADIUS = { control: 12, card: 16 };
 export const TAP = { min: 48, button: 56 };

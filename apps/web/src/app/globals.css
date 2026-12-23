@@ -117,3 +117,8 @@ button, input, select, textarea { font-family: inherit; }
   25% { transform: translateX(-4px); }
   75% { transform: translateX(4px); }
 }
+
+/* Normal-looking weights: "bold" is semi-bold, headings stay a little stronger. */
+.font-bold, b, strong, th { font-weight: 600; }
+.font-medium { font-weight: 500; }
+h1, h2, h3 { font-weight: 700; }

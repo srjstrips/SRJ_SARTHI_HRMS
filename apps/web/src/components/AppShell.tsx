@@ -272,7 +272,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         <main className={`flex-1 overflow-y-auto px-4 pt-6 sm:px-6 lg:px-10 lg:pb-10 lg:pt-8 ${hideTabs ? "pb-6" : "pb-28"}`}>
-          <div className="mx-auto w-full max-w-[1160px]">{children}</div>
+          <div className="mx-auto w-full max-w-[1440px]">{children}</div>
         </main>
 
         {/* Bottom tab bar (phone / tablet) */}

@@ -1,5 +1,5 @@
 import { Platform, View, Text, TextInput } from "react-native";
-import { useFonts, AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold } from "@expo-google-fonts/atkinson-hyperlegible";
+import { useFonts, Inter_400Regular, Inter_700Bold } from "@expo-google-fonts/inter";
 import { C, FONT } from "./theme";
 import MoreScreen from "./screens/MoreScreen";
 import { NavigationContainer } from "@react-navigation/native";
@@ -179,7 +179,7 @@ function AppNavigator() {
   );
 }
 
-// Use Atkinson Hyperlegible for all text. System font scaling stays ON (never set allowFontScaling={false}).
+// Use Inter for all text. System font scaling stays ON (never set allowFontScaling={false}).
 let fontApplied = false;
 function applyDefaultFont() {
   if (fontApplied) return;
@@ -190,7 +190,7 @@ function applyDefaultFont() {
 }
 
 export default function App() {
-  const [fontsLoaded] = useFonts({ AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold });
+  const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_700Bold });
   if (!fontsLoaded) return null;
   applyDefaultFont();
   return (

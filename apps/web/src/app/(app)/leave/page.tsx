@@ -183,7 +183,7 @@ export default function LeavePage() {
 
   return (
     <div className="space-y-7">
-      <PageTitle title="Leave" subtitle={total !== null ? undefined : "Apply and track your leave requests"}>
+      <PageTitle title="Leave" subtitle={total !== null ? `You have ${total} days of leave left this year.` : "Apply and track your leave requests"}>
         <div className="flex gap-1 rounded-[12px] border-2 border-line bg-[#F5F5F4] p-1" role="group" aria-label="View">
           {(["list", "calendar"] as const).map((v) => (
             <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v}
@@ -191,7 +191,6 @@ export default function LeavePage() {
           ))}
         </div>
       </PageTitle>
-      {total !== null && <p className="-mt-4 text-[1.1875rem] text-ink-muted">You have <b className="text-ink">{total} days</b> of leave left this year.</p>}
 
       {balance && (
         <div className="grid grid-cols-3 gap-3 sm:gap-4">
@@ -217,15 +216,15 @@ export default function LeavePage() {
               <ApplyForm balance={balance} onDone={() => { setShowForm(false); load(); }} />
             </div>
 
-            <section aria-label="My requests">
-              <h2 className="mb-3.5 text-[1.5rem] font-bold">My requests</h2>
+            <section aria-label="My requests" className={`${CARD} p-5 sm:p-6`}>
+              <h2 className="mb-4 text-[1.5rem] font-bold">My requests</h2>
               {mine === null ? <p className="text-ink-muted">Loading…</p> : mine.length === 0 ? <Empty title="No leave requests yet" hint="Fill the form to send your first request to your HOD." /> : (
                 <div className="space-y-4">
                   {mine.map((a) => {
                     const c = statusChip(a.status);
                     const days = Number(a.days);
                     return (
-                      <div key={a.id} className={`${CARD} p-5`}>
+                      <div key={a.id} className={`rounded-[12px] border border-line bg-[#FBF8F3] p-5`}>
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <b className="text-[1.1875rem]">{cap(a.type)} · {days} day{days === 1 ? "" : "s"}</b>
                           <Chip tone={c.tone}>{c.label}</Chip>
