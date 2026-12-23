@@ -56,7 +56,6 @@ const TASK_STATUSES = ["", "pending", "in_progress", "completed", "cancelled"];
 
 export default function ReportsScreen() {
   const [leaveMonth, setLeaveMonth] = useState(currentMonth());
-  const [attMonth, setAttMonth] = useState(currentMonth());
   const [taskStatus, setTaskStatus] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -87,21 +86,6 @@ export default function ReportsScreen() {
         priority: t.priority, status: t.status, dueDate: t.dueDate?.slice(0, 10) ?? "",
       }));
       downloadCSV(`tasks-report.csv`, toCSV(rows, cols));
-    } catch (e) { Alert.alert("Error", (e as Error).message); } finally { setBusy(null); }
-  }
-
-  async function exportAttendance() {
-    setBusy("att");
-    try {
-      const data = await api<any[]>(`/attendance/my?month=${attMonth}`);
-      const cols = ["date", "checkIn", "checkOut", "status"];
-      const rows = (data ?? []).map((r: any) => ({
-        date: r.date?.slice(0, 10),
-        checkIn: r.checkIn ? new Date(r.checkIn).toLocaleTimeString("en-IN") : "",
-        checkOut: r.checkOut ? new Date(r.checkOut).toLocaleTimeString("en-IN") : "",
-        status: r.status,
-      }));
-      downloadCSV(`attendance-${attMonth}.csv`, toCSV(rows, cols));
     } catch (e) { Alert.alert("Error", (e as Error).message); } finally { setBusy(null); }
   }
 
@@ -157,20 +141,6 @@ export default function ReportsScreen() {
             </TouchableOpacity>
           ))}
         </ScrollView>
-      </View>
-
-      {/* Attendance Report */}
-      <View style={styles.card}>
-        <View style={styles.cardTop}>
-          <View>
-            <Text style={styles.cardTitle}>Attendance Report</Text>
-            <Text style={styles.cardDesc}>Monthly check-in/out history</Text>
-          </View>
-          <TouchableOpacity style={[styles.exportBtn, busy === "att" && { opacity: 0.6 }]} onPress={exportAttendance} disabled={busy === "att"}>
-            <Text style={styles.exportBtnText}>{busy === "att" ? "…" : "Export CSV"}</Text>
-          </TouchableOpacity>
-        </View>
-        <MonthPicker value={attMonth} onChange={setAttMonth} />
       </View>
 
       {/* Employees Report */}

@@ -130,9 +130,8 @@ export default function ProfileScreen({ navigation }: any) {
       )}
 
       <View style={s.card}>
-        <Text style={s.cardHeading}>Attendance & Leave</Text>
+        <Text style={s.cardHeading}>Leave</Text>
         {([
-          ["time-outline", "Attendance", "Check in / out and view your history", "Attendance"],
           ["calendar-outline", "Leave", "Apply for leave and track requests", "Leaves"],
         ] as [string, string, string, string][]).map(([icon, title, sub, screen], i) => (
           <TouchableOpacity key={screen} style={[s.row, i > 0 && s.rowBorder]} onPress={() => navigation.navigate(screen)} activeOpacity={0.7}>

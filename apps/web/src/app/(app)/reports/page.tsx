@@ -24,10 +24,6 @@ export default function ReportsPage() {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
   });
   const [taskStatus, setTaskStatus] = useState("");
-  const [attMonth, setAttMonth] = useState(() => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-  });
   const [busy, setBusy] = useState<string | null>(null);
 
   async function exportLeave() {
@@ -70,28 +66,6 @@ export default function ReportsPage() {
         taskType: t.taskType ?? "",
       }));
       download(`tasks-report${taskStatus ? `-${taskStatus}` : ""}.csv`, toCSV(rows, cols));
-    } catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
-  }
-
-  async function exportAttendance() {
-    setBusy("att");
-    try {
-      const data = await apiJson<any[]>(`/attendance/my?month=${attMonth}`);
-      const cols = ["date", "checkIn", "checkOut", "duration", "status", "note"];
-      const rows = (data ?? []).map((r: any) => {
-        const cin = r.checkIn ? new Date(r.checkIn) : null;
-        const cout = r.checkOut ? new Date(r.checkOut) : null;
-        const dur = cin && cout ? `${Math.floor((cout.getTime() - cin.getTime()) / 3600000)}h ${Math.floor(((cout.getTime() - cin.getTime()) % 3600000) / 60000)}m` : "";
-        return {
-          date: r.date?.slice(0, 10),
-          checkIn: cin?.toLocaleTimeString("en-IN") ?? "",
-          checkOut: cout?.toLocaleTimeString("en-IN") ?? "",
-          duration: dur,
-          status: r.status,
-          note: r.note ?? "",
-        };
-      });
-      download(`attendance-${attMonth}.csv`, toCSV(rows, cols));
     } catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
   }
 
@@ -150,12 +124,6 @@ export default function ReportsPage() {
               <option value="completed">Completed</option>
               <option value="cancelled">Cancelled</option>
             </Select>
-          </Field>
-        </ReportCard>
-
-        <ReportCard title="Attendance Report" desc="Your monthly check-in/out history" onExport={exportAttendance} busyKey="att">
-          <Field label="Month">
-            <Input type="month" value={attMonth} onChange={(e) => setAttMonth(e.target.value)} />
           </Field>
         </ReportCard>
 

@@ -74,11 +74,10 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Masters", screen: "Masters", icon: "settings-outline", roles: ["super_admin", "hr"] },
   { label: "Assignments", screen: "Assignments", icon: "git-network-outline", roles: TOP },
   { label: "Pending Signups", screen: "PendingSignups", icon: "person-add-outline", roles: MGMT },
-  { label: "Attendance", screen: "Attendance", icon: "finger-print-outline" },
 ];
 
 const BOTTOM_TAB_SCREENS = ["Notices", "Chat"];
-const EMPLOYEE_QUICK = ["Attendance", "Checklist", "SOPs", "Complaints"];
+const EMPLOYEE_QUICK = ["Checklist", "SOPs", "Complaints"];
 const KPI_SCREENS: Record<string, string[]> = {
   admin: ["Employees", "PendingSignups", "Leaves", "Complaints", "Kaizen", "Tasks"],
   director: ["Employees", "Tasks", "Projects"],
@@ -293,8 +292,6 @@ export default function HomeScreen({ navigation }: any) {
   const [loadErr, setLoadErr] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [showAll, setShowAll] = useState(false);
-  const [todayRec, setTodayRec] = useState<{ checkIn: string | null; checkOut: string | null } | null>(null);
-  const [attBusy, setAttBusy] = useState(false);
   const [approvingId, setApprovingId] = useState<number | null>(null);
   const drawerX = useRef(new Animated.Value(DRAWER_OFF)).current;
   const overlayOpacity = useRef(new Animated.Value(0)).current;
@@ -310,14 +307,8 @@ export default function HomeScreen({ navigation }: any) {
       setData((d) => ({ ...d, pendingSignups: Math.max(0, (d.pendingSignups ?? 1) - 1), pendingSignupList: (d.pendingSignupList ?? []).filter((x) => x.id !== id) }));
     } catch (e) { setLoadErr((e as Error).message || "Could not approve signup"); } finally { setApprovingId(null); }
   }
-  async function loadToday() { try { setTodayRec(await api("/attendance/today")); } catch { setTodayRec(null); } }
-  async function punch(kind: "check-in" | "check-out") {
-    setAttBusy(true);
-    try { await api(`/attendance/${kind}`, { method: "POST", body: JSON.stringify({}) }); await loadToday(); }
-    catch (e) { setLoadErr((e as Error).message); } finally { setAttBusy(false); }
-  }
   async function onRefresh() { setRefreshing(true); await load(); setRefreshing(false); }
-  useEffect(() => { load(); loadToday(); }, []);
+  useEffect(() => { load(); }, []);
 
   function openDrawer() {
     setDrawerOpen(true);
@@ -379,9 +370,6 @@ export default function HomeScreen({ navigation }: any) {
     : available.slice(0, 4);
   const quickSet = new Set(quick.map((q) => q.screen));
   const drawerItems = available.filter((i) => !quickSet.has(i.screen));
-  const checkedIn = !!todayRec?.checkIn;
-  const checkedOut = !!todayRec?.checkOut;
-  const clock = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) : "—");
   const initial = (user?.name ?? "U")[0]?.toUpperCase() ?? "U";
 
   return (
@@ -434,27 +422,6 @@ export default function HomeScreen({ navigation }: any) {
             </View>
           )}
         </View>
-
-        {/* Today at work: same attendance calls as the Attendance tab */}
-        <Section title="Today at work">
-          <View style={s.card}>
-            <View style={{ flexDirection: "row", justifyContent: "space-around", marginBottom: 14 }}>
-              <View style={{ alignItems: "center" }}><Text style={s.muted}>Check in</Text><Text style={s.bigTime}>{clock(todayRec?.checkIn)}</Text></View>
-              <View style={{ alignItems: "center" }}><Text style={s.muted}>Check out</Text><Text style={s.bigTime}>{clock(todayRec?.checkOut)}</Text></View>
-            </View>
-            {!checkedIn ? (
-              <TouchableOpacity disabled={attBusy} onPress={() => punch("check-in")} style={[s.bigBtn, { backgroundColor: "#15803D" }, attBusy && { opacity: 0.5 }]} accessibilityRole="button" accessibilityLabel="Check in">
-                <Ionicons name="log-in-outline" size={26} color="#fff" /><Text style={s.bigBtnTxt}>Check in</Text>
-              </TouchableOpacity>
-            ) : !checkedOut ? (
-              <TouchableOpacity disabled={attBusy} onPress={() => punch("check-out")} style={[s.bigBtn, { backgroundColor: ORANGE }, attBusy && { opacity: 0.5 }]} accessibilityRole="button" accessibilityLabel="Check out">
-                <Ionicons name="log-out-outline" size={26} color="#fff" /><Text style={s.bigBtnTxt}>Check out</Text>
-              </TouchableOpacity>
-            ) : (
-              <Text style={[s.muted, { textAlign: "center", fontWeight: "700" }]}>You are done for today. Thank you.</Text>
-            )}
-          </View>
-        </Section>
 
         {/* Overview KPIs */}
         <Section title="Overview" link={kpis.length > 4 ? (showAll ? "Show less" : "View all ›") : undefined} onLink={() => setShowAll(!showAll)}>

@@ -19,7 +19,6 @@ import ForgotPasswordScreen from "./screens/ForgotPasswordScreen";
 
 // Tab screens
 import HomeScreen from "./screens/HomeScreen";
-import AttendanceScreen from "./screens/AttendanceScreen";
 import ProfileScreen from "./screens/ProfileScreen";
 
 // Stack screens
@@ -99,7 +98,6 @@ function MainTabs() {
         tabBarIcon: ({ focused, color }) => {
           const icons: Record<string, { active: any; inactive: any }> = {
             Home: { active: "home", inactive: "home-outline" },
-            AttendanceTab: { active: "time", inactive: "time-outline" },
             LeavesTab: { active: "calendar", inactive: "calendar-outline" },
             TasksTab: { active: "checkbox", inactive: "checkbox-outline" },
             More: { active: "menu", inactive: "menu-outline" },
@@ -115,7 +113,6 @@ function MainTabs() {
     >
       {/* Home renders its own full header (logo + avatar), so hide the native tab header here */}
       <Tab.Screen name="Home" component={HomeScreen} options={{ title: "Home", tabBarLabel: "Home" }} />
-      <Tab.Screen name="AttendanceTab" component={AttendanceScreen} options={{ title: "Attendance", tabBarLabel: "Attendance" }} />
       <Tab.Screen name="LeavesTab" component={LeavesScreen} options={{ title: "Leave", tabBarLabel: "Leave" }} />
       <Tab.Screen name="TasksTab" component={TasksScreen} options={{ title: "Tasks", tabBarLabel: "Tasks" }} />
       <Tab.Screen name="More" component={MoreScreen} options={{ title: "More", tabBarLabel: "More" }} />
@@ -140,7 +137,6 @@ function AppNavigator() {
         // App stack — MainTabs is root
         <>
           <Stack.Screen name="Main" component={MainTabs} options={{ headerShown: false }} />
-          <Stack.Screen name="Attendance" component={AttendanceScreen} options={{ title: "Attendance" }} />
           <Stack.Screen name="Leaves" component={LeavesScreen} options={{ title: "My Leaves" }} />
           <Stack.Screen name="ApplyLeave" component={ApplyLeaveScreen} options={{ title: "Apply for Leave" }} />
           <Stack.Screen name="Tasks" component={TasksScreen} options={{ title: "My Tasks" }} />

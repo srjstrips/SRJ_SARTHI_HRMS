@@ -1,12 +1,10 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiJson } from "@/lib/api";
 import { toast } from "@/lib/toast";
-import { CARD, BTN_OUTLINE, BTN_PRIMARY, Chip, PageTitle, todayLong } from "@/components/kit";
+import { CARD, BTN_OUTLINE, BTN_PRIMARY, PageTitle, todayLong } from "@/components/kit";
 
-type TeamRow = { id: number; name: string; department?: { name: string } | null; attendance: { checkIn: string | null; status: string } | null };
-type Dept = { name: string; staff: number; present: number };
 
 function BigStat({ label, value, tone, href, cta }: { label: string; value: number; tone: string; href: string; cta: string }) {
   return (
@@ -19,41 +17,12 @@ function BigStat({ label, value, tone, href, cta }: { label: string; value: numb
 }
 
 export default function HrHome({ data, pendingSignups }: { data: any; pendingSignups: React.ReactNode }) {
-  const [rows, setRows] = useState<TeamRow[] | null>(null);
   const [sops, setSops] = useState<number | null>(null);
 
   useEffect(() => {
-    apiJson<TeamRow[]>("/attendance/team").then(setRows).catch(() => setRows([]));
     apiJson<unknown[]>("/sops?status=reviewed").then((l) => setSops(l.length)).catch(() => setSops(null));
   }, []);
 
-  const depts: Dept[] = useMemo(() => {
-    const m = new Map<string, Dept>();
-    for (const r of rows ?? []) {
-      const k = r.department?.name ?? "No department";
-      const d = m.get(k) ?? { name: k, staff: 0, present: 0 };
-      d.staff += 1;
-      if (r.attendance?.checkIn || r.attendance?.status === "present") d.present += 1;
-      m.set(k, d);
-    }
-    return [...m.values()].sort((a, b) => a.name.localeCompare(b.name));
-  }, [rows]);
-
-  function status(d: Dept) {
-    const p = d.staff ? d.present / d.staff : 1;
-    return p >= 0.9 ? { tone: "success" as const, label: "Good" } : p >= 0.7 ? { tone: "warning" as const, label: "Check" } : { tone: "danger" as const, label: "Low" };
-  }
-
-  function download() {
-    // Opens in Excel. Plain CSV, built from the table above.
-    const csv = ["Department,Staff,Present,Not in", ...depts.map((d) => `"${d.name.replace(/"/g, '""')}",${d.staff},${d.present},${d.staff - d.present}`)].join("\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    a.download = `attendance-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-    toast.success("Attendance file downloaded");
-  }
 
   // Show a card only when its count is above 0; if all are 0 show one "All clear" strip.
   const attention = [
@@ -93,47 +62,6 @@ export default function HrHome({ data, pendingSignups }: { data: any; pendingSig
       )}
 
       {pendingSignups}
-
-      <section className={`${CARD} px-6 pb-3 pt-6 sm:px-7`} aria-label="Attendance today by department">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-[1.25rem] font-bold">Attendance today by department</h2>
-          <button type="button" onClick={download} disabled={depts.length === 0} className="inline-flex min-h-[46px] items-center gap-2 rounded-[12px] border-2 border-line bg-white px-5 text-base font-bold text-ink-secondary hover:bg-surface disabled:opacity-50">
-            Download Excel
-          </button>
-        </div>
-        {rows === null ? <p className="py-6 text-ink-muted">Loading…</p> : depts.length === 0 ? <p className="py-6 text-base text-ink-muted">No attendance data for today yet.</p> : (
-          <>
-            {/* Table on desktop, cards on phone */}
-            <div className="hidden overflow-x-auto sm:block">
-              <table className="w-full min-w-[560px] text-base">
-                <thead>
-                  <tr className="text-left text-base text-ink-muted">
-                    {["Department", "Staff", "Present", "Not in", "Status"].map((h) => <th key={h} scope="col" className="border-b border-divider px-4 py-3.5 font-bold">{h}</th>)}
-                  </tr>
-                </thead>
-                <tbody>
-                  {depts.map((d) => { const s = status(d); return (
-                    <tr key={d.name}>
-                      <th scope="row" className="border-b border-divider px-4 py-3.5 text-left font-bold">{d.name}</th>
-                      <td className="border-b border-divider px-4 py-3.5">{d.staff}</td>
-                      <td className="border-b border-divider px-4 py-3.5">{d.present}</td>
-                      <td className="border-b border-divider px-4 py-3.5">{d.staff - d.present}</td>
-                      <td className="border-b border-divider px-4 py-3.5"><Chip tone={s.tone}>{s.label}</Chip></td>
-                    </tr>); })}
-                </tbody>
-              </table>
-            </div>
-            <ul className="divide-y divide-divider sm:hidden">
-              {depts.map((d) => { const s = status(d); return (
-                <li key={d.name} className="flex items-center justify-between gap-3 py-4">
-                  <div><div className="text-base font-bold">{d.name}</div><div className="text-base text-ink-muted">{d.present} of {d.staff} present</div></div>
-                  <Chip tone={s.tone}>{s.label}</Chip>
-                </li>); })}
-            </ul>
-          </>
-        )}
-        {/* Status thresholds: Good ≥ 90% present, Check ≥ 70%, otherwise Low. */}
-      </section>
 
       {sops !== null && (
         <section className={`${CARD} p-6 sm:px-7`} aria-label="SOPs waiting">

@@ -3,8 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiJson } from "@/lib/api";
 import { toast } from "@/lib/toast";
-import { CARD, BTN_GREEN, BTN_OUTLINE, BTN_PRIMARY, BTN_DANGER_OUTLINE, Chip, Empty, PageTitle, firstName, greeting, timeOf, todayLong } from "@/components/kit";
-import { useAttendanceToday } from "./WorkerHome";
+import { CARD, BTN_GREEN, BTN_OUTLINE, BTN_PRIMARY, BTN_DANGER_OUTLINE, Empty, PageTitle, firstName, greeting, todayLong } from "@/components/kit";
 
 type Leave = {
   id: number; type: string; startDate: string; endDate: string; reason: string | null; days?: number;
@@ -27,7 +26,6 @@ function Stat({ label, value, tone, href, hint }: { label: string; value: number
 }
 
 export default function HodHome({ data, name }: { data: any; name: string }) {
-  const { att } = useAttendanceToday();
   const [leaves, setLeaves] = useState<Leave[] | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
   const isHod = typeof window !== "undefined" && localStorage.getItem("role") === "hod"; // only HODs may decide leave (API rule)
@@ -50,7 +48,6 @@ export default function HodHome({ data, name }: { data: any; name: string }) {
   return (
     <div className="space-y-7">
       <PageTitle title={`${greeting()}, ${firstName(name) || "there"}`} subtitle={`${todayLong()} · your department`}>
-        {att?.checkIn && <Chip tone="success">✓ You checked in at {timeOf(att.checkIn)}</Chip>}
       </PageTitle>
 
       <section aria-label="My team today">

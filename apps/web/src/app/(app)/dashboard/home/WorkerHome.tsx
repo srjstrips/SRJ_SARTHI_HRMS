@@ -3,9 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { apiJson } from "@/lib/api";
 import { toast } from "@/lib/toast";
-import { CARD, BTN_GREEN, BTN_OUTLINE, Chip, Empty, PageTitle, dueInfo, firstName, greeting, timeOf, todayLong } from "@/components/kit";
+import { CARD, BTN_OUTLINE, Chip, Empty, PageTitle, dueInfo, firstName, greeting, todayLong } from "@/components/kit";
 
-type Att = { checkIn: string | null; checkOut: string | null } | null;
 type Task = { id: number; title: string; status: string; dueDate: string | null; assignedBy?: { name: string } | null };
 type Notice = { id: number; title: string; content: string };
 
@@ -16,24 +15,7 @@ const TILES = [
   { href: "/sops", label: "Read an SOP", bg: "bg-[#DCFCE7] text-[#166534]", d: "M5 3h11l3 3v15H5zM9 9h6M9 13h6M9 17h4" },
 ];
 
-/** Attendance card shared with the HOD home (compact = just the "checked in" chip). */
-export function useAttendanceToday() {
-  const [att, setAtt] = useState<Att | undefined>(undefined); // undefined = loading
-  const [busy, setBusy] = useState(false);
-  useEffect(() => { apiJson<Att>("/attendance/today").then((a) => setAtt(a ?? null)).catch(() => setAtt(null)); }, []);
-  async function checkIn() {
-    setBusy(true);
-    try {
-      const a = await apiJson<Att>("/attendance/check-in", { method: "POST", body: JSON.stringify({}) });
-      setAtt(a);
-      toast.success(`Checked in at ${a?.checkIn ? timeOf(a.checkIn) : "now"}`);
-    } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
-  }
-  return { att, busy, checkIn };
-}
-
 export default function WorkerHome({ data, name }: { data: any; name: string }) {
-  const { att, busy, checkIn } = useAttendanceToday();
   const [tasks, setTasks] = useState<Task[] | null>(null);
   const [notice, setNotice] = useState<Notice | null | undefined>(undefined);
   const [acting, setActing] = useState<number | null>(null);
@@ -56,34 +38,11 @@ export default function WorkerHome({ data, name }: { data: any; name: string }) 
   }, []);
 
   const bal = data.leaveBalance;
-  const checkedIn = att?.checkIn;
 
   return (
     <div className="space-y-7">
       {/* TODO(backend): show the worker's shift (e.g. "Shift A (6:00 AM – 2:00 PM)") */}
       <PageTitle title={`${greeting()}, ${firstName(name) || "there"}`} subtitle={todayLong()} />
-
-      <section className={`${CARD} flex flex-wrap items-center justify-between gap-6 border-2 border-[#FED7AA] bg-[#FFF8F1] p-6 sm:px-8`} aria-label="Attendance">
-        <div className="flex items-center gap-5">
-          <div className="grid h-16 w-16 shrink-0 place-items-center rounded-[16px] bg-[#FFEDD5] text-brand">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2" /></svg>
-          </div>
-          <div>
-            {att === undefined ? <h2 className="text-[1.25rem] font-bold">Checking today…</h2>
-              : !checkedIn ? (<><h2 className="text-[1.25rem] font-bold">You have not checked in yet</h2><p className="mt-1 text-base text-ink-muted">Tap the green button when you reach the plant.</p></>)
-              : att?.checkOut ? (<><h2 className="text-[1.25rem] font-bold">You checked out at {timeOf(att.checkOut)}</h2><p className="mt-1 text-base text-ink-muted">Checked in at {timeOf(checkedIn)}. See you tomorrow.</p></>)
-              : (<><h2 className="text-[1.25rem] font-bold">You checked in at {timeOf(checkedIn)}</h2><p className="mt-1 text-base text-ink-muted">Check out from the Attendance page when you leave.</p></>)}
-          </div>
-        </div>
-        {att !== undefined && !checkedIn && (
-          <button type="button" onClick={checkIn} disabled={busy} className={`${BTN_GREEN} min-h-[44px] px-9 text-[1.25rem]`}>
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12l5 5 9-10" /></svg>
-            {busy ? "Checking in…" : "Check in now"}
-          </button>
-        )}
-        {att !== undefined && !!checkedIn && !att?.checkOut && <Link href="/attendance" className={BTN_OUTLINE}>Go to attendance</Link>}
-        {/* TODO(backend): "Location: inside plant gate" needs geofence check-in */}
-      </section>
 
       <section>
         <h2 className="mb-3.5 text-[1.25rem] font-bold">What do you want to do?</h2>
