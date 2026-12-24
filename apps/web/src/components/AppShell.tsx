@@ -9,6 +9,7 @@ import {
 } from "./icons";
 import { disconnectSocket } from "@/lib/socket";
 import { toast } from "@/lib/toast";
+import SarthiLogo from "./SarthiLogo";
 import { refreshPushIfOn } from "@/lib/push";
 
 export type Role = "super_admin" | "director" | "hr" | "hod" | "sub_hod" | "employee" | null;
@@ -157,11 +158,6 @@ export function useMe() {
   return { role, name, designation, initials, flags };
 }
 
-function Logo({ size = 40 }: { size?: number }) {
-  return (
-    <span style={{ width: size, height: size }} className="grid shrink-0 place-items-center rounded-[12px] bg-brand text-[1.25rem] font-bold text-white" aria-hidden>S</span>
-  );
-}
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -207,10 +203,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {/* Sidebar (desktop) */}
       <aside className="hidden w-[272px] shrink-0 flex-col border-r border-line bg-sidebar lg:flex" aria-label="Main menu">
         <div className="border-b border-divider px-7 pb-5 pt-6">
-          <div className="flex items-center gap-2.5">
-            <Logo />
-            <span className="text-[1.25rem] font-bold tracking-wide text-ink">SARTHI</span>
-          </div>
+          <SarthiLogo className="h-10 w-auto" priority />
           <div className="mt-2 text-base text-ink-muted">SRJ Steel · HR system</div>
         </div>
 
@@ -275,8 +268,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <header className="flex h-[72px] shrink-0 items-center gap-3 border-b border-line bg-white px-4 lg:hidden">
           {isTabRoot ? (
             <>
-              <Logo size={40} />
-              <span className="flex-1 text-[1.25rem] font-bold tracking-wide">SARTHI</span>
+              <span className="flex-1"><SarthiLogo className="h-8 w-auto" priority /></span>
               {Bell}
             </>
           ) : (

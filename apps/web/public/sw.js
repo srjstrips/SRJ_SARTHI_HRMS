@@ -7,7 +7,7 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body: p.body || "",
-      icon: "/srj-logo.png",
+      icon: "/android-chrome-192x192.png",
       data: { url: (p.data && p.data.url) || "/dashboard" },
     }),
   );

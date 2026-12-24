@@ -1,10 +1,20 @@
 import { useState } from "react";
-import { View, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
-import { Text, TextInput } from "react-native-paper";
-import Button from "../components/Button";
+import { StyleSheet, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { api } from "../api/client";
+import {
+  A, AuthDivider, AuthError, AuthHeading, AuthInput, AuthScreen, FieldLabel, LinkText,
+  PrimaryButton, SoftButton,
+} from "../components/AuthUI";
 
 type Stage = "phone" | "otp" | "password" | "done";
+
+const SUBTITLE: Record<Stage, string> = {
+  phone: "Enter your registered WhatsApp number.",
+  otp: "Enter the OTP sent to your WhatsApp.",
+  password: "Set your new password.",
+  done: "",
+};
 
 export default function ForgotPasswordScreen({ navigation }: any) {
   const [stage, setStage] = useState<Stage>("phone");
@@ -24,6 +34,10 @@ export default function ForgotPasswordScreen({ navigation }: any) {
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   }
 
+  function verifyOtp() {
+    if (otp.length === 6) { setErr(null); setStage("password"); } else setErr("Enter 6-digit OTP");
+  }
+
   async function resetPassword() {
     if (newPwd !== confirmPwd) { setErr("Passwords do not match"); return; }
     if (newPwd.length < 6) { setErr("Min 6 characters"); return; }
@@ -34,65 +48,82 @@ export default function ForgotPasswordScreen({ navigation }: any) {
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   }
 
+  const masked = `+91 ${phone.slice(0, 2)}●●●●● ${phone.slice(-3)}`;
+
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={styles.container}>
-        <Text variant="headlineMedium" style={styles.title}>Reset Password</Text>
+    <AuthScreen title="Get back into your account" text="Verify your WhatsApp number and set a new password.">
+      {stage === "done" ? (
+        <View style={{ alignItems: "center" }}>
+          <View style={s.badge}><Ionicons name="checkmark" size={40} color="#15803D" /></View>
+          <Text style={s.doneTitle}>Password reset!</Text>
+          <Text style={s.doneText}>You can now log in with your new password.</Text>
+          <View style={{ alignSelf: "stretch", marginTop: 24 }}>
+            <PrimaryButton title="Log in" onPress={() => navigation.navigate("Login")} />
+          </View>
+        </View>
+      ) : (
+        <>
+          <AuthHeading title="Reset password" subtitle={SUBTITLE[stage]} />
+          <AuthError>{err}</AuthError>
 
-        {stage === "phone" && (
-          <>
-            <Text variant="bodyMedium" style={styles.sub}>Enter your registered WhatsApp number</Text>
-            <TextInput label="Mobile Number" value={phone} onChangeText={setPhone}
-              keyboardType="phone-pad" maxLength={10} mode="outlined" style={styles.input} />
-            {err && <Text style={styles.err}>{err}</Text>}
-            <Button mode="contained" onPress={sendOtp} loading={busy} disabled={busy || phone.length !== 10} style={styles.btn}>
-              Send OTP
-            </Button>
-            <Button mode="text" onPress={() => navigation.goBack()} style={{ marginTop: 8 }}>Back to Login</Button>
-          </>
-        )}
+          {stage === "phone" && (
+            <View style={{ gap: 20 }}>
+              <View>
+                <FieldLabel>WhatsApp number</FieldLabel>
+                <AuthInput prefix="+91" placeholder="98765 43210" value={phone}
+                  onChangeText={(v) => setPhone(v.replace(/\D/g, "").slice(0, 10))} keyboardType="phone-pad" maxLength={10} />
+                <Text style={s.hint}>We'll send a 6-digit OTP on WhatsApp</Text>
+              </View>
+              <PrimaryButton title="Send OTP" onPress={sendOtp} busy={busy} busyText="Sending OTP…" />
+            </View>
+          )}
 
-        {stage === "otp" && (
-          <>
-            <Text variant="bodyMedium" style={styles.sub}>OTP sent to +91 {phone.slice(0, 2)}●●●●● {phone.slice(-3)}</Text>
-            <TextInput label="6-digit OTP" value={otp} onChangeText={setOtp}
-              keyboardType="number-pad" maxLength={6} mode="outlined" style={styles.input} />
-            {err && <Text style={styles.err}>{err}</Text>}
-            <Button mode="contained" onPress={() => { if (otp.length === 6) { setErr(null); setStage("password"); } else setErr("Enter 6-digit OTP"); }}
-              disabled={busy} style={styles.btn}>Verify OTP</Button>
-            <Button mode="text" onPress={() => { setStage("phone"); setOtp(""); setErr(null); }} style={{ marginTop: 8 }}>Change Number</Button>
-          </>
-        )}
+          {stage === "otp" && (
+            <View style={{ gap: 20 }}>
+              <View style={s.sentRow}>
+                <Text style={s.sentText}>OTP sent to {masked}</Text>
+                <LinkText onPress={() => { setStage("phone"); setOtp(""); setErr(null); }}>Change</LinkText>
+              </View>
+              <View>
+                <FieldLabel>6-digit code</FieldLabel>
+                <AuthInput icon="keypad-outline" placeholder="••••••" value={otp}
+                  onChangeText={(v) => setOtp(v.replace(/\D/g, "").slice(0, 6))} keyboardType="number-pad" maxLength={6}
+                  textContentType="oneTimeCode" autoComplete="sms-otp" />
+              </View>
+              <PrimaryButton title="Verify OTP" onPress={verifyOtp} disabled={busy} />
+            </View>
+          )}
 
-        {stage === "password" && (
-          <>
-            <Text variant="bodyMedium" style={styles.sub}>Set your new password</Text>
-            <TextInput label="New Password" value={newPwd} onChangeText={setNewPwd} secureTextEntry mode="outlined" style={styles.input} />
-            <TextInput label="Confirm Password" value={confirmPwd} onChangeText={setConfirmPwd} secureTextEntry mode="outlined" style={styles.input} />
-            {err && <Text style={styles.err}>{err}</Text>}
-            <Button mode="contained" onPress={resetPassword} loading={busy} disabled={busy || !newPwd || newPwd !== confirmPwd} style={styles.btn}>
-              Reset Password
-            </Button>
-          </>
-        )}
+          {stage === "password" && (
+            <View style={{ gap: 20 }}>
+              <View>
+                <FieldLabel>New password</FieldLabel>
+                <AuthInput icon="lock-closed-outline" placeholder="At least 6 characters" value={newPwd} onChangeText={setNewPwd}
+                  secure textContentType="newPassword" autoComplete="password-new" />
+              </View>
+              <View>
+                <FieldLabel>Confirm password</FieldLabel>
+                <AuthInput icon="lock-closed-outline" placeholder="Re-enter new password" value={confirmPwd} onChangeText={setConfirmPwd}
+                  secure textContentType="newPassword" autoComplete="password-new" />
+              </View>
+              <PrimaryButton title="Reset password" onPress={resetPassword} busy={busy} busyText="Saving…"
+                disabled={!newPwd || newPwd !== confirmPwd} />
+            </View>
+          )}
 
-        {stage === "done" && (
-          <>
-            <Text variant="headlineMedium" style={{ textAlign: "center", color: "#15803D", marginVertical: 24 }}>✓</Text>
-            <Text variant="bodyLarge" style={styles.sub}>Password reset successfully!</Text>
-            <Button mode="contained" onPress={() => navigation.navigate("Login")} style={styles.btn}>Sign In</Button>
-          </>
-        )}
-      </ScrollView>
-    </KeyboardAvoidingView>
+          <AuthDivider>Remember your password?</AuthDivider>
+          <SoftButton title="Log in" onPress={() => navigation.navigate("Login")} />
+        </>
+      )}
+    </AuthScreen>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flexGrow: 1, padding: 24, justifyContent: "center" },
-  title: { textAlign: "center", fontWeight: "700", marginBottom: 8 },
-  sub: { textAlign: "center", color: "#666", marginBottom: 16 },
-  input: { marginTop: 12 },
-  btn: { marginTop: 20 },
-  err: { color: "red", marginTop: 8, fontSize: 15 },
+const s = StyleSheet.create({
+  hint: { fontSize: 15, color: A.muted, marginTop: 8 },
+  sentRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10 },
+  sentText: { flex: 1, fontSize: 15, color: A.ink2 },
+  badge: { width: 84, height: 84, borderRadius: 42, backgroundColor: "#DCFCE7", alignItems: "center", justifyContent: "center" },
+  doneTitle: { fontSize: 26, fontWeight: "700", color: A.ink, marginTop: 16, textAlign: "center" },
+  doneText: { fontSize: 16, color: A.ink2, textAlign: "center", marginTop: 8, lineHeight: 23 },
 });

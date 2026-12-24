@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { TabSwitcher } from "@/components/auth/TabSwitcher";
-import { TextField, FieldLabel, FieldError } from "@/components/auth/TextField";
+import { TextField, FieldLabel, FieldError, UserIcon, LockIcon, ChatIcon, AuthDivider, AuthHeading } from "@/components/auth/TextField";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 import { PhoneInput } from "@/components/auth/PhoneInput";
 import { OtpInput } from "@/components/auth/OtpInput";
@@ -15,8 +15,8 @@ type Tab = "password" | "otp";
 type OtpStage = "phone" | "code";
 
 const TABS = [
-  { value: "password" as const, label: "Password" },
-  { value: "otp" as const, label: "WhatsApp OTP" },
+  { value: "password" as const, label: "Password", icon: <LockIcon /> },
+  { value: "otp" as const, label: "WhatsApp OTP", icon: <ChatIcon /> },
 ];
 
 export default function LoginPage() {
@@ -52,11 +52,7 @@ export default function LoginPage() {
 
   return (
     <section className={shake ? "shake" : ""}>
-      {/* Header */}
-      <div className="mb-7">
-        <h1 className="text-[1.75rem] font-bold leading-tight text-ink">Log in</h1>
-        <p className="mt-2 text-base text-ink-muted">Use your employee ID or username.</p>
-      </div>
+      <AuthHeading title="Log in" subtitle="Use your employee ID or username." />
 
       {/* Error banner */}
       {banner && (
@@ -77,7 +73,7 @@ export default function LoginPage() {
       {/* Tabs */}
       <TabSwitcher value={tab} onChange={setTab} options={TABS} />
 
-      <div className="mt-6">
+      <div className="mt-8">
         {tab === "password" ? (
           <PasswordForm onError={(m) => { setBanner(m); triggerShake(); }} onSuccess={finishLogin} keep={keep} setKeep={setKeep} />
         ) : (
@@ -85,18 +81,21 @@ export default function LoginPage() {
         )}
       </div>
 
-      <div className="mt-6 flex flex-wrap justify-between gap-3 text-base font-bold">
-        <Link href="/forgot-password" className="text-brand-600 underline">Forgot password?</Link>
-        <Link href="/signup" className="text-brand-600 underline">New employee? Sign up</Link>
-      </div>
+      <AuthDivider>New here?</AuthDivider>
+      <Link
+        href="/signup"
+        className="flex min-h-[56px] w-full items-center justify-center rounded-[14px] border-[1.5px] border-[#FED7AA] bg-[#FFF8F1] text-[1.125rem] font-bold text-brand-600 hover:bg-[#FFEFE0]"
+      >
+        New employee? Sign up
+      </Link>
     </section>
   );
 }
 
 function KeepLoggedIn({ keep, setKeep }: { keep: boolean; setKeep: (v: boolean) => void }) {
   return (
-    <label className="flex cursor-pointer items-center gap-3 text-base">
-      <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="h-[26px] w-[26px] accent-[#C2410C]" />
+    <label className="flex cursor-pointer items-center gap-3.5 text-[1.0625rem] text-ink">
+      <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="h-[26px] w-[26px] shrink-0 rounded accent-[#C2410C]" />
       Keep me logged in on this computer
     </label>
   );
@@ -143,14 +142,15 @@ function PasswordForm({
   }
 
   return (
-    <form onSubmit={submitCredentials} className="space-y-5" noValidate>
+    <form onSubmit={submitCredentials} className="space-y-6" noValidate>
       <div>
         <FieldLabel htmlFor="username">Employee ID or username</FieldLabel>
         <TextField
           id="username"
           ref={userRef}
           autoComplete="username"
-          placeholder=""
+          placeholder="e.g. SRJ-1042"
+          leftIcon={<UserIcon />}
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           disabled={busy}
@@ -159,11 +159,14 @@ function PasswordForm({
         <FieldError>{errUser}</FieldError>
       </div>
       <div>
-        <FieldLabel htmlFor="password">Password</FieldLabel>
+        <div className="mb-2.5 flex items-baseline justify-between gap-3">
+          <label htmlFor="password" className="text-[1.0625rem] font-bold text-ink">Password</label>
+          <Link href="/forgot-password" className="text-base font-bold text-brand underline underline-offset-2 hover:text-brand-600">Forgot password?</Link>
+        </div>
         <PasswordInput
           id="password"
           autoComplete="current-password"
-          placeholder=""
+          placeholder="Enter your password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           disabled={busy}
@@ -172,7 +175,7 @@ function PasswordForm({
         <FieldError>{errPass}</FieldError>
       </div>
       <KeepLoggedIn keep={keep} setKeep={setKeep} />
-      <AuthButton type="submit" loading={busy} loadingText="Logging in..." disabled={!username.trim() || !password}>
+      <AuthButton type="submit" arrow loading={busy} loadingText="Logging in...">
         Log in
       </AuthButton>
     </form>
@@ -248,15 +251,15 @@ function OtpForm({
 
   if (stage === "phone") {
     return (
-      <div className="space-y-5">
+      <div className="space-y-6">
         <div>
-          <FieldLabel htmlFor="phone">WhatsApp Number</FieldLabel>
+          <FieldLabel htmlFor="phone">WhatsApp number</FieldLabel>
           <PhoneInput id="phone" value={phone} onChange={setPhone} placeholder="98765 43210" disabled={busy} error={!!errPhone} />
           <p className="mt-1.5 text-base text-ink-muted">We&apos;ll send a 6-digit OTP on WhatsApp</p>
           <FieldError>{errPhone}</FieldError>
         </div>
         <KeepLoggedIn keep={keep} setKeep={setKeep} />
-        <AuthButton onClick={sendOtp} loading={busy} loadingText="Sending OTP..." disabled={phone.length !== 10}>
+        <AuthButton onClick={sendOtp} arrow loading={busy} loadingText="Sending OTP...">
           Send OTP
         </AuthButton>
       </div>

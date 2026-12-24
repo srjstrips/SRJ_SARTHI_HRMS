@@ -1,8 +1,10 @@
 import React, { useEffect, useState, useRef } from "react";
 import {
   ScrollView, StyleSheet, View, RefreshControl, TouchableOpacity,
-  Text, Animated, TouchableWithoutFeedback, Platform,
+  Text, Animated, TouchableWithoutFeedback, Platform, Image,
 } from "react-native";
+// SARTHI wordmark (SARTHI icon pack, dark text) — 889×210
+const SARTHI_LOGO = require("../../assets/sarthi-logo.png");
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../auth/AuthContext";
@@ -383,7 +385,7 @@ export default function HomeScreen({ navigation }: any) {
           <Ionicons name="menu" size={24} color={TEXT} />
         </TouchableOpacity>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={s.brand}>Sarthi <Text style={{ color: ORANGE }}>HRMS</Text></Text>
+          <Image source={SARTHI_LOGO} style={s.logo} resizeMode="contain" accessibilityLabel="SARTHI" />
           <Text style={s.brandSub}>SRJ Steel Group</Text>
         </View>
         <TouchableOpacity style={s.avatar} onPress={() => go("Profile")} accessibilityRole="button" accessibilityLabel="My profile">
@@ -578,6 +580,7 @@ const s = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: BG },
   iconBtn: { width: TAP, height: TAP, borderRadius: R_SM, backgroundColor: CARD, alignItems: "center", justifyContent: "center", ...SHADOW },
   brand: { fontSize: 18, fontWeight: "700", color: TEXT, letterSpacing: -0.2 },
+  logo: { width: Math.round(28 * 889 / 210), height: 28, marginBottom: 2 },
   brandSub: { fontSize: 15, color: MUTED, letterSpacing: 0.5 },
   avatar: { width: TAP, height: TAP, borderRadius: R_SM, backgroundColor: ORANGE, alignItems: "center", justifyContent: "center" },
   avatarText: { color: "#fff", fontWeight: "700", fontSize: 18 },

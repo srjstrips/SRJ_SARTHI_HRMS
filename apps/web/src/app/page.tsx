@@ -1,14 +1,10 @@
 import Link from "next/link";
+import SarthiLogo from "@/components/SarthiLogo";
 
 export default function Home() {
   return (
     <main className="mx-auto flex min-h-screen max-w-5xl flex-col items-center justify-center px-6 py-16 text-center">
-      <div className="flex items-end gap-1">
-        <span className="font-display text-[1.75rem] font-bold tracking-tight text-ink">SARTHI</span>
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" className="mb-1 text-brand">
-          <path d="M12 2l1.5 6 6 1.5-6 1.5L12 17l-1.5-6-6-1.5 6-1.5z" fill="currentColor" />
-        </svg>
-      </div>
+      <SarthiLogo className="h-14 w-auto" priority />
       <p className="mt-2 text-base font-semibold tracking-[0.18em] text-ink-muted">
         HR MANAGEMENT SYSTEM
       </p>

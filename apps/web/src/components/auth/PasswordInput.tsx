@@ -8,10 +8,10 @@ export const PasswordInput = forwardRef<HTMLInputElement, Props>(
     const [show, setShow] = useState(false);
     return (
       <div
-        className={`flex h-[44px] items-center overflow-hidden rounded-[12px] bg-white border-2 transition-colors ${error ? "border-danger" : "border-[var(--input-border)]"} focus-within:border-brand-600 ${disabled ? "opacity-60" : ""}`}
+        className={`flex h-[56px] items-center overflow-hidden rounded-[14px] bg-white border-[1.5px] transition-colors ${error ? "border-danger" : "border-[#E0D8CE]"} focus-within:border-brand-500 focus-within:shadow-[0_0_0_4px_rgba(194,65,12,0.10)] ${disabled ? "opacity-60" : ""}`}
       >
-        <span className="pl-3 text-ink-muted">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+        <span className="pl-5 text-ink-muted">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
             <rect x="3" y="11" width="18" height="11" rx="2" />
             <path d="M7 11V7a5 5 0 0 1 10 0v4" />
           </svg>
@@ -20,14 +20,14 @@ export const PasswordInput = forwardRef<HTMLInputElement, Props>(
           ref={ref}
           type={show ? "text" : "password"}
           disabled={disabled}
-          className="min-w-0 flex-1 bg-transparent px-4 text-base text-ink outline-none placeholder:text-ink-muted"
+          className="min-w-0 flex-1 bg-transparent px-4 text-[1.0625rem] text-ink outline-none placeholder:text-[#A8A29E]"
           {...rest}
         />
         <button
           type="button"
           onClick={() => setShow((s) => !s)}
           aria-label={show ? "Hide password" : "Show password"}
-          className="h-full border-l-2 border-[var(--input-border)] px-5 text-base font-bold text-ink-secondary hover:bg-surface"
+          className="mr-1.5 h-[44px] rounded-[10px] bg-[#F5F2EE] px-5 text-base font-bold text-ink hover:bg-[#EDE7DF]"
         >
           {show ? "Hide" : "Show"}
         </button>

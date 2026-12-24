@@ -1,22 +1,11 @@
 import { useEffect, useState } from "react";
-import {
-  View, StyleSheet, KeyboardAvoidingView, Platform,
-  ScrollView, TextInput, TouchableOpacity, Text, Dimensions, Modal,
-} from "react-native";
+import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { api } from "../api/client";
-
-const { width, height } = Dimensions.get("window");
-const BASE = 375;
-const scale = (n: number) => Math.round((width / BASE) * n);
-const vs = (n: number) => Math.round((height / 812) * n);
-const ms = (n: number, f = 0.5) => n + (scale(n) - n) * f;
-
-const isSmall = width < 360;
-const isTablet = width >= 600;
-const CARD_W = isTablet ? Math.min(width * 0.6, 480) : width - scale(32);
-const CARD_PH = isTablet ? scale(40) : scale(24);
-const CARD_PV = isTablet ? vs(36) : vs(28);
-const BLOB = width * (isTablet ? 0.45 : 0.6);
+import {
+  A, AuthDivider, AuthError, AuthHeading, AuthInput, AuthScreen, FieldLabel, LinkText,
+  PickerBox, PrimaryButton, SoftButton,
+} from "../components/AuthUI";
 
 type Step = "details" | "verify";
 type Option = { id: number; name: string };
@@ -30,74 +19,34 @@ type Form = {
   username: string; password: string; confirmPassword: string;
 };
 
-const inputWebReset = Platform.OS === "web"
-  ? ({ outlineStyle: "none", borderWidth: 0, backgroundColor: "transparent" } as any)
-  : {};
+const emptyForm: Form = {
+  firstName: "", lastName: "", gender: "male", phone: "",
+  companyId: 0, departmentId: 0, designation: "", hodName: "",
+  username: "", password: "", confirmPassword: "",
+};
 
-function InputField({ icon, placeholder, value, onChangeText, secureTextEntry, keyboardType, maxLength, editable }: any) {
-  const [hide, setHide] = useState(!!secureTextEntry);
-  return (
-    <View style={[styles.inputWrap, editable === false && { opacity: 0.65 }]}>
-      {icon && <View style={{ marginRight: scale(10) }}>{icon}</View>}
-      <TextInput
-        style={styles.inputText}
-        placeholder={placeholder}
-        placeholderTextColor="#B0A8A0"
-        value={value}
-        onChangeText={onChangeText}
-        secureTextEntry={secureTextEntry ? hide : false}
-        autoCapitalize="none"
-        autoCorrect={false}
-        keyboardType={keyboardType ?? "default"}
-        maxLength={maxLength}
-        editable={editable !== false}
-      />
-      {secureTextEntry && (
-        <TouchableOpacity onPress={() => setHide(h => !h)} style={{ padding: scale(4) }}>
-          <Text style={{ fontSize: ms(12), color: "#57534E", fontWeight: "700" }}>{hide ? "Show" : "Hide"}</Text>
-        </TouchableOpacity>
-      )}
-    </View>
-  );
+function Req({ children }: { children: string }) {
+  return <>{children} <Text style={{ color: A.brand }}>*</Text></>;
 }
 
-function PickerField({ placeholder, value, options, onSelect, disabled }: {
-  placeholder: string; value: number; options: Option[]; onSelect: (id: number) => void; disabled?: boolean;
+function PickerField({ label, placeholder, value, options, onSelect, disabled }: {
+  label: string; placeholder: string; value: number; options: Option[]; onSelect: (id: number) => void; disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const selected = options.find(o => o.id === value);
+  const selected = options.find((o) => o.id === value);
   return (
     <>
-      <TouchableOpacity
-        disabled={disabled}
-        onPress={() => setOpen(true)}
-        style={[styles.inputWrap, disabled && { opacity: 0.55 }]}
-      >
-        <Text
-          style={[styles.inputText, !selected && { color: "#B0A8A0" }]}
-          numberOfLines={1}
-        >
-          {selected ? selected.name : placeholder}
-        </Text>
-        <Text style={{ color: "#57534E", fontSize: ms(12) }}>▾</Text>
-      </TouchableOpacity>
+      <PickerBox text={selected?.name} placeholder={placeholder} onPress={() => setOpen(true)} disabled={disabled} />
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-        <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => setOpen(false)}>
-          <View style={styles.modalSheet}>
-            <Text style={styles.modalTitle}>{placeholder}</Text>
-            <ScrollView style={{ maxHeight: vs(320) }} keyboardShouldPersistTaps="handled">
-              {options.length === 0 && (
-                <Text style={styles.modalEmpty}>No options available</Text>
-              )}
-              {options.map(o => (
-                <TouchableOpacity
-                  key={o.id}
-                  style={[styles.modalOption, o.id === value && styles.modalOptionActive]}
-                  onPress={() => { onSelect(o.id); setOpen(false); }}
-                >
-                  <Text style={[styles.modalOptionText, o.id === value && { color: "#C2410C", fontWeight: "700" }]}>
-                    {o.name}
-                  </Text>
+        <TouchableOpacity style={s.modalOverlay} activeOpacity={1} onPress={() => setOpen(false)}>
+          <View style={s.modalSheet}>
+            <Text style={s.modalTitle}>{label}</Text>
+            <ScrollView style={{ maxHeight: 360 }} keyboardShouldPersistTaps="handled">
+              {options.length === 0 && <Text style={s.modalEmpty}>No options available</Text>}
+              {options.map((o) => (
+                <TouchableOpacity key={o.id} style={[s.modalOption, o.id === value && s.modalOptionActive]}
+                  onPress={() => { onSelect(o.id); setOpen(false); }}>
+                  <Text style={[s.modalOptionText, o.id === value && { color: A.brand, fontWeight: "700" }]}>{o.name}</Text>
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -108,61 +57,9 @@ function PickerField({ placeholder, value, options, onSelect, disabled }: {
   );
 }
 
-function SectionLabel({ children }: { children: string }) {
-  return <Text style={styles.sectionLabel}>{children}</Text>;
+function Section({ children }: { children: string }) {
+  return <Text style={s.section}>{children}</Text>;
 }
-
-function PhoneIcon() {
-  return (
-    <View style={{ width: scale(20), height: scale(20), alignItems: "center", justifyContent: "center" }}>
-      <View style={{ width: scale(12), height: scale(18), borderRadius: scale(3), borderWidth: 1.5, borderColor: "#57534E", alignItems: "center", justifyContent: "flex-end", paddingBottom: scale(2) }}>
-        <View style={{ width: scale(4), height: 1.5, backgroundColor: "#57534E", borderRadius: 1 }} />
-      </View>
-    </View>
-  );
-}
-
-function UserIcon() {
-  return (
-    <View style={{ width: scale(20), height: scale(20), alignItems: "center", justifyContent: "center" }}>
-      <View style={{ width: scale(10), height: scale(10), borderRadius: scale(5), borderWidth: 1.5, borderColor: "#57534E" }} />
-      <View style={{ width: scale(16), height: scale(7), borderTopLeftRadius: scale(8), borderTopRightRadius: scale(8), borderWidth: 1.5, borderColor: "#57534E", borderBottomWidth: 0, marginTop: scale(2) }} />
-    </View>
-  );
-}
-
-function LockIcon() {
-  return (
-    <View style={{ width: scale(20), height: scale(20), alignItems: "center", justifyContent: "center" }}>
-      <View style={{ width: scale(10), height: scale(7), borderTopLeftRadius: scale(5), borderTopRightRadius: scale(5), borderWidth: 1.5, borderColor: "#57534E", borderBottomWidth: 0, marginBottom: -1 }} />
-      <View style={{ width: scale(14), height: scale(9), borderRadius: scale(3), borderWidth: 1.5, borderColor: "#57534E" }} />
-    </View>
-  );
-}
-
-function TagIcon() {
-  return (
-    <View style={{ width: scale(20), height: scale(20), alignItems: "center", justifyContent: "center" }}>
-      <View style={{ width: scale(14), height: scale(14), borderRadius: scale(3), borderWidth: 1.5, borderColor: "#57534E", alignItems: "flex-end", justifyContent: "flex-start", padding: scale(2) }}>
-        <View style={{ width: scale(4), height: scale(4), borderRadius: scale(2), backgroundColor: "#57534E" }} />
-      </View>
-    </View>
-  );
-}
-
-function BuildingIcon() {
-  return (
-    <View style={{ width: scale(20), height: scale(20), alignItems: "center", justifyContent: "center" }}>
-      <View style={{ width: scale(14), height: scale(16), borderWidth: 1.5, borderColor: "#57534E", borderRadius: scale(2) }} />
-    </View>
-  );
-}
-
-const emptyForm: Form = {
-  firstName: "", lastName: "", gender: "male", phone: "",
-  companyId: 0, departmentId: 0, designation: "", hodName: "",
-  username: "", password: "", confirmPassword: "",
-};
 
 export default function SignupScreen({ navigation }: any) {
   const [step, setStep] = useState<Step>("details");
@@ -176,7 +73,7 @@ export default function SignupScreen({ navigation }: any) {
   const [success, setSuccess] = useState(false);
 
   function update<K extends keyof Form>(k: K, v: Form[K]) {
-    setForm(f => ({ ...f, [k]: v }));
+    setForm((f) => ({ ...f, [k]: v }));
   }
 
   useEffect(() => {
@@ -202,7 +99,7 @@ export default function SignupScreen({ navigation }: any) {
   useEffect(() => {
     if (step !== "verify") return;
     setResend(30);
-    const id = setInterval(() => setResend(r => (r > 0 ? r - 1 : 0)), 1000);
+    const id = setInterval(() => setResend((r) => (r > 0 ? r - 1 : 0)), 1000);
     return () => clearInterval(id);
   }, [step]);
 
@@ -256,293 +153,154 @@ export default function SignupScreen({ navigation }: any) {
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   }
 
-  if (success) {
-    return (
-      <View style={{ flex: 1, backgroundColor: "#F5EEE8", justifyContent: "center", alignItems: "center", padding: scale(32) }}>
-        <View style={styles.logoBox}>
-          <Text style={styles.logoText}>SRJ</Text>
-        </View>
-        <Text style={{ fontSize: ms(20), fontWeight: "700", color: "#111111", textAlign: "center", marginTop: vs(16), marginBottom: vs(10) }}>Account created!</Text>
-        <Text style={{ fontSize: ms(14), color: "#57534E", textAlign: "center", marginBottom: vs(28) }}>
-          Your account is pending HR approval. You'll get a WhatsApp message once approved. This usually takes a few hours.
-        </Text>
-        <TouchableOpacity style={styles.btnPrimary} onPress={() => navigation.replace("Login")}>
-          <Text style={styles.btnPrimaryText}>Back to Login</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  }
-
   const masked = form.phone.length === 10 ? `+91 ${form.phone.slice(0, 2)}●●●●● ${form.phone.slice(-3)}` : form.phone;
 
   return (
-    <View style={styles.screenRoot}>
-      {/* Background: sits outside KeyboardAvoidingView so it always fills the screen */}
-      <View style={StyleSheet.absoluteFill}>
-        <View style={styles.bgBase} />
-        <View style={styles.blob1} />
-        <View style={styles.blob2} />
-      </View>
-
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}>
-
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <View style={styles.glass}>
-          <View style={styles.logoBox}>
-            <Text style={styles.logoText}>SRJ</Text>
+    <AuthScreen
+      title="Join the SARTHI team"
+      text="Fill in your details, verify your WhatsApp number and wait for HR approval."
+    >
+      {success ? (
+        <View style={{ alignItems: "center" }}>
+          <View style={[s.badge, { backgroundColor: "#DCFCE7" }]}><Ionicons name="checkmark" size={40} color="#15803D" /></View>
+          <Text style={s.doneTitle}>Account created!</Text>
+          <Text style={s.doneText}>
+            Your account is pending HR approval. You'll get a WhatsApp message once approved. This usually takes a few hours.
+          </Text>
+          <View style={{ alignSelf: "stretch", marginTop: 24 }}>
+            <PrimaryButton title="Back to log in" onPress={() => navigation.replace("Login")} />
           </View>
-
-          <View style={styles.titleRow}>
-            <Text style={styles.titleBlack}>Sarthi </Text>
-            <Text style={styles.titleOrange}>HRMS</Text>
-          </View>
-          <View style={styles.subtitleRow}>
-            <View style={styles.divLine} />
-            <Text style={styles.subtitle}>SRJ Steel Group</Text>
-            <View style={styles.divLine} />
-          </View>
-
-          {step === "details" ? (
-            <>
-              <Text style={styles.heading}>Create Account</Text>
-              <Text style={styles.headingSub}>Fill in the fields below. Required fields are marked *</Text>
-
-              <SectionLabel>Personal</SectionLabel>
-              <View style={styles.fields}>
-                <View style={{ flexDirection: "row", gap: scale(10) }}>
-                  <View style={{ flex: 1 }}>
-                    <InputField placeholder="First name *" value={form.firstName} onChangeText={(v: string) => update("firstName", v)} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <InputField placeholder="Last name *" value={form.lastName} onChangeText={(v: string) => update("lastName", v)} />
-                  </View>
-                </View>
-
-                <View style={styles.genderRow}>
-                  {(["male", "female", "other"] as const).map((g) => (
-                    <TouchableOpacity key={g} style={[styles.genderBtn, form.gender === g && styles.genderActive]}
-                      onPress={() => update("gender", g)}>
-                      <Text style={[styles.genderText, form.gender === g && { color: "#fff" }]}>
-                        {g.charAt(0).toUpperCase() + g.slice(1)}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-
-                <InputField icon={<PhoneIcon />} placeholder="Mobile number *" value={form.phone} onChangeText={(v: string) => update("phone", v)} keyboardType="phone-pad" maxLength={10} />
-              </View>
-
-              <SectionLabel>Work</SectionLabel>
-              <View style={styles.fields}>
-                <PickerField
-                  placeholder="Select company *"
-                  value={form.companyId}
-                  options={companies}
-                  onSelect={(id) => { update("companyId", id); update("departmentId", 0); }}
-                />
-                <PickerField
-                  placeholder={form.companyId ? "Select department *" : "Select company first"}
-                  value={form.departmentId}
-                  options={departments}
-                  disabled={!form.companyId}
-                  onSelect={(id) => update("departmentId", id)}
-                />
-                <InputField icon={<TagIcon />} placeholder="Designation *" value={form.designation} onChangeText={(v: string) => update("designation", v)} />
-                {!!form.hodName && (
-                  <InputField icon={<BuildingIcon />} placeholder="HOD Name" value={form.hodName} onChangeText={() => {}} editable={false} />
-                )}
-              </View>
-
-              <SectionLabel>Account</SectionLabel>
-              <View style={styles.fields}>
-                <InputField icon={<UserIcon />} placeholder="Choose a username *" value={form.username} onChangeText={(v: string) => update("username", v)} />
-                <InputField icon={<LockIcon />} placeholder="Password (min 6 chars) *" value={form.password} onChangeText={(v: string) => update("password", v)} secureTextEntry />
-                <InputField icon={<LockIcon />} placeholder="Confirm password *" value={form.confirmPassword} onChangeText={(v: string) => update("confirmPassword", v)} secureTextEntry />
-              </View>
-
-              {err && <Text style={styles.err}>{err}</Text>}
-
-              <TouchableOpacity style={[styles.btnPrimary, busy && { opacity: 0.75 }]} onPress={submitDetails} disabled={busy}>
-                <Text style={styles.btnPrimaryText}>{busy ? "Please wait…" : "Create account  →"}</Text>
-              </TouchableOpacity>
-
-              <View style={styles.signinRow}>
-                <View style={styles.divLine} />
-                <Text style={styles.signupMuted}>  Already have an account?  </Text>
-                <View style={styles.divLine} />
-              </View>
-              <TouchableOpacity onPress={() => navigation.navigate("Login")} style={{ paddingVertical: scale(4) }}>
-                <Text style={styles.signupLink}>Sign In</Text>
-              </TouchableOpacity>
-            </>
-          ) : (
-            <>
-              <Text style={styles.heading}>Verify your WhatsApp</Text>
-              <Text style={styles.headingSub}>We sent a 6-digit code to {masked}</Text>
-
-              <View style={styles.fields}>
-                <InputField icon={<PhoneIcon />} placeholder="6-digit OTP" value={otp} onChangeText={setOtp} keyboardType="number-pad" maxLength={6} />
-              </View>
-
-              <View style={{ marginTop: vs(10) }}>
-                {resend > 0 ? (
-                  <Text style={styles.signupMuted}>Resend OTP in 0:{resend.toString().padStart(2, "0")}</Text>
-                ) : (
-                  <TouchableOpacity onPress={resendOtp} disabled={busy}>
-                    <Text style={styles.linkText}>Didn't get it? Resend OTP</Text>
-                  </TouchableOpacity>
-                )}
-              </View>
-
-              {err && <Text style={styles.err}>{err}</Text>}
-
-              <TouchableOpacity style={[styles.btnPrimary, (busy || otp.length !== 6) && { opacity: 0.5 }]}
-                onPress={submitSignup} disabled={busy || otp.length !== 6}>
-                <Text style={styles.btnPrimaryText}>{busy ? "Creating account…" : "Verify & Create Account  →"}</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity style={styles.btnSecondary} onPress={() => { setStep("details"); setOtp(""); setErr(null); }}>
-                <Text style={styles.btnSecondaryText}>← Back</Text>
-              </TouchableOpacity>
-            </>
-          )}
         </View>
-      </ScrollView>
-      </KeyboardAvoidingView>
-    </View>
+      ) : step === "details" ? (
+        <>
+          <AuthHeading title="Create account" subtitle={<>Fill in the fields below. Required fields are marked <Text style={{ color: A.brand }}>*</Text></>} />
+          <AuthError>{err}</AuthError>
+
+          <Section>Personal</Section>
+          <View style={s.group}>
+            <View>
+              <FieldLabel><Req>First name</Req></FieldLabel>
+              <AuthInput placeholder="First name" value={form.firstName} onChangeText={(v) => update("firstName", v)} autoCapitalize="words" />
+            </View>
+            <View>
+              <FieldLabel><Req>Last name</Req></FieldLabel>
+              <AuthInput placeholder="Last name" value={form.lastName} onChangeText={(v) => update("lastName", v)} autoCapitalize="words" />
+            </View>
+            <View>
+              <FieldLabel><Req>Gender</Req></FieldLabel>
+              <View style={s.genderRow}>
+                {(["male", "female", "other"] as const).map((g) => {
+                  const on = form.gender === g;
+                  return (
+                    <TouchableOpacity key={g} style={[s.genderBtn, on && s.genderOn]} onPress={() => update("gender", g)}
+                      accessibilityRole="radio" accessibilityState={{ selected: on }}>
+                      <Text style={[s.genderText, on && { color: "#fff" }]}>{g.charAt(0).toUpperCase() + g.slice(1)}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+            <View>
+              <FieldLabel><Req>Mobile number</Req></FieldLabel>
+              <AuthInput prefix="+91" placeholder="98765 43210" value={form.phone}
+                onChangeText={(v) => update("phone", v.replace(/\D/g, "").slice(0, 10))} keyboardType="phone-pad" maxLength={10} />
+            </View>
+          </View>
+
+          <Section>Work</Section>
+          <View style={s.group}>
+            <View>
+              <FieldLabel><Req>Company</Req></FieldLabel>
+              <PickerField label="Select company" placeholder="Select company" value={form.companyId} options={companies}
+                onSelect={(id) => { update("companyId", id); update("departmentId", 0); }} />
+            </View>
+            <View>
+              <FieldLabel><Req>Department</Req></FieldLabel>
+              <PickerField label="Select department" placeholder={form.companyId ? "Select department" : "Select company first"}
+                value={form.departmentId} options={departments} disabled={!form.companyId} onSelect={(id) => update("departmentId", id)} />
+            </View>
+            <View>
+              <FieldLabel><Req>Designation</Req></FieldLabel>
+              <AuthInput icon="briefcase-outline" placeholder="Your job title" value={form.designation} onChangeText={(v) => update("designation", v)} autoCapitalize="words" />
+            </View>
+            {!!form.hodName && (
+              <View>
+                <FieldLabel>Your HOD</FieldLabel>
+                <AuthInput icon="business-outline" value={form.hodName} editable={false} />
+              </View>
+            )}
+          </View>
+
+          <Section>Account</Section>
+          <View style={s.group}>
+            <View>
+              <FieldLabel><Req>Username</Req></FieldLabel>
+              <AuthInput icon="person-outline" placeholder="Choose a username" value={form.username} onChangeText={(v) => update("username", v)} />
+            </View>
+            <View>
+              <FieldLabel><Req>Password</Req></FieldLabel>
+              <AuthInput icon="lock-closed-outline" placeholder="At least 6 characters" value={form.password} onChangeText={(v) => update("password", v)} secure />
+            </View>
+            <View>
+              <FieldLabel><Req>Confirm password</Req></FieldLabel>
+              <AuthInput icon="lock-closed-outline" placeholder="Re-enter password" value={form.confirmPassword} onChangeText={(v) => update("confirmPassword", v)} secure />
+            </View>
+          </View>
+
+          <View style={{ marginTop: 26 }}>
+            <PrimaryButton title="Continue" onPress={submitDetails} busy={busy} busyText="Sending OTP…" />
+          </View>
+
+          <AuthDivider>Already have an account?</AuthDivider>
+          <SoftButton title="Log in" onPress={() => navigation.navigate("Login")} />
+        </>
+      ) : (
+        <>
+          <View style={{ alignItems: "center", marginBottom: 20 }}>
+            <View style={s.badge}><Ionicons name="logo-whatsapp" size={40} color={A.brand} /></View>
+            <Text style={s.doneTitle}>Verify your WhatsApp</Text>
+            <Text style={s.doneText}>We sent a 6-digit code to {masked}</Text>
+            <LinkText onPress={() => { setStep("details"); setOtp(""); setErr(null); }}>Change number</LinkText>
+          </View>
+          <AuthError>{err}</AuthError>
+          <FieldLabel>6-digit code</FieldLabel>
+          <AuthInput icon="keypad-outline" placeholder="••••••" value={otp}
+            onChangeText={(v) => setOtp(v.replace(/\D/g, "").slice(0, 6))} keyboardType="number-pad" maxLength={6}
+            textContentType="oneTimeCode" autoComplete="sms-otp" />
+          <View style={{ alignItems: "center", marginVertical: 18 }}>
+            {resend > 0 ? (
+              <Text style={{ fontSize: 15, color: A.muted }}>Resend OTP in 0:{resend.toString().padStart(2, "0")}</Text>
+            ) : (
+              <TouchableOpacity onPress={resendOtp} disabled={busy} hitSlop={8}>
+                <Text style={{ fontSize: 15, color: A.brand, fontWeight: "700" }}>Didn't get it? Resend OTP</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+          <PrimaryButton title="Create account" onPress={submitSignup} busy={busy} busyText="Creating account…" disabled={otp.length !== 6} />
+          <TouchableOpacity onPress={() => { setStep("details"); setOtp(""); setErr(null); }} style={{ alignSelf: "center", padding: 14, marginTop: 6 }}>
+            <Text style={{ fontSize: 16, color: A.ink2, fontWeight: "700" }}>← Back</Text>
+          </TouchableOpacity>
+        </>
+      )}
+    </AuthScreen>
   );
 }
 
-const styles = StyleSheet.create({
-  screenRoot: {
-    flex: 1,
-    ...(Platform.OS === "web" ? { position: "fixed", top: 0, left: 0, right: 0, bottom: 0 } as any : {}),
-  },
-  bgBase: { ...StyleSheet.absoluteFillObject, backgroundColor: "#F5EEE8" },
-  blob1: {
-    position: "absolute", top: -BLOB * 0.45, right: -BLOB * 0.35,
-    width: BLOB, height: BLOB, borderRadius: BLOB / 2,
-    backgroundColor: "#F4874B", opacity: 0.22,
-  },
-  blob2: {
-    position: "absolute", bottom: -BLOB * 0.5, left: -BLOB * 0.4,
-    width: BLOB * 0.9, height: BLOB * 0.9, borderRadius: BLOB * 0.45,
-    backgroundColor: "#F4A26B", opacity: 0.16,
-  },
-  scroll: {
-    flexGrow: 1,
-    alignItems: "center",
-    paddingTop: vs(20),
-    paddingBottom: vs(40),
-    paddingHorizontal: scale(16),
-  },
-  glass: {
-    width: CARD_W,
-    paddingHorizontal: CARD_PH,
-    paddingTop: CARD_PV,
-    paddingBottom: CARD_PV,
-    alignItems: "center",
-  },
-  logoBox: {
-    width: scale(60), height: scale(60), borderRadius: scale(16),
-    backgroundColor: "#C2410C",
-    alignItems: "center", justifyContent: "center",
-    marginBottom: vs(12),
-    shadowColor: "#C2410C", shadowOpacity: 0.45, shadowRadius: scale(10), shadowOffset: { width: 0, height: scale(4) },
-    elevation: 8,
-  },
-  logoText: { color: "#fff", fontSize: ms(20), fontWeight: "700", letterSpacing: 1 },
-  titleRow: { flexDirection: "row", alignItems: "baseline", marginBottom: vs(5) },
-  titleBlack: { fontSize: ms(24), fontWeight: "700", color: "#1C1917" },
-  titleOrange: { fontSize: ms(24), fontWeight: "700", color: "#C2410C" },
-  subtitleRow: {
-    flexDirection: "row", alignItems: "center",
-    gap: scale(8), marginBottom: vs(20), width: "100%",
-  },
-  divLine: { flex: 1, height: 1, backgroundColor: "rgba(0,0,0,0.1)" },
-  subtitle: { fontSize: ms(12), color: "#57534E", fontWeight: "700", letterSpacing: 0.3 },
-  heading: {
-    fontSize: ms(isSmall ? 20 : 23),
-    fontWeight: "700", color: "#1C1917",
-    letterSpacing: -0.3,
-    alignSelf: "center", textAlign: "center",
-    lineHeight: ms(isSmall ? 26 : 29),
-    marginBottom: vs(4),
-  },
-  headingSub: {
-    fontSize: ms(12), color: "#7A7068",
-    textAlign: "center", marginBottom: vs(16),
-  },
-  sectionLabel: {
-    alignSelf: "flex-start",
-    fontSize: ms(13), fontWeight: "700",
-    color: "#A3998F", marginTop: vs(14), marginBottom: vs(8),
-  },
-  fields: { width: "100%", gap: vs(12) },
-  inputWrap: {
-    flexDirection: "row", alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.9)",
-    borderRadius: scale(14),
-    borderWidth: 1.5, borderColor: "rgba(0,0,0,0.06)",
-    paddingHorizontal: scale(14),
-    paddingVertical: vs(isSmall ? 12 : 14),
-    shadowColor: "#000", shadowOpacity: 0.04, shadowRadius: scale(6), shadowOffset: { width: 0, height: 2 },
-  },
-  inputText: { flex: 1, fontSize: ms(15), color: "#1C1917", padding: 0, ...inputWebReset },
-  modalOverlay: {
-    flex: 1, backgroundColor: "rgba(26,20,15,0.45)",
-    alignItems: "center", justifyContent: "center", padding: scale(24),
-  },
-  modalSheet: {
-    width: "100%", maxWidth: 420,
-    backgroundColor: "#fff", borderRadius: scale(18),
-    paddingVertical: vs(12), paddingHorizontal: scale(6),
-    shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 20, elevation: 12,
-  },
-  modalTitle: {
-    fontSize: ms(13), fontWeight: "700", color: "#1C1917",
-    paddingHorizontal: scale(14), paddingBottom: vs(8),
-  },
-  modalEmpty: { padding: scale(16), color: "#57534E", fontSize: ms(13) },
-  modalOption: { paddingVertical: vs(12), paddingHorizontal: scale(14), borderRadius: scale(10) },
+const s = StyleSheet.create({
+  section: { fontSize: 13, fontWeight: "700", letterSpacing: 1.5, color: A.faint, textTransform: "uppercase", marginTop: 22, marginBottom: 14 },
+  group: { gap: 18 },
+  genderRow: { flexDirection: "row", gap: 8 },
+  genderBtn: { flex: 1, minHeight: 50, borderRadius: 14, borderWidth: 1.5, borderColor: A.border, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
+  genderOn: { backgroundColor: A.brand, borderColor: A.brand },
+  genderText: { fontSize: 15, fontWeight: "700", color: A.ink2 },
+  badge: { width: 84, height: 84, borderRadius: 42, backgroundColor: "#FFF1E6", alignItems: "center", justifyContent: "center" },
+  doneTitle: { fontSize: 26, fontWeight: "700", color: A.ink, marginTop: 16, textAlign: "center" },
+  doneText: { fontSize: 16, color: A.ink2, textAlign: "center", marginTop: 8, marginBottom: 6, lineHeight: 23 },
+  modalOverlay: { flex: 1, backgroundColor: "rgba(26,20,15,0.45)", alignItems: "center", justifyContent: "center", padding: 24 },
+  modalSheet: { width: "100%", maxWidth: 420, backgroundColor: "#fff", borderRadius: 18, paddingVertical: 12, paddingHorizontal: 6, elevation: 12 },
+  modalTitle: { fontSize: 16, fontWeight: "700", color: A.ink, paddingHorizontal: 14, paddingBottom: 8 },
+  modalEmpty: { padding: 16, color: A.muted, fontSize: 15 },
+  modalOption: { minHeight: 48, justifyContent: "center", paddingHorizontal: 14, borderRadius: 10 },
   modalOptionActive: { backgroundColor: "#FFF1E6" },
-  modalOptionText: { fontSize: ms(14), color: "#1C1917" },
-  genderRow: { flexDirection: "row", width: "100%", gap: scale(8) },
-  genderBtn: {
-    flex: 1, paddingVertical: vs(10),
-    borderRadius: scale(10),
-    borderWidth: 1.5, borderColor: "rgba(234,88,12,0.3)",
-    alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.6)",
-  },
-  genderActive: { backgroundColor: "#C2410C", borderColor: "#C2410C" },
-  genderText: { fontSize: ms(13), color: "#44403C", fontWeight: "700" },
-  err: { color: "#B91C1C", marginTop: vs(10), fontSize: ms(12), alignSelf: "flex-start" },
-  btnPrimary: {
-    marginTop: vs(18), width: "100%",
-    height: vs(isSmall ? 48 : 52),
-    borderRadius: scale(26),
-    backgroundColor: "#C2410C",
-    alignItems: "center", justifyContent: "center",
-    shadowColor: "#C2410C", shadowOpacity: 0.5, shadowRadius: scale(12), shadowOffset: { width: 0, height: scale(5) },
-    elevation: 7,
-  },
-  btnPrimaryText: { color: "#fff", fontSize: ms(16), fontWeight: "700" },
-  btnSecondary: {
-    marginTop: vs(10), width: "100%",
-    height: vs(isSmall ? 46 : 50),
-    borderRadius: scale(26),
-    backgroundColor: "rgba(255,255,255,0.72)",
-    borderWidth: 1.5, borderColor: "rgba(255,255,255,0.95)",
-    flexDirection: "row", alignItems: "center", justifyContent: "center",
-    shadowColor: "#000", shadowOpacity: 0.05, shadowRadius: scale(8), shadowOffset: { width: 0, height: 2 },
-  },
-  btnSecondaryText: { fontSize: ms(15), color: "#1C1917", fontWeight: "700" },
-  linkText: { color: "#C2410C", fontWeight: "700", fontSize: ms(13), textAlign: "center" },
-  signinRow: {
-    flexDirection: "row", alignItems: "center",
-    width: "100%", marginTop: vs(20), marginBottom: vs(10),
-  },
-  signupMuted: { fontSize: ms(12), color: "#57534E", textAlign: "center", paddingHorizontal: scale(6) },
-  signupLink: { fontSize: ms(16), color: "#C2410C", fontWeight: "700" },
+  modalOptionText: { fontSize: 16, color: A.ink },
 });

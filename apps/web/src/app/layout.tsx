@@ -1,4 +1,5 @@
 import "./globals.css";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import Toaster from "@/components/Toaster";
 import ClientInit from "@/components/ClientInit";
@@ -10,10 +11,22 @@ const inter = localFont({
   display: "swap", variable: "--font-inter",
 });
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Sarthi HRMS",
   description: "SRJ HR Management System",
+  // SARTHI icon pack (files in /public)
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  manifest: "/site.webmanifest",
 };
+
+export const viewport: Viewport = { themeColor: "#EC6B24" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

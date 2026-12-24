@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { TextField, FieldLabel, FieldError } from "@/components/auth/TextField";
+import { TextField, FieldLabel, FieldError, AuthDivider, AuthHeading } from "@/components/auth/TextField";
 import { PasswordInput, StrengthMeter, passwordStrength } from "@/components/auth/PasswordInput";
 import { PhoneInput } from "@/components/auth/PhoneInput";
 import { OtpInput } from "@/components/auth/OtpInput";
@@ -57,18 +57,10 @@ export default function SignupPage() {
       {stage === "form" ? (
         <>
           {/* Header */}
-          <div className="mb-6">
-            <h1
-              className="text-[1.375rem] font-extrabold leading-tight tracking-tight text-[#111827]"
-              style={{ fontFamily: "Manrope, sans-serif" }}
-            >
-              Create account
-            </h1>
-            <p className="mt-1.5 text-base text-[#6b7280]">
-              Fill in the fields below. Required fields are marked{" "}
-              <span className="text-[#ea580c]">*</span>
-            </p>
-          </div>
+          <AuthHeading
+            title="Create account"
+            subtitle={<>Fill in the fields below. Required fields are marked <span className="text-brand">*</span></>}
+          />
 
           {/* Error banner */}
           {banner && <Banner message={banner} onDismiss={() => setBanner(null)} />}
@@ -88,6 +80,14 @@ export default function SignupPage() {
             }}
             onError={onError}
           />
+
+          <AuthDivider>Already have an account?</AuthDivider>
+          <Link
+            href="/login"
+            className="flex min-h-[56px] w-full items-center justify-center rounded-[14px] border-[1.5px] border-[#FED7AA] bg-[#FFF8F1] text-[1.125rem] font-bold text-brand-600 hover:bg-[#FFEFE0]"
+          >
+            Log in
+          </Link>
         </>
       ) : (
         <>
@@ -136,7 +136,7 @@ function Banner({ message, onDismiss }: { message: string; onDismiss: () => void
   return (
     <div
       role="alert"
-      className="mb-5 flex items-start gap-3 rounded-[8px] bg-[#fff1e8] px-4 py-3 text-base text-[#9a3412]"
+      className="mb-6 flex items-start gap-3 rounded-[14px] border-[1.5px] border-[#FCA5A5] bg-[#FEE2E2] px-4 py-3 text-base font-bold text-[#991B1B]"
     >
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0">
         <circle cx="12" cy="12" r="10" />
@@ -144,7 +144,7 @@ function Banner({ message, onDismiss }: { message: string; onDismiss: () => void
         <line x1="12" y1="16" x2="12.01" y2="16" />
       </svg>
       <p className="flex-1">{message}</p>
-      <button onClick={onDismiss} aria-label="Dismiss" className="shrink-0 text-[#9a3412]">&#x2715;</button>
+      <button onClick={onDismiss} aria-label="Dismiss" className="shrink-0 px-1 text-[#991B1B]">&#x2715;</button>
     </div>
   );
 }
@@ -152,7 +152,7 @@ function Banner({ message, onDismiss }: { message: string; onDismiss: () => void
 /* Section label component */
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mb-3 mt-6 text-base font-bold uppercase tracking-[0.06em] text-[#6b7280]">
+    <p className="mb-4 mt-8 text-sm font-bold uppercase tracking-[0.12em] text-[#A8A29E]">
       {children}
     </p>
   );
@@ -171,9 +171,9 @@ function SelectField({
 }) {
   return (
     <div
-      className={`flex h-11 overflow-hidden rounded-[10px] border bg-[#f9fafb] transition-colors ${
-        error ? "border-red-400" : "border-[#e5e7eb]"
-      } focus-within:border-[#ea580c] focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgba(234,88,12,0.15)] ${
+      className={`relative flex h-[56px] items-center overflow-hidden rounded-[14px] border-[1.5px] bg-white transition-colors ${
+        error ? "border-danger" : "border-[#E0D8CE]"
+      } focus-within:border-brand-500 focus-within:shadow-[0_0_0_4px_rgba(194,65,12,0.10)] ${
         disabled ? "opacity-60" : ""
       }`}
     >
@@ -182,10 +182,13 @@ function SelectField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
-        className="w-full appearance-none bg-transparent px-3 text-base text-[#111827] outline-none disabled:cursor-not-allowed"
+        className="h-full w-full appearance-none bg-transparent pl-4 pr-11 text-[1.0625rem] text-ink outline-none disabled:cursor-not-allowed"
       >
         {children}
       </select>
+      <svg className="pointer-events-none absolute right-4 text-ink-muted" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M6 9l6 6 6-6" />
+      </svg>
     </div>
   );
 }
@@ -267,19 +270,19 @@ function DetailsForm({
     <form onSubmit={submit} noValidate>
       {/* Personal section */}
       <SectionLabel>Personal</SectionLabel>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
-          <FieldLabel htmlFor="firstName">First name <span className="text-[#ea580c]">*</span></FieldLabel>
+          <FieldLabel htmlFor="firstName">First name <span className="text-brand">*</span></FieldLabel>
           <TextField id="firstName" ref={firstRef} placeholder="First name" value={form.firstName} onChange={(e) => update("firstName", e.target.value)} error={!!errs.firstName} />
           <FieldError>{errs.firstName}</FieldError>
         </div>
         <div>
-          <FieldLabel htmlFor="lastName">Last name <span className="text-[#ea580c]">*</span></FieldLabel>
+          <FieldLabel htmlFor="lastName">Last name <span className="text-brand">*</span></FieldLabel>
           <TextField id="lastName" placeholder="Last name" value={form.lastName} onChange={(e) => update("lastName", e.target.value)} error={!!errs.lastName} />
           <FieldError>{errs.lastName}</FieldError>
         </div>
         <div>
-          <FieldLabel htmlFor="gender">Gender <span className="text-[#ea580c]">*</span></FieldLabel>
+          <FieldLabel htmlFor="gender">Gender <span className="text-brand">*</span></FieldLabel>
           <SelectField id="gender" value={form.gender} onChange={(v) => update("gender", v as Form["gender"])} error={!!errs.gender}>
             <option value="">Select</option>
             <option value="male">Male</option>
@@ -289,7 +292,7 @@ function DetailsForm({
           <FieldError>{errs.gender}</FieldError>
         </div>
         <div>
-          <FieldLabel htmlFor="phone">Mobile number <span className="text-[#ea580c]">*</span></FieldLabel>
+          <FieldLabel htmlFor="phone">Mobile number <span className="text-brand">*</span></FieldLabel>
           <PhoneInput id="phone" value={form.phone} onChange={(v) => update("phone", v)} placeholder="98765 43210" error={!!errs.phone} />
           <FieldError>{errs.phone}</FieldError>
         </div>
@@ -297,9 +300,9 @@ function DetailsForm({
 
       {/* Work section */}
       <SectionLabel>Work</SectionLabel>
-      <div className="space-y-3">
+      <div className="space-y-5">
         <div>
-          <FieldLabel htmlFor="companyId">Company <span className="text-[#ea580c]">*</span></FieldLabel>
+          <FieldLabel htmlFor="companyId">Company <span className="text-brand">*</span></FieldLabel>
           <SelectField
             id="companyId"
             value={form.companyId}
@@ -313,7 +316,7 @@ function DetailsForm({
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <FieldLabel htmlFor="departmentId">Department <span className="text-[#ea580c]">*</span></FieldLabel>
+            <FieldLabel htmlFor="departmentId">Department <span className="text-brand">*</span></FieldLabel>
             <SelectField
               id="departmentId"
               value={form.departmentId}
@@ -327,7 +330,7 @@ function DetailsForm({
             <FieldError>{errs.departmentId}</FieldError>
           </div>
           <div>
-            <FieldLabel htmlFor="designation">Designation <span className="text-[#ea580c]">*</span></FieldLabel>
+            <FieldLabel htmlFor="designation">Designation <span className="text-brand">*</span></FieldLabel>
             <TextField id="designation" placeholder="Your job title" value={form.designation} onChange={(e) => update("designation", e.target.value)} error={!!errs.designation} />
             <FieldError>{errs.designation}</FieldError>
           </div>
@@ -341,7 +344,7 @@ function DetailsForm({
               value={form.hodName}
               onChange={() => {}}
               rightSlot={
-                <span className="pr-3 text-[#6b7280]">
+                <span className="pr-3 text-ink-secondary">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
                     <rect x="3" y="11" width="18" height="11" rx="2" />
                     <path d="M7 11V7a5 5 0 0 1 10 0v4" />
@@ -355,28 +358,28 @@ function DetailsForm({
 
       {/* Account section */}
       <SectionLabel>Account</SectionLabel>
-      <div className="space-y-3">
+      <div className="space-y-5">
         <div>
-          <FieldLabel htmlFor="username">Username <span className="text-[#ea580c]">*</span></FieldLabel>
+          <FieldLabel htmlFor="username">Username <span className="text-brand">*</span></FieldLabel>
           <TextField id="username" placeholder="Choose a username" value={form.username} onChange={(e) => update("username", e.target.value)} error={!!errs.username} />
           <FieldError>{errs.username}</FieldError>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <FieldLabel htmlFor="password">Password <span className="text-[#ea580c]">*</span></FieldLabel>
+            <FieldLabel htmlFor="password">Password <span className="text-brand">*</span></FieldLabel>
             <PasswordInput id="password" placeholder="At least 8 characters" value={form.password} onChange={(e) => update("password", e.target.value)} error={!!errs.password} />
             <StrengthMeter value={strength} />
             <FieldError>{errs.password}</FieldError>
           </div>
           <div>
-            <FieldLabel htmlFor="confirmPassword">Confirm password <span className="text-[#ea580c]">*</span></FieldLabel>
+            <FieldLabel htmlFor="confirmPassword">Confirm password <span className="text-brand">*</span></FieldLabel>
             <PasswordInput id="confirmPassword" placeholder="Re-enter password" value={form.confirmPassword} onChange={(e) => update("confirmPassword", e.target.value)} error={!!errs.confirmPassword} />
             <FieldError>{errs.confirmPassword}</FieldError>
           </div>
         </div>
       </div>
 
-      <p className="mt-4 flex items-center gap-2 text-base text-[#6b7280]">
+      <p className="mt-4 flex items-center gap-2 text-base text-ink-secondary">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="10" />
           <path d="M12 16v-4M12 8h.01" />
@@ -385,7 +388,7 @@ function DetailsForm({
       </p>
 
       <div className="mt-5">
-        <AuthButton type="submit" loading={busy} loadingText="Sending OTP...">
+        <AuthButton type="submit" arrow loading={busy} loadingText="Sending OTP...">
           Create account
         </AuthButton>
       </div>
@@ -445,7 +448,7 @@ function Verify({
     <div className="flex flex-col items-center text-center">
       <div
         className="grid h-24 w-24 place-items-center rounded-full"
-        style={{ background: "rgba(234,88,12,0.1)", color: "#ea580c" }}
+        style={{ background: "#FFF1E6", color: "#C2410C" }}
       >
         <svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor">
           <path d="M20.52 3.48A11.89 11.89 0 0 0 12.06 0C5.54 0 .24 5.3.24 11.82c0 2.08.54 4.11 1.58 5.9L0 24l6.44-1.69a11.82 11.82 0 0 0 5.62 1.43h.01c6.52 0 11.82-5.3 11.82-11.82 0-3.16-1.23-6.13-3.37-8.44zM12.07 21.6h-.01a9.78 9.78 0 0 1-4.99-1.37l-.36-.21-3.82 1 1.02-3.72-.23-.38a9.76 9.76 0 0 1-1.5-5.21c0-5.42 4.41-9.83 9.83-9.83 2.63 0 5.09 1.02 6.95 2.88a9.76 9.76 0 0 1 2.88 6.95c0 5.42-4.41 9.83-9.77 9.83z" />
@@ -453,14 +456,13 @@ function Verify({
       </div>
 
       <h2
-        className="mt-5 text-[1.25rem] font-extrabold text-[#111827]"
-        style={{ fontFamily: "Manrope, sans-serif" }}
+        className="mt-5 text-[1.75rem] font-bold text-ink"
       >
         Verify your WhatsApp
       </h2>
-      <p className="mt-1 text-base text-[#6b7280]">
+      <p className="mt-1 text-base text-ink-secondary">
         We sent a 6-digit code to {masked}{" "}
-        <button type="button" onClick={onBack} className="font-semibold text-[#ea580c] hover:underline">
+        <button type="button" onClick={onBack} className="font-semibold text-brand hover:underline">
           Change
         </button>
       </p>
@@ -472,21 +474,21 @@ function Verify({
 
       <div className="mt-5 text-base">
         {resend > 0 ? (
-          <span className="text-[#6b7280]">Resend OTP in 0:{resend.toString().padStart(2, "0")}</span>
+          <span className="text-ink-secondary">Resend OTP in 0:{resend.toString().padStart(2, "0")}</span>
         ) : (
-          <button onClick={resendOtp} disabled={resending} className="font-semibold text-[#ea580c] hover:underline disabled:opacity-60">
+          <button onClick={resendOtp} disabled={resending} className="font-semibold text-brand hover:underline disabled:opacity-60">
             Didn&apos;t get it? Resend OTP
           </button>
         )}
       </div>
 
-      <div className="mt-8 w-full max-w-[320px]">
+      <div className="mt-8 w-full">
         <AuthButton onClick={submit} loading={busy} loadingText="Creating account..." disabled={form.otp.length !== 6}>
           Create Account
         </AuthButton>
       </div>
 
-      <button type="button" onClick={onBack} className="mt-6 text-base font-semibold text-[#6b7280] hover:text-[#111827]">
+      <button type="button" onClick={onBack} className="mt-6 text-base font-semibold text-ink-secondary hover:text-ink">
         ← Back
       </button>
     </div>
@@ -507,15 +509,14 @@ function SuccessView() {
         </svg>
       </div>
       <h2
-        className="mt-5 text-[1.25rem] font-extrabold text-[#111827]"
-        style={{ fontFamily: "Manrope, sans-serif" }}
+        className="mt-5 text-[1.75rem] font-bold text-ink"
       >
         Account created!
       </h2>
-      <p className="mt-2 max-w-sm text-base text-[#6b7280]">
+      <p className="mt-2 max-w-sm text-base text-ink-secondary">
         Your account is pending HR approval. You&apos;ll get a WhatsApp message once approved. This usually takes a few hours.
       </p>
-      <div className="mt-8 w-full max-w-[320px]">
+      <div className="mt-8 w-full">
         <Link href="/login" className="block">
           <AuthButton>Back to Login</AuthButton>
         </Link>

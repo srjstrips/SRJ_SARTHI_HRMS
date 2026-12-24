@@ -6,7 +6,7 @@ import { PhoneInput } from "@/components/auth/PhoneInput";
 import { OtpInput } from "@/components/auth/OtpInput";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 import { AuthButton } from "@/components/auth/AuthButton";
-import { FieldLabel, FieldError } from "@/components/auth/TextField";
+import { FieldLabel, FieldError, AuthDivider } from "@/components/auth/TextField";
 
 type Stage = "phone" | "otp" | "password" | "done";
 
@@ -62,9 +62,8 @@ export default function ForgotPasswordPage() {
   return (
     <section className="space-y-6">
       <div>
-        <span aria-hidden className="mb-3 inline-block h-[3px] w-9 rounded-full bg-brand-500" />
-        <h1 className="font-display text-[1.375rem] font-bold leading-tight text-ink">Reset Password</h1>
-        <p className="mt-1 text-base text-ink-muted">
+        <h1 className="text-[2rem] font-bold leading-tight tracking-tight text-ink sm:text-[2.5rem]">Reset password</h1>
+        <p className="mt-2 text-[1.125rem] text-ink-secondary">
           {stage === "phone" && "Enter your registered WhatsApp number"}
           {stage === "otp" && "Enter the OTP sent to your WhatsApp"}
           {stage === "password" && "Set your new password"}
@@ -140,10 +139,15 @@ export default function ForgotPasswordPage() {
         </div>
       )}
 
-      <p className="text-center text-base text-ink-muted">
-        Remember your password?{" "}
-        <Link href="/login" className="font-medium text-brand-500 hover:underline">Sign in</Link>
-      </p>
+      <div>
+        <AuthDivider>Remember your password?</AuthDivider>
+        <Link
+          href="/login"
+          className="flex min-h-[56px] w-full items-center justify-center rounded-[14px] border-[1.5px] border-[#FED7AA] bg-[#FFF8F1] text-[1.125rem] font-bold text-brand-600 hover:bg-[#FFEFE0]"
+        >
+          Log in
+        </Link>
+      </div>
     </section>
   );
 }
