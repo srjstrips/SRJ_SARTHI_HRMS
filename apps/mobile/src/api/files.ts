@@ -58,3 +58,35 @@ export async function openAuthedPdf(path: string, fileName: string) {
   if (!(await Sharing.isAvailableAsync())) throw new Error("Opening files is not supported on this phone");
   await Sharing.shareAsync(r.uri, { mimeType: "application/pdf", UTI: "com.adobe.pdf", dialogTitle: fileName });
 }
+
+/** Pick several files at once (any type). */
+export async function pickFiles(): Promise<Picked[]> {
+  const r = await DocumentPicker.getDocumentAsync({ type: "*/*", copyToCacheDirectory: true, multiple: true });
+  return r.canceled ? [] : r.assets ?? [];
+}
+
+/** Download any file the API serves behind login and open it (new tab on web, open/share sheet on phones). */
+export async function openAuthedFile(path: string, fileName: string, mime?: string) {
+  if (Platform.OS === "web") {
+    const res = await apiFile(path);
+    if (!res.ok) throw new Error("Download failed");
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement("a");
+    a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    return;
+  }
+  const dest = `${FileSystem.cacheDirectory}${Date.now()}-${fileName.replace(/[^\w.-]+/g, "_")}`;
+  const get = async () =>
+    FileSystem.downloadAsync(`${apiBaseUrl()}/api${path}`, dest, {
+      headers: { Authorization: `Bearer ${(await storage.get("accessToken")) ?? ""}` },
+    });
+  let r = await get();
+  if (r.status === 401) {
+    await api("/users/me"); // refreshes the access token if it expired
+    r = await get();
+  }
+  if (r.status !== 200) throw new Error("Download failed");
+  if (!(await Sharing.isAvailableAsync())) throw new Error("Opening files is not supported on this phone");
+  await Sharing.shareAsync(r.uri, { mimeType: mime || "application/octet-stream", dialogTitle: fileName });
+}

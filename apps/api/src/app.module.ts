@@ -24,6 +24,7 @@ import { TrainingModule } from "./training/training.module";
 import { SecurityModule } from "./security/security.module";
 import { DashboardModule } from "./dashboard/dashboard.module";
 import { AttendanceModule } from "./attendance/attendance.module";
+import { DriveModule } from "./drive/drive.module";
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { AttendanceModule } from "./attendance/attendance.module";
     SecurityModule,
     DashboardModule,
     AttendanceModule,
+    DriveModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: AppThrottlerGuard }],
 })

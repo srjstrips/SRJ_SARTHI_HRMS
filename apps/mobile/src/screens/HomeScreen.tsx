@@ -80,6 +80,45 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Pending Signups", screen: "PendingSignups", icon: "person-add-outline" },
 ];
 
+// Side menu: every page this role can open, in simple groups (same pages as web sidebar / More).
+const DRAWER_GROUPS: { title: string; items: NavItem[] }[] = [
+  { title: "Daily", items: [
+    { label: "Leave", screen: "Leaves", icon: "calendar-outline" },
+    { label: "Tasks", screen: "Tasks", icon: "checkbox-outline" },
+    { label: "Explore", screen: "Notices", icon: "compass-outline" },
+    { label: "Chat", screen: "Chat", icon: "chatbubble-ellipses-outline" },
+    { label: "My Files", screen: "Files", icon: "folder-open-outline" },
+  ] },
+  { title: "Plant work", items: [
+    { label: "Checklists", screen: "Checklist", icon: "list-outline" },
+    { label: "SOPs", screen: "SOPs", icon: "document-text-outline" },
+    { label: "Kaizen ideas", screen: "Kaizen", icon: "bulb-outline" },
+    { label: "Complaints", screen: "Complaints", icon: "alert-circle-outline" },
+  ] },
+  { title: "Performance", items: [
+    { label: "My KRA", screen: "KRA", icon: "ribbon-outline" },
+    { label: "KRA team & insights", screen: "KraHub", icon: "trending-up-outline", roles: MGMT },
+  ] },
+  { title: "Team", items: [
+    { label: "Employees", screen: "Employees", icon: "people-outline", roles: MGMT },
+    { label: "Projects", screen: "Projects", icon: "folder-outline", roles: MGMT },
+    { label: "Reports", screen: "Reports", icon: "bar-chart-outline", roles: MGMT },
+    { label: "Pending signups", screen: "PendingSignups", icon: "person-add-outline" },
+  ] },
+  { title: "Admin", items: [
+    { label: "Leave balances", screen: "LeaveBalances", icon: "calendar-number-outline", roles: TOP },
+    { label: "Training", screen: "Training", icon: "school-outline", roles: TOP },
+    { label: "Assignments", screen: "Assignments", icon: "git-network-outline", roles: TOP },
+    { label: "Masters", screen: "Masters", icon: "settings-outline", roles: ["super_admin", "hr"] },
+    { label: "Signup approvers", screen: "SignupApprovers", icon: "shield-checkmark-outline", roles: ["super_admin"] },
+    { label: "Chat admin", screen: "ChatAdmin", icon: "chatbubbles-outline", roles: TOP },
+    { label: "Security", screen: "Security", icon: "lock-closed-outline", roles: TOP },
+  ] },
+  { title: "Account", items: [
+    { label: "My profile", screen: "Profile", icon: "person-circle-outline" },
+  ] },
+];
+
 const BOTTOM_TAB_SCREENS = ["Notices", "Chat"];
 const EMPLOYEE_QUICK = ["Checklist", "SOPs", "Complaints"];
 const KPI_SCREENS: Record<string, string[]> = {
@@ -374,7 +413,6 @@ export default function HomeScreen({ navigation }: any) {
     ? (EMPLOYEE_QUICK.map((sc) => available.find((i) => i.screen === sc)).filter(Boolean) as NavItem[])
     : available.slice(0, 4);
   const quickSet = new Set(quick.map((q) => q.screen));
-  const drawerItems = available.filter((i) => !quickSet.has(i.screen));
   const initial = (user?.name ?? "U")[0]?.toUpperCase() ?? "U";
 
   return (
@@ -559,13 +597,23 @@ export default function HomeScreen({ navigation }: any) {
           <Text style={{ color: "#fff", fontSize: 15, opacity: 0.9 }}>{titleCase(role)} · Sarthi HRMS</Text>
         </View>
         <ScrollView contentContainerStyle={{ padding: 12, paddingBottom: 24 }}>
-          {drawerItems.map((item) => (
-            <TouchableOpacity key={item.label} style={s.menuItem} onPress={() => go(item.screen, true)} accessibilityRole="button">
-              <IconBox name={item.icon} size={36} />
-              <Text style={s.menuLabel}>{item.label}</Text>
-              <Ionicons name="chevron-forward" size={18} color="#B8A99A" />
-            </TouchableOpacity>
-          ))}
+          {DRAWER_GROUPS.map((g) => {
+            const items = g.items.filter((i) =>
+              (!i.roles || i.roles.includes(role)) && (i.screen !== "PendingSignups" || !!data.canApproveSignups));
+            if (!items.length) return null;
+            return (
+              <View key={g.title} style={{ marginBottom: 8 }}>
+                <Text style={s.menuGroup}>{g.title}</Text>
+                {items.map((item) => (
+                  <TouchableOpacity key={item.screen} style={s.menuItem} onPress={() => go(item.screen, true)} accessibilityRole="button">
+                    <IconBox name={item.icon} size={36} />
+                    <Text style={s.menuLabel}>{item.label}</Text>
+                    <Ionicons name="chevron-forward" size={18} color="#B8A99A" />
+                  </TouchableOpacity>
+                ))}
+              </View>
+            );
+          })}
           <TouchableOpacity style={[s.menuItem, { marginTop: 12 }]} onPress={() => { closeDrawer(); setTimeout(() => signOut(), 250); }} accessibilityRole="button">
             <IconBox name="log-out-outline" size={36} alert />
             <Text style={[s.menuLabel, { color: DANGER }]}>Logout</Text>
@@ -627,7 +675,8 @@ const s = StyleSheet.create({
   actionLabel: { fontSize: 15, fontWeight: "700", color: TEXT },
 
   scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: "#1F2933" },
-  drawer: { position: "absolute", top: 0, bottom: 0, left: 0, width: "64%", maxWidth: 250, backgroundColor: CARD, shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 14, shadowOffset: { width: 4, height: 0 }, elevation: 20 },
+  drawer: { position: "absolute", top: 0, bottom: 0, left: 0, width: "80%", maxWidth: 320, backgroundColor: CARD, shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 14, shadowOffset: { width: 4, height: 0 }, elevation: 20 },
+  menuGroup: { fontSize: 13, fontWeight: "700", letterSpacing: 1.2, color: "#A8A29E", textTransform: "uppercase", marginTop: 8, marginBottom: 2, marginLeft: 8 },
   drawerHead: { backgroundColor: ORANGE, paddingHorizontal: 16, paddingBottom: 16, gap: 6 },
   menuItem: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44, paddingVertical: 8, paddingHorizontal: 10, borderRadius: R_SM },
   menuLabel: { flex: 1, fontSize: 15, fontWeight: "700", color: TEXT },

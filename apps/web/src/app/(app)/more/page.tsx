@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { visibleGroups, useMe, confirmLogout, doLogout } from "@/components/AppShell";
 
 // Phone "More" page: profile card, big tiles for everything not in the bottom bar, text size, log out.
-const TILE_HREFS = ["/chat", "/notices", "/sops", "/checklists", "/kaizen", "/complaints", "/kra"];
+const TILE_HREFS = ["/chat", "/notices", "/files", "/sops", "/checklists", "/kaizen", "/complaints", "/kra"];
 const TAB_HREFS = ["/dashboard", "/leave", "/tasks"];
 
 export default function MorePage() {

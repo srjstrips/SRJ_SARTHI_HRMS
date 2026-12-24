@@ -10,6 +10,7 @@ const MANAGERS = ["super_admin", "director", "hr", "hod"];
 const TILES: Tile[] = [
   { label: "Explore", icon: "megaphone-outline", screen: "Notices" },
   { label: "Chat", icon: "chatbubble-ellipses-outline", screen: "Chat" },
+  { label: "My Files", icon: "folder-open-outline", screen: "Files" },
   { label: "SOPs", icon: "document-text-outline", screen: "SOPs" },
   { label: "Checklists", icon: "checkbox-outline", screen: "Checklist" },
   { label: "Kaizen ideas", icon: "bulb-outline", screen: "Kaizen" },

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, View, RefreshControl } from "react-native";
+import { ScrollView, StyleSheet, View, RefreshControl, TouchableOpacity } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { Text, Card, Chip, FAB, TextInput } from "react-native-paper";
 import Button from "../../components/Button";
 import { api } from "../../api/client";
@@ -124,7 +125,17 @@ export default function LeavesScreen({ navigation }: any) {
         )}
 
         <Text variant="titleSmall" style={styles.section}>My applications</Text>
-        {mine.length === 0 && <Text style={styles.empty}>No leave applications</Text>}
+        {mine.length === 0 && (
+          <View style={styles.emptyBox}>
+            <View style={styles.emptyIcon}><Ionicons name="calendar-outline" size={30} color="#C2410C" /></View>
+            <Text style={styles.emptyTitle}>No leave applications yet</Text>
+            <Text style={styles.emptyText}>When you apply for leave, you can follow its approval here.</Text>
+            <TouchableOpacity style={styles.emptyBtn} onPress={() => navigation.navigate("ApplyLeave")} accessibilityRole="button">
+              <Ionicons name="add" size={20} color="#fff" />
+              <Text style={styles.emptyBtnText}>Apply for leave</Text>
+            </TouchableOpacity>
+          </View>
+        )}
         {mine.map((l) => (
           <LeaveCard
             key={l.id}
@@ -171,6 +182,12 @@ const styles = StyleSheet.create({
   card: { marginBottom: 10 },
   section: { marginTop: 16, marginBottom: 8, fontWeight: "700", color: "#555" },
   empty: { textAlign: "center", marginVertical: 16, color: "#888" },
+  emptyBox: { alignItems: "center", backgroundColor: "#fff", borderRadius: 16, borderWidth: 1, borderColor: "#E7E1D8", paddingVertical: 28, paddingHorizontal: 20 },
+  emptyIcon: { width: 60, height: 60, borderRadius: 30, backgroundColor: "#FFF1E6", alignItems: "center", justifyContent: "center", marginBottom: 12 },
+  emptyTitle: { fontSize: 17, fontWeight: "700", color: "#1C1917" },
+  emptyText: { fontSize: 15, color: "#57534E", textAlign: "center", marginTop: 6, lineHeight: 21 },
+  emptyBtn: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 16, height: 46, paddingHorizontal: 20, borderRadius: 12, backgroundColor: "#C2410C" },
+  emptyBtnText: { color: "#fff", fontSize: 16, fontWeight: "700" },
   err: { color: "#B91C1C", textAlign: "center", marginBottom: 8 },
   balRow: { flexDirection: "row", gap: 8 },
   balCard: { flex: 1 },

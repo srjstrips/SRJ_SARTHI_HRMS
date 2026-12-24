@@ -162,6 +162,8 @@ model User {
   attendances             Attendance[]
   selfRatings             SelfRating[]         @relation("SelfRatingUser")
   personalKraPoints       KraPoint[]           @relation("KraPointOwner")
+  driveFolders            DriveFolder[]
+  driveFiles              DriveFile[]
 
   @@index([status])
   @@index([role])
@@ -1027,4 +1029,38 @@ model SignupApprover {
 
   @@id([userId, departmentId])
   @@index([departmentId])
+}
+
+/// "My Files": personal folders. Visible to the owner, their department's HOD, and admins.
+model DriveFolder {
+  id        Int           @id @default(autoincrement())
+  name      String
+  ownerId   Int
+  owner     User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  parentId  Int?
+  parent    DriveFolder?  @relation("DriveFolderTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children  DriveFolder[] @relation("DriveFolderTree")
+  files     DriveFile[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([ownerId, parentId])
+}
+
+/// A file in "My Files". Bytes live on disk under UPLOAD_DIR/drive/<ownerId>/<storageName>.
+model DriveFile {
+  id          Int          @id @default(autoincrement())
+  name        String
+  size        Int
+  mime        String
+  storageName String
+  ownerId     Int
+  owner       User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  folderId    Int?
+  folder      DriveFolder? @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  uploadedById Int?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([ownerId, folderId])
 }

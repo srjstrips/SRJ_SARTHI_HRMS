@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   DashboardIcon, UsersIcon, TasksIcon, KraIcon, SopIcon, KaizenIcon,
   ChatIcon, NoticeIcon, ComplaintIcon, ChecklistIcon, LeaveIcon,
-  ReportIcon, SettingsIcon, LogoutIcon, MenuIcon, BellIcon, SearchIcon,
+  ReportIcon, SettingsIcon, LogoutIcon, MenuIcon, BellIcon, SearchIcon, FolderIcon,
 } from "./icons";
 import { disconnectSocket } from "@/lib/socket";
 import { toast } from "@/lib/toast";
@@ -37,6 +37,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/tasks", label: "Tasks", icon: TasksIcon },
       { href: "/chat", label: "Chat", icon: ChatIcon },
       { href: "/notices", label: "Explore", icon: NoticeIcon },
+      { href: "/files", label: "My Files", icon: FolderIcon },
       { href: "/account", label: "My account", icon: SettingsIcon },
     ],
   },

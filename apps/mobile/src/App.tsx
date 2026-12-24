@@ -7,7 +7,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { PaperProvider, MD3LightTheme } from "react-native-paper";
 import { StatusBar } from "expo-status-bar";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 
 import { AuthProvider, useAuth } from "./auth/AuthContext";
@@ -55,6 +55,7 @@ import SecurityScreen from "./screens/SecurityScreen";
 import PendingSignupsScreen from "./screens/PendingSignupsScreen";
 import SignupApproversScreen from "./screens/admin/SignupApproversScreen";
 import ChatAdminScreen from "./screens/admin/ChatAdminScreen";
+import FilesScreen from "./screens/FilesScreen";
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -87,6 +88,7 @@ const HEADER = {
 
 // Bottom tab navigator
 function MainTabs() {
+  const insets = useSafeAreaInsets();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -95,8 +97,11 @@ function MainTabs() {
         sceneStyle: Platform.OS === "web" || route.name === "Home" ? undefined : { paddingTop: 40 },
         tabBarActiveTintColor: C.primaryDark,
         tabBarInactiveTintColor: C.muted,
-        tabBarStyle: { height: Platform.OS === "web" ? 64 : 60, paddingTop: 6, paddingBottom: Platform.OS === "web" ? 8 : 6, backgroundColor: "#FFFFFF", borderTopWidth: 1, borderTopColor: C.border },
-        tabBarLabelStyle: { fontSize: 12, fontWeight: "600" },
+        tabBarStyle: { height: 72 + insets.bottom, paddingTop: 6, paddingBottom: 8 + insets.bottom, backgroundColor: "#FFFFFF", borderTopWidth: 1, borderTopColor: C.border },
+        tabBarLabelStyle: { fontSize: 12, lineHeight: 16, fontWeight: "600", marginTop: 2 },
+        // Icon pill is 32px tall; give it that room so the label below is not pushed out of the bar.
+        tabBarIconStyle: { width: 56, height: 32 },
+        tabBarItemStyle: { paddingVertical: 0 },
         tabBarIcon: ({ focused, color }) => {
           const icons: Record<string, { active: any; inactive: any }> = {
             Home: { active: "home", inactive: "home-outline" },
@@ -175,6 +180,7 @@ function AppNavigator() {
           <Stack.Screen name="PendingSignups" component={PendingSignupsScreen} options={{ title: "Pending Signups" }} />
           <Stack.Screen name="SignupApprovers" component={SignupApproversScreen} options={{ title: "Signup approvers" }} />
           <Stack.Screen name="ChatAdmin" component={ChatAdminScreen} options={{ title: "Chat admin" }} />
+          <Stack.Screen name="Files" component={FilesScreen} options={{ title: "My Files" }} />
         </>
       )}
     </Stack.Navigator>
