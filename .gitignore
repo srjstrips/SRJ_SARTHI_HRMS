@@ -3,6 +3,10 @@ dist
 .next
 .turbo
 *.tsbuildinfo
+
+# Firebase service account (admin credentials) — must never be committed
+*firebase-adminsdk*.json
+*service-account*.json
 .env
 .env.local
 *.log

@@ -10,6 +10,7 @@ import { OtpInput } from "@/components/auth/OtpInput";
 import { AuthButton } from "@/components/auth/AuthButton";
 import { markSessionOnly } from "@/lib/session";
 import { registerWebPush } from "@/lib/firebase";
+import { toast } from "@/lib/toast";
 
 type Tab = "password" | "otp";
 type OtpStage = "phone" | "code";
@@ -35,6 +36,7 @@ export default function LoginPage() {
     markSessionOnly(!keep);
     localStorage.setItem("accessToken", accessToken);
     localStorage.setItem("refreshToken", refreshToken);
+    let name = user?.name ?? "";
     if (user) {
       localStorage.setItem("role", user.role);
       localStorage.setItem("userName", user.name ?? "");
@@ -44,9 +46,11 @@ export default function LoginPage() {
         const payload = JSON.parse(atob(accessToken.split(".")[1]));
         localStorage.setItem("role", payload.role ?? "");
         localStorage.setItem("userName", payload.username ?? "");
+        name = payload.username ?? "";
       } catch { /* ignore */ }
     }
     registerWebPush().catch(() => {});
+    sessionStorage.setItem("welcomeBack", name || "");
     router.push("/dashboard");
   }
 
