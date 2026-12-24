@@ -185,7 +185,7 @@ export class SignupService {
     await this.push.sendToUsers(ids, {
       title: "New sign-up waiting for approval",
       body: `${name} has signed up and is waiting for your approval.`,
-      data: { type: "signup", userId: newUserId },
+      data: { type: "signup", userId: String(newUserId) },
     });
   }
 }

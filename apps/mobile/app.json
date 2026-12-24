@@ -8,10 +8,10 @@
     "scheme": "sarthi",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.srj.sarthi"
+      "bundleIdentifier": "in.srjworld.sarthi"
     },
     "android": {
-      "package": "com.srj.sarthi",
+      "package": "in.srjworld.sarthi",
       "adaptiveIcon": {
         "backgroundColor": "#1d4ed8"
       }

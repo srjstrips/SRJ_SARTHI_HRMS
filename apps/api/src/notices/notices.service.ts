@@ -699,7 +699,7 @@ export class NoticesService {
     await this.push.sendToUsers(users.map((u) => u.id), {
       title: `Official notice from ${post.user.name}`,
       body,
-      data: { type: "notice", noticeId: post.id },
+      data: { type: "notice", noticeId: String(post.id) },
     });
   }
 }

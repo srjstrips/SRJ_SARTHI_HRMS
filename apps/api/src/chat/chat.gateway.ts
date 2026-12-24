@@ -47,7 +47,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         const title = await this.chat.roomTitleFor(msg.roomId, msg.sender.name);
         const text = msg.message ? (msg.message.length > 100 ? msg.message.slice(0, 100) + "…" : msg.message) : `📎 ${msg.attachmentName ?? "Sent an attachment"}`;
         const body = mentioned.size ? `(mentioned) ${text}` : text;
-        this.push.sendToUsers(targets, { title, body, data: { type: "chat", roomId: msg.roomId } }).catch(() => {});
+        this.push.sendToUsers(targets, { title, body, data: { type: "chat", roomId: String(msg.roomId) } }).catch(() => {});
       }
     } catch (e) {
       this.log.warn(`deliver failed: ${(e as Error).message}`);

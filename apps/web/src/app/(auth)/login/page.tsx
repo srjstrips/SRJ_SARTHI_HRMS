@@ -9,6 +9,7 @@ import { PhoneInput } from "@/components/auth/PhoneInput";
 import { OtpInput } from "@/components/auth/OtpInput";
 import { AuthButton } from "@/components/auth/AuthButton";
 import { markSessionOnly } from "@/lib/session";
+import { registerWebPush } from "@/lib/firebase";
 
 type Tab = "password" | "otp";
 type OtpStage = "phone" | "code";
@@ -45,6 +46,7 @@ export default function LoginPage() {
         localStorage.setItem("userName", payload.username ?? "");
       } catch { /* ignore */ }
     }
+    registerWebPush().catch(() => {});
     router.push("/dashboard");
   }
 

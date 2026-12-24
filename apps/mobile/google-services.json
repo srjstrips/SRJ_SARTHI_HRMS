@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "335379042284",
+    "project_id": "sarthi-srjworld-in",
+    "storage_bucket": "sarthi-srjworld-in.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:335379042284:android:74ca68d1107ed68cd9fac9",
+        "android_client_info": {
+          "package_name": "in.srjworld.sarthi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBb9oYUK-awhsQzz70UT1_8gX6HO2ZAhxg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

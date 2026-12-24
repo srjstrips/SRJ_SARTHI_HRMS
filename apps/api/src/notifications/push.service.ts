@@ -1,100 +1,129 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { Injectable, Logger, OnModuleInit } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 
 interface PushPayload {
   title: string;
   body: string;
-  data?: Record<string, any>;
+  data?: Record<string, string>;
 }
 
+type AdminApp = import("firebase-admin/app").App;
+
 @Injectable()
-export class PushService {
+export class PushService implements OnModuleInit {
   private readonly log = new Logger("PushService");
+  private adminApp: AdminApp | null = null;
+  private messaging: any = null;
 
   constructor(private prisma: PrismaService) {}
 
-  // Send push to one or multiple users
+  async onModuleInit() {
+    await this.initFirebase();
+  }
+
+  private async initFirebase() {
+    const projectId = process.env.FIREBASE_PROJECT_ID;
+    const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+    let privateKey = process.env.FIREBASE_PRIVATE_KEY;
+
+    if (!projectId || !clientEmail || !privateKey) {
+      this.log.warn(
+        "[DEV] FIREBASE_PROJECT_ID / FIREBASE_CLIENT_EMAIL / FIREBASE_PRIVATE_KEY not set — push notifications disabled",
+      );
+      return;
+    }
+
+    // .env files store the private key with literal "\n" escapes; convert to real newlines.
+    privateKey = privateKey.replace(/\\n/g, "\n");
+
+    try {
+      const admin = await import("firebase-admin");
+      if (admin.apps.length === 0) {
+        this.adminApp = admin.initializeApp({
+          credential: admin.credential.cert({ projectId, clientEmail, privateKey }),
+        });
+      } else {
+        this.adminApp = admin.app();
+      }
+      this.messaging = admin.messaging();
+      this.log.log(`Firebase Admin initialized (project: ${projectId})`);
+    } catch (e: any) {
+      this.log.error(`Firebase init failed: ${e?.message}`);
+    }
+  }
+
   async sendToUsers(userIds: number[], payload: PushPayload) {
+    if (!userIds.length) return;
     const tokens = await this.prisma.pushToken.findMany({
       where: { userId: { in: userIds } },
     });
-
-    const webTokens = tokens.filter((t) => t.platform === "web");
-    const expoTokens = tokens.filter((t) => t.platform === "android" || t.platform === "ios");
-
-    await Promise.allSettled([
-      this.sendVapid(webTokens.map((t) => t.token), payload),
-      this.sendExpo(expoTokens.map((t) => t.token), payload),
-    ]);
-  }
-
-  // ─── VAPID Web Push ───────────────────────────────────────────────────────────
-
-  private async sendVapid(subscriptions: string[], payload: PushPayload) {
-    if (!subscriptions.length) return;
-    const vapidPublic = process.env.VAPID_PUBLIC_KEY;
-    const vapidPrivate = process.env.VAPID_PRIVATE_KEY;
-    const vapidSubject = process.env.VAPID_SUBJECT ?? "mailto:admin@srjsteel.in";
-
-    if (!vapidPublic || !vapidPrivate) {
-      this.log.warn("[DEV] VAPID not configured, skipping web push");
-      return;
-    }
-
-    // Dynamic import to avoid making webpush a hard dep
-    const webpush = await import("web-push").catch(() => null);
-    if (!webpush) {
-      this.log.warn("web-push not installed");
-      return;
-    }
-
-    webpush.setVapidDetails(vapidSubject, vapidPublic, vapidPrivate);
-
-    for (const sub of subscriptions) {
-      try {
-        const parsed = JSON.parse(sub);
-        await (webpush as any).sendNotification(parsed, JSON.stringify(payload));
-      } catch (e: any) {
-        this.log.warn(`VAPID send failed: ${e?.message}`);
-      }
-    }
-  }
-
-  // ─── Expo Push Notifications ──────────────────────────────────────────────────
-
-  private async sendExpo(tokens: string[], payload: PushPayload) {
     if (!tokens.length) return;
-    const EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send";
-
-    const messages = tokens.map((to) => ({
-      to,
-      title: payload.title,
-      body: payload.body,
-      data: payload.data ?? {},
-      sound: "default",
-    }));
-
-    try {
-      const res = await fetch(EXPO_PUSH_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(messages),
-      });
-      if (!res.ok) {
-        this.log.error(`Expo push failed: ${res.status}`);
-      }
-    } catch (e: any) {
-      this.log.error(`Expo push error: ${e?.message}`);
-    }
+    await this.sendFcm(
+      tokens.map((t) => t.token),
+      payload,
+    );
   }
 
-  // ─── Register / Unregister tokens ────────────────────────────────────────────
+  private async sendFcm(tokens: string[], payload: PushPayload) {
+    if (!tokens.length) return;
+    if (!this.messaging) {
+      this.log.warn(`[DEV] FCM not initialized, skipping push to ${tokens.length} tokens`);
+      return;
+    }
+
+    // Stringify data — FCM requires string-only values
+    const data: Record<string, string> = {};
+    for (const [k, v] of Object.entries(payload.data ?? {})) {
+      data[k] = typeof v === "string" ? v : JSON.stringify(v);
+    }
+
+    // sendEachForMulticast handles up to 500 tokens per call
+    const CHUNK = 500;
+    for (let i = 0; i < tokens.length; i += CHUNK) {
+      const batch = tokens.slice(i, i + CHUNK);
+      try {
+        const res = await this.messaging.sendEachForMulticast({
+          tokens: batch,
+          notification: { title: payload.title, body: payload.body },
+          data,
+          android: { priority: "high", notification: { sound: "default" } },
+          apns: { payload: { aps: { sound: "default" } } },
+          webpush: { notification: { icon: "/srj-logo.png" } },
+        });
+
+        // Clean up tokens FCM reports as invalid
+        const stale: string[] = [];
+        res.responses.forEach((r: any, idx: number) => {
+          if (!r.success) {
+            const code = r.error?.code;
+            if (
+              code === "messaging/registration-token-not-registered" ||
+              code === "messaging/invalid-registration-token" ||
+              code === "messaging/invalid-argument"
+            ) {
+              stale.push(batch[idx]);
+            } else {
+              this.log.warn(`FCM send error (${code}): ${r.error?.message}`);
+            }
+          }
+        });
+        if (stale.length) {
+          await this.prisma.pushToken.deleteMany({ where: { token: { in: stale } } });
+          this.log.log(`Pruned ${stale.length} stale FCM tokens`);
+        }
+
+        this.log.log(`FCM: sent ${res.successCount}/${batch.length}`);
+      } catch (e: any) {
+        this.log.error(`FCM batch failed: ${e?.message}`);
+      }
+    }
+  }
 
   async registerToken(userId: number, platform: "web" | "android" | "ios", token: string) {
     return this.prisma.pushToken.upsert({
       where: { token },
       create: { userId, platform, token },
-      update: { userId },
+      update: { userId, platform },
     });
   }
 
