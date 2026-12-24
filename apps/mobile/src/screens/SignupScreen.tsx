@@ -3,8 +3,8 @@ import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "rea
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "../api/client";
 import {
-  A, AuthDivider, AuthError, AuthHeading, AuthInput, AuthScreen, FieldLabel, LinkText,
-  PickerBox, PrimaryButton, SoftButton,
+  A, AuthDivider, AuthError, AuthHeading, AuthInput, AuthScreen, AuthSection, AuthTabs, FieldHint, FieldLabel, LinkText,
+  PickerBox, PrimaryButton, SoftButton, StrengthBars,
 } from "../components/AuthUI";
 
 type Step = "details" | "verify";
@@ -55,10 +55,6 @@ function PickerField({ label, placeholder, value, options, onSelect, disabled }:
       </Modal>
     </>
   );
-}
-
-function Section({ children }: { children: string }) {
-  return <Text style={s.section}>{children}</Text>;
 }
 
 export default function SignupScreen({ navigation }: any) {
@@ -157,6 +153,7 @@ export default function SignupScreen({ navigation }: any) {
 
   return (
     <AuthScreen
+      signup
       title="Join the SARTHI team"
       text="Fill in your details, verify your WhatsApp number and wait for HR approval."
     >
@@ -173,41 +170,36 @@ export default function SignupScreen({ navigation }: any) {
         </View>
       ) : step === "details" ? (
         <>
-          <AuthHeading title="Create account" subtitle={<>Fill in the fields below. Required fields are marked <Text style={{ color: A.brand }}>*</Text></>} />
+          <AuthHeading title="Create account" subtitle={<>Fields marked <Text style={{ color: A.brand }}>*</Text> are required.</>} />
           <AuthError>{err}</AuthError>
 
-          <Section>Personal</Section>
+          <AuthSection n={1} first>Personal</AuthSection>
           <View style={s.group}>
             <View>
               <FieldLabel><Req>First name</Req></FieldLabel>
-              <AuthInput placeholder="First name" value={form.firstName} onChangeText={(v) => update("firstName", v)} autoCapitalize="words" />
+              <AuthInput placeholder="e.g. Ramesh" value={form.firstName} onChangeText={(v) => update("firstName", v)} autoCapitalize="words" />
             </View>
             <View>
               <FieldLabel><Req>Last name</Req></FieldLabel>
-              <AuthInput placeholder="Last name" value={form.lastName} onChangeText={(v) => update("lastName", v)} autoCapitalize="words" />
+              <AuthInput placeholder="e.g. Patil" value={form.lastName} onChangeText={(v) => update("lastName", v)} autoCapitalize="words" />
             </View>
             <View>
               <FieldLabel><Req>Gender</Req></FieldLabel>
-              <View style={s.genderRow}>
-                {(["male", "female", "other"] as const).map((g) => {
-                  const on = form.gender === g;
-                  return (
-                    <TouchableOpacity key={g} style={[s.genderBtn, on && s.genderOn]} onPress={() => update("gender", g)}
-                      accessibilityRole="radio" accessibilityState={{ selected: on }}>
-                      <Text style={[s.genderText, on && { color: "#fff" }]}>{g.charAt(0).toUpperCase() + g.slice(1)}</Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
+              <AuthTabs
+                value={form.gender}
+                onChange={(g) => update("gender", g)}
+                options={[{ value: "male", label: "Male" }, { value: "female", label: "Female" }, { value: "other", label: "Other" }]}
+              />
             </View>
             <View>
-              <FieldLabel><Req>Mobile number</Req></FieldLabel>
-              <AuthInput prefix="+91" placeholder="98765 43210" value={form.phone}
+              <FieldLabel><Req>Mobile number (WhatsApp)</Req></FieldLabel>
+              <AuthInput prefix="+91" placeholder="10-digit mobile number" value={form.phone}
                 onChangeText={(v) => update("phone", v.replace(/\D/g, "").slice(0, 10))} keyboardType="phone-pad" maxLength={10} />
+              <FieldHint icon>We'll send a WhatsApp OTP to this number.</FieldHint>
             </View>
           </View>
 
-          <Section>Work</Section>
+          <AuthSection n={2}>Work</AuthSection>
           <View style={s.group}>
             <View>
               <FieldLabel><Req>Company</Req></FieldLabel>
@@ -216,12 +208,13 @@ export default function SignupScreen({ navigation }: any) {
             </View>
             <View>
               <FieldLabel><Req>Department</Req></FieldLabel>
-              <PickerField label="Select department" placeholder={form.companyId ? "Select department" : "Select company first"}
+              <PickerField label="Select department" placeholder="Select department"
                 value={form.departmentId} options={departments} disabled={!form.companyId} onSelect={(id) => update("departmentId", id)} />
+              {!form.companyId && <FieldHint>Choose a company first</FieldHint>}
             </View>
             <View>
               <FieldLabel><Req>Designation</Req></FieldLabel>
-              <AuthInput icon="briefcase-outline" placeholder="Your job title" value={form.designation} onChangeText={(v) => update("designation", v)} autoCapitalize="words" />
+              <AuthInput placeholder="e.g. Shift engineer" value={form.designation} onChangeText={(v) => update("designation", v)} autoCapitalize="words" />
             </View>
             {!!form.hodName && (
               <View>
@@ -231,24 +224,26 @@ export default function SignupScreen({ navigation }: any) {
             )}
           </View>
 
-          <Section>Account</Section>
+          <AuthSection n={3}>Login details</AuthSection>
           <View style={s.group}>
             <View>
               <FieldLabel><Req>Username</Req></FieldLabel>
               <AuthInput icon="person-outline" placeholder="Choose a username" value={form.username} onChangeText={(v) => update("username", v)} />
+              <FieldHint>You will use this to log in.</FieldHint>
             </View>
             <View>
               <FieldLabel><Req>Password</Req></FieldLabel>
               <AuthInput icon="lock-closed-outline" placeholder="At least 6 characters" value={form.password} onChangeText={(v) => update("password", v)} secure />
+              <StrengthBars password={form.password} />
             </View>
             <View>
               <FieldLabel><Req>Confirm password</Req></FieldLabel>
-              <AuthInput icon="lock-closed-outline" placeholder="Re-enter password" value={form.confirmPassword} onChangeText={(v) => update("confirmPassword", v)} secure />
+              <AuthInput icon="lock-closed-outline" placeholder="Type the password again" value={form.confirmPassword} onChangeText={(v) => update("confirmPassword", v)} secure />
             </View>
           </View>
 
           <View style={{ marginTop: 26 }}>
-            <PrimaryButton title="Continue" onPress={submitDetails} busy={busy} busyText="Sending OTP…" />
+            <PrimaryButton title="Create account" onPress={submitDetails} busy={busy} busyText="Sending OTP…" />
           </View>
 
           <AuthDivider>Already have an account?</AuthDivider>
@@ -288,7 +283,7 @@ export default function SignupScreen({ navigation }: any) {
 
 const s = StyleSheet.create({
   section: { fontSize: 13, fontWeight: "700", letterSpacing: 1.5, color: A.faint, textTransform: "uppercase", marginTop: 22, marginBottom: 14 },
-  group: { gap: 18 },
+  group: { gap: 24 },
   genderRow: { flexDirection: "row", gap: 8 },
   genderBtn: { flex: 1, minHeight: 50, borderRadius: 14, borderWidth: 1.5, borderColor: A.border, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
   genderOn: { backgroundColor: A.brand, borderColor: A.brand },

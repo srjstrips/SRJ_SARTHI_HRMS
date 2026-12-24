@@ -70,7 +70,7 @@ export default function ForgotPasswordScreen({ navigation }: any) {
             <View style={{ gap: 20 }}>
               <View>
                 <FieldLabel>WhatsApp number</FieldLabel>
-                <AuthInput prefix="+91" placeholder="98765 43210" value={phone}
+                <AuthInput prefix="+91" placeholder="10-digit mobile number" value={phone}
                   onChangeText={(v) => setPhone(v.replace(/\D/g, "").slice(0, 10))} keyboardType="phone-pad" maxLength={10} />
                 <Text style={s.hint}>We'll send a 6-digit OTP on WhatsApp</Text>
               </View>

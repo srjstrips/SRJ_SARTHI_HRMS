@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { TextField, FieldLabel, FieldError, AuthDivider, AuthHeading } from "@/components/auth/TextField";
+import { TextField, FieldLabel, FieldError, FieldHint, AuthDivider, AuthHeading, AuthSection, SOFT_LINK, UserIcon } from "@/components/auth/TextField";
+import { TabSwitcher } from "@/components/auth/TabSwitcher";
 import { PasswordInput, StrengthMeter, passwordStrength } from "@/components/auth/PasswordInput";
 import { PhoneInput } from "@/components/auth/PhoneInput";
 import { OtpInput } from "@/components/auth/OtpInput";
@@ -59,7 +60,7 @@ export default function SignupPage() {
           {/* Header */}
           <AuthHeading
             title="Create account"
-            subtitle={<>Fill in the fields below. Required fields are marked <span className="text-brand">*</span></>}
+            subtitle={<>Fields marked <span className="text-brand">*</span> are required.</>}
           />
 
           {/* Error banner */}
@@ -84,7 +85,7 @@ export default function SignupPage() {
           <AuthDivider>Already have an account?</AuthDivider>
           <Link
             href="/login"
-            className="flex min-h-[44px] w-full items-center justify-center rounded-[14px] border-[1.5px] border-[#FED7AA] bg-[#FFF8F1] text-base font-bold text-brand-600 hover:bg-[#FFEFE0]"
+            className={SOFT_LINK}
           >
             Log in
           </Link>
@@ -149,16 +150,7 @@ function Banner({ message, onDismiss }: { message: string; onDismiss: () => void
   );
 }
 
-/* Section label component */
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="mb-4 mt-8 text-base font-bold uppercase tracking-[0.12em] text-[#78716C]">
-      {children}
-    </p>
-  );
-}
-
-/* Select wrapper */
+/* Select wrapper (dashed + grey when disabled, as in the mockup) */
 function SelectField({
   id, value, onChange, disabled, error, children,
 }: {
@@ -171,10 +163,8 @@ function SelectField({
 }) {
   return (
     <div
-      className={`relative flex h-[56px] items-center overflow-hidden rounded-[14px] border-[1.5px] bg-white transition-colors ${
-        error ? "border-danger" : "border-[#E0D8CE]"
-      } focus-within:border-brand-500 focus-within:shadow-[0_0_0_4px_rgba(194,65,12,0.10)] ${
-        disabled ? "opacity-60" : ""
+      className={`relative flex h-12 items-center overflow-hidden rounded-[12px] border-[1.5px] transition-colors focus-within:border-brand-500 focus-within:shadow-[0_0_0_4px_rgba(194,65,12,0.10)] ${
+        disabled ? "border-dashed border-[#D6CFC4] bg-[#F5F2EE] text-[#A8A29E]" : error ? "border-danger bg-white" : "border-[#E0D8CE] bg-white"
       }`}
     >
       <select
@@ -182,7 +172,7 @@ function SelectField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
-        className="h-full w-full appearance-none bg-transparent pl-4 pr-11 text-base text-ink outline-none disabled:cursor-not-allowed"
+        className={`h-full w-full appearance-none bg-transparent pl-4 pr-11 text-[16px] outline-none disabled:cursor-not-allowed ${disabled ? "text-[#A8A29E]" : "text-ink"}`}
       >
         {children}
       </select>
@@ -268,39 +258,43 @@ function DetailsForm({
 
   return (
     <form onSubmit={submit} noValidate>
-      {/* Personal section */}
-      <SectionLabel>Personal</SectionLabel>
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <div>
-          <FieldLabel htmlFor="firstName">First name <span className="text-brand">*</span></FieldLabel>
-          <TextField id="firstName" ref={firstRef} placeholder="First name" value={form.firstName} onChange={(e) => update("firstName", e.target.value)} error={!!errs.firstName} />
-          <FieldError>{errs.firstName}</FieldError>
+      <AuthSection n={1} first>Personal</AuthSection>
+      <div className="space-y-6">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-4">
+          <div>
+            <FieldLabel htmlFor="firstName">First name <span className="text-brand">*</span></FieldLabel>
+            <TextField id="firstName" ref={firstRef} placeholder="e.g. Ramesh" autoComplete="given-name" value={form.firstName} onChange={(e) => update("firstName", e.target.value)} error={!!errs.firstName} />
+            <FieldError>{errs.firstName}</FieldError>
+          </div>
+          <div>
+            <FieldLabel htmlFor="lastName">Last name <span className="text-brand">*</span></FieldLabel>
+            <TextField id="lastName" placeholder="e.g. Patil" autoComplete="family-name" value={form.lastName} onChange={(e) => update("lastName", e.target.value)} error={!!errs.lastName} />
+            <FieldError>{errs.lastName}</FieldError>
+          </div>
         </div>
         <div>
-          <FieldLabel htmlFor="lastName">Last name <span className="text-brand">*</span></FieldLabel>
-          <TextField id="lastName" placeholder="Last name" value={form.lastName} onChange={(e) => update("lastName", e.target.value)} error={!!errs.lastName} />
-          <FieldError>{errs.lastName}</FieldError>
-        </div>
-        <div>
-          <FieldLabel htmlFor="gender">Gender <span className="text-brand">*</span></FieldLabel>
-          <SelectField id="gender" value={form.gender} onChange={(v) => update("gender", v as Form["gender"])} error={!!errs.gender}>
-            <option value="">Select</option>
-            <option value="male">Male</option>
-            <option value="female">Female</option>
-            <option value="other">Other</option>
-          </SelectField>
+          <FieldLabel>Gender <span className="text-brand">*</span></FieldLabel>
+          <TabSwitcher
+            label="Gender"
+            value={form.gender}
+            onChange={(v) => update("gender", v)}
+            options={[
+              { value: "male" as const, label: "Male" },
+              { value: "female" as const, label: "Female" },
+              { value: "other" as const, label: "Other" },
+            ]}
+          />
           <FieldError>{errs.gender}</FieldError>
         </div>
         <div>
-          <FieldLabel htmlFor="phone">Mobile number <span className="text-brand">*</span></FieldLabel>
-          <PhoneInput id="phone" value={form.phone} onChange={(v) => update("phone", v)} placeholder="98765 43210" error={!!errs.phone} />
-          <FieldError>{errs.phone}</FieldError>
+          <FieldLabel htmlFor="phone">Mobile number (WhatsApp) <span className="text-brand">*</span></FieldLabel>
+          <PhoneInput id="phone" value={form.phone} onChange={(v) => update("phone", v)} placeholder="10-digit mobile number" error={!!errs.phone} />
+          {errs.phone ? <FieldError>{errs.phone}</FieldError> : <FieldHint icon>We&apos;ll send a WhatsApp OTP to this number.</FieldHint>}
         </div>
       </div>
 
-      {/* Work section */}
-      <SectionLabel>Work</SectionLabel>
-      <div className="space-y-5">
+      <AuthSection n={2}>Work</AuthSection>
+      <div className="space-y-6">
         <div>
           <FieldLabel htmlFor="companyId">Company <span className="text-brand">*</span></FieldLabel>
           <SelectField
@@ -314,7 +308,7 @@ function DetailsForm({
           </SelectField>
           <FieldError>{errs.companyId}</FieldError>
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-4">
           <div>
             <FieldLabel htmlFor="departmentId">Department <span className="text-brand">*</span></FieldLabel>
             <SelectField
@@ -324,70 +318,46 @@ function DetailsForm({
               disabled={!form.companyId}
               error={!!errs.departmentId}
             >
-              <option value={0}>{form.companyId ? "Select department" : "Select company first"}</option>
+              <option value={0}>Select department</option>
               {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
             </SelectField>
-            <FieldError>{errs.departmentId}</FieldError>
+            {errs.departmentId ? <FieldError>{errs.departmentId}</FieldError> : !form.companyId && <FieldHint>Choose a company first</FieldHint>}
           </div>
           <div>
             <FieldLabel htmlFor="designation">Designation <span className="text-brand">*</span></FieldLabel>
-            <TextField id="designation" placeholder="Your job title" value={form.designation} onChange={(e) => update("designation", e.target.value)} error={!!errs.designation} />
+            <TextField id="designation" placeholder="e.g. Shift engineer" value={form.designation} onChange={(e) => update("designation", e.target.value)} error={!!errs.designation} />
             <FieldError>{errs.designation}</FieldError>
           </div>
         </div>
         {form.hodName && (
           <div>
-            <FieldLabel htmlFor="hodName">HOD Name</FieldLabel>
-            <TextField
-              id="hodName"
-              readOnly
-              value={form.hodName}
-              onChange={() => {}}
-              rightSlot={
-                <span className="pr-3 text-ink-secondary">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="3" y="11" width="18" height="11" rx="2" />
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                  </svg>
-                </span>
-              }
-            />
+            <FieldLabel htmlFor="hodName">Your HOD</FieldLabel>
+            <TextField id="hodName" readOnly value={form.hodName} onChange={() => {}} />
           </div>
         )}
       </div>
 
-      {/* Account section */}
-      <SectionLabel>Account</SectionLabel>
-      <div className="space-y-5">
+      <AuthSection n={3}>Login details</AuthSection>
+      <div className="space-y-6">
         <div>
           <FieldLabel htmlFor="username">Username <span className="text-brand">*</span></FieldLabel>
-          <TextField id="username" placeholder="Choose a username" value={form.username} onChange={(e) => update("username", e.target.value)} error={!!errs.username} />
-          <FieldError>{errs.username}</FieldError>
+          <TextField id="username" placeholder="Choose a username" autoComplete="username" leftIcon={<UserIcon />} value={form.username} onChange={(e) => update("username", e.target.value)} error={!!errs.username} />
+          {errs.username ? <FieldError>{errs.username}</FieldError> : <FieldHint>You will use this to log in.</FieldHint>}
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <FieldLabel htmlFor="password">Password <span className="text-brand">*</span></FieldLabel>
-            <PasswordInput id="password" placeholder="At least 8 characters" value={form.password} onChange={(e) => update("password", e.target.value)} error={!!errs.password} />
-            <StrengthMeter value={strength} />
-            <FieldError>{errs.password}</FieldError>
-          </div>
-          <div>
-            <FieldLabel htmlFor="confirmPassword">Confirm password <span className="text-brand">*</span></FieldLabel>
-            <PasswordInput id="confirmPassword" placeholder="Re-enter password" value={form.confirmPassword} onChange={(e) => update("confirmPassword", e.target.value)} error={!!errs.confirmPassword} />
-            <FieldError>{errs.confirmPassword}</FieldError>
-          </div>
+        <div>
+          <FieldLabel htmlFor="password">Password <span className="text-brand">*</span></FieldLabel>
+          <PasswordInput id="password" placeholder="At least 6 characters" autoComplete="new-password" value={form.password} onChange={(e) => update("password", e.target.value)} error={!!errs.password} />
+          <StrengthMeter value={strength} />
+          <FieldError>{errs.password}</FieldError>
+        </div>
+        <div>
+          <FieldLabel htmlFor="confirmPassword">Confirm password <span className="text-brand">*</span></FieldLabel>
+          <PasswordInput id="confirmPassword" placeholder="Type the password again" autoComplete="new-password" value={form.confirmPassword} onChange={(e) => update("confirmPassword", e.target.value)} error={!!errs.confirmPassword} />
+          <FieldError>{errs.confirmPassword}</FieldError>
         </div>
       </div>
 
-      <p className="mt-4 flex items-center gap-2 text-base text-ink-secondary">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="10" />
-          <path d="M12 16v-4M12 8h.01" />
-        </svg>
-        WhatsApp OTP will be sent to this number for verification
-      </p>
-
-      <div className="mt-5">
+      <div className="mt-8">
         <AuthButton type="submit" arrow loading={busy} loadingText="Sending OTP...">
           Create account
         </AuthButton>

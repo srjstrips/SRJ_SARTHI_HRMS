@@ -108,13 +108,14 @@ export default function LoginScreen({ navigation }: any) {
         ]}
       />
 
+      <View style={{ height: 24 }} />
       <AuthError>{err}</AuthError>
 
       {tab === "password" ? (
         <View style={{ gap: 20 }}>
           <View>
             <FieldLabel>Employee ID or username</FieldLabel>
-            <AuthInput icon="person-outline" placeholder="Employee ID or username" value={username} onChangeText={setUsername}
+            <AuthInput icon="person-outline" placeholder="e.g. SRJ-1042" value={username} onChangeText={setUsername}
               autoComplete="username" textContentType="username" returnKeyType="next" />
           </View>
           <View>
@@ -122,14 +123,14 @@ export default function LoginScreen({ navigation }: any) {
             <AuthInput icon="lock-closed-outline" placeholder="Enter your password" value={password} onChangeText={setPassword}
               secure autoComplete="password" textContentType="password" returnKeyType="go" onSubmitEditing={submitCredentials} />
           </View>
-          <KeepCheckbox checked={remember} onPress={() => setRemember((r) => !r)} label="Keep me logged in on this phone" />
+          <KeepCheckbox checked={remember} onPress={() => setRemember((r) => !r)} label="Keep me logged in on this computer" />
           <PrimaryButton title="Log in" onPress={submitCredentials} busy={busy} busyText="Logging in…" />
         </View>
       ) : otpStage === "phone" ? (
         <View style={{ gap: 20 }}>
           <View>
             <FieldLabel>WhatsApp number</FieldLabel>
-            <AuthInput prefix="+91" placeholder="98765 43210" value={phone}
+            <AuthInput prefix="+91" placeholder="10-digit mobile number" value={phone}
               onChangeText={(v) => setPhone(v.replace(/\D/g, "").slice(0, 10))} keyboardType="phone-pad" maxLength={10} />
             <Text style={{ fontSize: 15, color: A.muted, marginTop: 8 }}>We'll send a 6-digit OTP on WhatsApp</Text>
           </View>
