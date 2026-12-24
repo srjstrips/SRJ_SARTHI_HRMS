@@ -25,7 +25,7 @@ export default function LoginPage() {
   const [tab, setTab] = useState<Tab>("password");
   const [banner, setBanner] = useState<string | null>(null);
   const [shake, setShake] = useState(false);
-  const [keep, setKeep] = useState(true); // "Keep me logged in on this computer"
+  const [keep, setKeep] = useState(true); // "Keep me logged in on this device"
 
   function triggerShake() {
     setShake(true);
@@ -56,7 +56,7 @@ export default function LoginPage() {
 
   return (
     <section className={shake ? "shake" : ""}>
-      <AuthHeading title="Log in" subtitle="Use your employee ID or username." />
+      <AuthHeading title="Log in" subtitle={tab === "password" ? "Use your employee ID or username." : "Use the WhatsApp number HR has on file."} />
 
       {/* Error banner */}
       {banner && (
@@ -77,7 +77,7 @@ export default function LoginPage() {
       {/* Tabs */}
       <TabSwitcher value={tab} onChange={setTab} options={TABS} />
 
-      <div className="mt-6">
+      <div className="mt-5">
         {tab === "password" ? (
           <PasswordForm onError={(m) => { setBanner(m); triggerShake(); }} onSuccess={finishLogin} keep={keep} setKeep={setKeep} />
         ) : (
@@ -88,7 +88,7 @@ export default function LoginPage() {
       <AuthDivider>New here?</AuthDivider>
       <Link
         href="/signup"
-        className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] border-[1.5px] border-[#FED7AA] bg-[#FFF8F1] text-base font-bold text-brand-600 hover:bg-[#FFEFE0]"
+        className="flex min-h-[44px] w-full items-center justify-center rounded-[14px] border-[1.5px] border-[#FED7AA] bg-[#FFF8F1] text-base font-bold text-brand-600 hover:bg-[#FFEFE0]"
       >
         New employee? Sign up
       </Link>
@@ -100,7 +100,7 @@ function KeepLoggedIn({ keep, setKeep }: { keep: boolean; setKeep: (v: boolean) 
   return (
     <label className="flex cursor-pointer items-center gap-3 text-base text-ink">
       <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="h-[22px] w-[22px] shrink-0 rounded accent-[#C2410C]" />
-      Keep me logged in on this computer
+      Keep me logged in on this device
     </label>
   );
 }
@@ -130,8 +130,11 @@ function PasswordForm({
   async function submitCredentials(e: React.FormEvent) {
     e.preventDefault();
     setErrUser(null); setErrPass(null);
-    if (!username.trim()) { setErrUser("Username is required"); return; }
-    if (!password) { setErrPass("Password is required"); return; }
+    const noUser = !username.trim();
+    const noPass = !password;
+    if (noUser) setErrUser("Enter your employee ID or username");
+    if (noPass) setErrPass("Enter your password");
+    if (noUser || noPass) return;
     setBusy(true);
     try {
       const res = await fetch("/api/auth/login", {
@@ -146,14 +149,14 @@ function PasswordForm({
   }
 
   return (
-    <form onSubmit={submitCredentials} className="space-y-5" noValidate>
+    <form onSubmit={submitCredentials} className="space-y-4" noValidate>
       <div>
         <FieldLabel htmlFor="username">Employee ID or username</FieldLabel>
         <TextField
           id="username"
           ref={userRef}
           autoComplete="username"
-          placeholder="e.g. SRJ-1042"
+          placeholder="Employee ID or username"
           leftIcon={<UserIcon />}
           value={username}
           onChange={(e) => setUsername(e.target.value)}
@@ -165,7 +168,7 @@ function PasswordForm({
       <div>
         <div className="mb-2 flex items-baseline justify-between gap-3">
           <label htmlFor="password" className="text-base font-bold text-ink">Password</label>
-          <Link href="/forgot-password" className="text-base font-bold text-brand underline underline-offset-2 hover:text-brand-600">Forgot password?</Link>
+          <Link href="/forgot-password" className="text-sm font-semibold text-brand hover:underline">Forgot password?</Link>
         </div>
         <PasswordInput
           id="password"
@@ -255,7 +258,7 @@ function OtpForm({
 
   if (stage === "phone") {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         <div>
           <FieldLabel htmlFor="phone">WhatsApp number</FieldLabel>
           <PhoneInput id="phone" value={phone} onChange={setPhone} placeholder="98765 43210" disabled={busy} error={!!errPhone} />

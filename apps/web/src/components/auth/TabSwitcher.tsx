@@ -28,7 +28,7 @@ export function TabSwitcher<T extends string>({
             aria-selected={active}
             disabled={disabled}
             onClick={() => onChange(o.value)}
-            className={`flex min-h-[44px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[12px] px-2 text-base font-bold sm:gap-2.5 transition-all duration-200 ${
+            className={`flex min-h-[40px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[12px] px-2 text-base font-bold sm:gap-2.5 transition-all duration-200 ${
               active
                 ? "bg-white text-brand shadow-[0_2px_8px_rgba(28,25,23,0.08)]"
                 : "text-ink-secondary hover:text-ink"

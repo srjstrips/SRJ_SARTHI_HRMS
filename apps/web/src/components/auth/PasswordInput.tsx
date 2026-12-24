@@ -8,7 +8,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, Props>(
     const [show, setShow] = useState(false);
     return (
       <div
-        className={`flex h-[50px] items-center overflow-hidden rounded-[14px] bg-white border-[1.5px] transition-colors ${error ? "border-danger" : "border-[#E0D8CE]"} focus-within:border-brand-500 focus-within:shadow-[0_0_0_4px_rgba(194,65,12,0.10)] ${disabled ? "opacity-60" : ""}`}
+        className={`flex h-[46px] items-center overflow-hidden rounded-[14px] bg-white border-[1.5px] transition-colors ${error ? "border-danger" : "border-[#E0D8CE]"} focus-within:border-brand-500 focus-within:shadow-[0_0_0_4px_rgba(194,65,12,0.10)] ${disabled ? "opacity-60" : ""}`}
       >
         <span className="pl-5 text-ink-muted">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -20,14 +20,14 @@ export const PasswordInput = forwardRef<HTMLInputElement, Props>(
           ref={ref}
           type={show ? "text" : "password"}
           disabled={disabled}
-          className="min-w-0 flex-1 bg-transparent px-4 text-base text-ink outline-none placeholder:text-[#A8A29E]"
+          className="min-w-0 flex-1 bg-transparent px-4 text-base text-ink outline-none placeholder:text-[#78716C]"
           {...rest}
         />
         <button
           type="button"
           onClick={() => setShow((s) => !s)}
           aria-label={show ? "Hide password" : "Show password"}
-          className="mr-1.5 h-[38px] rounded-[10px] bg-[#F5F2EE] px-5 text-base font-bold text-ink hover:bg-[#EDE7DF]"
+          className="mr-1 h-[36px] rounded-[10px] bg-[#F5F2EE] px-5 text-base font-bold text-ink hover:bg-[#EDE7DF]"
         >
           {show ? "Hide" : "Show"}
         </button>

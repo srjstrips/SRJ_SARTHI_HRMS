@@ -84,7 +84,7 @@ export default function SignupPage() {
           <AuthDivider>Already have an account?</AuthDivider>
           <Link
             href="/login"
-            className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] border-[1.5px] border-[#FED7AA] bg-[#FFF8F1] text-base font-bold text-brand-600 hover:bg-[#FFEFE0]"
+            className="flex min-h-[44px] w-full items-center justify-center rounded-[14px] border-[1.5px] border-[#FED7AA] bg-[#FFF8F1] text-base font-bold text-brand-600 hover:bg-[#FFEFE0]"
           >
             Log in
           </Link>
@@ -152,7 +152,7 @@ function Banner({ message, onDismiss }: { message: string; onDismiss: () => void
 /* Section label component */
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mb-4 mt-8 text-base font-bold uppercase tracking-[0.12em] text-[#A8A29E]">
+    <p className="mb-4 mt-8 text-base font-bold uppercase tracking-[0.12em] text-[#78716C]">
       {children}
     </p>
   );

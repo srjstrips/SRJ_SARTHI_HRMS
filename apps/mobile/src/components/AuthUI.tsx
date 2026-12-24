@@ -16,7 +16,7 @@ export const A = {
   ink: "#1C1917",
   ink2: "#44403C",
   muted: "#78716C",
-  faint: "#A8A29E",
+  faint: "#78716C",
   border: "#E0D8CE",
   line: "#E7E1D8",
   page: "#FBF8F3",

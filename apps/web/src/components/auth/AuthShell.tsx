@@ -37,7 +37,7 @@ function HelpCard() {
       </span>
       <span className="min-w-0">
         <span className="block text-base text-[#D6D3D1]">Need help logging in? Call HR</span>
-        <span className="block text-base font-bold tracking-wide text-white">{HR_PHONE}</span>
+        <span className="block text-[1.125rem] font-bold tracking-wide text-white">{HR_PHONE}</span>
       </span>
     </a>
   );
@@ -50,7 +50,7 @@ export default function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen w-full flex-col bg-background lg:flex-row">
       {/* Dark brand panel: on top on phones, on the left on wide screens */}
-      <aside className="flex flex-col gap-7 bg-ink-800 px-6 pb-8 pt-10 text-white sm:px-10 lg:sticky lg:top-0 lg:h-screen lg:w-[48%] lg:max-w-[980px] lg:justify-between lg:px-[5.5rem] lg:py-20">
+      <aside className="flex flex-col gap-7 bg-ink-800 px-6 pb-8 pt-10 text-white sm:px-10 lg:sticky lg:top-0 lg:h-screen lg:w-[40%] lg:max-w-[720px] lg:justify-center lg:gap-12 lg:px-16 lg:py-12">
         <div>
           <SarthiLogo variant="white" className="h-10 w-auto sm:h-11" priority />
           <div className="mt-2 flex items-center gap-3 text-base text-[#D6D3D1]">
@@ -78,11 +78,11 @@ export default function AuthShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Form card */}
-      <main className="flex flex-1 flex-col items-center justify-start px-4 py-8 sm:px-8 lg:justify-center lg:py-14">
-        <div className="w-full max-w-[480px] rounded-[24px] border border-[#EFE7DD] bg-white px-5 py-7 shadow-[0_24px_60px_-28px_rgba(120,53,15,0.18)] sm:px-9 sm:py-9">
+      <main className="flex flex-1 flex-col items-center justify-start px-4 py-6 sm:px-8 lg:justify-center lg:py-8">
+        <div className="w-full max-w-[440px] rounded-[20px] border border-[#EFE7DD] bg-white px-5 py-6 shadow-[0_24px_60px_-28px_rgba(120,53,15,0.18)] sm:px-8 sm:py-7">
           {children}
         </div>
-        <p className="mt-8 text-center text-base text-[#A8A29E]">© SRJ Steel · SARTHI HRMS</p>
+        <p className="mt-5 text-center text-sm text-[#78716C]">© SRJ Steel · SARTHI HRMS</p>
       </main>
     </div>
   );

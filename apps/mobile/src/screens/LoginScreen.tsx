@@ -114,7 +114,7 @@ export default function LoginScreen({ navigation }: any) {
         <View style={{ gap: 20 }}>
           <View>
             <FieldLabel>Employee ID or username</FieldLabel>
-            <AuthInput icon="person-outline" placeholder="e.g. SRJ-1042" value={username} onChangeText={setUsername}
+            <AuthInput icon="person-outline" placeholder="Employee ID or username" value={username} onChangeText={setUsername}
               autoComplete="username" textContentType="username" returnKeyType="next" />
           </View>
           <View>

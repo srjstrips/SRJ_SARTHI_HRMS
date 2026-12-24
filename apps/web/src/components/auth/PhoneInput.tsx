@@ -11,7 +11,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, Props>(
   ({ value, onChange, error, disabled, ...rest }, ref) => {
     return (
       <div
-        className={`flex h-[50px] items-stretch overflow-hidden rounded-[14px] bg-white border-[1.5px] transition-colors ${error ? "border-danger" : "border-[#E0D8CE]"} focus-within:border-brand-500 focus-within:shadow-[0_0_0_4px_rgba(194,65,12,0.10)] ${disabled ? "opacity-60" : ""}`}
+        className={`flex h-[46px] items-stretch overflow-hidden rounded-[14px] bg-white border-[1.5px] transition-colors ${error ? "border-danger" : "border-[#E0D8CE]"} focus-within:border-brand-500 focus-within:shadow-[0_0_0_4px_rgba(194,65,12,0.10)] ${disabled ? "opacity-60" : ""}`}
       >
         <div className="flex items-center gap-2 border-r-[1.5px] border-[#E0D8CE] bg-[#F5F2EE] px-4 text-base font-semibold text-ink">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="text-ink-muted">
@@ -26,7 +26,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, Props>(
           value={value}
           onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 10))}
           disabled={disabled}
-          className="min-w-0 flex-1 bg-transparent px-4 text-base text-ink outline-none placeholder:text-[#A8A29E]"
+          className="min-w-0 flex-1 bg-transparent px-4 text-base text-ink outline-none placeholder:text-[#78716C]"
           {...rest}
         />
       </div>

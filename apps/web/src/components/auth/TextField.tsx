@@ -10,13 +10,13 @@ type Props = InputHTMLAttributes<HTMLInputElement> & {
 export const TextField = forwardRef<HTMLInputElement, Props>(
   ({ error, leftIcon, rightSlot, disabled, ...rest }, ref) => (
     <div
-      className={`flex h-[50px] items-center overflow-hidden rounded-[14px] bg-white border-[1.5px] transition-colors ${error ? "border-danger" : "border-[#E0D8CE]"} focus-within:border-brand-500 focus-within:shadow-[0_0_0_4px_rgba(194,65,12,0.10)] ${disabled ? "opacity-60" : ""}`}
+      className={`flex h-[46px] items-center overflow-hidden rounded-[14px] bg-white border-[1.5px] transition-colors ${error ? "border-danger" : "border-[#E0D8CE]"} focus-within:border-brand-500 focus-within:shadow-[0_0_0_4px_rgba(194,65,12,0.10)] ${disabled ? "opacity-60" : ""}`}
     >
       {leftIcon && <span className="pl-5 text-ink-muted">{leftIcon}</span>}
       <input
         ref={ref}
         disabled={disabled}
-        className="min-w-0 flex-1 bg-transparent px-4 text-base text-ink outline-none placeholder:text-[#A8A29E]"
+        className="min-w-0 flex-1 bg-transparent px-4 text-base text-ink outline-none placeholder:text-[#78716C]"
         {...rest}
       />
       {rightSlot}
@@ -70,7 +70,7 @@ export function ChatIcon({ size = 20 }: { size?: number }) {
 /** "New here?" style divider between the main button and the secondary one. */
 export function AuthDivider({ children }: { children: ReactNode }) {
   return (
-    <div className="my-5 flex items-center gap-4 text-base text-[#A8A29E]" role="separator">
+    <div className="my-4 flex items-center gap-4 text-sm text-[#78716C]" role="separator">
       <span className="h-px flex-1 bg-[#E7E1D8]" />
       {children}
       <span className="h-px flex-1 bg-[#E7E1D8]" />
@@ -81,7 +81,7 @@ export function AuthDivider({ children }: { children: ReactNode }) {
 /** Page heading inside the auth card. */
 export function AuthHeading({ title, subtitle }: { title: string; subtitle?: ReactNode }) {
   return (
-    <div className="mb-6">
+    <div className="mb-5">
       <h1 className="text-[1.375rem] font-bold leading-tight sm:text-[1.75rem] text-ink">{title}</h1>
       {subtitle && <p className="mt-1.5 text-base text-ink-secondary">{subtitle}</p>}
     </div>

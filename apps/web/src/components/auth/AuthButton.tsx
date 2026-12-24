@@ -18,9 +18,9 @@ export const AuthButton = forwardRef<HTMLButtonElement, Props>(
       "relative inline-flex w-full items-center justify-center gap-2.5 rounded-[14px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60";
     const styles =
       variant === "primary"
-        ? "min-h-[50px] bg-brand text-base text-white shadow-[0_12px_24px_-12px_rgba(194,65,12,0.65)] hover:bg-brand-600"
+        ? "min-h-[48px] bg-brand text-base text-white shadow-[0_12px_24px_-12px_rgba(194,65,12,0.65)] hover:bg-brand-600"
         : variant === "soft"
-          ? "min-h-[48px] border-[1.5px] border-[#FED7AA] bg-[#FFF8F1] text-base text-brand-600 hover:bg-[#FFEFE0]"
+          ? "min-h-[44px] border-[1.5px] border-[#FED7AA] bg-[#FFF8F1] text-base text-brand-600 hover:bg-[#FFEFE0]"
           : "min-h-[48px] bg-transparent text-base text-ink hover:bg-surface";
     return (
       <button
