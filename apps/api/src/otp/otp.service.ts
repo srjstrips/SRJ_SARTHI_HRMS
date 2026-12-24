@@ -32,7 +32,7 @@ export class OtpService {
       orderBy: { createdAt: "asc" },
       select: { createdAt: true },
     });
-    if (recentRows.length >= MAX_SENDS_PER_WINDOW) {
+    if (purpose !== "signup" && recentRows.length >= MAX_SENDS_PER_WINDOW) {
       const unlockAt = recentRows[0].createdAt.getTime() + SEND_WINDOW_MINUTES * 60_000;
       const mins = Math.max(1, Math.ceil((unlockAt - Date.now()) / 60_000));
       throw new HttpException(

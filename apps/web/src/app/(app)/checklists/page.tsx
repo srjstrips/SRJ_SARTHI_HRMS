@@ -26,6 +26,17 @@ export default function ChecklistsPage() {
     setTemplates(list);
     if (list.length && !selected) setSelected(list[0]);
   }
+  async function archive() {
+    if (!selected || !confirm(`Archive "${selected.title}"? It will be hidden from everyone.`)) return;
+    try {
+      await apiJson(`/checklists/${selected.id}/archive`, { method: "PATCH" });
+      toast.success("Checklist archived");
+      const list = await apiJson<Template[]>("/checklists");
+      setTemplates(list);
+      setRun(null);
+      setSelected(list[0] ?? null);
+    } catch (e) { toast.error((e as Error).message); }
+  }
   async function loadRun(t: Template) {
     const data = await apiJson<{ template: Template; run: Run }>(`/checklists/${t.id}/run`);
     setSelected(data.template); setRun(data.run);
@@ -102,7 +113,12 @@ export default function ChecklistsPage() {
               <>
                 <div className="flex items-center justify-between gap-3">
                   <h2 className="text-[1.25rem] font-bold">{selected.title}</h2>
-                  <span className="text-base font-bold">{done} / {total}</span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-base font-bold">{done} / {total}</span>
+                    {role && CAN_MANAGE.includes(role) && (
+                      <button type="button" onClick={archive} className="min-h-[44px] rounded-[12px] border border-line px-3 text-base font-bold text-ink-secondary hover:bg-surface">Archive</button>
+                    )}
+                  </div>
                 </div>
 
                 {/* Phone: one point at a time */}

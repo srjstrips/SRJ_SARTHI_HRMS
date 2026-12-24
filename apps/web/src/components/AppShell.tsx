@@ -9,6 +9,7 @@ import {
 } from "./icons";
 import { disconnectSocket } from "@/lib/socket";
 import { toast } from "@/lib/toast";
+import { refreshPushIfOn } from "@/lib/push";
 
 export type Role = "super_admin" | "director" | "hr" | "hod" | "sub_hod" | "employee" | null;
 
@@ -35,6 +36,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/tasks", label: "Tasks", icon: TasksIcon },
       { href: "/chat", label: "Chat", icon: ChatIcon },
       { href: "/notices", label: "Explore", icon: NoticeIcon },
+      { href: "/account", label: "My account", icon: SettingsIcon },
     ],
   },
   {
@@ -164,6 +166,7 @@ function Logo({ size = 40 }: { size?: number }) {
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  useEffect(() => { refreshPushIfOn(); }, []);
   const { role, name, designation, initials, flags } = useMe();
   const [query, setQuery] = useState("");
 

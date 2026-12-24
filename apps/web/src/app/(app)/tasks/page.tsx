@@ -39,11 +39,13 @@ export default function TasksPage() {
   const [lists, setLists] = useState<Record<Tab, Task[] | null>>({ mine: null, assigned_by_me: null, team: null });
   const [showNew, setShowNew] = useState(false);
   const [acting, setActing] = useState<number | null>(null);
+  const [stats, setStats] = useState<{ myOpen: number; overdue: number; doneThisWeek: number } | null>(null);
 
   async function load(r = role) {
     const tabs: Tab[] = ["mine", "assigned_by_me", ...(r && CAN_SEE_TEAM.includes(r) ? (["team"] as Tab[]) : [])];
     const res = await Promise.all(tabs.map((t) => apiJson<Task[]>(`/tasks?scope=${t}`).catch(() => [] as Task[])));
     setLists((prev) => ({ ...prev, ...Object.fromEntries(tabs.map((t, i) => [t, res[i]])) }));
+    apiJson<typeof stats>("/tasks/stats").then(setStats).catch(() => {});
   }
   useEffect(() => { const r = localStorage.getItem("role"); setRole(r); load(r).catch((e) => toast.error(e.message)); }, []);
   useEffect(() => { setFilter("all"); }, [tab]);
@@ -85,6 +87,17 @@ export default function TasksPage() {
       <PageTitle title="Tasks" subtitle="Work given to you, and work you gave to others.">
         {role && CAN_ASSIGN.includes(role) && <button type="button" onClick={() => setShowNew(true)} className={BTN_PRIMARY}>+ New task</button>}
       </PageTitle>
+
+      {stats && (
+        <div className="grid grid-cols-3 gap-3">
+          {([["Open", stats.myOpen, "text-blue-700"], ["Overdue", stats.overdue, "text-red-700"], ["Done (7 days)", stats.doneThisWeek, "text-green-700"]] as const).map(([label, n, color]) => (
+            <div key={label} className="rounded-[16px] border border-line bg-white p-4 text-center">
+              <div className={`text-[1.5rem] font-bold ${color}`}>{n}</div>
+              <div className="text-base text-ink-muted">{label}</div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {role === "super_admin" && <AssignRuleCard />}
 

@@ -128,8 +128,8 @@ function DirectorDashboard({ data }: { data: any }) {
                 {data.kpiTrend.map((row: any) => (
                   <tr key={row.ratingMonth} className="border-t border-divider">
                     <td className="px-4 py-2">{row.ratingMonth}</td>
-                    <td className="px-4 py-2 text-right">{row._avg?.selfRating?.toFixed(1) ?? "—"}</td>
-                    <td className="px-4 py-2 text-right">{row._avg?.hodRating?.toFixed(1) ?? "—"}</td>
+                    <td className="px-4 py-2 text-right">{row._avg?.selfRating != null ? Number(row._avg.selfRating).toFixed(1) : "—"}</td>
+                    <td className="px-4 py-2 text-right">{row._avg?.hodRating != null ? Number(row._avg.hodRating).toFixed(1) : "—"}</td>
                   </tr>
                 ))}
               </tbody>

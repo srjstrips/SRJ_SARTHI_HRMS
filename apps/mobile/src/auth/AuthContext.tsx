@@ -18,14 +18,22 @@ export const useAuth = () => useContext(AuthCtx);
 async function registerExpoPushToken() {
   try {
     if (Platform.OS === "web") return;
-    const Notifications = await import("expo-notifications") as any;
-    if (!Notifications) return;
+    const Notifications = require("expo-notifications") as typeof import("expo-notifications");
+    const Device = require("expo-device") as typeof import("expo-device");
+    if (!Device.isDevice) return; // emulators cannot receive push
+    if (Platform.OS === "android") {
+      await Notifications.setNotificationChannelAsync("default", { name: "default", importance: Notifications.AndroidImportance.HIGH });
+    }
     const { status } = await Notifications.requestPermissionsAsync();
     if (status !== "granted") return;
-    const pushToken = await Notifications.getExpoPushTokenAsync();
+    // EAS project id (set by `eas init`); required for Expo push tokens.
+    const Constants = require("expo-constants").default;
+    const projectId = Constants?.expoConfig?.extra?.eas?.projectId ?? Constants?.easConfig?.projectId;
+    const pushToken = await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined);
+    // The API sends Expo pushes only to "android" / "ios" tokens.
     await api("/notifications/push/register", {
       method: "POST",
-      body: JSON.stringify({ token: pushToken.data, platform: "expo" }),
+      body: JSON.stringify({ token: pushToken.data, platform: Platform.OS }),
     });
   } catch { /* notifications optional */ }
 }

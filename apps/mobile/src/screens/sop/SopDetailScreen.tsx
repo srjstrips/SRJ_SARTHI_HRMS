@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, TextInput, StyleSheet, ActivityIndicator } from "react-native";
 import { api } from "../../api/client";
+import { openAuthedPdf } from "../../api/files";
 import { useAuth } from "../../auth/AuthContext";
 import { SOP_COLOR, SOP_LABEL } from "../SopsScreen";
 
@@ -27,6 +28,7 @@ export default function SopDetailScreen({ route, navigation }: any) {
   const id: number = route.params.id;
   const { user } = useAuth();
   const [sop, setSop] = useState<Sop | null>(null);
+  const [pdfBusy, setPdfBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [remark, setRemark] = useState("");
   const [busy, setBusy] = useState(false);
@@ -71,6 +73,17 @@ export default function SopDetailScreen({ route, navigation }: any) {
         </View>
         <Text style={s.title}>{sop.title}</Text>
         <Text style={s.meta}>{sop.sopDepartment} · {sop.owner.name} · {fmt(sop.createdAt)}</Text>
+        <TouchableOpacity
+          style={{ marginTop: 10, minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: "#E7E1D8", alignItems: "center", justifyContent: "center", opacity: pdfBusy ? 0.6 : 1 }}
+          disabled={pdfBusy} accessibilityRole="button"
+          onPress={async () => {
+            setPdfBusy(true);
+            try { await openAuthedPdf(`/sops/${sop.id}/pdf`, `SOP-${sop.sopNo || sop.id}.pdf`); }
+            catch (e) { setErr((e as Error).message); } finally { setPdfBusy(false); }
+          }}>
+          <Text style={{ fontSize: 15, fontWeight: "700", color: "#44403C" }}>{pdfBusy ? "Generating…" : "Open PDF"}</Text>
+        </TouchableOpacity>
+        {err ? <Text style={s.err}>{err}</Text> : null}
         <Block label="Purpose / Objective" value={sop.purposeObjective} />
         <Block label="Scope" value={sop.scopeText} />
         <Block label="Issue date" value={fmt(sop.issueDate)} />

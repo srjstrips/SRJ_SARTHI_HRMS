@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, ParseIntPipe, Post, Put, Req, UseGuards } from "@nestjs/common";
-import { Throttle } from "@nestjs/throttler";
+import { SkipThrottle } from "@nestjs/throttler";
 import { z } from "zod";
 import { SignupService } from "./signup.service";
 import { OtpService } from "../otp/otp.service";
@@ -18,7 +18,7 @@ export class SignupController {
 
   // ── Public: submit signup ────────────────────────────────────────────────
   @Post("otp/send")
-  @Throttle({ default: { limit: 3, ttl: 600_000 } })
+  @SkipThrottle()
   async sendOtp(
     @Body(new ZodValidationPipe(OtpRequestSchema)) body: z.infer<typeof OtpRequestSchema>,
   ) {
@@ -26,7 +26,7 @@ export class SignupController {
   }
 
   @Post()
-  @Throttle({ default: { limit: 3, ttl: 3_600_000 } })
+  @SkipThrottle()
   async submit(@Body(new ZodValidationPipe(SignupSchema)) body: z.infer<typeof SignupSchema>) {
     return this.signup.submit(body);
   }

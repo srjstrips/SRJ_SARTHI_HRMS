@@ -1,8 +1,13 @@
 import { useEffect, useState } from "react";
 import {
-  View, Text, ScrollView, StyleSheet, ActivityIndicator, Dimensions,
+  View, Text, ScrollView, StyleSheet, ActivityIndicator, Dimensions, TouchableOpacity,
 } from "react-native";
 import { api } from "../api/client";
+import { pickFile, fileForm } from "../api/files";
+import { useAuth } from "../auth/AuthContext";
+
+const CAN_IMPORT = ["super_admin", "hr", "director"];
+const XLS_TYPES = ["application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"];
 
 // Capped so the UI does not blow up on wide web/tablet screens.
 const width = Math.min(Dimensions.get("window").width, 480);
@@ -29,6 +34,22 @@ export default function TrainingScreen() {
   const [feedbacks, setFeedbacks] = useState<TrainingFeedback[]>([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
+  const { user } = useAuth();
+  const [importBusy, setImportBusy] = useState(false);
+  const [importMsg, setImportMsg] = useState<{ text: string; ok: boolean } | null>(null);
+
+  // Same as web /training "Import Excel".
+  async function importExcel() {
+    setImportMsg(null);
+    try {
+      const f = await pickFile(XLS_TYPES);
+      if (!f) return;
+      setImportBusy(true);
+      const r = await api<{ count?: number }>("/training/import", { method: "POST", body: fileForm(f) });
+      setImportMsg({ text: r?.count != null ? `${r.count} records imported` : "Import finished", ok: true });
+      await load();
+    } catch (e) { setImportMsg({ text: (e as Error).message, ok: false }); } finally { setImportBusy(false); }
+  }
 
   async function load() {
     setLoading(true); setErr(null);
@@ -45,6 +66,15 @@ export default function TrainingScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ padding: sc(16), paddingBottom: sc(32) }} showsVerticalScrollIndicator={false}>
+      {user && CAN_IMPORT.includes(user.role) && (
+        <View style={{ marginBottom: 12 }}>
+          <TouchableOpacity onPress={importExcel} disabled={importBusy} accessibilityRole="button"
+            style={{ minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: "#E7E1D8", backgroundColor: "#fff", alignItems: "center", justifyContent: "center", opacity: importBusy ? 0.6 : 1 }}>
+            <Text style={{ fontSize: 15, fontWeight: "700", color: "#44403C" }}>{importBusy ? "Importing…" : "Import Excel"}</Text>
+          </TouchableOpacity>
+          {importMsg && <Text style={{ marginTop: 6, fontSize: 15, color: importMsg.ok ? "#166534" : "#991B1B" }}>{importMsg.text}</Text>}
+        </View>
+      )}
       {feedbacks.length === 0 ? (
         <View style={styles.center}><Text style={styles.emptyText}>No training records yet</Text></View>
       ) : feedbacks.map((f) => (

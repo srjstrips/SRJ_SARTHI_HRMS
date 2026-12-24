@@ -53,6 +53,8 @@ import TrainingScreen from "./screens/TrainingScreen";
 import ChatScreen from "./screens/ChatScreen";
 import SecurityScreen from "./screens/SecurityScreen";
 import PendingSignupsScreen from "./screens/PendingSignupsScreen";
+import SignupApproversScreen from "./screens/admin/SignupApproversScreen";
+import ChatAdminScreen from "./screens/admin/ChatAdminScreen";
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -171,6 +173,8 @@ function AppNavigator() {
           <Stack.Screen name="Security" component={SecurityScreen} options={{ title: "Security Logs" }} />
           <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: "My profile" }} />
           <Stack.Screen name="PendingSignups" component={PendingSignupsScreen} options={{ title: "Pending Signups" }} />
+          <Stack.Screen name="SignupApprovers" component={SignupApproversScreen} options={{ title: "Signup approvers" }} />
+          <Stack.Screen name="ChatAdmin" component={ChatAdminScreen} options={{ title: "Chat admin" }} />
         </>
       )}
     </Stack.Navigator>
