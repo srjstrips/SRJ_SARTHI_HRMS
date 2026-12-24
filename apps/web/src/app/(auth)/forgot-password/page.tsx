@@ -62,8 +62,8 @@ export default function ForgotPasswordPage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-[2rem] font-bold leading-tight tracking-tight text-ink sm:text-[2.5rem]">Reset password</h1>
-        <p className="mt-2 text-[1.125rem] text-ink-secondary">
+        <h1 className="text-[1.375rem] font-bold leading-tight sm:text-[1.75rem] text-ink">Reset password</h1>
+        <p className="mt-1.5 text-base text-ink-secondary">
           {stage === "phone" && "Enter your registered WhatsApp number"}
           {stage === "otp" && "Enter the OTP sent to your WhatsApp"}
           {stage === "password" && "Set your new password"}
@@ -143,7 +143,7 @@ export default function ForgotPasswordPage() {
         <AuthDivider>Remember your password?</AuthDivider>
         <Link
           href="/login"
-          className="flex min-h-[56px] w-full items-center justify-center rounded-[14px] border-[1.5px] border-[#FED7AA] bg-[#FFF8F1] text-[1.125rem] font-bold text-brand-600 hover:bg-[#FFEFE0]"
+          className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] border-[1.5px] border-[#FED7AA] bg-[#FFF8F1] text-base font-bold text-brand-600 hover:bg-[#FFEFE0]"
         >
           Log in
         </Link>

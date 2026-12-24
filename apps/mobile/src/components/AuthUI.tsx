@@ -52,7 +52,7 @@ export function AuthScreen({ title, text, children }: { title: string; text: str
             <Text style={s.headText}>{text}</Text>
             <TouchableOpacity style={s.help} onPress={() => Linking.openURL(HR_TEL).catch(() => {})}
               accessibilityRole="button" accessibilityLabel={`Need help logging in? Call HR on ${HR_PHONE}`}>
-              <View style={s.helpIcon}><Ionicons name="call-outline" size={26} color="#fff" /></View>
+              <View style={s.helpIcon}><Ionicons name="call-outline" size={22} color="#fff" /></View>
               <View style={{ flex: 1 }}>
                 <Text style={s.helpLabel}>Need help logging in? Call HR</Text>
                 <Text style={s.helpPhone}>{HR_PHONE}</Text>
@@ -211,30 +211,30 @@ export function LinkText({ children, onPress }: { children: string; onPress: () 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: A.page, ...(Platform.OS === "web" ? ({ position: "fixed", inset: 0 } as any) : {}) },
   header: { backgroundColor: A.dark, paddingHorizontal: 22, paddingBottom: 26 },
-  logo: { width: 186, height: Math.round(186 * 210 / 889) },
+  logo: { width: 160, height: Math.round(160 * 210 / 889) },
   brandRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 6 },
-  brandSteel: { color: "#D6D3D1", fontSize: 16 },
+  brandSteel: { color: "#D6D3D1", fontSize: 15 },
   brandDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: A.orange },
-  brandHrms: { color: A.orangeSoft, fontSize: 16, fontWeight: "700", letterSpacing: 2.5 },
-  headline: { color: "#fff", fontSize: 28, lineHeight: 34, fontWeight: "700", marginTop: 26 },
-  headText: { color: "#E7E5E4", fontSize: 16, lineHeight: 24, marginTop: 10 },
+  brandHrms: { color: A.orangeSoft, fontSize: 15, fontWeight: "700", letterSpacing: 2.5 },
+  headline: { color: "#fff", fontSize: 22, lineHeight: 28, fontWeight: "700", marginTop: 26 },
+  headText: { color: "#E7E5E4", fontSize: 15, lineHeight: 22, marginTop: 10 },
   help: {
     flexDirection: "row", alignItems: "center", gap: 14, marginTop: 24, padding: 14,
     borderRadius: 18, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "rgba(255,255,255,0.05)",
   },
-  helpIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: A.orange, alignItems: "center", justifyContent: "center" },
-  helpLabel: { color: "#D6D3D1", fontSize: 14 },
-  helpPhone: { color: "#fff", fontSize: 21, fontWeight: "700", letterSpacing: 0.5, marginTop: 2 },
+  helpIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: A.orange, alignItems: "center", justifyContent: "center" },
+  helpLabel: { color: "#D6D3D1", fontSize: 15 },
+  helpPhone: { color: "#fff", fontSize: 15, fontWeight: "700", letterSpacing: 0.5, marginTop: 2 },
 
   body: { paddingHorizontal: 16, paddingTop: 24 },
   card: {
     backgroundColor: "#fff", borderRadius: 24, borderWidth: 1, borderColor: "#EFE7DD", padding: 20, paddingTop: 26,
     shadowColor: "#78350F", shadowOpacity: 0.1, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 3,
   },
-  footer: { textAlign: "center", color: A.faint, fontSize: 14, marginTop: 22 },
+  footer: { textAlign: "center", color: A.faint, fontSize: 15, marginTop: 22 },
 
-  h1: { fontSize: 30, fontWeight: "700", color: A.ink, letterSpacing: -0.4 },
-  h1Sub: { fontSize: 16, color: A.ink2, marginTop: 6, lineHeight: 22 },
+  h1: { fontSize: 22, fontWeight: "700", color: A.ink, letterSpacing: -0.4 },
+  h1Sub: { fontSize: 15, color: A.ink2, marginTop: 6, lineHeight: 22 },
 
   tabs: { flexDirection: "row", backgroundColor: A.soft, borderRadius: 16, padding: 5, gap: 4, marginBottom: 22 },
   tab: { flex: 1, minHeight: 46, borderRadius: 12, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
@@ -242,30 +242,30 @@ const s = StyleSheet.create({
   tabText: { fontSize: 15, fontWeight: "700", color: A.ink2 },
 
   labelRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
-  label: { fontSize: 16, fontWeight: "700", color: A.ink },
+  label: { fontSize: 15, fontWeight: "700", color: A.ink },
   field: {
     flexDirection: "row", alignItems: "center", minHeight: 54, borderRadius: 14, borderWidth: 1.5,
     borderColor: A.border, backgroundColor: "#fff", overflow: "hidden",
   },
   fieldFocus: { borderColor: A.brand },
-  input: { flex: 1, fontSize: 16, color: A.ink, paddingHorizontal: 14, paddingVertical: 14 },
+  input: { flex: 1, fontSize: 15, color: A.ink, paddingHorizontal: 14, paddingVertical: 14 },
   prefix: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "stretch", paddingHorizontal: 14, backgroundColor: A.soft, borderRightWidth: 1.5, borderRightColor: A.border },
-  prefixText: { fontSize: 16, fontWeight: "700", color: A.ink },
+  prefixText: { fontSize: 15, fontWeight: "700", color: A.ink },
   showBtn: { marginRight: 6, paddingHorizontal: 16, minHeight: 42, borderRadius: 10, backgroundColor: A.soft, justifyContent: "center" },
   showText: { fontSize: 15, fontWeight: "700", color: A.ink },
 
   checkRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
   check: { width: 26, height: 26, borderRadius: 6, borderWidth: 2, borderColor: A.brand, alignItems: "center", justifyContent: "center" },
   checkOn: { backgroundColor: A.brand },
-  checkLabel: { flex: 1, fontSize: 16, color: A.ink },
+  checkLabel: { flex: 1, fontSize: 15, color: A.ink },
 
   primary: {
     minHeight: 56, borderRadius: 14, backgroundColor: A.brand, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10,
     shadowColor: A.brand, shadowOpacity: 0.4, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 5,
   },
-  primaryText: { color: "#fff", fontSize: 18, fontWeight: "700" },
+  primaryText: { color: "#fff", fontSize: 15, fontWeight: "700" },
   soft: { minHeight: 54, borderRadius: 14, borderWidth: 1.5, borderColor: A.softOrangeBorder, backgroundColor: A.softOrange, alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
-  softText: { color: A.brandDark, fontSize: 17, fontWeight: "700" },
+  softText: { color: A.brandDark, fontSize: 15, fontWeight: "700" },
 
   divider: { flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 22 },
   dividerLine: { flex: 1, height: 1, backgroundColor: A.line },

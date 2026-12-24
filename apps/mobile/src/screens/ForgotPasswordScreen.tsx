@@ -124,6 +124,6 @@ const s = StyleSheet.create({
   sentRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10 },
   sentText: { flex: 1, fontSize: 15, color: A.ink2 },
   badge: { width: 84, height: 84, borderRadius: 42, backgroundColor: "#DCFCE7", alignItems: "center", justifyContent: "center" },
-  doneTitle: { fontSize: 26, fontWeight: "700", color: A.ink, marginTop: 16, textAlign: "center" },
-  doneText: { fontSize: 16, color: A.ink2, textAlign: "center", marginTop: 8, lineHeight: 23 },
+  doneTitle: { fontSize: 22, fontWeight: "700", color: A.ink, marginTop: 16, textAlign: "center" },
+  doneText: { fontSize: 15, color: A.ink2, textAlign: "center", marginTop: 8, lineHeight: 23 },
 });

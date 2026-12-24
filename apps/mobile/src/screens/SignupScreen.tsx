@@ -278,7 +278,7 @@ export default function SignupScreen({ navigation }: any) {
           </View>
           <PrimaryButton title="Create account" onPress={submitSignup} busy={busy} busyText="Creating account…" disabled={otp.length !== 6} />
           <TouchableOpacity onPress={() => { setStep("details"); setOtp(""); setErr(null); }} style={{ alignSelf: "center", padding: 14, marginTop: 6 }}>
-            <Text style={{ fontSize: 16, color: A.ink2, fontWeight: "700" }}>← Back</Text>
+            <Text style={{ fontSize: 15, color: A.ink2, fontWeight: "700" }}>← Back</Text>
           </TouchableOpacity>
         </>
       )}
@@ -294,13 +294,13 @@ const s = StyleSheet.create({
   genderOn: { backgroundColor: A.brand, borderColor: A.brand },
   genderText: { fontSize: 15, fontWeight: "700", color: A.ink2 },
   badge: { width: 84, height: 84, borderRadius: 42, backgroundColor: "#FFF1E6", alignItems: "center", justifyContent: "center" },
-  doneTitle: { fontSize: 26, fontWeight: "700", color: A.ink, marginTop: 16, textAlign: "center" },
-  doneText: { fontSize: 16, color: A.ink2, textAlign: "center", marginTop: 8, marginBottom: 6, lineHeight: 23 },
+  doneTitle: { fontSize: 22, fontWeight: "700", color: A.ink, marginTop: 16, textAlign: "center" },
+  doneText: { fontSize: 15, color: A.ink2, textAlign: "center", marginTop: 8, marginBottom: 6, lineHeight: 23 },
   modalOverlay: { flex: 1, backgroundColor: "rgba(26,20,15,0.45)", alignItems: "center", justifyContent: "center", padding: 24 },
   modalSheet: { width: "100%", maxWidth: 420, backgroundColor: "#fff", borderRadius: 18, paddingVertical: 12, paddingHorizontal: 6, elevation: 12 },
-  modalTitle: { fontSize: 16, fontWeight: "700", color: A.ink, paddingHorizontal: 14, paddingBottom: 8 },
+  modalTitle: { fontSize: 15, fontWeight: "700", color: A.ink, paddingHorizontal: 14, paddingBottom: 8 },
   modalEmpty: { padding: 16, color: A.muted, fontSize: 15 },
   modalOption: { minHeight: 48, justifyContent: "center", paddingHorizontal: 14, borderRadius: 10 },
   modalOptionActive: { backgroundColor: "#FFF1E6" },
-  modalOptionText: { fontSize: 16, color: A.ink },
+  modalOptionText: { fontSize: 15, color: A.ink },
 });

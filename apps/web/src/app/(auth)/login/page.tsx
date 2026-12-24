@@ -77,7 +77,7 @@ export default function LoginPage() {
       {/* Tabs */}
       <TabSwitcher value={tab} onChange={setTab} options={TABS} />
 
-      <div className="mt-8">
+      <div className="mt-6">
         {tab === "password" ? (
           <PasswordForm onError={(m) => { setBanner(m); triggerShake(); }} onSuccess={finishLogin} keep={keep} setKeep={setKeep} />
         ) : (
@@ -88,7 +88,7 @@ export default function LoginPage() {
       <AuthDivider>New here?</AuthDivider>
       <Link
         href="/signup"
-        className="flex min-h-[56px] w-full items-center justify-center rounded-[14px] border-[1.5px] border-[#FED7AA] bg-[#FFF8F1] text-[1.125rem] font-bold text-brand-600 hover:bg-[#FFEFE0]"
+        className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] border-[1.5px] border-[#FED7AA] bg-[#FFF8F1] text-base font-bold text-brand-600 hover:bg-[#FFEFE0]"
       >
         New employee? Sign up
       </Link>
@@ -98,8 +98,8 @@ export default function LoginPage() {
 
 function KeepLoggedIn({ keep, setKeep }: { keep: boolean; setKeep: (v: boolean) => void }) {
   return (
-    <label className="flex cursor-pointer items-center gap-3.5 text-[1.0625rem] text-ink">
-      <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="h-[26px] w-[26px] shrink-0 rounded accent-[#C2410C]" />
+    <label className="flex cursor-pointer items-center gap-3 text-base text-ink">
+      <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="h-[22px] w-[22px] shrink-0 rounded accent-[#C2410C]" />
       Keep me logged in on this computer
     </label>
   );
@@ -146,7 +146,7 @@ function PasswordForm({
   }
 
   return (
-    <form onSubmit={submitCredentials} className="space-y-6" noValidate>
+    <form onSubmit={submitCredentials} className="space-y-5" noValidate>
       <div>
         <FieldLabel htmlFor="username">Employee ID or username</FieldLabel>
         <TextField
@@ -163,8 +163,8 @@ function PasswordForm({
         <FieldError>{errUser}</FieldError>
       </div>
       <div>
-        <div className="mb-2.5 flex items-baseline justify-between gap-3">
-          <label htmlFor="password" className="text-[1.0625rem] font-bold text-ink">Password</label>
+        <div className="mb-2 flex items-baseline justify-between gap-3">
+          <label htmlFor="password" className="text-base font-bold text-ink">Password</label>
           <Link href="/forgot-password" className="text-base font-bold text-brand underline underline-offset-2 hover:text-brand-600">Forgot password?</Link>
         </div>
         <PasswordInput

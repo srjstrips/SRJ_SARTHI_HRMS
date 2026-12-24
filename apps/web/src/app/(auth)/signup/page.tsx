@@ -84,7 +84,7 @@ export default function SignupPage() {
           <AuthDivider>Already have an account?</AuthDivider>
           <Link
             href="/login"
-            className="flex min-h-[56px] w-full items-center justify-center rounded-[14px] border-[1.5px] border-[#FED7AA] bg-[#FFF8F1] text-[1.125rem] font-bold text-brand-600 hover:bg-[#FFEFE0]"
+            className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] border-[1.5px] border-[#FED7AA] bg-[#FFF8F1] text-base font-bold text-brand-600 hover:bg-[#FFEFE0]"
           >
             Log in
           </Link>
@@ -152,7 +152,7 @@ function Banner({ message, onDismiss }: { message: string; onDismiss: () => void
 /* Section label component */
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mb-4 mt-8 text-sm font-bold uppercase tracking-[0.12em] text-[#A8A29E]">
+    <p className="mb-4 mt-8 text-base font-bold uppercase tracking-[0.12em] text-[#A8A29E]">
       {children}
     </p>
   );
@@ -182,7 +182,7 @@ function SelectField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
-        className="h-full w-full appearance-none bg-transparent pl-4 pr-11 text-[1.0625rem] text-ink outline-none disabled:cursor-not-allowed"
+        className="h-full w-full appearance-none bg-transparent pl-4 pr-11 text-base text-ink outline-none disabled:cursor-not-allowed"
       >
         {children}
       </select>
@@ -456,7 +456,7 @@ function Verify({
       </div>
 
       <h2
-        className="mt-5 text-[1.75rem] font-bold text-ink"
+        className="mt-5 text-[1.375rem] font-bold leading-tight sm:text-[1.75rem] text-ink"
       >
         Verify your WhatsApp
       </h2>
@@ -509,7 +509,7 @@ function SuccessView() {
         </svg>
       </div>
       <h2
-        className="mt-5 text-[1.75rem] font-bold text-ink"
+        className="mt-5 text-[1.375rem] font-bold leading-tight sm:text-[1.75rem] text-ink"
       >
         Account created!
       </h2>
