@@ -87,6 +87,10 @@ services:
       WABA_PHONE_ID: ${WABA_PHONE_ID:-}
       WABA_TOKEN: ${WABA_TOKEN:-}
       WABA_TEMPLATE: ${WABA_TEMPLATE:-}
+      # Browser push (web). Empty = web push off; the app still works.
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:admin@srjsteel.in}
       # Storage is disabled until MinIO (or an S3 provider) is wired up.
       # The vars are still set so StorageService doesn't throw on boot;
       # presign calls will fail at request time with a clear error.

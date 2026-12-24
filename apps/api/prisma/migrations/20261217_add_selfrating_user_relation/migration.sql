@@ -1,4 +1,4 @@
-﻿-- Add FK constraint for SelfRating.empUserId -> User (safe, skips if already exists)
+-- Add FK constraint for SelfRating.empUserId -> User (safe, skips if already exists)
 DO $$
 BEGIN
   IF NOT EXISTS (
