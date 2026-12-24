@@ -35,6 +35,10 @@ services:
       WABA_TOKEN: ${WABA_TOKEN:-}
       WABA_TEMPLATE: ${WABA_TEMPLATE:-srj_connect_varification}
       WABA_TEMPLATE_LANG: ${WABA_TEMPLATE_LANG:-en}
+      # Browser push (web). Empty = web push off; the app still works.
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:admin@srjsteel.in}
       UPLOAD_DIR: /data/uploads
     volumes: [uploads:/data/uploads]
     depends_on:
