@@ -62,22 +62,30 @@ export class LeaveService {
 
   // ─── HOD Decision ───────────────────────────────────────────────────────────
 
-  async hodDecide(hodUserId: number, applicationId: number, action: "hod_approved" | "hod_rejected", remark?: string) {
+  async hodDecide(hodUserId: number, applicationId: number, action: "hod_approved" | "hod_rejected", remark?: string, actorRole?: string) {
     const app = await this.findOrFail(applicationId);
     if (app.status !== "pending") {
       throw new BadRequestException("Application is not in pending state");
     }
 
-    // Verify HOD manages this employee's department
-    const employee = await this.prisma.user.findUnique({
-      where: { id: app.userId },
-      select: { subDepartmentId: true },
-    });
-    if (employee?.subDepartmentId) {
-      const manages = await this.prisma.hodSubDepartment.findFirst({
-        where: { hodUserId, subDepartmentId: employee.subDepartmentId },
+    // HOD may decide only for their own department (Super admin may decide any).
+    if (actorRole !== "super_admin") {
+      const employee = await this.prisma.user.findUnique({
+        where: { id: app.userId },
+        select: { subDepartmentId: true, departmentId: true },
       });
-      if (!manages) throw new ForbiddenException("Not your department");
+      if (employee?.subDepartmentId) {
+        const manages = await this.prisma.hodSubDepartment.findFirst({
+          where: { hodUserId, subDepartmentId: employee.subDepartmentId },
+        });
+        if (!manages) throw new ForbiddenException("Not your department");
+      } else {
+        // No sub-department on the employee: the HOD must be in the same department.
+        const hod = await this.prisma.user.findUnique({ where: { id: hodUserId }, select: { departmentId: true } });
+        if (!hod?.departmentId || hod.departmentId !== employee?.departmentId) {
+          throw new ForbiddenException("Not your department");
+        }
+      }
     }
 
     return this.prisma.leaveApplication.update({
@@ -151,11 +159,18 @@ export class LeaveService {
         select: { subDepartmentId: true },
       });
       const subIds = subs.map((s) => s.subDepartmentId);
+      const me = await this.prisma.user.findUnique({ where: { id: hodOrHrUserId }, select: { departmentId: true } });
+      // Same rule as hodDecide: own sub-departments, plus own-department staff with no sub-department.
+      const scope = [
+        { subDepartmentId: { in: subIds } },
+        ...(me?.departmentId ? [{ subDepartmentId: null, departmentId: me.departmentId }] : []),
+      ];
       return this.prisma.leaveApplication.findMany({
         where: {
           status: "pending",
+          userId: { not: hodOrHrUserId },
           user: {
-            subDepartmentId: { in: subIds },
+            OR: scope,
             ...(companyId ? { companyMap: { some: { companyId } } } : {}),
           },
         },

@@ -69,7 +69,7 @@ export class LeaveController {
     @Body(new ZodValidationPipe(LeaveDecisionSchema)) body: z.infer<typeof LeaveDecisionSchema>,
   ) {
     const action = body.decision === "approve" ? "hod_approved" : "hod_rejected";
-    return this.leave.hodDecide(req.user.sub, id, action as any, body.remark);
+    return this.leave.hodDecide(req.user.sub, id, action as any, body.remark, req.user.role);
   }
 
   @Post(":id/hr-decide")
@@ -80,7 +80,9 @@ export class LeaveController {
     @Param("id", ParseIntPipe) id: number,
     @Body(new ZodValidationPipe(LeaveDecisionSchema)) body: z.infer<typeof LeaveDecisionSchema>,
   ) {
-    return this.leave.hrDecide(req.user.sub, id, body.decision as any, body.remark);
+    // Clients send "approve" | "reject"; the leave status values are "approved" | "rejected".
+    const action = body.decision === "approve" ? "approved" : "rejected";
+    return this.leave.hrDecide(req.user.sub, id, action, body.remark);
   }
 
   @Post(":id/cancel")
