@@ -89,12 +89,208 @@ function Notifications() {
   );
 }
 
+/** Sends a WhatsApp OTP to the user's own registered number; shared by the two cards below. */
+function useMyOtp() {
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [wait, setWait] = useState(0);
+  const [sending, setSending] = useState(false);
+  useEffect(() => {
+    if (wait <= 0) return;
+    const t = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(t);
+  }, [wait]);
+  async function send(): Promise<string | null> {
+    setSending(true);
+    try {
+      const r = await apiJson<{ phone: string }>("/auth/me/otp/send", { method: "POST" });
+      setSentTo(r.phone); setWait(30);
+      return null;
+    } catch (e) { return (e as Error).message; } finally { setSending(false); }
+  }
+  return { sentTo, wait, sending, send, reset: () => { setSentTo(null); setWait(0); } };
+}
+
+function OtpField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <label className="block space-y-1">
+      <span className="text-base font-medium text-ink-secondary">WhatsApp OTP</span>
+      <input
+        inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="6-digit OTP"
+        className={`${input} ${value ? "tracking-[0.3em]" : ""}`} value={value}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 6))}
+      />
+    </label>
+  );
+}
+
+function SendOtpLine({ otp, onError }: { otp: ReturnType<typeof useMyOtp>; onError: (m: string) => void }) {
+  return (
+    <p className="text-base text-ink-muted">
+      OTP sent on WhatsApp to {otp.sentTo}.{" "}
+      {otp.wait > 0 ? (
+        <span>Resend in {otp.wait}s</span>
+      ) : (
+        <button type="button" className="font-semibold text-brand-700 underline" disabled={otp.sending}
+          onClick={async () => { const err = await otp.send(); if (err) onError(err); }}>
+          Resend OTP
+        </button>
+      )}
+    </p>
+  );
+}
+
+function ResetPasswordOtp() {
+  const otp = useMyOtp();
+  const [code, setCode] = useState("");
+  const [next, setNext] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
+
+  async function sendOtp() {
+    setMsg(null);
+    const err = await otp.send();
+    if (err) setMsg({ text: err, ok: false });
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (code.length !== 6) return setMsg({ text: "Enter the 6-digit OTP", ok: false });
+    if (next.length < 6) return setMsg({ text: "Min 6 characters", ok: false });
+    if (next !== confirm) return setMsg({ text: "New passwords do not match", ok: false });
+    setBusy(true); setMsg(null);
+    try {
+      await apiJson("/auth/me/reset-password", { method: "POST", body: JSON.stringify({ otp: code, newPassword: next }) });
+      setMsg({ text: "Password reset successfully!", ok: true });
+      setCode(""); setNext(""); setConfirm(""); otp.reset();
+    } catch (err) {
+      setMsg({ text: (err as Error).message, ok: false });
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <form onSubmit={submit} className={card}>
+      <div>
+        <h2 className="text-[1.125rem] font-bold text-ink">Forgot your password?</h2>
+        <p className="text-base text-ink-muted">Reset it with an OTP on your registered WhatsApp number.</p>
+      </div>
+      {!otp.sentTo ? (
+        <>
+          {msg && <p className={`text-base ${msg.ok ? "text-green-700" : "text-red-700"}`}>{msg.text}</p>}
+          <button type="button" onClick={sendOtp} disabled={otp.sending} className={btn}>
+            {otp.sending ? "Sending…" : "Send OTP on WhatsApp"}
+          </button>
+        </>
+      ) : (
+        <>
+          <SendOtpLine otp={otp} onError={(m) => setMsg({ text: m, ok: false })} />
+          <OtpField value={code} onChange={setCode} />
+          <label className="block space-y-1">
+            <span className="text-base font-medium text-ink-secondary">New password</span>
+            <input type="password" autoComplete="new-password" className={input} value={next} onChange={(e) => setNext(e.target.value)} />
+          </label>
+          <label className="block space-y-1">
+            <span className="text-base font-medium text-ink-secondary">Confirm new password</span>
+            <input type="password" autoComplete="new-password" className={input} value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+          </label>
+          {msg && <p className={`text-base ${msg.ok ? "text-green-700" : "text-red-700"}`}>{msg.text}</p>}
+          <button type="submit" disabled={busy} className={btn}>{busy ? "Saving…" : "Reset password"}</button>
+        </>
+      )}
+    </form>
+  );
+}
+
+function ChangeUsernameOtp() {
+  const otp = useMyOtp();
+  const [current, setCurrent] = useState<string | null>(null);
+  const [wanted, setWanted] = useState("");
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
+
+  useEffect(() => {
+    apiJson<{ username: string }>("/users/me").then((u) => setCurrent(u.username)).catch(() => {});
+  }, []);
+
+  function check(): string | null {
+    const v = wanted.trim();
+    if (v.length < 3) return "Username must be at least 3 characters";
+    if (!/^[a-zA-Z0-9_.]+$/.test(v)) return "Use only letters, numbers, _ and .";
+    if (v === current) return "This is already your username";
+    return null;
+  }
+
+  async function sendOtp() {
+    const bad = check();
+    if (bad) return setMsg({ text: bad, ok: false });
+    setMsg(null);
+    const err = await otp.send();
+    if (err) setMsg({ text: err, ok: false });
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const bad = check();
+    if (bad) return setMsg({ text: bad, ok: false });
+    if (code.length !== 6) return setMsg({ text: "Enter the 6-digit OTP", ok: false });
+    setBusy(true); setMsg(null);
+    try {
+      const r = await apiJson<{ username: string }>("/auth/me/change-username", {
+        method: "POST", body: JSON.stringify({ otp: code, newUsername: wanted.trim() }),
+      });
+      setCurrent(r.username);
+      setMsg({ text: `Username changed. Log in with "${r.username}" from now on.`, ok: true });
+      setWanted(""); setCode(""); otp.reset();
+    } catch (err) {
+      setMsg({ text: (err as Error).message, ok: false });
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <form onSubmit={submit} className={card}>
+      <div>
+        <h2 className="text-[1.125rem] font-bold text-ink">Username</h2>
+        <p className="text-base text-ink-muted">
+          Your username is <span className="font-bold text-ink">{current ?? "…"}</span>. You can change it with a WhatsApp OTP.
+        </p>
+      </div>
+      <label className="block space-y-1">
+        <span className="text-base font-medium text-ink-secondary">New username</span>
+        <input autoComplete="off" className={input} value={wanted} disabled={!!otp.sentTo}
+          onChange={(e) => setWanted(e.target.value)} placeholder="letters, numbers, _ or ." />
+      </label>
+      {!otp.sentTo ? (
+        <>
+          {msg && <p className={`text-base ${msg.ok ? "text-green-700" : "text-red-700"}`}>{msg.text}</p>}
+          <button type="button" onClick={sendOtp} disabled={otp.sending} className={btn}>
+            {otp.sending ? "Sending…" : "Send OTP on WhatsApp"}
+          </button>
+        </>
+      ) : (
+        <>
+          <SendOtpLine otp={otp} onError={(m) => setMsg({ text: m, ok: false })} />
+          <OtpField value={code} onChange={setCode} />
+          {msg && <p className={`text-base ${msg.ok ? "text-green-700" : "text-red-700"}`}>{msg.text}</p>}
+          <div className="flex gap-3">
+            <button type="submit" disabled={busy} className={btn}>{busy ? "Saving…" : "Change username"}</button>
+            <button type="button" className="min-h-[44px] rounded-[12px] border border-line px-5 text-base font-semibold text-ink"
+              onClick={() => { otp.reset(); setCode(""); setMsg(null); }}>Cancel</button>
+          </div>
+        </>
+      )}
+    </form>
+  );
+}
+
 export default function AccountPage() {
   return (
     <div className="max-w-xl space-y-6 p-6">
       <h1 className="text-[1.25rem] font-semibold text-ink">My account</h1>
       <Notifications />
+      <ChangeUsernameOtp />
       <ChangePassword />
+      <ResetPasswordOtp />
     </div>
   );
 }

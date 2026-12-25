@@ -3,6 +3,8 @@
   UnauthorizedException,
   ForbiddenException,
   NotFoundException,
+  BadRequestException,
+  ConflictException,
 } from "@nestjs/common";
 import * as argon2 from "argon2";
 import * as bcrypt from "bcryptjs";
@@ -11,8 +13,6 @@ import { TokenService } from "./token.service";
 import { OtpService } from "../otp/otp.service";
 import { UserStatus, type Role } from "@sarthi/shared";
 
-const LOGIN_WINDOW_MS = 5 * 60_000; // 5 minutes
-const MAX_FAILED_LOGINS = 20;
 
 @Injectable()
 export class AuthService {
@@ -24,23 +24,7 @@ export class AuthService {
 
   // Step 1: validate credentials, send OTP
   async initiateLogin(username: string, password: string, ip?: string) {
-    const since = new Date(Date.now() - LOGIN_WINDOW_MS);
-
-    // Per-IP rate check
-    const ipHits = ip
-      ? await this.prisma.securityLog.count({
-          where: {
-            eventType: "failed_login",
-            ip,
-            createdAt: { gt: since },
-          },
-        })
-      : 0;
-    if (ipHits >= MAX_FAILED_LOGINS) {
-      await this.logSecurity("rate_limit_hit", { username, ip, detail: "IP blocked" });
-      throw new ForbiddenException("Too many failed attempts from this IP. Try after 15 minutes.");
-    }
-
+    // No login lockout (owner decision); failed attempts are still logged.
     const user = await this.prisma.user.findUnique({
       where: { username },
       include: { profile: { select: { contactNumber: true } } },
@@ -49,19 +33,6 @@ export class AuthService {
     if (!user) {
       await this.logSecurity("failed_login", { username, ip, detail: "User not found" });
       throw new UnauthorizedException("Invalid credentials");
-    }
-
-    // Per-username rate check
-    const userHits = await this.prisma.securityLog.count({
-      where: {
-        eventType: "failed_login",
-        username,
-        createdAt: { gt: since },
-      },
-    });
-    if (userHits >= MAX_FAILED_LOGINS) {
-      await this.logSecurity("rate_limit_hit", { username, ip, detail: "Username blocked" });
-      throw new ForbiddenException("Too many failed attempts. Try after 15 minutes.");
     }
 
     if (user.status !== UserStatus.ACTIVE) {
@@ -245,6 +216,53 @@ export class AuthService {
       data: { passwordHash: hash, legacyPasswordHash: null },
     });
     return { success: true };
+  }
+
+  // Logged-in account: the user's own registered WhatsApp number (last 10 digits)
+  private async myPhone(userId: number) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId }, include: { profile: true } });
+    if (!user || user.status !== UserStatus.ACTIVE) throw new UnauthorizedException("Invalid session");
+    const phone = (user.profile?.contactNumber ?? "").replace(/\D/g, "").slice(-10);
+    if (phone.length !== 10) {
+      throw new BadRequestException("No WhatsApp number on your profile. Please contact HR to add it.");
+    }
+    return { user, phone };
+  }
+
+  async meOtpSend(userId: number) {
+    const { phone } = await this.myPhone(userId);
+    await this.otp.send(phone, "login");
+    return { sent: true, phone: `******${phone.slice(-4)}` };
+  }
+
+  async meResetPassword(userId: number, otp: string, newPassword: string) {
+    const { phone } = await this.myPhone(userId);
+    await this.otp.verify(phone, otp, "login");
+    const hash = await argon2.hash(newPassword);
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash: hash, legacyPasswordHash: null },
+    });
+    return { success: true };
+  }
+
+  async meChangeUsername(userId: number, otp: string, newUsername: string) {
+    const { user, phone } = await this.myPhone(userId);
+    const wanted = newUsername.trim();
+    if (wanted === user.username) throw new BadRequestException("This is already your username.");
+    const taken = await this.prisma.user.findFirst({
+      where: { username: { equals: wanted, mode: "insensitive" }, NOT: { id: userId } },
+      select: { id: true },
+    });
+    if (taken) throw new ConflictException("This username is already taken. Try another one.");
+    await this.otp.verify(phone, otp, "login");
+    try {
+      await this.prisma.user.update({ where: { id: userId }, data: { username: wanted } });
+    } catch (e: any) {
+      if (e?.code === "P2002") throw new ConflictException("This username is already taken. Try another one.");
+      throw e;
+    }
+    return { username: wanted };
   }
 
   private async verifyPassword(

@@ -1,5 +1,5 @@
 import { Body, Controller, Post, Req, UseGuards } from "@nestjs/common";
-import { Throttle } from "@nestjs/throttler";
+import { SkipThrottle } from "@nestjs/throttler";
 import type { Request } from "express";
 import { AuthService } from "./auth.service";
 import { LoginSchema, RefreshSchema } from "@sarthi/shared";
@@ -13,13 +13,18 @@ const PhoneVerifySchema = z.object({ phone: z.string().regex(/^\d{10}$/), otp: z
 const ForgotSendSchema = z.object({ phone: z.string().regex(/^\d{10}$/) });
 const ForgotUserVerifySchema = z.object({ phone: z.string().regex(/^\d{10}$/), otp: z.string().length(6) });
 const ForgotResetSchema = z.object({ phone: z.string().regex(/^\d{10}$/), otp: z.string().length(6), newPassword: z.string().min(6) });
+const MeResetSchema = z.object({ otp: z.string().length(6), newPassword: z.string().min(6) });
+const MeUsernameSchema = z.object({
+  otp: z.string().length(6),
+  newUsername: z.string().trim().min(3).max(60).regex(/^[a-zA-Z0-9_.]+$/, "Use only letters, numbers, _ and ."),
+});
 
 @Controller("auth")
 export class AuthController {
   constructor(private auth: AuthService) {}
 
   @Post("login")
-  @Throttle({ default: { limit: 5, ttl: 300_000 } })
+  @SkipThrottle()
   async login(
     @Body(new ZodValidationPipe(LoginSchema)) body: { username: string; password: string },
     @Req() req: Request,
@@ -29,7 +34,7 @@ export class AuthController {
   }
 
   @Post("login/verify-otp")
-  @Throttle({ default: { limit: 10, ttl: 300_000 } })
+  @SkipThrottle()
   async verifyOtp(
     @Body(new ZodValidationPipe(OtpVerifySchema)) body: { username: string; otp: string },
     @Req() req: Request,
@@ -53,13 +58,13 @@ export class AuthController {
   }
 
   @Post("otp/send")
-  @Throttle({ default: { limit: 3, ttl: 300_000 } })
+  @SkipThrottle()
   phoneSend(@Body(new ZodValidationPipe(PhoneSendSchema)) body: { phone: string }) {
     return this.auth.phoneLoginSend(body.phone);
   }
 
   @Post("otp/verify")
-  @Throttle({ default: { limit: 5, ttl: 300_000 } })
+  @SkipThrottle()
   async phoneVerify(
     @Body(new ZodValidationPipe(PhoneVerifySchema)) body: { phone: string; otp: string },
     @Req() req: Request,
@@ -69,28 +74,56 @@ export class AuthController {
   }
 
   @Post("forgot-password/send")
-  @Throttle({ default: { limit: 3, ttl: 300_000 } })
+  @SkipThrottle()
   forgotSend(@Body(new ZodValidationPipe(ForgotSendSchema)) body: { phone: string }) {
     return this.auth.forgotPasswordSend(body.phone);
   }
 
   @Post("forgot-password/reset")
-  @Throttle({ default: { limit: 5, ttl: 300_000 } })
+  @SkipThrottle()
   forgotReset(@Body(new ZodValidationPipe(ForgotResetSchema)) body: { phone: string; otp: string; newPassword: string }) {
     return this.auth.forgotPasswordReset(body.phone, body.otp, body.newPassword);
   }
 
   /** Forgot username: step 1, WhatsApp OTP to the registered number. */
   @Post("forgot-username/send")
-  @Throttle({ default: { limit: 3, ttl: 300_000 } })
+  @SkipThrottle()
   forgotUserSend(@Body(new ZodValidationPipe(ForgotSendSchema)) body: { phone: string }) {
     return this.auth.forgotUsernameSend(body.phone);
   }
 
   /** Forgot username: step 2, verify OTP and show the username(s) on that number. */
   @Post("forgot-username/verify")
-  @Throttle({ default: { limit: 5, ttl: 300_000 } })
+  @SkipThrottle()
   forgotUserVerify(@Body(new ZodValidationPipe(ForgotUserVerifySchema)) body: { phone: string; otp: string }) {
     return this.auth.forgotUsernameVerify(body.phone, body.otp);
+  }
+
+  // Logged-in account: WhatsApp OTP to the user's own registered number
+  @Post("me/otp/send")
+  @UseGuards(JwtAuthGuard)
+  @SkipThrottle()
+  meOtpSend(@Req() req: AuthedRequest) {
+    return this.auth.meOtpSend(req.user.sub);
+  }
+
+  @Post("me/reset-password")
+  @UseGuards(JwtAuthGuard)
+  @SkipThrottle()
+  meResetPassword(
+    @Req() req: AuthedRequest,
+    @Body(new ZodValidationPipe(MeResetSchema)) body: { otp: string; newPassword: string },
+  ) {
+    return this.auth.meResetPassword(req.user.sub, body.otp, body.newPassword);
+  }
+
+  @Post("me/change-username")
+  @UseGuards(JwtAuthGuard)
+  @SkipThrottle()
+  meChangeUsername(
+    @Req() req: AuthedRequest,
+    @Body(new ZodValidationPipe(MeUsernameSchema)) body: { otp: string; newUsername: string },
+  ) {
+    return this.auth.meChangeUsername(req.user.sub, body.otp, body.newUsername);
   }
 }

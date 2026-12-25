@@ -34,11 +34,61 @@ function PwdField({ label, value, onChange }: { label: string; value: string; on
   );
 }
 
+/** WhatsApp OTP to the user's own registered number, with a 30s resend wait. */
+function useMyOtp() {
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [wait, setWait] = useState(0);
+  const [sending, setSending] = useState(false);
+  useEffect(() => {
+    if (wait <= 0) return;
+    const t = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(t);
+  }, [wait]);
+  async function send(): Promise<string | null> {
+    setSending(true);
+    try {
+      const r = await api<{ phone: string }>("/auth/me/otp/send", { method: "POST" });
+      setSentTo(r.phone); setWait(30);
+      return null;
+    } catch (e) { return (e as Error).message; } finally { setSending(false); }
+  }
+  return { sentTo, wait, sending, send, reset: () => { setSentTo(null); setWait(0); } };
+}
+type MyOtp = ReturnType<typeof useMyOtp>;
+
+function OtpBox({ otp, value, onChange, onError }: { otp: MyOtp; value: string; onChange: (v: string) => void; onError: (m: string) => void }) {
+  return (
+    <View style={{ marginBottom: 12 }}>
+      <Text style={s.hint}>
+        OTP sent on WhatsApp to {otp.sentTo}.{" "}
+        {otp.wait > 0 ? <Text>Resend in {otp.wait}s</Text> : (
+          <Text style={s.link} onPress={async () => { const e = await otp.send(); if (e) onError(e); }}>Resend OTP</Text>
+        )}
+      </Text>
+      <Text style={s.fieldLabel}>WhatsApp OTP</Text>
+      <TextInput
+        value={value}
+        onChangeText={(v) => onChange(v.replace(/\D/g, "").slice(0, 6))}
+        keyboardType="number-pad"
+        maxLength={6}
+        placeholder="6-digit OTP"
+        placeholderTextColor="#78716C"
+        style={[s.input, value ? { letterSpacing: 4 } : null, Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : null]}
+      />
+    </View>
+  );
+}
+
 export default function ProfileScreen({ navigation }: any) {
-  const { user, signOut } = useAuth();
+  const { user, signOut, updateUser } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<"info" | "password">("info");
+  const [tab, setTab] = useState<"info" | "password" | "username">("info");
+  const [pwdMode, setPwdMode] = useState<"current" | "otp">("current");
+  const pwdOtp = useMyOtp();
+  const userOtp = useMyOtp();
+  const [otpCode, setOtpCode] = useState("");
+  const [newUsername, setNewUsername] = useState("");
   const [currentPwd, setCurrentPwd] = useState("");
   const [newPwd, setNewPwd] = useState("");
   const [confirmPwd, setConfirmPwd] = useState("");
@@ -59,6 +109,61 @@ export default function ProfileScreen({ navigation }: any) {
       setMsg({ text: "Password changed successfully!", ok: true });
       setCurrentPwd(""); setNewPwd(""); setConfirmPwd("");
     } catch (e) { setMsg({ text: (e as Error).message, ok: false }); } finally { setBusy(false); }
+  }
+
+  async function sendPwdOtp() {
+    setMsg(null);
+    const e = await pwdOtp.send();
+    if (e) setMsg({ text: e, ok: false });
+  }
+
+  async function resetWithOtp() {
+    if (otpCode.length !== 6) { setMsg({ text: "Enter the 6-digit OTP", ok: false }); return; }
+    if (newPwd.length < 6) { setMsg({ text: "Min 6 characters", ok: false }); return; }
+    if (newPwd !== confirmPwd) { setMsg({ text: "Passwords do not match", ok: false }); return; }
+    setBusy(true); setMsg(null);
+    try {
+      await api("/auth/me/reset-password", { method: "POST", body: JSON.stringify({ otp: otpCode, newPassword: newPwd }) });
+      setMsg({ text: "Password reset successfully!", ok: true });
+      setOtpCode(""); setNewPwd(""); setConfirmPwd(""); pwdOtp.reset();
+    } catch (e) { setMsg({ text: (e as Error).message, ok: false }); } finally { setBusy(false); }
+  }
+
+  const currentUsername = profile?.username ?? user?.username ?? "";
+  function checkUsername(): string | null {
+    const v = newUsername.trim();
+    if (v.length < 3) return "Username must be at least 3 characters";
+    if (!/^[a-zA-Z0-9_.]+$/.test(v)) return "Use only letters, numbers, _ and .";
+    if (v === currentUsername) return "This is already your username";
+    return null;
+  }
+
+  async function sendUserOtp() {
+    const bad = checkUsername();
+    if (bad) { setMsg({ text: bad, ok: false }); return; }
+    setMsg(null);
+    const e = await userOtp.send();
+    if (e) setMsg({ text: e, ok: false });
+  }
+
+  async function changeUsername() {
+    const bad = checkUsername();
+    if (bad) { setMsg({ text: bad, ok: false }); return; }
+    if (otpCode.length !== 6) { setMsg({ text: "Enter the 6-digit OTP", ok: false }); return; }
+    setBusy(true); setMsg(null);
+    try {
+      const r = await api<{ username: string }>("/auth/me/change-username", {
+        method: "POST", body: JSON.stringify({ otp: otpCode, newUsername: newUsername.trim() }),
+      });
+      setProfile((p) => (p ? { ...p, username: r.username } : p));
+      await updateUser({ username: r.username });
+      setMsg({ text: `Username changed. Log in with "${r.username}" from now on.`, ok: true });
+      setNewUsername(""); setOtpCode(""); userOtp.reset();
+    } catch (e) { setMsg({ text: (e as Error).message, ok: false }); } finally { setBusy(false); }
+  }
+
+  function switchTab(k: "info" | "password" | "username") {
+    setTab(k); setMsg(null); setOtpCode("");
   }
 
   function handleLogout() {
@@ -96,9 +201,9 @@ export default function ProfileScreen({ navigation }: any) {
       </View>
 
       <View style={s.tabs}>
-        {(["info", "password"] as const).map((k) => (
-          <TouchableOpacity key={k} style={[s.tab, tab === k && s.tabActive]} onPress={() => setTab(k)}>
-            <Text style={[s.tabText, tab === k && s.tabTextActive]}>{k === "info" ? "Info" : "Change Password"}</Text>
+        {(["info", "password", "username"] as const).map((k) => (
+          <TouchableOpacity key={k} style={[s.tab, tab === k && s.tabActive]} onPress={() => switchTab(k)}>
+            <Text style={[s.tabText, tab === k && s.tabTextActive]}>{k === "info" ? "Info" : k === "password" ? "Password" : "Username"}</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -117,15 +222,83 @@ export default function ProfileScreen({ navigation }: any) {
         </View>
       )}
 
-      {tab === "password" && (
+      {tab === "password" && pwdMode === "current" && (
         <View style={s.card}>
           <PwdField label="Current Password" value={currentPwd} onChange={setCurrentPwd} />
           <PwdField label="New Password" value={newPwd} onChange={setNewPwd} />
           <PwdField label="Confirm New Password" value={confirmPwd} onChange={setConfirmPwd} />
-          {msg && <Text style={{ color: msg.ok ? "#16A34A" : "#B91C1C", fontSize: 15, marginBottom: 10 }}>{msg.text}</Text>}
+          {msg && <Text style={[s.msg, { color: msg.ok ? "#16A34A" : "#B91C1C" }]}>{msg.text}</Text>}
           <TouchableOpacity style={[s.primaryBtn, busy && { opacity: 0.6 }]} onPress={changePassword} disabled={busy}>
             <Text style={s.primaryBtnText}>{busy ? "Updating..." : "Update Password"}</Text>
           </TouchableOpacity>
+          <Text style={[s.link, { textAlign: "center", marginTop: 14 }]} onPress={() => { setPwdMode("otp"); setMsg(null); }}>
+            Forgot current password? Reset with WhatsApp OTP
+          </Text>
+        </View>
+      )}
+
+      {tab === "password" && pwdMode === "otp" && (
+        <View style={s.card}>
+          <Text style={s.cardHeading}>Reset password</Text>
+          <Text style={[s.hint, { marginBottom: 12 }]}>We will send an OTP to your registered WhatsApp number.</Text>
+          {!pwdOtp.sentTo ? (
+            <>
+              {msg && <Text style={[s.msg, { color: msg.ok ? "#16A34A" : "#B91C1C" }]}>{msg.text}</Text>}
+              <TouchableOpacity style={[s.primaryBtn, pwdOtp.sending && { opacity: 0.6 }]} onPress={sendPwdOtp} disabled={pwdOtp.sending}>
+                <Text style={s.primaryBtnText}>{pwdOtp.sending ? "Sending..." : "Send OTP on WhatsApp"}</Text>
+              </TouchableOpacity>
+            </>
+          ) : (
+            <>
+              <OtpBox otp={pwdOtp} value={otpCode} onChange={setOtpCode} onError={(m) => setMsg({ text: m, ok: false })} />
+              <PwdField label="New Password" value={newPwd} onChange={setNewPwd} />
+              <PwdField label="Confirm New Password" value={confirmPwd} onChange={setConfirmPwd} />
+              {msg && <Text style={[s.msg, { color: msg.ok ? "#16A34A" : "#B91C1C" }]}>{msg.text}</Text>}
+              <TouchableOpacity style={[s.primaryBtn, busy && { opacity: 0.6 }]} onPress={resetWithOtp} disabled={busy}>
+                <Text style={s.primaryBtnText}>{busy ? "Saving..." : "Reset Password"}</Text>
+              </TouchableOpacity>
+            </>
+          )}
+          <Text style={[s.link, { textAlign: "center", marginTop: 14 }]}
+            onPress={() => { setPwdMode("current"); pwdOtp.reset(); setOtpCode(""); setMsg(null); }}>
+            Use current password instead
+          </Text>
+        </View>
+      )}
+
+      {tab === "username" && (
+        <View style={s.card}>
+          <Text style={s.hint}>Your username</Text>
+          <Text style={[s.rowValue, { fontSize: 17, marginBottom: 14 }]}>{currentUsername || "…"}</Text>
+          <Text style={s.fieldLabel}>New Username</Text>
+          <TextInput
+            value={newUsername}
+            onChangeText={setNewUsername}
+            editable={!userOtp.sentTo}
+            autoCapitalize="none"
+            autoCorrect={false}
+            placeholder="letters, numbers, _ or ."
+            placeholderTextColor="#78716C"
+            style={[s.input, { marginBottom: 12 }, !!userOtp.sentTo && { opacity: 0.6 }, Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : null]}
+          />
+          {!userOtp.sentTo ? (
+            <>
+              {msg && <Text style={[s.msg, { color: msg.ok ? "#16A34A" : "#B91C1C" }]}>{msg.text}</Text>}
+              <TouchableOpacity style={[s.primaryBtn, userOtp.sending && { opacity: 0.6 }]} onPress={sendUserOtp} disabled={userOtp.sending}>
+                <Text style={s.primaryBtnText}>{userOtp.sending ? "Sending..." : "Send OTP on WhatsApp"}</Text>
+              </TouchableOpacity>
+            </>
+          ) : (
+            <>
+              <OtpBox otp={userOtp} value={otpCode} onChange={setOtpCode} onError={(m) => setMsg({ text: m, ok: false })} />
+              {msg && <Text style={[s.msg, { color: msg.ok ? "#16A34A" : "#B91C1C" }]}>{msg.text}</Text>}
+              <TouchableOpacity style={[s.primaryBtn, busy && { opacity: 0.6 }]} onPress={changeUsername} disabled={busy}>
+                <Text style={s.primaryBtnText}>{busy ? "Saving..." : "Change Username"}</Text>
+              </TouchableOpacity>
+              <Text style={[s.link, { textAlign: "center", marginTop: 14 }]}
+                onPress={() => { userOtp.reset(); setOtpCode(""); setMsg(null); }}>Cancel</Text>
+            </>
+          )}
         </View>
       )}
 
@@ -179,5 +352,8 @@ const s = StyleSheet.create({
   primaryBtn: { backgroundColor: BRAND, borderRadius: 12, paddingVertical: 13, alignItems: "center" },
   primaryBtnText: { color: "#fff", fontSize: 15, fontWeight: "700" },
   logoutBtn: { marginHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 14, borderRadius: 12, borderWidth: 1.5, borderColor: "#FECACA", backgroundColor: "#FEF2F2" },
+  hint: { fontSize: 15, color: TEXT_MUTED, marginBottom: 6 },
+  link: { fontSize: 15, fontWeight: "700", color: BRAND, textDecorationLine: "underline" },
+  msg: { fontSize: 15, marginBottom: 10 },
   logoutText: { color: "#B91C1C", fontSize: 15, fontWeight: "700" },
 });

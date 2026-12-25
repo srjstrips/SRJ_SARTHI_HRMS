@@ -9,6 +9,8 @@ type Ctx = {
   user: User | null;
   signIn: (accessToken: string, refreshToken: string, user: User, remember?: boolean) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Patch the saved user (e.g. after a username change). */
+  updateUser: (patch: Partial<User>) => Promise<void>;
   loading: boolean;
 };
 
@@ -74,8 +76,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
   };
 
+  const updateUser: Ctx["updateUser"] = async (patch) => {
+    if (!user) return;
+    const u = { ...user, ...patch };
+    await storage.set("user", JSON.stringify(u));
+    setUser(u);
+  };
+
   return (
-    <AuthCtx.Provider value={{ user, signIn, signOut, loading }}>
+    <AuthCtx.Provider value={{ user, signIn, signOut, updateUser, loading }}>
       {children}
     </AuthCtx.Provider>
   );

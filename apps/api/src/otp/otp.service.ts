@@ -1,7 +1,5 @@
 import {
   BadRequestException,
-  HttpException,
-  HttpStatus,
   Injectable,
   UnauthorizedException,
 } from "@nestjs/common";
@@ -11,8 +9,6 @@ import { WhatsAppService } from "../notifications/whatsapp.service";
 
 const OTP_TTL_MINUTES = 10;
 const MAX_ATTEMPTS = 5;
-const SEND_WINDOW_MINUTES = 10;
-const MAX_SENDS_PER_WINDOW = 3;
 
 function hashOtp(otp: string, phone: string): string {
   return createHash("sha256").update(`${phone}:${otp}`).digest("hex");
@@ -26,21 +22,7 @@ export class OtpService {
   ) {}
 
   async send(phone: string, purpose: "signup" | "login") {
-    const since = new Date(Date.now() - SEND_WINDOW_MINUTES * 60_000);
-    const recentRows = await this.prisma.otpToken.findMany({
-      where: { phone, purpose, createdAt: { gt: since } },
-      orderBy: { createdAt: "asc" },
-      select: { createdAt: true },
-    });
-    if (purpose !== "signup" && recentRows.length >= MAX_SENDS_PER_WINDOW) {
-      const unlockAt = recentRows[0].createdAt.getTime() + SEND_WINDOW_MINUTES * 60_000;
-      const mins = Math.max(1, Math.ceil((unlockAt - Date.now()) / 60_000));
-      throw new HttpException(
-        `Too many OTP requests. Please try again in ${mins} minute${mins === 1 ? "" : "s"}.`,
-        HttpStatus.TOO_MANY_REQUESTS,
-      );
-    }
-
+    // No send limit (owner decision): users may request a new OTP any time.
     const otp = String(randomInt(100000, 1_000_000));
     const expiresAt = new Date(Date.now() + OTP_TTL_MINUTES * 60_000);
 
