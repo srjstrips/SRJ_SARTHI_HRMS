@@ -15,6 +15,9 @@ interface Leave {
   reason: string;
   days: string | number;
   user?: { id: number; name: string };
+  /** From /leave/pending: which step this person may take. */
+  canLevel1?: boolean;
+  canLevel2?: boolean;
 }
 interface Balance { casual: string; sick: string; earned: string; year: number }
 
@@ -52,8 +55,8 @@ function LeaveCard({ item, showUser, actions }: { item: Leave; showUser?: boolea
 export default function LeavesScreen({ navigation }: any) {
   const { user } = useAuth();
   const role = user?.role as string | undefined;
-  const isHodQueue = role === "hod" || role === "super_admin";
-  const isHrQueue = role === "hr" || role === "director" || role === "super_admin";
+  const roleHod = role === "hod" || role === "super_admin";
+  const roleHr = role === "hr" || role === "director" || role === "super_admin";
 
   const [balance, setBalance] = useState<Balance | null>(null);
   const [mine, setMine] = useState<Leave[]>([]);
@@ -68,14 +71,17 @@ export default function LeavesScreen({ navigation }: any) {
       const [b, m] = await Promise.all([api<Balance>("/leave/balance"), api<Leave[]>("/leave/me")]);
       setBalance(b); setMine(m ?? []); setErr(null);
     } catch (e) { setErr((e as Error).message); }
-    if (isHodQueue || isHrQueue) {
-      try {
-        const q = (await api<Leave[]>("/leave/pending")) ?? [];
-        setHodQueue(q.filter((l) => l.status === "pending"));
-        setHrQueue(q.filter((l) => l.status === "hod_approved"));
-      } catch { /* queue is optional */ }
-    }
+    // Anyone can be a leave approver (Super admin sets them), so always ask; the list holds only what this person may approve.
+    try {
+      const q = (await api<Leave[]>("/leave/pending")) ?? [];
+      setHodQueue(q.filter((l) => l.status === "pending" && l.canLevel1));
+      setHrQueue(q.filter((l) => l.status === "hod_approved" && l.canLevel2));
+    } catch { /* queue is optional */ }
   }
+
+  // Leave approvers set by Super admin can have any role, so also show a queue that has items.
+  const isHodQueue = roleHod || hodQueue.length > 0;
+  const isHrQueue = roleHr || hrQueue.length > 0;
 
   async function onRefresh() { setRefreshing(true); await load(); setRefreshing(false); }
   useEffect(() => { load(); }, [role]);
@@ -158,7 +164,7 @@ export default function LeavesScreen({ navigation }: any) {
 
         {isHodQueue && (
           <>
-            <Text variant="titleSmall" style={styles.section}>Pending — HOD review</Text>
+            <Text variant="titleSmall" style={styles.section}>Pending — first approval</Text>
             {hodQueue.length === 0 && <Text style={styles.empty}>Nothing to review</Text>}
             {hodQueue.map((l) => <LeaveCard key={l.id} item={l} showUser actions={queueActions(l.id, "hod")} />)}
           </>
@@ -166,7 +172,7 @@ export default function LeavesScreen({ navigation }: any) {
 
         {isHrQueue && (
           <>
-            <Text variant="titleSmall" style={styles.section}>Pending — HR final</Text>
+            <Text variant="titleSmall" style={styles.section}>Pending — final approval</Text>
             {hrQueue.length === 0 && <Text style={styles.empty}>Nothing to review</Text>}
             {hrQueue.map((l) => <LeaveCard key={l.id} item={l} showUser actions={queueActions(l.id, "hr")} />)}
           </>

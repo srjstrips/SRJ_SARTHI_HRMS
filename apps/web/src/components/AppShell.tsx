@@ -80,6 +80,7 @@ export const NAV_GROUPS: NavGroup[] = [
     roles: ADMIN,
     items: [
       { href: "/admin/signup-approvers", label: "Signup approvers", icon: SettingsIcon, roles: ["super_admin"] },
+      { href: "/admin/leave-approvers", label: "Leave approvers", icon: SettingsIcon, roles: ["super_admin"] },
       { href: "/employees", label: "Employees", icon: UsersIcon },
       { href: "/reports", label: "Reports", icon: ReportIcon },
       { href: "/training", label: "Training", icon: ReportIcon },

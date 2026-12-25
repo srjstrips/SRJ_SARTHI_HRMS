@@ -23,6 +23,7 @@ const TILES: Tile[] = [
   { label: "Pending signups", icon: "person-add-outline", screen: "PendingSignups" },
   { label: "Reports", icon: "bar-chart-outline", screen: "Reports", roles: MANAGERS },
   { label: "Signup approvers", icon: "shield-checkmark-outline", screen: "SignupApprovers", roles: ["super_admin"] },
+  { label: "Leave approvers", icon: "calendar-number-outline", screen: "LeaveApprovers", roles: ["super_admin"] },
   { label: "Chat admin", icon: "chatbubbles-outline", screen: "ChatAdmin", roles: ["super_admin", "director", "hr"] },
   { label: "My profile", icon: "person-outline", screen: "Profile" },
 ];

@@ -94,6 +94,8 @@ type LeaveApp = {
   status: "pending" | "hod_approved" | "hod_rejected" | "approved" | "rejected" | "cancelled";
   hodRemark?: string | null; hrRemark?: string | null; createdAt?: string;
   user?: { id: number; name: string };
+  /** From /leave/pending: which step this person may take. */
+  canLevel1?: boolean; canLevel2?: boolean;
 };
 
 const TYPES: { value: LeaveType; label: string; hint: string }[] = [
@@ -156,12 +158,13 @@ export default function LeavePage() {
   async function load() {
     const [b, m] = await Promise.all([apiJson<Balance>("/leave/balance"), apiJson<LeaveApp[]>("/leave/me")]);
     setBalance(b); setMine(m);
-    const r = localStorage.getItem("role");
-    if (r && ["hod", "hr", "director", "super_admin"].includes(r)) {
-      apiJson<LeaveApp[]>("/leave/pending")
-        .then((q) => { setHodQueue(q.filter((l) => l.status === "pending")); setHrQueue(q.filter((l) => l.status === "hod_approved")); })
-        .catch((e) => toast.error(e.message));
-    }
+    // Anyone can be a leave approver (Super admin sets them), so always ask; the list holds only what this person may approve.
+    apiJson<LeaveApp[]>("/leave/pending")
+      .then((q) => {
+        setHodQueue(q.filter((l) => l.status === "pending" && l.canLevel1));
+        setHrQueue(q.filter((l) => l.status === "hod_approved" && l.canLevel2));
+      })
+      .catch((e) => toast.error(e.message));
   }
   useEffect(() => { setRole(localStorage.getItem("role")); load().catch((e) => toast.error(e.message)); }, []);
 
@@ -242,8 +245,8 @@ export default function LeavePage() {
             </section>
           </div>
 
-          {(role === "hod" || role === "super_admin") && <Queue title="Waiting for your approval (HOD)" items={hodQueue} who="hod" onDecide={decide} />}
-          {(role === "hr" || role === "director" || role === "super_admin") && <Queue title="Waiting for HR final approval" items={hrQueue} who="hr" onDecide={decide} />}
+          {(role === "hod" || role === "super_admin" || hodQueue.length > 0) && <Queue title="Waiting for your approval (first step)" items={hodQueue} who="hod" onDecide={decide} />}
+          {(role === "hr" || role === "director" || role === "super_admin" || hrQueue.length > 0) && <Queue title="Waiting for your final approval" items={hrQueue} who="hr" onDecide={decide} />}
         </>
       )}
     </div>

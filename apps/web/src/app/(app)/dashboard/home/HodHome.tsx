@@ -8,6 +8,7 @@ import { CARD, BTN_GREEN, BTN_OUTLINE, BTN_PRIMARY, BTN_DANGER_OUTLINE, Empty, P
 type Leave = {
   id: number; type: string; startDate: string; endDate: string; reason: string | null; days?: number;
   user: { id: number; name: string };
+  canLevel1?: boolean;
 };
 
 const initials = (n: string) => n.split(" ").map((p) => p[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
@@ -28,7 +29,6 @@ function Stat({ label, value, tone, href, hint }: { label: string; value: number
 export default function HodHome({ data, name }: { data: any; name: string }) {
   const [leaves, setLeaves] = useState<Leave[] | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
-  const isHod = typeof window !== "undefined" && localStorage.getItem("role") === "hod"; // only HODs may decide leave (API rule)
 
   useEffect(() => { apiJson<Leave[]>("/leave/pending").then(setLeaves).catch(() => setLeaves([])); }, []);
 
@@ -81,7 +81,7 @@ export default function HodHome({ data, name }: { data: any; name: string }) {
                     <div className="text-base font-bold">{l.user.name} · {typeLabel(l.type)}{l.days ? `, ${l.days} day${l.days === 1 ? "" : "s"}` : ""}</div>
                     <div className="mt-1 text-base text-ink-muted">{fmt(l.startDate)} – {fmt(l.endDate)}{l.reason ? ` · “${l.reason}”` : ""}</div>
                   </div>
-                  {isHod ? (
+                  {l.canLevel1 ? (
                     <div className="flex gap-2.5">
                       <button type="button" onClick={() => decide(l, "reject")} disabled={busy === l.id} className={BTN_DANGER_OUTLINE}>Reject</button>
                       <button type="button" onClick={() => decide(l, "approve")} disabled={busy === l.id} className={`${BTN_GREEN} px-7`}>Approve</button>

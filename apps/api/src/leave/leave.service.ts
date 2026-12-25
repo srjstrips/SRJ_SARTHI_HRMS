@@ -67,26 +67,10 @@ export class LeaveService {
     if (app.status !== "pending") {
       throw new BadRequestException("Application is not in pending state");
     }
-
-    // HOD may decide only for their own department (Super admin may decide any).
-    if (actorRole !== "super_admin") {
-      const employee = await this.prisma.user.findUnique({
-        where: { id: app.userId },
-        select: { subDepartmentId: true, departmentId: true },
-      });
-      if (employee?.subDepartmentId) {
-        const manages = await this.prisma.hodSubDepartment.findFirst({
-          where: { hodUserId, subDepartmentId: employee.subDepartmentId },
-        });
-        if (!manages) throw new ForbiddenException("Not your department");
-      } else {
-        // No sub-department on the employee: the HOD must be in the same department.
-        const hod = await this.prisma.user.findUnique({ where: { id: hodUserId }, select: { departmentId: true } });
-        if (!hod?.departmentId || hod.departmentId !== employee?.departmentId) {
-          throw new ForbiddenException("Not your department");
-        }
-      }
-    }
+    if (app.userId === hodUserId && actorRole !== "super_admin") throw new ForbiddenException("You cannot approve your own leave");
+    const ctx = await this.approverContext(hodUserId, actorRole ?? "");
+    const emp = await this.employeeScope(app.userId);
+    if (!this.canLevel1(ctx, emp)) throw new ForbiddenException("You are not the first approver for this department");
 
     return this.prisma.leaveApplication.update({
       where: { id: applicationId },
@@ -96,11 +80,15 @@ export class LeaveService {
 
   // ─── HR / Admin Final Decision ──────────────────────────────────────────────
 
-  async hrDecide(hrUserId: number, applicationId: number, action: "approved" | "rejected", remark?: string) {
+  async hrDecide(hrUserId: number, applicationId: number, action: "approved" | "rejected", remark?: string, actorRole?: string, companyId?: number) {
     const app = await this.findOrFail(applicationId);
     if (app.status !== "hod_approved" && app.status !== "pending") {
       throw new BadRequestException("Application must be HOD-approved or pending before HR decision");
     }
+    if (app.userId === hrUserId && actorRole !== "super_admin") throw new ForbiddenException("You cannot approve your own leave");
+    const ctx = await this.approverContext(hrUserId, actorRole ?? "", companyId);
+    const emp = await this.employeeScope(app.userId);
+    if (!this.canLevel2(ctx, emp)) throw new ForbiddenException("You are not the final approver for this department");
 
     const updated = await this.prisma.leaveApplication.update({
       where: { id: applicationId },
@@ -152,41 +140,136 @@ export class LeaveService {
     });
   }
 
-  async listForApproval(hodOrHrUserId: number, role: string, companyId?: number) {
-    if (role === "hod" || role === "sub_hod") {
-      const subs = await this.prisma.hodSubDepartment.findMany({
-        where: { hodUserId: hodOrHrUserId },
-        select: { subDepartmentId: true },
-      });
-      const subIds = subs.map((s) => s.subDepartmentId);
-      const me = await this.prisma.user.findUnique({ where: { id: hodOrHrUserId }, select: { departmentId: true } });
-      // Same rule as hodDecide: own sub-departments, plus own-department staff with no sub-department.
-      const scope = [
-        { subDepartmentId: { in: subIds } },
-        ...(me?.departmentId ? [{ subDepartmentId: null, departmentId: me.departmentId }] : []),
-      ];
-      return this.prisma.leaveApplication.findMany({
-        where: {
-          status: "pending",
-          userId: { not: hodOrHrUserId },
-          user: {
-            OR: scope,
-            ...(companyId ? { companyMap: { some: { companyId } } } : {}),
+  /**
+   * Leave waiting for this person. Each item says which step they may take:
+   * canLevel1 (first approval, normally the HOD) and canLevel2 (final approval, normally HR).
+   */
+  async listForApproval(userId: number, role: string, companyId?: number) {
+    const ctx = await this.approverContext(userId, role, companyId);
+    const apps = await this.prisma.leaveApplication.findMany({
+      where: { status: { in: ["pending", "hod_approved"] }, ...(role === "super_admin" ? {} : { userId: { not: userId } }) },
+      include: {
+        user: {
+          select: {
+            id: true, name: true, username: true, departmentId: true, subDepartmentId: true,
+            companyMap: { select: { companyId: true } },
           },
         },
-        include: { user: { select: { id: true, name: true, username: true } } },
-        orderBy: { createdAt: "asc" },
-      });
-    }
-    // HR — sirf apni company ke leaves; Admin/Director — sab
-    const companyFilter = companyId && role === "hr"
-      ? { user: { companyMap: { some: { companyId } } } }
-      : {};
-    return this.prisma.leaveApplication.findMany({
-      where: { status: { in: ["pending", "hod_approved"] }, ...companyFilter },
-      include: { user: { select: { id: true, name: true, username: true } } },
+      },
       orderBy: { createdAt: "asc" },
     });
+    const out = [];
+    for (const a of apps) {
+      const emp = { departmentId: a.user.departmentId, subDepartmentId: a.user.subDepartmentId, companyIds: a.user.companyMap.map((c) => c.companyId) };
+      const canLevel1 = a.status === "pending" && this.canLevel1(ctx, emp);
+      const canLevel2 = this.canLevel2(ctx, emp);
+      if (!canLevel1 && !canLevel2) continue;
+      // HOD-only approvers see just the first step, as before.
+      if (a.status === "hod_approved" && !canLevel2) continue;
+      if (a.status === "pending" && !canLevel1 && !this.isFallbackFinal(ctx)) continue;
+      const { companyMap: _c, departmentId: _d, subDepartmentId: _s, ...user } = a.user;
+      out.push({ ...a, user, canLevel1, canLevel2 });
+    }
+    return out;
+  }
+
+  // ─── Leave approvers (who approves which department, per level) ────────────
+
+  /** Everything needed to decide what one person may approve. */
+  private async approverContext(userId: number, role: string, companyId?: number) {
+    const [rows, subs, me, mine] = await Promise.all([
+      this.prisma.leaveApprover.findMany({ select: { userId: true, departmentId: true, level: true } }),
+      this.prisma.hodSubDepartment.findMany({ where: { hodUserId: userId }, select: { subDepartmentId: true } }),
+      this.prisma.user.findUnique({ where: { id: userId }, select: { departmentId: true } }),
+      this.prisma.companyUserMap.findMany({ where: { userId }, select: { companyId: true } }),
+    ]);
+    const configured = { 1: new Set<number>(), 2: new Set<number>() } as Record<1 | 2, Set<number>>;
+    const assigned = { 1: new Set<number>(), 2: new Set<number>() } as Record<1 | 2, Set<number>>;
+    for (const r of rows) {
+      const lvl = (r.level === 2 ? 2 : 1) as 1 | 2;
+      configured[lvl].add(r.departmentId);
+      if (r.userId === userId) assigned[lvl].add(r.departmentId);
+    }
+    const companies = new Set<number>(mine.map((c) => c.companyId));
+    if (companyId) companies.add(companyId);
+    return {
+      userId, role, configured, assigned, companies,
+      subDeptIds: new Set(subs.map((s) => s.subDepartmentId)),
+      departmentId: me?.departmentId ?? null,
+    };
+  }
+
+  private async employeeScope(userId: number) {
+    const u = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { departmentId: true, subDepartmentId: true, companyMap: { select: { companyId: true } } },
+    });
+    return { departmentId: u?.departmentId ?? null, subDepartmentId: u?.subDepartmentId ?? null, companyIds: (u?.companyMap ?? []).map((c) => c.companyId) };
+  }
+
+  /** First approval: the department's level-1 approvers if any are set, else the HOD rule. */
+  private canLevel1(ctx: Awaited<ReturnType<LeaveService["approverContext"]>>, emp: { departmentId: number | null; subDepartmentId: number | null }) {
+    if (ctx.role === "super_admin") return true;
+    if (emp.departmentId && ctx.configured[1].has(emp.departmentId)) return ctx.assigned[1].has(emp.departmentId);
+    if (ctx.role !== "hod" && ctx.role !== "sub_hod") return false;
+    if (emp.subDepartmentId) return ctx.subDeptIds.has(emp.subDepartmentId);
+    return !!ctx.departmentId && ctx.departmentId === emp.departmentId;
+  }
+
+  /** Final approval: the department's level-2 approvers if any are set, else HR of the same company or a director. */
+  private canLevel2(ctx: Awaited<ReturnType<LeaveService["approverContext"]>>, emp: { departmentId: number | null; companyIds: number[] }) {
+    if (ctx.role === "super_admin") return true;
+    if (emp.departmentId && ctx.configured[2].has(emp.departmentId)) return ctx.assigned[2].has(emp.departmentId);
+    if (ctx.role === "director") return true;
+    if (ctx.role === "hr") return emp.companyIds.length === 0 || emp.companyIds.some((c) => ctx.companies.has(c));
+    return false;
+  }
+
+  /** Default final approvers (HR/director/admin) also see requests still waiting for the first step. */
+  private isFallbackFinal(ctx: { role: string }) {
+    return ["hr", "director", "super_admin"].includes(ctx.role);
+  }
+
+  async listApprovers() {
+    const rows = await this.prisma.leaveApprover.findMany({
+      include: {
+        user: { select: { id: true, name: true, username: true, role: true, designation: true, status: true } },
+        department: { select: { id: true, name: true } },
+      },
+      orderBy: [{ user: { name: "asc" } }, { department: { name: "asc" } }],
+    });
+    type Row = (typeof rows)[number];
+    const byUser = new Map<number, { user: Row["user"]; level1: { id: number; name: string }[]; level2: { id: number; name: string }[] }>();
+    for (const r of rows) {
+      const e = byUser.get(r.userId) ?? { user: r.user, level1: [], level2: [] };
+      (r.level === 2 ? e.level2 : e.level1).push(r.department);
+      byUser.set(r.userId, e);
+    }
+    return [...byUser.values()];
+  }
+
+  /** Replace a person's departments for both levels. Both empty removes them. */
+  async setApprover(userId: number, level1: number[], level2: number[]) {
+    const clean = (xs: number[]) => [...new Set((xs ?? []).map(Number).filter((n) => Number.isInteger(n) && n > 0))];
+    const l1 = clean(level1);
+    const l2 = clean(level2);
+    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { id: true, status: true } });
+    if (!user) throw new NotFoundException("User not found");
+    if ((l1.length || l2.length) && user.status !== "active") throw new BadRequestException("Only active employees can approve leave");
+    const all = [...new Set([...l1, ...l2])];
+    if (all.length) {
+      const found = await this.prisma.department.count({ where: { id: { in: all } } });
+      if (found !== all.length) throw new BadRequestException("One or more departments were not found");
+    }
+    const data = [
+      ...l1.map((departmentId) => ({ userId, departmentId, level: 1 })),
+      ...l2.map((departmentId) => ({ userId, departmentId, level: 2 })),
+    ];
+    await this.prisma.$transaction([
+      this.prisma.leaveApprover.deleteMany({ where: { userId } }),
+      ...(data.length ? [this.prisma.leaveApprover.createMany({ data })] : []),
+    ]);
+    return { ok: true, userId, level1: l1, level2: l2 };
   }
 
   async getBalance(userId: number, year: number) {

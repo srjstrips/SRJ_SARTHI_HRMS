@@ -6,6 +6,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Put,
   Query,
   Req,
   UseGuards,
@@ -46,9 +47,8 @@ export class LeaveController {
     });
   }
 
+  // Anyone may ask: the list holds only what this person may approve (leave approvers can have any role).
   @Get("pending")
-  @UseGuards(RolesGuard)
-  @Roles("hod", "hr", "director", "super_admin")
   pendingForApproval(@Req() req: AuthedRequest) {
     return this.leave.listForApproval(req.user.sub, req.user.role, (req.user as any).companyId);
   }
@@ -60,9 +60,8 @@ export class LeaveController {
     return this.leave.listAll(req.user.role, deptId ? Number(deptId) : undefined, year ? Number(year) : undefined);
   }
 
+  // First approval. Who may decide is checked in the service (HOD rule or the department's leave approvers).
   @Post(":id/hod-decide")
-  @UseGuards(RolesGuard)
-  @Roles("hod", "super_admin")
   hodDecide(
     @Req() req: AuthedRequest,
     @Param("id", ParseIntPipe) id: number,
@@ -72,9 +71,8 @@ export class LeaveController {
     return this.leave.hodDecide(req.user.sub, id, action as any, body.remark, req.user.role);
   }
 
+  // Final approval. Who may decide is checked in the service (HR/director rule or the department's leave approvers).
   @Post(":id/hr-decide")
-  @UseGuards(RolesGuard)
-  @Roles("hr", "director", "super_admin")
   hrDecide(
     @Req() req: AuthedRequest,
     @Param("id", ParseIntPipe) id: number,
@@ -82,7 +80,27 @@ export class LeaveController {
   ) {
     // Clients send "approve" | "reject"; the leave status values are "approved" | "rejected".
     const action = body.decision === "approve" ? "approved" : "rejected";
-    return this.leave.hrDecide(req.user.sub, id, action, body.remark);
+    return this.leave.hrDecide(req.user.sub, id, action, body.remark, req.user.role, (req.user as any).companyId);
+  }
+
+  // ── Super admin: who approves leave for which departments ──────────────
+
+  @Get("approvers")
+  @UseGuards(RolesGuard)
+  @Roles("super_admin")
+  listApprovers() {
+    return this.leave.listApprovers();
+  }
+
+  /** Replace a person's departments for both levels. Both lists empty removes them. */
+  @Put("approvers/:userId")
+  @UseGuards(RolesGuard)
+  @Roles("super_admin")
+  setApprover(
+    @Param("userId", ParseIntPipe) userId: number,
+    @Body() body: { level1?: number[]; level2?: number[] },
+  ) {
+    return this.leave.setApprover(userId, Array.isArray(body?.level1) ? body.level1 : [], Array.isArray(body?.level2) ? body.level2 : []);
   }
 
   @Post(":id/cancel")

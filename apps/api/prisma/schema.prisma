@@ -84,6 +84,7 @@ model Department {
   subDepartments  SubDepartment[]
   users           User[]
   signupApprovers SignupApprover[]
+  leaveApprovers  LeaveApprover[]
   createdAt       DateTime         @default(now())
 
   @@unique([companyId, name])
@@ -151,6 +152,7 @@ model User {
   noticeCommentLikes      NoticeCommentLike[]
   noticeViews             NoticeView[]
   signupApproverDepts     SignupApprover[]
+  leaveApproverDepts      LeaveApprover[]
   chatReactions           ChatReaction[]
   chatHides               ChatMessageHide[]
   chatStars               ChatStarredMessage[]
@@ -1029,6 +1031,21 @@ model SignupApprover {
 
   @@id([userId, departmentId])
   @@index([departmentId])
+}
+
+/// Who approves leave for a department. level 1 = first approval (instead of the HOD),
+/// level 2 = final approval (instead of HR). A department with no rows for a level keeps
+/// the default rule for that level.
+model LeaveApprover {
+  userId       Int
+  departmentId Int
+  level        Int
+  createdAt    DateTime   @default(now())
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  @@id([userId, departmentId, level])
+  @@index([departmentId, level])
 }
 
 /// "My Files": personal folders. Visible to the owner, their department's HOD, and admins.

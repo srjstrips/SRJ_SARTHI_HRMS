@@ -111,6 +111,7 @@ const DRAWER_GROUPS: { title: string; items: NavItem[] }[] = [
     { label: "Assignments", screen: "Assignments", icon: "git-network-outline", roles: TOP },
     { label: "Masters", screen: "Masters", icon: "settings-outline", roles: ["super_admin", "hr"] },
     { label: "Signup approvers", screen: "SignupApprovers", icon: "shield-checkmark-outline", roles: ["super_admin"] },
+    { label: "Leave approvers", screen: "LeaveApprovers", icon: "calendar-number-outline", roles: ["super_admin"] },
     { label: "Chat admin", screen: "ChatAdmin", icon: "chatbubbles-outline", roles: TOP },
     { label: "Security", screen: "Security", icon: "lock-closed-outline", roles: TOP },
   ] },
