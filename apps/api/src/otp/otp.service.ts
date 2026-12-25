@@ -44,11 +44,16 @@ export class OtpService {
     const otp = String(randomInt(100000, 1_000_000));
     const expiresAt = new Date(Date.now() + OTP_TTL_MINUTES * 60_000);
 
-    await this.prisma.otpToken.create({
+    const row = await this.prisma.otpToken.create({
       data: { phone, purpose, otpHash: hashOtp(otp, phone), expiresAt },
     });
 
-    await this.whatsapp.sendOtp(phone, otp);
+    try {
+      await this.whatsapp.sendOtp(phone, otp);
+    } catch (e) {
+      await this.prisma.otpToken.delete({ where: { id: row.id } }).catch(() => undefined);
+      throw e;
+    }
     return { sent: true, expiresInSec: OTP_TTL_MINUTES * 60 };
   }
 

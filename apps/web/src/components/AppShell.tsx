@@ -102,6 +102,27 @@ const TABS = [
   { href: "/more", label: "More", icon: MenuIcon },
 ];
 
+/**
+ * Pages the server only serves to some roles. Opening one by link with another role shows a
+ * clear "no access" message instead of a half-empty page. Matches the API's role checks.
+ */
+const ROUTE_ROLES: [string, Role[]][] = [
+  ["/leave/admin", ["super_admin", "director", "hr"]],
+  ["/kra/hod-self", ["super_admin", "hod", "sub_hod"]],
+  ["/kra/team", ["super_admin", "hod"]],
+  ["/kra/director", ["super_admin", "director"]],
+  ["/kra/insights", ["super_admin", "director", "hr", "hod"]],
+  ["/employees", ["super_admin", "director", "hr", "hod"]],
+  ["/admin/assignments", ["super_admin", "director", "hr", "hod"]],
+  ["/admin/chat", ["super_admin", "director", "hr"]],
+  ["/security", ["super_admin", "director", "hr"]],
+];
+function allowedOn(pathname: string, role: Role) {
+  if (!role) return true; // role not loaded yet
+  const rule = ROUTE_ROLES.find(([p]) => pathname === p || pathname.startsWith(p + "/"));
+  return !rule || rule[1].includes(role);
+}
+
 export function visibleGroups(role: Role, flags: NavFlags = {}): NavGroup[] {
   const allowed = (i: NavItem) =>
     (!i.roles || (role && i.roles.includes(role))) && (i.needs !== "signupApprover" || !!flags.signupApprover);
@@ -283,7 +304,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         <main className={`flex-1 overflow-y-auto px-4 pt-6 sm:px-6 lg:px-8 lg:pb-10 lg:pt-8 ${hideTabs ? "pb-6" : "pb-28"}`}>
-          <div className="w-full">{children}</div>
+          <div className="w-full">
+            {allowedOn(pathname, role) ? children : (
+              <div className="mx-auto mt-10 max-w-md rounded-[16px] border border-line bg-white p-8 text-center">
+                <p className="text-[1.25rem] font-bold text-ink">You don&apos;t have access to this page</p>
+                <p className="mt-2 text-base text-ink-muted">This page is for other roles. If you need it for your work, please ask HR.</p>
+                <Link href="/dashboard" className="mt-5 inline-flex min-h-[44px] items-center rounded-[12px] bg-brand px-5 text-base font-bold text-white hover:bg-brand-600">Go to Home</Link>
+              </div>
+            )}
+          </div>
         </main>
 
         {/* Bottom tab bar (phone / tablet) */}

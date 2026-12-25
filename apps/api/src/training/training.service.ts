@@ -1,5 +1,5 @@
-import { Injectable, UnauthorizedException } from "@nestjs/common";
-import { createHmac } from "crypto";
+import { Injectable, ServiceUnavailableException, UnauthorizedException } from "@nestjs/common";
+import { createHmac, timingSafeEqual } from "crypto";
 import { PrismaService } from "../prisma/prisma.service";
 
 @Injectable()
@@ -9,13 +9,12 @@ export class TrainingService {
   // Google Forms webhook ingestion (HMAC-secured)
   async ingestWebhook(payload: any, signature: string) {
     const secret = process.env.TRAINING_WEBHOOK_SECRET ?? "";
-    if (secret) {
-      const expected = createHmac("sha256", secret)
-        .update(JSON.stringify(payload))
-        .digest("hex");
-      if (signature !== `sha256=${expected}`) {
-        throw new UnauthorizedException("Invalid webhook signature");
-      }
+    // Without a secret anyone could post fake training records, so the webhook stays closed.
+    if (!secret) throw new ServiceUnavailableException("Training webhook is not set up");
+    const expected = Buffer.from(`sha256=${createHmac("sha256", secret).update(JSON.stringify(payload)).digest("hex")}`);
+    const given = Buffer.from(String(signature ?? ""));
+    if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
+      throw new UnauthorizedException("Invalid webhook signature");
     }
 
     return this.prisma.trainingFeedback.create({

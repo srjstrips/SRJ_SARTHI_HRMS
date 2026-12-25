@@ -40,6 +40,8 @@ services:
       FIREBASE_CLIENT_EMAIL: ${FIREBASE_CLIENT_EMAIL:-}
       FIREBASE_PRIVATE_KEY: ${FIREBASE_PRIVATE_KEY:-}
       UPLOAD_DIR: /data/uploads
+      # Google Forms training webhook signing secret. Empty = webhook closed.
+      TRAINING_WEBHOOK_SECRET: ${TRAINING_WEBHOOK_SECRET:-}
     volumes: [uploads:/data/uploads]
     depends_on:
       postgres:

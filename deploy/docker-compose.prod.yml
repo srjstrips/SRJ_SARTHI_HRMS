@@ -100,6 +100,8 @@ services:
       S3_SECRET_KEY: ${S3_SECRET_KEY:-disabled}
       S3_BUCKET: ${S3_BUCKET:-sarthi-uploads}
       UPLOAD_DIR: /data/uploads
+      # Google Forms training webhook signing secret. Empty = webhook closed.
+      TRAINING_WEBHOOK_SECRET: ${TRAINING_WEBHOOK_SECRET:-}
     volumes:
       - sarthi_uploads:/data/uploads
     ports:

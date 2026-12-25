@@ -4,6 +4,7 @@ import {
 } from "@nestjs/common";
 import { ProjectsService } from "./projects.service";
 import { JwtAuthGuard, type AuthedRequest } from "../auth/jwt.guard";
+import { Roles, RolesGuard } from "../auth/roles.guard";
 
 @Controller("projects")
 @UseGuards(JwtAuthGuard)
@@ -11,6 +12,8 @@ export class ProjectsController {
   constructor(private projects: ProjectsService) {}
 
   @Post()
+  @UseGuards(RolesGuard)
+  @Roles("super_admin", "director", "hr", "hod") // employees can join projects, not create them
   create(@Req() req: AuthedRequest, @Body() body: any) {
     return this.projects.create(req.user.sub, {
       ...body,

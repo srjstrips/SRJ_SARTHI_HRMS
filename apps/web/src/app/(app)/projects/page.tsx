@@ -26,6 +26,8 @@ export default function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
+  const [canCreate, setCanCreate] = useState(false);
+  useEffect(() => { setCanCreate(["super_admin", "director", "hr", "hod"].includes(localStorage.getItem("role") ?? "")); }, []);
 
   async function load() {
     setLoading(true);
@@ -41,9 +43,11 @@ export default function ProjectsPage() {
     <div className="p-6 space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-[1.25rem] font-semibold text-ink">Projects</h1>
-        <button onClick={() => setShowAdd(true)} className="rounded-lg bg-brand-500 px-4 py-2 text-base font-medium text-white hover:bg-brand-600">
-          + New Project
-        </button>
+        {canCreate && (
+          <button onClick={() => setShowAdd(true)} className="rounded-lg bg-brand-500 px-4 py-2 text-base font-medium text-white hover:bg-brand-600">
+            + New Project
+          </button>
+        )}
       </div>
 
       {loading ? (

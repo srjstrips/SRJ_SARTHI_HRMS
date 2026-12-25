@@ -4,6 +4,7 @@ import {
   StyleSheet, ActivityIndicator, Modal, Dimensions,
 } from "react-native";
 import { api } from "../api/client";
+import { useAuth } from "../auth/AuthContext";
 import Sheet from "../components/Sheet";
 import DateField from "../components/DateField";
 
@@ -26,6 +27,8 @@ const STATUS_BG: Record<string, string> = {
 };
 
 export default function ProjectsScreen({ navigation }: any) {
+  const { user } = useAuth();
+  const canCreate = ["super_admin", "director", "hr", "hod"].includes(user?.role ?? ""); // employees join projects, they do not create them
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
@@ -50,9 +53,11 @@ export default function ProjectsScreen({ navigation }: any) {
     <View style={styles.container}>
       <View style={styles.topBar}>
         <Text style={styles.topTitle}>Projects</Text>
-        <TouchableOpacity style={styles.addBtn} onPress={() => setShowAdd(true)}>
-          <Text style={styles.addBtnText}>+ New</Text>
-        </TouchableOpacity>
+        {canCreate && (
+          <TouchableOpacity style={styles.addBtn} onPress={() => setShowAdd(true)}>
+            <Text style={styles.addBtnText}>+ New</Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       {loading ? (
