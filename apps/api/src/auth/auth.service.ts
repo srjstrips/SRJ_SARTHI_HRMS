@@ -212,6 +212,28 @@ export class AuthService {
     return { sent: true };
   }
 
+  // Forgot username: step 1 -- same checks as password reset, then a WhatsApp OTP
+  async forgotUsernameSend(phone: string) {
+    const profile = await this.findProfileByPhone(phone);
+    this.assertPhoneUsable(profile);
+    await this.otp.send(phone, "login");
+    return { sent: true };
+  }
+
+  // Forgot username: step 2 -- after the OTP, list every active account on that number
+  async forgotUsernameVerify(phone: string, otp: string) {
+    const profile = await this.findProfileByPhone(phone);
+    this.assertPhoneUsable(profile);
+    await this.otp.verify(phone, otp, "login");
+    const digits = phone.replace(/\D/g, "").slice(-10);
+    const rows = await this.prisma.$queryRaw<{ username: string; name: string }[]>`
+      SELECT u.username, u.name FROM "EmployeeProfile" p JOIN "User" u ON u.id = p."userId"
+      WHERE right(regexp_replace(p."contactNumber", '[^0-9]', '', 'g'), 10) = ${digits}
+        AND u.status = 'active'
+      ORDER BY u.id`;
+    return { usernames: rows };
+  }
+
   // Forgot password: step 2 â€" verify OTP + set new password
   async forgotPasswordReset(phone: string, otp: string, newPassword: string) {
     const profile = await this.findProfileByPhone(phone);

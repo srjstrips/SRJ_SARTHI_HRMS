@@ -151,7 +151,10 @@ function PasswordForm({
   return (
     <form onSubmit={submitCredentials} className="space-y-6" noValidate>
       <div>
-        <FieldLabel htmlFor="username">Employee ID or username</FieldLabel>
+        <div className="mb-2 flex items-baseline justify-between gap-3">
+          <label htmlFor="username" className="text-[16px] font-bold text-ink lg:text-[15px]">Employee ID or username</label>
+          <Link href="/forgot-username" className="text-[15px] font-bold text-brand-600 underline underline-offset-2 hover:text-brand">Forgot username?</Link>
+        </div>
         <TextField
           id="username"
           ref={userRef}

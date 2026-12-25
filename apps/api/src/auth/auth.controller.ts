@@ -11,6 +11,7 @@ const OtpVerifySchema = z.object({ username: z.string(), otp: z.string().length(
 const PhoneSendSchema = z.object({ phone: z.string().regex(/^\d{10}$/) });
 const PhoneVerifySchema = z.object({ phone: z.string().regex(/^\d{10}$/), otp: z.string().length(6) });
 const ForgotSendSchema = z.object({ phone: z.string().regex(/^\d{10}$/) });
+const ForgotUserVerifySchema = z.object({ phone: z.string().regex(/^\d{10}$/), otp: z.string().length(6) });
 const ForgotResetSchema = z.object({ phone: z.string().regex(/^\d{10}$/), otp: z.string().length(6), newPassword: z.string().min(6) });
 
 @Controller("auth")
@@ -77,5 +78,19 @@ export class AuthController {
   @Throttle({ default: { limit: 5, ttl: 300_000 } })
   forgotReset(@Body(new ZodValidationPipe(ForgotResetSchema)) body: { phone: string; otp: string; newPassword: string }) {
     return this.auth.forgotPasswordReset(body.phone, body.otp, body.newPassword);
+  }
+
+  /** Forgot username: step 1, WhatsApp OTP to the registered number. */
+  @Post("forgot-username/send")
+  @Throttle({ default: { limit: 3, ttl: 300_000 } })
+  forgotUserSend(@Body(new ZodValidationPipe(ForgotSendSchema)) body: { phone: string }) {
+    return this.auth.forgotUsernameSend(body.phone);
+  }
+
+  /** Forgot username: step 2, verify OTP and show the username(s) on that number. */
+  @Post("forgot-username/verify")
+  @Throttle({ default: { limit: 5, ttl: 300_000 } })
+  forgotUserVerify(@Body(new ZodValidationPipe(ForgotUserVerifySchema)) body: { phone: string; otp: string }) {
+    return this.auth.forgotUsernameVerify(body.phone, body.otp);
   }
 }

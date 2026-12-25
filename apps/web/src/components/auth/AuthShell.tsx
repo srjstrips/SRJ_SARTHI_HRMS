@@ -47,13 +47,13 @@ function Brand() {
 export default function AuthShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? "";
   const signup = pathname.startsWith("/signup");
-  const reset = pathname.startsWith("/forgot-password");
+  const reset = pathname.startsWith("/forgot-password") || pathname.startsWith("/forgot-username");
 
   const title = signup ? "Join the SARTHI team" : reset ? "Get back into your account" : "Together we build a better tomorrow";
   const text = signup
     ? "Fill in your details, verify your WhatsApp number and wait for HR approval."
     : reset
-      ? "Verify your WhatsApp number and set a new password."
+      ? (pathname.startsWith("/forgot-username") ? "Verify your WhatsApp number to see the username on it." : "Verify your WhatsApp number and set a new password.")
       : "See your tasks, apply for leave and talk to your team – all in one place.";
 
   return (

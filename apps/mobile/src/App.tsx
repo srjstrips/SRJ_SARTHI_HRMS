@@ -16,6 +16,7 @@ import { AuthProvider, useAuth } from "./auth/AuthContext";
 import LoginScreen from "./screens/LoginScreen";
 import SignupScreen from "./screens/SignupScreen";
 import ForgotPasswordScreen from "./screens/ForgotPasswordScreen";
+import ForgotUsernameScreen from "./screens/ForgotUsernameScreen";
 
 // Tab screens
 import HomeScreen from "./screens/HomeScreen";
@@ -141,6 +142,7 @@ function AppNavigator() {
           <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
           <Stack.Screen name="Signup" component={SignupScreen} options={{ headerShown: false }} />
           <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="ForgotUsername" component={ForgotUsernameScreen} options={{ headerShown: false }} />
         </>
       ) : (
         // App stack — MainTabs is root

@@ -114,7 +114,7 @@ export default function LoginScreen({ navigation }: any) {
       {tab === "password" ? (
         <View style={{ gap: 20 }}>
           <View>
-            <FieldLabel>Employee ID or username</FieldLabel>
+            <FieldLabel right={<LinkText onPress={() => navigation.navigate("ForgotUsername")}>Forgot username?</LinkText>}>Employee ID or username</FieldLabel>
             <AuthInput icon="person-outline" placeholder="e.g. SRJ-1042" value={username} onChangeText={setUsername}
               autoComplete="username" textContentType="username" returnKeyType="next" />
           </View>
