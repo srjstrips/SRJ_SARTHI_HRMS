@@ -69,14 +69,18 @@ export class UsersService {
     actorId?: number,
     actorCompanyId?: number,
   ) {
-    // HOD: auto-scope to their subDepartments
-    let hodSubDeptIds: number[] | undefined;
+    // HOD: sees everyone in their own department (e.g. IT HOD -> all IT staff) plus any
+    // sub-departments they are mapped to.
+    let hodScope: object | undefined;
     if (actorRole === "hod" && actorId) {
-      const subs = await this.prisma.hodSubDepartment.findMany({
-        where: { hodUserId: actorId },
-        select: { subDepartmentId: true },
-      });
-      hodSubDeptIds = subs.map((s) => s.subDepartmentId);
+      const [me, subs] = await Promise.all([
+        this.prisma.user.findUnique({ where: { id: actorId }, select: { departmentId: true } }),
+        this.prisma.hodSubDepartment.findMany({ where: { hodUserId: actorId }, select: { subDepartmentId: true } }),
+      ]);
+      const or: object[] = [{ id: actorId }];
+      if (me?.departmentId) or.push({ departmentId: me.departmentId });
+      if (subs.length) or.push({ subDepartmentId: { in: subs.map((s) => s.subDepartmentId) } });
+      hodScope = { OR: or };
     }
 
     const items = await this.prisma.user.findMany({
@@ -84,10 +88,7 @@ export class UsersService {
         ...(filters.status ? { status: filters.status } : {}),
         ...(filters.role ? { role: filters.role } : {}),
         ...(filters.deptId ? { departmentId: filters.deptId } : {}),
-        // HOD sees only their sub-department members
-        ...(hodSubDeptIds !== undefined
-          ? { subDepartmentId: { in: hodSubDeptIds } }
-          : {}),
+        ...(hodScope ? { AND: [hodScope] } : {}),
         // HR sees only their company's employees
         ...(actorRole === "hr" && actorCompanyId
           ? { companyMap: { some: { companyId: actorCompanyId } } }
