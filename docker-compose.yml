@@ -35,6 +35,9 @@ services:
       WABA_TOKEN: ${WABA_TOKEN:-}
       WABA_TEMPLATE: ${WABA_TEMPLATE:-srj_connect_varification}
       WABA_TEMPLATE_LANG: ${WABA_TEMPLATE_LANG:-en}
+      # Account-activation welcome message. Empty = skipped (no welcome msg sent).
+      WABA_WELCOME_TEMPLATE: ${WABA_WELCOME_TEMPLATE:-}
+      WABA_WELCOME_TEMPLATE_LANG: ${WABA_WELCOME_TEMPLATE_LANG:-en}
       # Firebase Cloud Messaging — empty = push disabled.
       FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
       FIREBASE_CLIENT_EMAIL: ${FIREBASE_CLIENT_EMAIL:-}

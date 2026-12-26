@@ -5,11 +5,15 @@ import {
 } from "@nestjs/common";
 import * as argon2 from "argon2";
 import { PrismaService } from "../prisma/prisma.service";
+import { WhatsAppService } from "../notifications/whatsapp.service";
 import type { Role, UserStatus } from "@prisma/client";
 
 @Injectable()
 export class UsersService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private whatsapp: WhatsAppService,
+  ) {}
 
   async create(actorRole: string, dto: {
     name: string; username: string; password: string;
@@ -37,6 +41,12 @@ export class UsersService {
       },
     });
     const { passwordHash: _ph, ...rest } = user;
+
+    const phone = (dto.contactNumber ?? "").replace(/\D/g, "").slice(-10);
+    if (phone.length === 10) {
+      this.whatsapp.sendAccountActive(phone, user.name).catch(() => {});
+    }
+
     return rest;
   }
 

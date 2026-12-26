@@ -3,6 +3,7 @@ import * as argon2 from "argon2";
 import { PrismaService } from "../prisma/prisma.service";
 import { OtpService } from "../otp/otp.service";
 import { PushService } from "../notifications/push.service";
+import { WhatsAppService } from "../notifications/whatsapp.service";
 import type { SignupInput } from "@sarthi/shared";
 
 @Injectable()
@@ -11,6 +12,7 @@ export class SignupService {
     private prisma: PrismaService,
     private otp: OtpService,
     private push: PushService,
+    private whatsapp: WhatsAppService,
   ) {}
 
   async submit(input: SignupInput) {
@@ -127,7 +129,15 @@ export class SignupService {
 
   async approve(id: number, actorId: number, actorRole: string) {
     await this.assertCanDecide(id, actorId, actorRole);
-    await this.prisma.user.update({ where: { id }, data: { status: "active" } });
+    const user = await this.prisma.user.update({
+      where: { id },
+      data: { status: "active" },
+      include: { profile: { select: { contactNumber: true } } },
+    });
+    const phone = (user.profile?.contactNumber ?? "").replace(/\D/g, "").slice(-10);
+    if (phone.length === 10) {
+      this.whatsapp.sendAccountActive(phone, user.name).catch(() => {});
+    }
     return { success: true, message: "User approved" };
   }
 

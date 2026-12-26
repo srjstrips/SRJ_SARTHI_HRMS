@@ -87,6 +87,9 @@ services:
       WABA_PHONE_ID: ${WABA_PHONE_ID:-}
       WABA_TOKEN: ${WABA_TOKEN:-}
       WABA_TEMPLATE: ${WABA_TEMPLATE:-}
+      # Account-activation welcome message. Empty = skipped (no welcome msg sent).
+      WABA_WELCOME_TEMPLATE: ${WABA_WELCOME_TEMPLATE:-}
+      WABA_WELCOME_TEMPLATE_LANG: ${WABA_WELCOME_TEMPLATE_LANG:-en}
       # Firebase Cloud Messaging — push notifications. Empty = disabled.
       FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
       FIREBASE_CLIENT_EMAIL: ${FIREBASE_CLIENT_EMAIL:-}

@@ -6,6 +6,51 @@ const SEND_FAILED = "We could not send the WhatsApp OTP right now. Please try ag
 export class WhatsAppService {
   private readonly log = new Logger("WhatsApp");
 
+  /**
+   * Account-activation message. Uses the Meta-approved template
+   * "srj_hrms_welcome_template" (WABA_WELCOME_TEMPLATE) -- body takes one
+   * variable (name); the "Visit website" button is static (fixed URL baked
+   * into the template), so no button component is needed in the payload.
+   * Never throws -- a failed welcome message shouldn't block account creation.
+   */
+  async sendAccountActive(phone: string, name: string): Promise<void> {
+    const phoneId = process.env.WABA_PHONE_ID;
+    const token = process.env.WABA_TOKEN;
+    const templateName = process.env.WABA_WELCOME_TEMPLATE;
+    if (!phoneId || !token || !templateName) {
+      this.log.warn(
+        `[DEV] Welcome WhatsApp to +91${phone} skipped (WABA_WELCOME_TEMPLATE not configured)`,
+      );
+      return;
+    }
+    const templateLang = process.env.WABA_WELCOME_TEMPLATE_LANG ?? "en";
+    try {
+      const res = await fetch(`https://graph.facebook.com/v21.0/${phoneId}/messages`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messaging_product: "whatsapp",
+          to: `91${phone}`,
+          type: "template",
+          template: {
+            name: templateName,
+            language: { code: templateLang },
+            components: [
+              { type: "body", parameters: [{ type: "text", text: name }] },
+            ],
+          },
+        }),
+      });
+      if (!res.ok) {
+        this.log.error(`Welcome WhatsApp failed ${res.status}: ${await res.text()}`);
+      } else {
+        this.log.log(`Welcome WhatsApp sent to +91${phone}`);
+      }
+    } catch (e: any) {
+      this.log.error(`Welcome WhatsApp error: ${e?.message}`);
+    }
+  }
+
   async sendOtp(phone: string, otp: string): Promise<void> {
     const phoneId = process.env.WABA_PHONE_ID;
     const token = process.env.WABA_TOKEN;
