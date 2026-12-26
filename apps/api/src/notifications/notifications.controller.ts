@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Post, Req, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Post, Req, UseGuards } from "@nestjs/common";
 import { PushService } from "./push.service";
 import { JwtAuthGuard, type AuthedRequest } from "../auth/jwt.guard";
 
@@ -6,12 +6,6 @@ import { JwtAuthGuard, type AuthedRequest } from "../auth/jwt.guard";
 @UseGuards(JwtAuthGuard)
 export class NotificationsController {
   constructor(private push: PushService) {}
-
-  // Public VAPID key the web app needs to subscribe to browser push.
-  @Get("push/vapid-key")
-  vapidKey() {
-    return { key: process.env.VAPID_PUBLIC_KEY || null };
-  }
 
   @Post("push/register")
   register(

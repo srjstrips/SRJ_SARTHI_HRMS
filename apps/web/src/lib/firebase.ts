@@ -1,7 +1,9 @@
 "use client";
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
-import { getMessaging, getToken, onMessage, type Messaging } from "firebase/messaging";
+import { getMessaging, getToken, deleteToken, onMessage, type Messaging } from "firebase/messaging";
 import { authFetch } from "./api";
+
+export type PushState = "unsupported" | "denied" | "off" | "on";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY ?? "",
@@ -34,6 +36,22 @@ async function getMessagingSafe(): Promise<Messaging | null> {
   if (messaging) return messaging;
   messaging = getMessaging(getFirebase());
   return messaging;
+}
+
+/** Checks permission/subscription state without prompting the user. */
+export async function getPushState(): Promise<PushState> {
+  const m = await getMessagingSafe();
+  if (!m) return "unsupported";
+  if (Notification.permission === "denied") return "denied";
+  if (Notification.permission !== "granted") return "off";
+  try {
+    const registration = await navigator.serviceWorker.getRegistration("/firebase-messaging-sw.js");
+    if (!registration) return "off";
+    const token = await getToken(m, { vapidKey: VAPID_KEY, serviceWorkerRegistration: registration });
+    return token ? "on" : "off";
+  } catch {
+    return "off";
+  }
 }
 
 /**
@@ -80,6 +98,29 @@ export async function registerWebPush(): Promise<string | null> {
     console.warn("[FCM] register failed:", e);
     return null;
   }
+}
+
+/** Turns push off for this browser: deletes the FCM token and unregisters it with the API. */
+export async function disableWebPush(): Promise<PushState> {
+  try {
+    const m = await getMessagingSafe();
+    if (!m) return "off";
+    const registration = await navigator.serviceWorker.getRegistration("/firebase-messaging-sw.js");
+    const token = registration
+      ? await getToken(m, { vapidKey: VAPID_KEY, serviceWorkerRegistration: registration }).catch(() => null)
+      : null;
+    if (token) {
+      await authFetch("/notifications/push/unregister", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token }),
+      }).catch(() => {});
+      await deleteToken(m).catch(() => {});
+    }
+  } catch {
+    // ignore
+  }
+  return "off";
 }
 
 /** Call on logout to stop receiving pushes on this device. */

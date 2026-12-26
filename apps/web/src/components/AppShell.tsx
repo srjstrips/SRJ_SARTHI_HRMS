@@ -10,7 +10,7 @@ import {
 import { disconnectSocket } from "@/lib/socket";
 import { toast } from "@/lib/toast";
 import SarthiLogo from "./SarthiLogo";
-import { refreshPushIfOn } from "@/lib/push";
+import { registerWebPush } from "@/lib/firebase";
 
 export type Role = "super_admin" | "director" | "hr" | "hod" | "sub_hod" | "employee" | null;
 
@@ -185,7 +185,7 @@ export function useMe() {
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  useEffect(() => { refreshPushIfOn(); }, []);
+  useEffect(() => { registerWebPush().catch(() => {}); }, []);
   const { role, name, designation, initials, flags } = useMe();
   const [query, setQuery] = useState("");
 

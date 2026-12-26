@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { apiJson } from "@/lib/api";
 import { toast } from "@/lib/toast";
-import { enablePush, disablePush, getPushState, type PushState } from "@/lib/push";
+import { registerWebPush, disableWebPush, getPushState, type PushState } from "@/lib/firebase";
 
 const input =
   "w-full min-h-[44px] rounded-[12px] border border-line bg-white px-3 text-base text-ink focus:border-brand-500 focus:outline-none";
@@ -65,7 +65,12 @@ function Notifications() {
   async function toggle() {
     setBusy(true);
     try {
-      setState(state === "on" ? await disablePush() : await enablePush());
+      if (state === "on") {
+        setState(await disableWebPush());
+      } else {
+        const token = await registerWebPush();
+        setState(token ? "on" : await getPushState());
+      }
     } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   }
 
