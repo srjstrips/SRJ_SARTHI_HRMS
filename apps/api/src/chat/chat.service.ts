@@ -451,6 +451,17 @@ export class ChatService {
     });
   }
 
+  /** "Clear chat" / "Delete chat": hide every message in the room for this user only. */
+  async clearChat(userId: number, roomId: number) {
+    await this.assertMember(userId, roomId);
+    const msgs = await this.prisma.chatMessage.findMany({ where: { roomId }, select: { id: true } });
+    if (msgs.length) {
+      await this.prisma.chatMessageHide.createMany({ data: msgs.map((m) => ({ messageId: m.id, userId })), skipDuplicates: true });
+    }
+    await this.prisma.chatRoomMember.update({ where: { roomId_userId: { roomId, userId } }, data: { lastReadAt: new Date() } });
+    return { ok: true, cleared: msgs.length };
+  }
+
   // ─── Attachments ─────────────────────────────────────────────────────────────
 
   /** Save an uploaded file to disk, then post it as a message (one request, one delivery path). */

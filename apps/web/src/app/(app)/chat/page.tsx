@@ -92,6 +92,32 @@ function Attachment({ m, mine }: { m: Message; mine: boolean }) {
   );
 }
 
+const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
+function Avatar({ name, online, size = 48, selected }: { name: string; online?: boolean; size?: number; selected?: boolean }) {
+  return (
+    <span className="relative inline-block shrink-0" style={{ width: size, height: size }}>
+      <span className="grid h-full w-full place-items-center rounded-full bg-brand-light font-semibold text-ink" style={{ fontSize: size * 0.34 }}>{initials(name)}</span>
+      {online && !selected && <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-green-500" aria-label="online" />}
+      {selected && <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full border-2 border-white bg-brand text-white"><CheckIcon /></span>}
+    </span>
+  );
+}
+const svg = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, viewBox: "0 0 24 24" };
+const ClipIcon = ({ s = 20 }: { s?: number }) => <svg {...svg} width={s} height={s}><path d="m21.4 11-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5" /></svg>;
+const SendIcon = () => <svg {...svg} width={20} height={20}><path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4 20-7Z" /></svg>;
+const SmileIcon = () => <svg {...svg} width={24} height={24}><circle cx="12" cy="12" r="10" /><path d="M8 14s1.5 2 4 2 4-2 4-2" /><path d="M9 9h.01M15 9h.01" /></svg>;
+const StarIcon = ({ filled }: { filled?: boolean }) => <svg {...svg} width={18} height={18} fill={filled ? "currentColor" : "none"}><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2Z" /></svg>;
+const ExpandIcon = ({ on }: { on?: boolean }) => <svg {...svg} width={20} height={20}>{on ? <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" /> : <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />}</svg>;
+const TicksIcon = () => <svg {...svg} width={16} height={16} strokeWidth={2.4}><path d="M2 12.5 6.5 17 15 7.5" /><path d="m11 14 1.5 1.5L21 7" /></svg>;
+const UsersOutline = ({ s = 18 }: { s?: number }) => <svg {...svg} width={s} height={s}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" /></svg>;
+const UserOutline = ({ s = 18 }: { s?: number }) => <svg {...svg} width={s} height={s}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>;
+const SearchOutline = () => <svg {...svg} width={18} height={18}><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>;
+const CHAT_BG = { backgroundColor: "#FBF7F1", backgroundImage: "radial-gradient(rgba(194,65,12,0.06) 1.2px, transparent 1.2px)", backgroundSize: "26px 26px" };
+const DotsIcon = () => <svg {...svg} width={20} height={20} fill="currentColor" stroke="none"><circle cx="12" cy="5" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="12" cy="19" r="1.8" /></svg>;
+const TrashIcon = ({ s = 20 }: { s?: number }) => <svg {...svg} width={s} height={s}><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" /></svg>;
+const CheckIcon = () => <svg {...svg} width={14} height={14} strokeWidth={3}><path d="m5 12 5 5 9-10" /></svg>;
+const SMILEYS = ["😀", "😂", "😊", "😍", "👍", "🙏", "🎉", "❤️", "😢", "😮", "🔥", "✅"];
+
 /** Highlight @Name for people who were actually mentioned. */
 function renderText(text: string, names: string[]) {
   if (!names.length) return text;
@@ -112,9 +138,20 @@ export default function ChatPage() {
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [editing, setEditing] = useState<Message | null>(null);
   const [menuId, setMenuId] = useState<number | null>(null);
+  const [menuStyle, setMenuStyle] = useState<React.CSSProperties>({});
   const [showNew, setShowNew] = useState(false);
   const [showStarred, setShowStarred] = useState(false);
   const [showInfo, setShowInfo] = useState(false);
+  const [search, setSearch] = useState("");
+  const [tab, setTab] = useState<"all" | "direct" | "groups">("all");
+  const [full, setFull] = useState(false);
+  const [showEmoji, setShowEmoji] = useState(false);
+  const [headMenu, setHeadMenu] = useState(false);
+  const [picked, setPicked] = useState<number[]>([]); // chats selected in the list (long press)
+  const [confirmClear, setConfirmClear] = useState<number[] | null>(null); // room ids waiting for confirmation
+  const [clearing, setClearing] = useState(false);
+  const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const longPressed = useRef(false);
   const [mentionQ, setMentionQ] = useState<string | null>(null);
   const mentionIds = useRef<Map<string, number>>(new Map()); // "@Name" -> userId
   const fileRef = useRef<HTMLInputElement>(null);
@@ -400,14 +437,39 @@ export default function ChatPage() {
     return [...map.entries()];
   };
 
+  const visibleRooms = rooms.filter((r) => r.isGroup || r.lastMessage || active?.id === r.id);
+  const shownRooms = visibleRooms.filter((r) =>
+    (tab === "all" || (tab === "groups" ? r.isGroup : !r.isGroup)) &&
+    (!search.trim() || roomLabel(r).toLowerCase().includes(search.trim().toLowerCase())));
+  const selecting = picked.length > 0;
+  const startPress = (id: number) => {
+    longPressed.current = false;
+    pressTimer.current = setTimeout(() => { longPressed.current = true; setPicked((p) => (p.includes(id) ? p : [...p, id])); }, 500);
+  };
+  const endPress = () => { if (pressTimer.current) clearTimeout(pressTimer.current); };
+  const onRowClick = (r: Room) => {
+    if (longPressed.current) { longPressed.current = false; return; }
+    if (selecting) setPicked((p) => (p.includes(r.id) ? p.filter((x) => x !== r.id) : [...p, r.id]));
+    else openRoom(r);
+  };
+  async function doClear() {
+    if (!confirmClear) return;
+    setClearing(true);
+    try {
+      await Promise.all(confirmClear.map((id) => apiJson(`/chat/rooms/${id}/clear`, { method: "POST" })));
+      if (active && confirmClear.includes(active.id)) { setMessages([]); setPinned(null); setHasMore(false); }
+      toast.success(confirmClear.length > 1 ? `${confirmClear.length} chats cleared` : "Chat cleared");
+      setPicked([]); setConfirmClear(null);
+      await loadRooms();
+    } catch (e) { toast.error((e as Error).message); }
+    finally { setClearing(false); }
+  }
+  const fullBtn = (
+    <button type="button" onClick={() => setFull((f) => !f)} aria-label={full ? "Exit full screen" : "Full screen"} title={full ? "Exit full screen" : "Full screen"} className="grid h-11 w-11 shrink-0 place-items-center rounded-[12px] text-ink hover:bg-surface"><ExpandIcon on={full} /></button>
+  );
+
   return (
-    <div className="space-y-4">
-      <PageHeader title="Chat" subtitle="Direct and group conversations" action={
-        <div className="flex gap-2">
-          <Button variant="secondary" onClick={() => setShowStarred(true)}>★ Starred</Button>
-          <Button onClick={() => setShowNew(true)}><PlusIcon size={16} /> New chat</Button>
-        </div>
-      } />
+    <div className="-mt-4 space-y-3 lg:-mt-6">
 
       {chatOff && (
         <div role="status" className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-base text-red-900">
@@ -420,52 +482,95 @@ export default function ChatPage() {
         </div>
       )}
 
-      <div className="flex h-[calc(100dvh-13rem)] min-h-[460px] overflow-hidden rounded-[16px] border border-line bg-card lg:h-[calc(100dvh-19rem)]">
-        <aside className={`${active ? "hidden md:block" : "block"} w-full overflow-y-auto border-r border-line bg-[#FCFAF7] md:w-[22rem]`}>
-          <ul>
-            {rooms.map((r) => (
+      <div className={full ? "fixed inset-0 z-40 flex overflow-hidden bg-card" : "flex h-[calc(100dvh-10rem)] min-h-[460px] overflow-hidden rounded-[16px] border border-line bg-card lg:h-[calc(100dvh-8.5rem)]"}>
+        <aside className={`${active ? "hidden md:flex" : "flex"} w-full flex-col border-r border-line bg-white md:w-[24rem]`}>
+          {selecting && (
+            <div className="flex items-center gap-2 border-b border-divider bg-brand-light px-4 py-3">
+              <button type="button" onClick={() => setPicked([])} aria-label="Cancel selection" className="grid h-10 w-10 place-items-center rounded-[10px] text-[1.25rem] text-ink hover:bg-white/60">✕</button>
+              <span className="flex-1 text-base font-bold text-ink">{picked.length} selected</span>
+              <button type="button" onClick={() => setConfirmClear(picked)} className="flex h-10 items-center gap-2 rounded-[10px] bg-white px-3 text-base font-semibold text-[#991B1B] hover:bg-[#FEE2E2]"><TrashIcon s={18} /> Delete</button>
+            </div>
+          )}
+          <div className="space-y-3 border-b border-divider p-4">
+            <div className="flex items-center gap-2">
+              <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-[12px] border border-line bg-white px-3 text-ink-muted focus-within:border-brand-600">
+                <SearchOutline />
+                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search chats..." aria-label="Search chats" className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-muted" />
+              </label>
+              <button type="button" onClick={() => setShowStarred(true)} aria-label="Starred messages" title="Starred messages" className="grid h-11 w-11 shrink-0 place-items-center rounded-[12px] border border-line bg-white text-ink hover:bg-surface md:hidden"><StarIcon /></button>
+              <button type="button" onClick={() => setShowNew(true)} aria-label="New chat" title="New chat" className="grid h-11 w-11 shrink-0 place-items-center rounded-[12px] bg-brand text-white hover:bg-brand-hover"><PlusIcon size={20} /></button>
+            </div>
+            <div className="flex gap-1.5">
+              {([["all", `All (${visibleRooms.length})`, null], ["direct", "Direct", <UserOutline key="u" />], ["groups", "Groups", <UsersOutline key="g" />]] as const).map(([k, label, icon]) => (
+                <button key={k} type="button" onClick={() => setTab(k)} className={`flex h-10 items-center gap-1.5 rounded-[10px] px-3 text-base font-semibold transition-colors ${tab === k ? "bg-brand text-white" : "text-ink-secondary hover:bg-surface"}`}>{icon ?? <UsersOutline />}{label}</button>
+              ))}
+            </div>
+          </div>
+          <ul className="min-h-0 flex-1 overflow-y-auto">
+            {shownRooms.map((r) => (
               <li key={r.id}>
-                <button onClick={() => openRoom(r)} className={`flex w-full items-center gap-3 border-b border-divider px-4 py-4 text-left transition-colors ${active?.id === r.id ? "bg-brand-light shadow-[inset_4px_0_0_#C2410C]" : "hover:bg-surface"}`}>
+                <button onClick={() => onRowClick(r)} onPointerDown={() => startPress(r.id)} onPointerUp={endPress} onPointerLeave={endPress} onPointerCancel={endPress}
+                  onContextMenu={(e) => { e.preventDefault(); setPicked((p) => (p.includes(r.id) ? p : [...p, r.id])); }}
+                  className={`flex w-full select-none items-center gap-3 border-b border-divider px-4 py-3.5 text-left transition-colors ${picked.includes(r.id) ? "bg-brand-light" : active?.id === r.id ? "bg-brand-light shadow-[inset_4px_0_0_#C2410C]" : "hover:bg-surface"}`}>
+                  <Avatar name={roomLabel(r)} online={!!r.peer?.online} selected={picked.includes(r.id)} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className={`truncate text-base ${r.unreadCount > 0 ? "font-bold" : "font-bold"} text-ink`}>
-                        {r.peer?.online && <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-green-500" aria-label="online" />}
-                        {roomLabel(r)}{r.isMuted ? " 🔕" : ""}
-                      </span>
-                      {r.lastMessage && <span className="shrink-0 text-base text-ink-muted">{timeOf(r.lastMessage.createdAt)}</span>}
+                      <span className="truncate text-base font-bold text-ink">{roomLabel(r)}{r.isMuted ? " 🔕" : ""}</span>
+                      {r.lastMessage && <span className="shrink-0 text-sm text-ink-muted">{timeOf(r.lastMessage.createdAt)}</span>}
                     </div>
-                    {r.lastMessage?.message && (
-                      <div className="truncate text-base text-ink-muted">
-                        {r.isGroup && r.lastMessage.senderName ? `${r.lastMessage.senderId === me?.id ? "You" : r.lastMessage.senderName}: ` : ""}{r.lastMessage.message}
+                    {r.lastMessage && (
+                      <div className="flex items-center gap-1.5 truncate text-base text-ink-muted">
+                        {!r.lastMessage.message && <ClipIcon s={14} />}
+                        <span className="truncate">{r.lastMessage.message ? `${r.isGroup && r.lastMessage.senderName ? `${r.lastMessage.senderId === me?.id ? "You" : r.lastMessage.senderName}: ` : ""}${r.lastMessage.message}` : "Attachment"}</span>
                       </div>
                     )}
                   </div>
                   {r.unreadCount > 0 && (
-                    <span aria-label={`${r.unreadCount} unread`} className={`min-w-[22px] rounded-full px-1.5 py-0.5 text-center text-base font-bold text-white ${r.isMuted ? "bg-gray-400" : "bg-brand"}`}>
+                    <span aria-label={`${r.unreadCount} unread`} className={`min-w-[22px] rounded-full px-1.5 py-0.5 text-center text-sm font-bold text-white ${r.isMuted ? "bg-gray-400" : "bg-brand"}`}>
                       {r.unreadCount > 99 ? "99+" : r.unreadCount}
                     </span>
                   )}
                 </button>
               </li>
             ))}
-            {rooms.length === 0 && <li className="px-4 py-6"><EmptyState icon={<ChatIcon size={38} />} title="No chats yet" /></li>}
+            {shownRooms.length === 0 && <li className="px-4 py-6"><EmptyState icon={<ChatIcon size={38} />} title={visibleRooms.length ? "No matching chats" : "No chats yet"} /></li>}
           </ul>
         </aside>
 
         <section className={`${active ? "flex" : "hidden md:flex"} min-w-0 flex-1 flex-col`}>
           {!active ? (
-            <div className="flex flex-1 items-center justify-center"><EmptyState icon={<ChatIcon size={38} />} title="Pick a chat" /></div>
+            <>
+              <header className="hidden items-center justify-end border-b border-divider bg-white px-3 py-3 md:flex md:px-5">{fullBtn}</header>
+              <div className="flex flex-1 items-center justify-center" style={CHAT_BG}><EmptyState icon={<ChatIcon size={38} />} title="Pick a chat" /></div>
+            </>
           ) : (
             <>
-              <header className="flex items-center gap-3 border-b border-divider px-3 py-3 md:px-5">
+              <header className="flex items-center gap-3 border-b border-divider bg-white px-3 py-3 md:px-5">
                 <button onClick={() => { stopTyping(active.id); setActive(null); }} aria-label="Back to chats" className="-ml-1 grid h-12 w-12 place-items-center rounded-[12px] text-[1.375rem] leading-none text-ink hover:bg-surface md:hidden">‹</button>
-                <div className={`min-w-0 flex-1 ${active.isGroup ? "cursor-pointer" : ""}`} onClick={() => active.isGroup && setShowInfo(true)} role={active.isGroup ? "button" : undefined} aria-label={active.isGroup ? "Group info" : undefined}>
-                  <div className="truncate font-display text-base font-bold text-ink">{roomLabel(active)}</div>
-                  {typingName ? <div className="text-base text-ink-muted">{typingName} is typing…</div>
-                    : !active.isGroup ? <div className={`text-base ${rooms.find((r) => r.id === active.id)?.peer?.online ? "text-green-600" : "text-ink-muted"}`}>{lastSeenText(rooms.find((r) => r.id === active.id)?.peer ?? active.peer)}</div>
-                    : <div className="truncate text-base text-ink-muted">{active.members.map((m) => m.name).join(", ")}</div>}
+                <div className={`flex min-w-0 flex-1 items-center gap-3 ${active.isGroup ? "cursor-pointer" : ""}`} onClick={() => active.isGroup && setShowInfo(true)} role={active.isGroup ? "button" : undefined} aria-label={active.isGroup ? "Group info" : undefined}>
+                  <Avatar name={roomLabel(active)} online={!!rooms.find((r) => r.id === active.id)?.peer?.online} size={52} />
+                  <div className="min-w-0">
+                    <div className="truncate font-display text-[1.25rem] font-bold leading-tight text-ink">{roomLabel(active)}</div>
+                    {typingName ? <div className="text-base text-ink-muted">{typingName} is typing…</div>
+                      : !active.isGroup ? <div className={`text-base ${rooms.find((r) => r.id === active.id)?.peer?.online ? "text-green-600" : "text-ink-muted"}`}>{rooms.find((r) => r.id === active.id)?.peer?.online && <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-green-500" />}{lastSeenText(rooms.find((r) => r.id === active.id)?.peer ?? active.peer)}</div>
+                      : <div className="truncate text-base text-ink-muted">{active.members.map((m) => m.name).join(", ")}</div>}
+                  </div>
                 </div>
-                <button onClick={toggleMute} aria-label={active.isMuted ? "Unmute chat" : "Mute chat"} title={active.isMuted ? "Unmute" : "Mute"} className="rounded-lg px-3 py-2 text-base hover:bg-brand-light/50">{active.isMuted ? "🔕" : "🔔"}</button>
+                <div className="hidden md:block">{fullBtn}</div>
+                <div className="relative shrink-0">
+                  <button type="button" onClick={() => setHeadMenu((v) => !v)} aria-label="More options" aria-expanded={headMenu} className="grid h-11 w-11 place-items-center rounded-[12px] text-ink hover:bg-surface"><DotsIcon /></button>
+                  {headMenu && (
+                    <>
+                      <div className="fixed inset-0 z-40" onClick={() => setHeadMenu(false)} />
+                      <div className="absolute right-0 top-12 z-50 w-52 rounded-xl border border-line bg-white py-1 text-base text-ink shadow-lg">
+                        {active.isGroup && <MenuBtn onClick={() => { setHeadMenu(false); setShowInfo(true); }}>Group info</MenuBtn>}
+                        <MenuBtn onClick={() => { setHeadMenu(false); setShowStarred(true); }}>Starred messages</MenuBtn>
+                        <MenuBtn onClick={() => { setHeadMenu(false); toggleMute(); }}>{active.isMuted ? "Unmute notifications" : "Mute notifications"}</MenuBtn>
+                        <MenuBtn danger onClick={() => { setHeadMenu(false); setConfirmClear([active.id]); }}>Clear chat</MenuBtn>
+                      </div>
+                    </>
+                  )}
+                </div>
               </header>
 
               {pinned && (
@@ -476,7 +581,7 @@ export default function ChatPage() {
                 </div>
               )}
 
-              <div className="flex flex-1 flex-col-reverse gap-3 overflow-y-auto bg-background p-3 md:p-5">
+              <div className="flex flex-1 flex-col-reverse gap-3 overflow-y-auto p-3 md:p-5" style={CHAT_BG}>
                 {loadingMsgs && <div className="py-6 text-center text-base text-ink-muted">Loading messages…</div>}
                 {!loadingMsgs && messages.length === 0 && <div className="py-6 text-center text-base text-ink-muted">No messages yet — say hello 👋</div>}
                 {messages.map((m, i) => {
@@ -488,7 +593,7 @@ export default function ChatPage() {
                     return (
                       <div key={m.id} className="contents">
                         <div className="text-center text-base text-ink-muted"><span className="rounded-full bg-kpi px-3 py-1">{m.message}</span></div>
-                        {newDay && <div className="my-1 text-center text-base font-medium text-ink-muted"><span className="rounded-full bg-kpi px-3 py-1">{dayLabel(m.createdAt)}</span></div>}
+                        {newDay && <div className="my-1 text-center text-base font-medium text-ink-muted"><span className="rounded-full border border-line bg-white px-4 py-1.5 shadow-sm">{dayLabel(m.createdAt)}</span></div>}
                       </div>
                     );
                   }
@@ -517,13 +622,24 @@ export default function ChatPage() {
                             {m.starred && <span aria-label="starred">★</span>}
                             {m.isEdited && !m.deleted && <span>edited</span>}
                             <span>{timeOf(m.createdAt)}</span>
+                            {mine && !m.deleted && <span className="text-sky-500"><TicksIcon /></span>}
                           </div>
-                          <button onClick={() => setMenuId(menuId === m.id ? null : m.id)} aria-label="Message options" aria-expanded={menuId === m.id}
+                          <button onClick={(e) => {
+                              if (menuId === m.id) { setMenuId(null); return; }
+                              const r = e.currentTarget.getBoundingClientRect();
+                              const W = 208, vw = window.innerWidth, vh = window.innerHeight;
+                              const left = Math.min(Math.max(8, mine ? r.right - W : r.left), vw - W - 8);
+                              const below = vh - r.bottom - 12, above = r.top - 12;
+                              setMenuStyle(below >= 300 || below >= above
+                                ? { left, top: r.bottom + 6, maxHeight: Math.max(160, Math.min(400, below)) }
+                                : { left, bottom: vh - r.top + 6, maxHeight: Math.max(160, Math.min(400, above)) });
+                              setMenuId(m.id);
+                            }} aria-label="Message options" aria-expanded={menuId === m.id}
                             className={`absolute -top-2 ${mine ? "-left-2" : "-right-2"} h-10 w-10 rounded-full border border-line bg-white text-base leading-none text-ink shadow md:opacity-0 md:group-hover:opacity-100 ${menuId === m.id ? "md:opacity-100" : ""}`}>⋯</button>
                           {menuId === m.id && (
                             <>
-                              <div className="fixed inset-0 z-10" onClick={() => setMenuId(null)} />
-                              <div className={`absolute z-20 top-6 ${mine ? "right-0" : "left-0"} w-52 rounded-xl border border-line bg-white py-1 text-base text-ink shadow-lg`}>
+                              <div className="fixed inset-0 z-40" onClick={() => setMenuId(null)} />
+                              <div style={menuStyle} className="fixed z-50 w-52 overflow-y-auto rounded-xl border border-line bg-white py-1 text-base text-ink shadow-lg">
                                 {!m.deleted && (
                                   <div className="flex justify-around border-b border-line px-1 pb-1 pt-1">
                                     {EMOJIS.map((e) => <button key={e} onClick={() => react(m, e)} className="rounded-lg px-1.5 py-1 text-base hover:bg-brand-light/50" aria-label={`React ${e}`}>{e}</button>)}
@@ -542,7 +658,7 @@ export default function ChatPage() {
                         </div>
                       </div>
                       {newDay && (
-                        <div className="my-1 text-center text-base font-medium text-ink-muted"><span className="rounded-full bg-kpi px-3 py-1">{dayLabel(m.createdAt)}</span></div>
+                        <div className="my-1 text-center text-base font-medium text-ink-muted"><span className="rounded-full border border-line bg-white px-4 py-1.5 shadow-sm">{dayLabel(m.createdAt)}</span></div>
                       )}
                     </div>
                   );
@@ -571,14 +687,24 @@ export default function ChatPage() {
                   </ul>
                 ) : null;
               })()}
-              <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex items-center gap-2.5 border-t border-line bg-white p-3 md:p-4">
+              <form onSubmit={(e) => { e.preventDefault(); send(); }} className="relative flex items-center gap-2.5 border-t border-line bg-white p-3 md:p-4">
                 <input ref={fileRef} type="file" className="hidden" onChange={(e) => sendFile(e.target.files?.[0])} />
                 {!editing && (
-                  <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading} aria-label="Attach a file" title="Attach a file (max 25 MB)" className="grid h-[44px] w-[56px] shrink-0 place-items-center rounded-[12px] border-2 border-line bg-white text-[1.25rem] leading-none hover:bg-surface disabled:opacity-50">{uploading ? "⏳" : "📎"}</button>
+                  <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading} aria-label="Attach a file" title="Attach a file (max 25 MB)" className="grid h-12 w-14 shrink-0 place-items-center rounded-[12px] border border-line bg-white text-ink hover:bg-surface disabled:opacity-50">{uploading ? "⏳" : <ClipIcon />}</button>
                 )}
-                <Input value={draft} maxLength={4000} onChange={(e) => onDraftChange(e.target.value)} placeholder={editing ? "Edit message…" : active.isGroup ? "Message… (type @ to mention)" : "Message…"} aria-label="Type a message" />
-                {/* TODO(backend): voice message button (microphone) once audio upload is supported */}
-                <Button type="submit" size="lg" disabled={sending || !draft.trim()}>{sending ? "Sending…" : editing ? "Save" : "Send"}</Button>
+                <div className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-[12px] border border-line bg-white px-4 focus-within:border-brand-600">
+                  <input value={draft} maxLength={4000} onChange={(e) => onDraftChange(e.target.value)} placeholder={editing ? "Edit message…" : active.isGroup ? "Type a message... (type @ to mention)" : "Type a message..."} aria-label="Type a message" className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-muted" />
+                  <button type="button" onClick={() => setShowEmoji((v) => !v)} aria-label="Emoji" className="shrink-0 text-ink-secondary hover:text-ink"><SmileIcon /></button>
+                </div>
+                {showEmoji && (
+                  <>
+                    <div className="fixed inset-0 z-10" onClick={() => setShowEmoji(false)} />
+                    <div className="absolute bottom-[calc(100%-4px)] right-24 z-20 grid grid-cols-6 gap-1 rounded-xl border border-line bg-white p-2 shadow-lg">
+                      {SMILEYS.map((e) => <button key={e} type="button" onClick={() => { onDraftChange(draft + e); setShowEmoji(false); }} className="rounded-lg px-1.5 py-1 text-[1.25rem] hover:bg-brand-light/50">{e}</button>)}
+                    </div>
+                  </>
+                )}
+                <button type="submit" disabled={sending || !draft.trim()} className="flex h-12 shrink-0 items-center gap-2 rounded-[12px] bg-brand px-5 text-base font-semibold text-white hover:bg-brand-hover disabled:opacity-50"><SendIcon />{sending ? "Sending…" : editing ? "Save" : "Send"}</button>
               </form>
             </>
           )}
@@ -599,6 +725,11 @@ export default function ChatPage() {
           onLeft={() => { setShowInfo(false); setActive(null); loadRooms(); }}
         />
       )}
+      <Modal open={confirmClear !== null} onClose={() => !clearing && setConfirmClear(null)}
+        title={confirmClear && confirmClear.length > 1 ? `Delete ${confirmClear.length} chats?` : confirmClear && !picked.length ? "Clear this chat?" : "Delete this chat?"}
+        footer={<><Button variant="secondary" onClick={() => setConfirmClear(null)} disabled={clearing}>Cancel</Button><Button variant="danger" onClick={doClear} disabled={clearing}>{clearing ? "Please wait…" : "Delete"}</Button></>}>
+        <p className="text-base text-ink-secondary">All messages will be removed from your phone and web. Other people in the chat will still see them. This cannot be undone.</p>
+      </Modal>
       {showStarred && <StarredModal rooms={rooms} me={me} onClose={() => setShowStarred(false)} onOpen={(roomId) => { const r = rooms.find((x) => x.id === roomId); setShowStarred(false); if (r) openRoom(r); }} />}
       {showNew && (
         <NewChatModal

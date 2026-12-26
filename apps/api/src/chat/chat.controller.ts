@@ -141,6 +141,12 @@ export class ChatController {
     return this.chat.markRead(req.user.sub, roomId);
   }
 
+  /** Clear all messages of this chat for me only (others still see them). */
+  @Post("rooms/:roomId/clear")
+  clearChat(@Req() req: AuthedRequest, @Param("roomId", ParseIntPipe) roomId: number) {
+    return this.chat.clearChat(req.user.sub, roomId);
+  }
+
   @Post("rooms/:roomId/preferences")
   setPreference(
     @Req() req: AuthedRequest,
