@@ -1,0 +1,1 @@
+ALTER TABLE "UserChatPreference" ADD COLUMN IF NOT EXISTS "isHidden" BOOLEAN NOT NULL DEFAULT false;

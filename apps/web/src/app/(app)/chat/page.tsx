@@ -457,8 +457,12 @@ export default function ChatPage() {
     if (!confirmClear) return;
     setClearing(true);
     try {
-      await Promise.all(confirmClear.map((id) => apiJson(`/chat/rooms/${id}/clear${clearEveryone ? "?mode=everyone" : ""}`, { method: "POST" })));
-      if (active && confirmClear.includes(active.id)) { setMessages([]); setPinned(null); setHasMore(false); }
+      await Promise.all(confirmClear.map((id) => apiJson(`/chat/rooms/${id}/clear?${clearEveryone ? "mode=everyone&" : ""}${picked.length ? "hide=1" : ""}`, { method: "POST" })));
+      if (active && confirmClear.includes(active.id)) {
+        setMessages([]); setPinned(null); setHasMore(false);
+        // Deleted from the chat list (long-press select): close it so the empty chat disappears from the list.
+        if (picked.length) { stopTyping(active.id); setActive(null); }
+      }
       toast.success(confirmClear.length > 1 ? `${confirmClear.length} chats cleared` : "Chat cleared"); setClearEveryone(false);
       setPicked([]); setConfirmClear(null);
       await loadRooms();

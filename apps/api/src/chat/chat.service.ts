@@ -96,7 +96,10 @@ export class ChatService {
       },
       include: { members: true },
     });
-    if (existing && existing.members.length === 2) return existing;
+    if (existing && existing.members.length === 2) {
+      await this.prisma.userChatPreference.updateMany({ where: { userId: userAId, roomId: existing.id }, data: { isHidden: false } });
+      return existing;
+    }
 
     return this.prisma.chatRoom.create({
       data: {
@@ -188,7 +191,8 @@ export class ChatService {
       };
     });
     out.sort((a, b) => b._t - a._t);
-    return out.map(({ _t, ...rest }) => rest);
+    const hidden = new Set(prefs.filter((p) => p.isHidden).map((p) => p.roomId));
+    return out.filter((r) => !hidden.has(r.id)).map(({ _t, ...rest }) => rest);
   }
 
   // ─── Messages ────────────────────────────────────────────────────────────────
@@ -232,6 +236,9 @@ export class ChatService {
       const parent = await this.prisma.chatMessage.findUnique({ where: { id: dto.parentId }, select: { roomId: true } });
       if (!parent || parent.roomId !== roomId) throw new BadRequestException("Reply target not found in this chat");
     }
+
+    // A chat I deleted from my list comes back for everyone when a new message arrives.
+    await this.prisma.userChatPreference.updateMany({ where: { roomId, isHidden: true }, data: { isHidden: false } });
 
     if (dto.replyToId) {
       const quoted = await this.prisma.chatMessage.findUnique({ where: { id: dto.replyToId }, select: { roomId: true } });
@@ -455,7 +462,7 @@ export class ChatService {
    * Clear a chat. Default: hide every message for me only. `everyone`: hide them for every member
    * (DM: either person; group: group admins, HR or super admin only). Returns who must refresh.
    */
-  async clearChat(userId: number, roomId: number, everyone = false, role = "") {
+  async clearChat(userId: number, roomId: number, everyone = false, role = "", hide = false) {
     await this.assertMember(userId, roomId);
     const room = await this.prisma.chatRoom.findUnique({ where: { id: roomId }, include: { members: true } });
     if (!room) throw new NotFoundException("Chat not found");
@@ -474,6 +481,13 @@ export class ChatService {
       });
     }
     await this.prisma.chatRoomMember.updateMany({ where: { roomId, userId: { in: targets } }, data: { lastReadAt: new Date() } });
+    if (hide) {
+      await this.prisma.userChatPreference.upsert({
+        where: { userId_roomId: { userId, roomId } },
+        create: { userId, roomId, isHidden: true },
+        update: { isHidden: true },
+      });
+    }
     return { ok: true, cleared: msgs.length, notify: targets };
   }
 

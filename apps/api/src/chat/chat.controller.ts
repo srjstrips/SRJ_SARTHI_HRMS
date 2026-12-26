@@ -143,9 +143,9 @@ export class ChatController {
 
   /** Clear a chat. ?mode=everyone clears it for all members (group: admins only); default is me only. */
   @Post("rooms/:roomId/clear")
-  async clearChat(@Req() req: AuthedRequest, @Param("roomId", ParseIntPipe) roomId: number, @Query("mode") mode?: string) {
+  async clearChat(@Req() req: AuthedRequest, @Param("roomId", ParseIntPipe) roomId: number, @Query("mode") mode?: string, @Query("hide") hide?: string) {
     const everyone = mode === "everyone";
-    const res = await this.chat.clearChat(req.user.sub, roomId, everyone, req.user.role);
+    const res = await this.chat.clearChat(req.user.sub, roomId, everyone, req.user.role, hide === "1");
     if (everyone) await this.gateway.emitRoomUpdated(roomId, res.notify);
     return { ok: true, cleared: res.cleared, mode: everyone ? "everyone" : "me" };
   }

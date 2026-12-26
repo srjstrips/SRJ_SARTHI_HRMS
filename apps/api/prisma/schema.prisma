@@ -709,6 +709,7 @@ model UserChatPreference {
   roomId    Int
   isStarred Boolean  @default(false)
   isMuted   Boolean  @default(false)
+  isHidden  Boolean  @default(false) // "delete chat" from my list; shown again when a new message arrives
   updatedAt DateTime @updatedAt
 
   @@id([userId, roomId])
