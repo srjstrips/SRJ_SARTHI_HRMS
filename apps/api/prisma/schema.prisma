@@ -85,6 +85,7 @@ model Department {
   users           User[]
   signupApprovers SignupApprover[]
   leaveApprovers  LeaveApprover[]
+  leaveQuotaRules LeaveQuotaRule[]
   createdAt       DateTime         @default(now())
 
   @@unique([companyId, name])
@@ -764,6 +765,24 @@ model LeaveBalance {
   earned Decimal @default(15)
 
   @@unique([userId, year])
+}
+
+/// HR-configured leave quota per department + designation. A new user's first
+/// LeaveBalance is seeded from the rule matching their department and
+/// designation (exact, case-insensitive text match); if none matches, the
+/// LeaveBalance field defaults (12/10/15) are used instead.
+model LeaveQuotaRule {
+  id           Int        @id @default(autoincrement())
+  departmentId Int
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  designation  String
+  casual       Decimal    @default(12)
+  sick         Decimal    @default(10)
+  earned       Decimal    @default(15)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([departmentId, designation])
 }
 
 model LeaveApplication {

@@ -304,9 +304,16 @@ export class LeaveService {
     if (!["super_admin", "director", "hr"].includes(actorRole)) {
       throw new ForbiddenException("Not allowed");
     }
+    const defaults = await this.quotaForUser(userId);
     return this.prisma.leaveBalance.upsert({
       where: { userId_year: { userId, year } },
-      create: { userId, year, casual: dto.casual ?? 12, sick: dto.sick ?? 10, earned: dto.earned ?? 15 },
+      create: {
+        userId,
+        year,
+        casual: dto.casual ?? defaults.casual,
+        sick: dto.sick ?? defaults.sick,
+        earned: dto.earned ?? defaults.earned,
+      },
       update: {
         ...(dto.casual !== undefined ? { casual: dto.casual } : {}),
         ...(dto.sick !== undefined ? { sick: dto.sick } : {}),
@@ -339,9 +346,74 @@ export class LeaveService {
       where: { userId_year: { userId, year } },
     });
     if (existing) return existing;
+
+    const defaults = await this.quotaForUser(userId);
     return this.prisma.leaveBalance.create({
-      data: { userId, year, casual: 12, sick: 10, earned: 15 },
+      data: { userId, year, ...defaults },
     });
+  }
+
+  // ─── Quota rules (HR-configured, per department + designation) ───────────────
+
+  /** Matching LeaveQuotaRule for this user's department+designation, or the 12/10/15 fallback. */
+  private async quotaForUser(userId: number): Promise<{ casual: number; sick: number; earned: number }> {
+    const FALLBACK = { casual: 12, sick: 10, earned: 15 };
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { departmentId: true, designation: true },
+    });
+    if (!user?.departmentId || !user.designation) return FALLBACK;
+
+    const rule = await this.prisma.leaveQuotaRule.findFirst({
+      where: {
+        departmentId: user.departmentId,
+        designation: { equals: user.designation, mode: "insensitive" },
+      },
+    });
+    if (!rule) return FALLBACK;
+    return { casual: Number(rule.casual), sick: Number(rule.sick), earned: Number(rule.earned) };
+  }
+
+  async listQuotaRules(deptId?: number) {
+    return this.prisma.leaveQuotaRule.findMany({
+      where: deptId ? { departmentId: deptId } : undefined,
+      include: { department: { select: { name: true } } },
+      orderBy: [{ departmentId: "asc" }, { designation: "asc" }],
+    });
+  }
+
+  async setQuotaRule(actorRole: string, dto: {
+    departmentId: number; designation: string; casual?: number; sick?: number; earned?: number;
+  }) {
+    if (!["super_admin", "director", "hr"].includes(actorRole)) {
+      throw new ForbiddenException("Not allowed");
+    }
+    const designation = dto.designation.trim();
+    if (!designation) throw new BadRequestException("Designation is required");
+
+    return this.prisma.leaveQuotaRule.upsert({
+      where: { departmentId_designation: { departmentId: dto.departmentId, designation } },
+      create: {
+        departmentId: dto.departmentId,
+        designation,
+        casual: dto.casual ?? 12,
+        sick: dto.sick ?? 10,
+        earned: dto.earned ?? 15,
+      },
+      update: {
+        ...(dto.casual !== undefined ? { casual: dto.casual } : {}),
+        ...(dto.sick !== undefined ? { sick: dto.sick } : {}),
+        ...(dto.earned !== undefined ? { earned: dto.earned } : {}),
+      },
+    });
+  }
+
+  async deleteQuotaRule(actorRole: string, id: number) {
+    if (!["super_admin", "director", "hr"].includes(actorRole)) {
+      throw new ForbiddenException("Not allowed");
+    }
+    await this.prisma.leaveQuotaRule.delete({ where: { id } }).catch(() => undefined);
+    return { success: true };
   }
 
   private async findOrFail(id: number) {

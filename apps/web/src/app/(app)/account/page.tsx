@@ -288,12 +288,123 @@ function ChangeUsernameOtp() {
   );
 }
 
+function ChangeNumberOtp() {
+  const [current, setCurrent] = useState<string | null>(null);
+  const [wanted, setWanted] = useState("");
+  const [code, setCode] = useState("");
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [wait, setWait] = useState(0);
+  const [sending, setSending] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
+
+  useEffect(() => {
+    apiJson<{ profile?: { contactNumber?: string } }>("/users/me")
+      .then((u) => setCurrent(u.profile?.contactNumber ?? null))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (wait <= 0) return;
+    const t = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(t);
+  }, [wait]);
+
+  function check(): string | null {
+    if (!/^\d{10}$/.test(wanted)) return "Enter a valid 10-digit mobile number";
+    if (wanted === current) return "This is already your registered number";
+    return null;
+  }
+
+  async function sendOtp() {
+    const bad = check();
+    if (bad) return setMsg({ text: bad, ok: false });
+    setMsg(null); setSending(true);
+    try {
+      const r = await apiJson<{ phone: string }>("/auth/me/change-number/send", {
+        method: "POST", body: JSON.stringify({ newPhone: wanted }),
+      });
+      setSentTo(r.phone); setWait(30);
+    } catch (e) {
+      setMsg({ text: (e as Error).message, ok: false });
+    } finally { setSending(false); }
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const bad = check();
+    if (bad) return setMsg({ text: bad, ok: false });
+    if (code.length !== 6) return setMsg({ text: "Enter the 6-digit OTP", ok: false });
+    setBusy(true); setMsg(null);
+    try {
+      const r = await apiJson<{ phone: string }>("/auth/me/change-number/verify", {
+        method: "POST", body: JSON.stringify({ otp: code, newPhone: wanted }),
+      });
+      setCurrent(wanted);
+      setMsg({ text: `Mobile number updated to ${r.phone}.`, ok: true });
+      setWanted(""); setCode(""); setSentTo(null); setWait(0);
+    } catch (err) {
+      setMsg({ text: (err as Error).message, ok: false });
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <form onSubmit={submit} className={card}>
+      <div>
+        <h2 className="text-[1.125rem] font-bold text-ink">Mobile number</h2>
+        <p className="text-base text-ink-muted">
+          Your registered number is{" "}
+          <span className="font-bold text-ink">{current ? `******${current.slice(-4)}` : "…"}</span>.
+          Changing it sends an OTP to the <span className="font-semibold">new</span> number to confirm you own it.
+        </p>
+      </div>
+      <label className="block space-y-1">
+        <span className="text-base font-medium text-ink-secondary">New mobile number</span>
+        <input
+          inputMode="numeric" autoComplete="off" maxLength={10} className={input} value={wanted} disabled={!!sentTo}
+          onChange={(e) => setWanted(e.target.value.replace(/\D/g, "").slice(0, 10))}
+          placeholder="10-digit WhatsApp number"
+        />
+      </label>
+      {!sentTo ? (
+        <>
+          {msg && <p className={`text-base ${msg.ok ? "text-green-700" : "text-red-700"}`}>{msg.text}</p>}
+          <button type="button" onClick={sendOtp} disabled={sending || wanted.length !== 10} className={btn}>
+            {sending ? "Sending…" : "Send OTP on WhatsApp"}
+          </button>
+        </>
+      ) : (
+        <>
+          <p className="text-base text-ink-muted">
+            OTP sent on WhatsApp to {sentTo}.{" "}
+            {wait > 0 ? (
+              <span>Resend in {wait}s</span>
+            ) : (
+              <button type="button" className="font-semibold text-brand-700 underline" disabled={sending} onClick={sendOtp}>
+                Resend OTP
+              </button>
+            )}
+          </p>
+          <OtpField value={code} onChange={setCode} />
+          {msg && <p className={`text-base ${msg.ok ? "text-green-700" : "text-red-700"}`}>{msg.text}</p>}
+          <div className="flex gap-3">
+            <button type="submit" disabled={busy} className={btn}>{busy ? "Saving…" : "Change number"}</button>
+            <button type="button" className="min-h-[44px] rounded-[12px] border border-line px-5 text-base font-semibold text-ink"
+              onClick={() => { setSentTo(null); setWait(0); setCode(""); setMsg(null); }}>Cancel</button>
+          </div>
+        </>
+      )}
+    </form>
+  );
+}
+
 export default function AccountPage() {
   return (
     <div className="max-w-xl space-y-6 p-6">
       <h1 className="text-[1.25rem] font-semibold text-ink">My account</h1>
       <Notifications />
       <ChangeUsernameOtp />
+      <ChangeNumberOtp />
       <ChangePassword />
       <ResetPasswordOtp />
     </div>

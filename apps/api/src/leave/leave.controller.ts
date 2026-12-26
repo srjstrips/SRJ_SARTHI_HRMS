@@ -139,4 +139,30 @@ export class LeaveController {
     const y = year ? Number(year) : new Date().getFullYear();
     return this.leave.setBalance(req.user.role, userId, y, body);
   }
+
+  // ── HR: leave quota rules per department + designation ─────────────────
+
+  @Get("admin/quota-rules")
+  @UseGuards(RolesGuard)
+  @Roles("super_admin", "director", "hr")
+  listQuotaRules(@Query("deptId") deptId?: string) {
+    return this.leave.listQuotaRules(deptId ? Number(deptId) : undefined);
+  }
+
+  @Put("admin/quota-rules")
+  @UseGuards(RolesGuard)
+  @Roles("super_admin", "director", "hr")
+  setQuotaRule(
+    @Req() req: AuthedRequest,
+    @Body() body: { departmentId: number; designation: string; casual?: number; sick?: number; earned?: number },
+  ) {
+    return this.leave.setQuotaRule(req.user.role, body);
+  }
+
+  @Post("admin/quota-rules/:id/delete")
+  @UseGuards(RolesGuard)
+  @Roles("super_admin", "director", "hr")
+  deleteQuotaRule(@Req() req: AuthedRequest, @Param("id", ParseIntPipe) id: number) {
+    return this.leave.deleteQuotaRule(req.user.role, id);
+  }
 }

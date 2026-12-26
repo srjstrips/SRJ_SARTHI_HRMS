@@ -18,6 +18,8 @@ const MeUsernameSchema = z.object({
   otp: z.string().length(6),
   newUsername: z.string().trim().min(3).max(60).regex(/^[a-zA-Z0-9_.]+$/, "Use only letters, numbers, _ and ."),
 });
+const MeNumberSendSchema = z.object({ newPhone: z.string().regex(/^\d{10}$/) });
+const MeNumberVerifySchema = z.object({ newPhone: z.string().regex(/^\d{10}$/), otp: z.string().length(6) });
 
 @Controller("auth")
 export class AuthController {
@@ -125,5 +127,26 @@ export class AuthController {
     @Body(new ZodValidationPipe(MeUsernameSchema)) body: { otp: string; newUsername: string },
   ) {
     return this.auth.meChangeUsername(req.user.sub, body.otp, body.newUsername);
+  }
+
+  // Logged-in account: change WhatsApp number -- OTP goes to the NEW number.
+  @Post("me/change-number/send")
+  @UseGuards(JwtAuthGuard)
+  @SkipThrottle()
+  meChangeNumberSend(
+    @Req() req: AuthedRequest,
+    @Body(new ZodValidationPipe(MeNumberSendSchema)) body: { newPhone: string },
+  ) {
+    return this.auth.meChangeNumberSend(req.user.sub, body.newPhone);
+  }
+
+  @Post("me/change-number/verify")
+  @UseGuards(JwtAuthGuard)
+  @SkipThrottle()
+  meChangeNumberVerify(
+    @Req() req: AuthedRequest,
+    @Body(new ZodValidationPipe(MeNumberVerifySchema)) body: { newPhone: string; otp: string },
+  ) {
+    return this.auth.meChangeNumberVerify(req.user.sub, body.otp, body.newPhone);
   }
 }

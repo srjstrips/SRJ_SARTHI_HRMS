@@ -265,6 +265,44 @@ export class AuthService {
     return { username: wanted };
   }
 
+  // Logged-in account: change WhatsApp number -- step 1, OTP goes to the NEW
+  // number (proves the user actually controls it, not the old one).
+  async meChangeNumberSend(userId: number, newPhone: string) {
+    await this.myPhone(userId); // only confirms the session/account is valid
+    const digits = newPhone.replace(/\D/g, "").slice(-10);
+    if (digits.length !== 10) throw new BadRequestException("Enter a valid 10-digit mobile number.");
+
+    const existing = await this.findProfileByPhone(digits);
+    if (existing && existing.userId !== userId && existing.user.status === UserStatus.ACTIVE) {
+      throw new ConflictException("This number is already registered to another account.");
+    }
+
+    await this.otp.send(digits, "login");
+    return { sent: true, phone: `******${digits.slice(-4)}` };
+  }
+
+  // Step 2: verify OTP on the new number, then save it to the profile.
+  // myPhone() (called by the send step before this can run) already guarantees
+  // the profile exists, so a plain update is safe here.
+  async meChangeNumberVerify(userId: number, otp: string, newPhone: string) {
+    const digits = newPhone.replace(/\D/g, "").slice(-10);
+    if (digits.length !== 10) throw new BadRequestException("Enter a valid 10-digit mobile number.");
+
+    const existing = await this.findProfileByPhone(digits);
+    if (existing && existing.userId !== userId && existing.user.status === UserStatus.ACTIVE) {
+      throw new ConflictException("This number is already registered to another account.");
+    }
+
+    await this.otp.verify(digits, otp, "login");
+
+    await this.prisma.employeeProfile.update({
+      where: { userId },
+      data: { contactNumber: digits },
+    });
+
+    return { phone: `******${digits.slice(-4)}` };
+  }
+
   private async verifyPassword(
     user: { id: number; passwordHash: string; legacyPasswordHash: string | null },
     password: string,
