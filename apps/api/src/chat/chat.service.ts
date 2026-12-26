@@ -451,15 +451,30 @@ export class ChatService {
     });
   }
 
-  /** "Clear chat" / "Delete chat": hide every message in the room for this user only. */
-  async clearChat(userId: number, roomId: number) {
+  /**
+   * Clear a chat. Default: hide every message for me only. `everyone`: hide them for every member
+   * (DM: either person; group: group admins, HR or super admin only). Returns who must refresh.
+   */
+  async clearChat(userId: number, roomId: number, everyone = false, role = "") {
     await this.assertMember(userId, roomId);
+    const room = await this.prisma.chatRoom.findUnique({ where: { id: roomId }, include: { members: true } });
+    if (!room) throw new NotFoundException("Chat not found");
+    if (everyone && room.isGroup) {
+      const me = room.members.find((m) => m.userId === userId);
+      if (!me?.isAdmin && !["super_admin", "hr"].includes(role)) {
+        throw new ForbiddenException("Only group admins can clear a group chat for everyone");
+      }
+    }
+    const targets = everyone ? room.members.map((m) => m.userId) : [userId];
     const msgs = await this.prisma.chatMessage.findMany({ where: { roomId }, select: { id: true } });
     if (msgs.length) {
-      await this.prisma.chatMessageHide.createMany({ data: msgs.map((m) => ({ messageId: m.id, userId })), skipDuplicates: true });
+      await this.prisma.chatMessageHide.createMany({
+        data: targets.flatMap((uid) => msgs.map((m) => ({ messageId: m.id, userId: uid }))),
+        skipDuplicates: true,
+      });
     }
-    await this.prisma.chatRoomMember.update({ where: { roomId_userId: { roomId, userId } }, data: { lastReadAt: new Date() } });
-    return { ok: true, cleared: msgs.length };
+    await this.prisma.chatRoomMember.updateMany({ where: { roomId, userId: { in: targets } }, data: { lastReadAt: new Date() } });
+    return { ok: true, cleared: msgs.length, notify: targets };
   }
 
   // ─── Attachments ─────────────────────────────────────────────────────────────

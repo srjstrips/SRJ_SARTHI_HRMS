@@ -149,6 +149,7 @@ export default function ChatPage() {
   const [headMenu, setHeadMenu] = useState(false);
   const [picked, setPicked] = useState<number[]>([]); // chats selected in the list (long press)
   const [confirmClear, setConfirmClear] = useState<number[] | null>(null); // room ids waiting for confirmation
+  const [clearEveryone, setClearEveryone] = useState(false);
   const [clearing, setClearing] = useState(false);
   const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressed = useRef(false);
@@ -232,7 +233,7 @@ export default function ChatPage() {
       if (cur && cur.id === e.roomId) {
         const fresh = list.find((r) => r.id === e.roomId);
         if (!fresh) { setActive(null); setShowInfo(false); toast.info("You are no longer in this group"); }
-        else setActive(fresh);
+        else { setActive(fresh); loadMessages(e.roomId).catch(() => {}); }
       }
     };
     const onTyping = (e: { roomId: number; userId: number; isTyping: boolean }) => {
@@ -456,9 +457,9 @@ export default function ChatPage() {
     if (!confirmClear) return;
     setClearing(true);
     try {
-      await Promise.all(confirmClear.map((id) => apiJson(`/chat/rooms/${id}/clear`, { method: "POST" })));
+      await Promise.all(confirmClear.map((id) => apiJson(`/chat/rooms/${id}/clear${clearEveryone ? "?mode=everyone" : ""}`, { method: "POST" })));
       if (active && confirmClear.includes(active.id)) { setMessages([]); setPinned(null); setHasMore(false); }
-      toast.success(confirmClear.length > 1 ? `${confirmClear.length} chats cleared` : "Chat cleared");
+      toast.success(confirmClear.length > 1 ? `${confirmClear.length} chats cleared` : "Chat cleared"); setClearEveryone(false);
       setPicked([]); setConfirmClear(null);
       await loadRooms();
     } catch (e) { toast.error((e as Error).message); }
@@ -488,7 +489,7 @@ export default function ChatPage() {
             <div className="flex items-center gap-2 border-b border-divider bg-brand-light px-4 py-3">
               <button type="button" onClick={() => setPicked([])} aria-label="Cancel selection" className="grid h-10 w-10 place-items-center rounded-[10px] text-[1.25rem] text-ink hover:bg-white/60">✕</button>
               <span className="flex-1 text-base font-bold text-ink">{picked.length} selected</span>
-              <button type="button" onClick={() => setConfirmClear(picked)} className="flex h-10 items-center gap-2 rounded-[10px] bg-white px-3 text-base font-semibold text-[#991B1B] hover:bg-[#FEE2E2]"><TrashIcon s={18} /> Delete</button>
+              <button type="button" onClick={() => { setClearEveryone(false); setConfirmClear(picked); }} className="flex h-10 items-center gap-2 rounded-[10px] bg-white px-3 text-base font-semibold text-[#991B1B] hover:bg-[#FEE2E2]"><TrashIcon s={18} /> Delete</button>
             </div>
           )}
           <div className="space-y-3 border-b border-divider p-4">
@@ -566,7 +567,9 @@ export default function ChatPage() {
                         {active.isGroup && <MenuBtn onClick={() => { setHeadMenu(false); setShowInfo(true); }}>Group info</MenuBtn>}
                         <MenuBtn onClick={() => { setHeadMenu(false); setShowStarred(true); }}>Starred messages</MenuBtn>
                         <MenuBtn onClick={() => { setHeadMenu(false); toggleMute(); }}>{active.isMuted ? "Unmute notifications" : "Mute notifications"}</MenuBtn>
-                        <MenuBtn danger onClick={() => { setHeadMenu(false); setConfirmClear([active.id]); }}>Clear chat</MenuBtn>
+                        <div className="my-1 border-t border-divider" />
+                        <MenuBtn danger onClick={() => { setHeadMenu(false); setClearEveryone(false); setConfirmClear([active.id]); }}>Clear chat for me</MenuBtn>
+                        {(!active.isGroup || active.isAdmin) && <MenuBtn danger onClick={() => { setHeadMenu(false); setClearEveryone(true); setConfirmClear([active.id]); }}>Clear chat from both sides</MenuBtn>}
                       </div>
                     </>
                   )}
@@ -725,10 +728,12 @@ export default function ChatPage() {
           onLeft={() => { setShowInfo(false); setActive(null); loadRooms(); }}
         />
       )}
-      <Modal open={confirmClear !== null} onClose={() => !clearing && setConfirmClear(null)}
-        title={confirmClear && confirmClear.length > 1 ? `Delete ${confirmClear.length} chats?` : confirmClear && !picked.length ? "Clear this chat?" : "Delete this chat?"}
-        footer={<><Button variant="secondary" onClick={() => setConfirmClear(null)} disabled={clearing}>Cancel</Button><Button variant="danger" onClick={doClear} disabled={clearing}>{clearing ? "Please wait…" : "Delete"}</Button></>}>
-        <p className="text-base text-ink-secondary">All messages will be removed from your phone and web. Other people in the chat will still see them. This cannot be undone.</p>
+      <Modal open={confirmClear !== null} onClose={() => !clearing && (setConfirmClear(null), setClearEveryone(false))}
+        title={clearEveryone ? "Clear chat for everyone?" : confirmClear && confirmClear.length > 1 ? `Delete ${confirmClear.length} chats?` : confirmClear && !picked.length ? "Clear this chat?" : "Delete this chat?"}
+        footer={<><Button variant="secondary" onClick={() => { setConfirmClear(null); setClearEveryone(false); }} disabled={clearing}>Cancel</Button><Button variant="danger" onClick={doClear} disabled={clearing}>{clearing ? "Please wait…" : clearEveryone ? "Clear for everyone" : "Delete"}</Button></>}>
+        <p className="text-base text-ink-secondary">{clearEveryone
+          ? "All messages will be removed for everyone in this chat. This cannot be undone."
+          : "All messages will be removed for you only. Other people in the chat will still see them."}</p>
       </Modal>
       {showStarred && <StarredModal rooms={rooms} me={me} onClose={() => setShowStarred(false)} onOpen={(roomId) => { const r = rooms.find((x) => x.id === roomId); setShowStarred(false); if (r) openRoom(r); }} />}
       {showNew && (

@@ -141,10 +141,13 @@ export class ChatController {
     return this.chat.markRead(req.user.sub, roomId);
   }
 
-  /** Clear all messages of this chat for me only (others still see them). */
+  /** Clear a chat. ?mode=everyone clears it for all members (group: admins only); default is me only. */
   @Post("rooms/:roomId/clear")
-  clearChat(@Req() req: AuthedRequest, @Param("roomId", ParseIntPipe) roomId: number) {
-    return this.chat.clearChat(req.user.sub, roomId);
+  async clearChat(@Req() req: AuthedRequest, @Param("roomId", ParseIntPipe) roomId: number, @Query("mode") mode?: string) {
+    const everyone = mode === "everyone";
+    const res = await this.chat.clearChat(req.user.sub, roomId, everyone, req.user.role);
+    if (everyone) await this.gateway.emitRoomUpdated(roomId, res.notify);
+    return { ok: true, cleared: res.cleared, mode: everyone ? "everyone" : "me" };
   }
 
   @Post("rooms/:roomId/preferences")
