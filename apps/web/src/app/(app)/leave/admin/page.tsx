@@ -19,7 +19,7 @@ interface EmployeeBalance {
 
 const THIS_YEAR = new Date().getFullYear();
 const YEARS = [THIS_YEAR - 1, THIS_YEAR, THIS_YEAR + 1];
-const DEFAULT_BAL = { casual: 12, sick: 10, earned: 15 };
+const DEFAULT_BAL = { casual: 0, sick: 0, earned: 0 };
 
 export default function LeaveBalanceAdminPage() {
   const [year, setYear] = useState(THIS_YEAR);
@@ -30,7 +30,7 @@ export default function LeaveBalanceAdminPage() {
   const [editVals, setEditVals] = useState({ casual: 0, sick: 0, earned: 0 });
   const [saveBusy, setSaveBusy] = useState(false);
   const [bulkBusy, setBulkBusy] = useState(false);
-  const [bulkVals, setBulkVals] = useState({ casual: 12, sick: 10, earned: 15 });
+  const [bulkVals, setBulkVals] = useState({ casual: 0, sick: 0, earned: 0 });
   const [showBulk, setShowBulk] = useState(false);
 
   async function load() {

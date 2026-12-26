@@ -760,25 +760,25 @@ model LeaveBalance {
   id     Int     @id @default(autoincrement())
   userId Int
   year   Int
-  casual Decimal @default(12)
-  sick   Decimal @default(10)
-  earned Decimal @default(15)
+  casual Decimal @default(0)
+  sick   Decimal @default(0)
+  earned Decimal @default(0)
 
   @@unique([userId, year])
 }
 
-/// HR-configured leave quota per department + designation. A new user's first
-/// LeaveBalance is seeded from the rule matching their department and
-/// designation (exact, case-insensitive text match); if none matches, the
-/// LeaveBalance field defaults (12/10/15) are used instead.
+/// Leave quota per department + designation, assigned by Super Admin or HR.
+/// A new user's first LeaveBalance is seeded from the rule matching their
+/// department and designation (exact, case-insensitive text match); if no
+/// rule has been assigned yet, the user gets 0/0/0 until one is.
 model LeaveQuotaRule {
   id           Int        @id @default(autoincrement())
   departmentId Int
   department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
   designation  String
-  casual       Decimal    @default(12)
-  sick         Decimal    @default(10)
-  earned       Decimal    @default(15)
+  casual       Decimal    @default(0)
+  sick         Decimal    @default(0)
+  earned       Decimal    @default(0)
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 

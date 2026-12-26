@@ -88,6 +88,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/kra/insights", label: "KRA insights", icon: ReportIcon },
       { href: "/kra/director", label: "HOD ratings", icon: KraIcon, roles: ["super_admin", "director"] },
       { href: "/leave/admin", label: "Leave balances", icon: LeaveIcon },
+      { href: "/leave/admin/quotas", label: "Leave quotas", icon: LeaveIcon, roles: ["super_admin", "hr"] },
       { href: "/admin/assignments", label: "Assignments", icon: UsersIcon },
       { href: "/admin/chat", label: "Chat admin", icon: ChatIcon },
       { href: "/masters", label: "Masters", icon: SettingsIcon, roles: ["super_admin", "hr"] },
@@ -109,6 +110,7 @@ const TABS = [
  */
 const ROUTE_ROLES: [string, Role[]][] = [
   ["/leave/admin", ["super_admin", "director", "hr"]],
+  ["/leave/admin/quotas", ["super_admin", "hr"]],
   ["/kra/hod-self", ["super_admin", "hod", "sub_hod"]],
   ["/kra/team", ["super_admin", "hod"]],
   ["/kra/director", ["super_admin", "director"]],

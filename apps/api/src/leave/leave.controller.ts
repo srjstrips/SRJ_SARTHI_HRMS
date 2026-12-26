@@ -140,18 +140,18 @@ export class LeaveController {
     return this.leave.setBalance(req.user.role, userId, y, body);
   }
 
-  // ── HR: leave quota rules per department + designation ─────────────────
+  // ── Super Admin / HR: leave quota rules per department + designation ───
 
   @Get("admin/quota-rules")
   @UseGuards(RolesGuard)
-  @Roles("super_admin", "director", "hr")
+  @Roles("super_admin", "hr")
   listQuotaRules(@Query("deptId") deptId?: string) {
     return this.leave.listQuotaRules(deptId ? Number(deptId) : undefined);
   }
 
   @Put("admin/quota-rules")
   @UseGuards(RolesGuard)
-  @Roles("super_admin", "director", "hr")
+  @Roles("super_admin", "hr")
   setQuotaRule(
     @Req() req: AuthedRequest,
     @Body() body: { departmentId: number; designation: string; casual?: number; sick?: number; earned?: number },
@@ -161,7 +161,7 @@ export class LeaveController {
 
   @Post("admin/quota-rules/:id/delete")
   @UseGuards(RolesGuard)
-  @Roles("super_admin", "director", "hr")
+  @Roles("super_admin", "hr")
   deleteQuotaRule(@Req() req: AuthedRequest, @Param("id", ParseIntPipe) id: number) {
     return this.leave.deleteQuotaRule(req.user.role, id);
   }

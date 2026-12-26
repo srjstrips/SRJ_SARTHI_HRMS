@@ -355,9 +355,9 @@ export class LeaveService {
 
   // ─── Quota rules (HR-configured, per department + designation) ───────────────
 
-  /** Matching LeaveQuotaRule for this user's department+designation, or the 12/10/15 fallback. */
+  /** Matching LeaveQuotaRule for this user's department+designation, or 0/0/0 if Super Admin/HR haven't assigned one yet. */
   private async quotaForUser(userId: number): Promise<{ casual: number; sick: number; earned: number }> {
-    const FALLBACK = { casual: 12, sick: 10, earned: 15 };
+    const FALLBACK = { casual: 0, sick: 0, earned: 0 };
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { departmentId: true, designation: true },
@@ -385,7 +385,7 @@ export class LeaveService {
   async setQuotaRule(actorRole: string, dto: {
     departmentId: number; designation: string; casual?: number; sick?: number; earned?: number;
   }) {
-    if (!["super_admin", "director", "hr"].includes(actorRole)) {
+    if (!["super_admin", "hr"].includes(actorRole)) {
       throw new ForbiddenException("Not allowed");
     }
     const designation = dto.designation.trim();
@@ -396,9 +396,9 @@ export class LeaveService {
       create: {
         departmentId: dto.departmentId,
         designation,
-        casual: dto.casual ?? 12,
-        sick: dto.sick ?? 10,
-        earned: dto.earned ?? 15,
+        casual: dto.casual ?? 0,
+        sick: dto.sick ?? 0,
+        earned: dto.earned ?? 0,
       },
       update: {
         ...(dto.casual !== undefined ? { casual: dto.casual } : {}),
@@ -409,7 +409,7 @@ export class LeaveService {
   }
 
   async deleteQuotaRule(actorRole: string, id: number) {
-    if (!["super_admin", "director", "hr"].includes(actorRole)) {
+    if (!["super_admin", "hr"].includes(actorRole)) {
       throw new ForbiddenException("Not allowed");
     }
     await this.prisma.leaveQuotaRule.delete({ where: { id } }).catch(() => undefined);
