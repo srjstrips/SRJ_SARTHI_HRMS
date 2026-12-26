@@ -27,6 +27,12 @@ export class UsersController {
     return this.users.create(req.user.role, body);
   }
 
+  /** Everyone in my own department (any role may call this). */
+  @Get("team")
+  team(@Req() req: AuthedRequest) {
+    return this.users.team(req.user.sub);
+  }
+
   @Get()
   @UseGuards(RolesGuard)
   @Roles(Role.SUPER_ADMIN, Role.DIRECTOR, Role.HR, Role.HOD)

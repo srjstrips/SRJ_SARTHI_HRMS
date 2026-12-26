@@ -63,6 +63,30 @@ export class UsersService {
     return { ...rest, canApproveSignups };
   }
 
+  /** "My team": everyone active in my own department, with a few safe fields only. Open to every role. */
+  async team(userId: number) {
+    const me = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { departmentId: true, department: { select: { id: true, name: true } } },
+    });
+    if (!me?.departmentId) return { department: null, total: 0, hods: 0, employees: 0, members: [] };
+    const rows = await this.prisma.user.findMany({
+      where: { departmentId: me.departmentId, status: "active" },
+      select: {
+        id: true, name: true, designation: true, role: true, status: true, profilePicture: true,
+        subDepartment: { select: { name: true } },
+        companyMap: { select: { company: { select: { name: true } } }, take: 1 },
+      },
+      orderBy: { name: "asc" },
+    });
+    const isLead = (r: string) => r === "hod" || r === "sub_hod";
+    const members = rows
+      .map((u) => ({ id: u.id, name: u.name, designation: u.designation, role: u.role, status: u.status, company: u.companyMap[0]?.company?.name ?? null, subDepartment: u.subDepartment?.name ?? null, isMe: u.id === userId }))
+      .sort((a, b) => Number(isLead(b.role)) - Number(isLead(a.role)) || a.name.localeCompare(b.name));
+    const hods = members.filter((m) => isLead(m.role)).length;
+    return { department: me.department, total: members.length, hods, employees: members.length - hods, members };
+  }
+
   async list(
     filters: { status?: UserStatus; role?: Role; deptId?: number; search?: string },
     actorRole?: string,

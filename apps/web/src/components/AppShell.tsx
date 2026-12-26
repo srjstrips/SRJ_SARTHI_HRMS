@@ -38,6 +38,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/chat", label: "Chat", icon: ChatIcon },
       { href: "/notices", label: "Explore", icon: NoticeIcon },
       { href: "/files", label: "My Files", icon: FolderIcon },
+      { href: "/team", label: "My team", icon: UsersIcon, roles: ["employee", "sub_hod"] },
       { href: "/account", label: "My account", icon: SettingsIcon },
     ],
   },

@@ -520,6 +520,21 @@ export class ChatService {
     }
   }
 
+  /** Send one of my "My Files" documents into a chat (copies the bytes, so deleting the original later is safe). */
+  async shareDriveFile(userId: number, roomId: number, driveFileId: number, message?: string) {
+    await this.assertMember(userId, roomId);
+    const f = await this.prisma.driveFile.findUnique({ where: { id: driveFileId } });
+    if (!f || f.ownerId !== userId) throw new NotFoundException("File not found in your files");
+    const full = path.join(uploadRoot(), "drive", String(f.ownerId), f.storageName);
+    let buffer: Buffer;
+    try { buffer = await readFile(full); } catch { throw new NotFoundException("File is no longer available"); }
+    return this.sendFile(
+      userId, roomId,
+      { originalname: f.name, mimetype: f.mime, size: buffer.length, buffer },
+      { message: typeof message === "string" && message.trim() ? message.trim().slice(0, 1000) : undefined },
+    );
+  }
+
   /** File bytes for a chat attachment — only room members, never for deleted/hidden messages. */
   async readAttachment(userId: number, messageId: number) {
     const msg = await this.prisma.chatMessage.findUnique({ where: { id: messageId } });

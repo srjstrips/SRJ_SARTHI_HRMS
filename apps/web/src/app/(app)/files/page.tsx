@@ -17,6 +17,7 @@ type Listing = {
   usage: { used: number; files: number; limit: number };
   limits: { maxFileBytes: number; quotaBytes: number };
 };
+type ChatRoom = { id: number; name: string | null; isGroup: boolean; members: { id: number; name: string }[] };
 type Person = { id: number; name: string; designation: string | null; department: string | null; used: number; files: number };
 
 const MAX_FILE = 20 * 1024 * 1024;
@@ -189,6 +190,50 @@ export default function FilesPage() {
     catch (e) { toast.error((e as Error).message); }
   }
 
+  // Share a file into chats / groups
+  const [shareFile, setShareFile] = useState<DFile | null>(null);
+  const [chats, setChats] = useState<ChatRoom[]>([]);
+  const [chatQ, setChatQ] = useState("");
+  const [people2, setPeople2] = useState<{ id: number; name: string; designation: string | null }[]>([]);
+  const [picked, setPicked] = useState<string[]>([]); // "r:<roomId>" existing chat, "u:<userId>" someone new
+  const [note, setNote] = useState("");
+  const [sharing, setSharing] = useState(false);
+  async function openShare(f: DFile) {
+    setShareFile(f); setPicked([]); setNote(""); setChatQ("");
+    try {
+      const [rooms, contacts] = await Promise.all([
+        apiJson<ChatRoom[]>("/chat/rooms"),
+        apiJson<{ id: number; name: string; designation: string | null }[]>("/chat/contacts").catch(() => []),
+      ]);
+      setChats(rooms ?? []); setPeople2(contacts ?? []);
+    } catch (e) { toast.error((e as Error).message); }
+  }
+  const chatName = (r: ChatRoom) => (r.isGroup ? r.name ?? "Group" : r.members.find((m) => m.id !== me)?.name ?? r.name ?? "Chat");
+  async function doShare() {
+    if (!shareFile || !picked.length) return;
+    setSharing(true);
+    const results = await Promise.allSettled(picked.map(async (key) => {
+      let roomId = Number(key.slice(2));
+      if (key.startsWith("u:")) {
+        // Someone I have no chat with yet: open (or reuse) a direct chat first.
+        roomId = (await apiJson<{ id: number }>("/chat/dm", { method: "POST", body: JSON.stringify({ userId: roomId }) })).id;
+      }
+      return apiJson(`/chat/rooms/${roomId}/share-drive-file`, { method: "POST", body: JSON.stringify({ fileId: shareFile.id, message: note.trim() || undefined }) });
+    }));
+    setSharing(false);
+    const ok = results.filter((r) => r.status === "fulfilled").length;
+    const bad = results.find((r) => r.status === "rejected") as PromiseRejectedResult | undefined;
+    if (ok) toast.success(`Shared in ${ok} chat${ok === 1 ? "" : "s"}`);
+    if (bad) toast.error((bad.reason as Error).message);
+    if (!bad) setShareFile(null);
+  }
+  const cq = chatQ.trim().toLowerCase();
+  const shownChats = chats.filter((r) => chatName(r).toLowerCase().includes(cq));
+  // People I have no direct chat with yet (only when searching, so the list stays short).
+  const haveDm = new Set(chats.filter((r) => !r.isGroup).flatMap((r) => r.members.map((m) => m.id)));
+  const newPeople = cq ? people2.filter((u) => u.id !== me && !haveDm.has(u.id) && u.name.toLowerCase().includes(cq)).slice(0, 8) : [];
+  const toggle = (key: string) => setPicked((p) => (p.includes(key) ? p.filter((x) => x !== key) : [...p, key]));
+
   const rowBtn = "min-h-[36px] rounded-[8px] px-2.5 text-sm font-semibold text-ink-secondary hover:bg-surface hover:text-ink";
 
   return (
@@ -323,8 +368,7 @@ export default function FilesPage() {
                         <span className="block text-sm text-ink-muted">{size(f.size)} · {when(f.updatedAt)}</span>
                       </span>
                     </button>
-                    <button type="button" className={rowBtn} onClick={() => openFile(f, true)}>Download</button>
-                    <button type="button" className={`${rowBtn} hidden sm:inline-block`} onClick={() => setDialog({ kind: "renameFile", id: f.id, value: f.name })}>Rename</button>
+                    {isMine && <button type="button" className={rowBtn} onClick={() => openShare(f)}>Share</button>}
                     <button type="button" className={`${rowBtn} hover:text-danger`} onClick={() => removeFile(f)}>Delete</button>
                   </li>
                 );
@@ -333,6 +377,43 @@ export default function FilesPage() {
           )}
         </div>
       </div>
+
+      <Modal
+        open={!!shareFile}
+        onClose={() => !sharing && setShareFile(null)}
+        title="Share file"
+        footer={
+          <>
+            <button type="button" className={BTN_OUTLINE} onClick={() => setShareFile(null)} disabled={sharing}>Cancel</button>
+            <button type="button" className={BTN_PRIMARY} onClick={doShare} disabled={sharing || !picked.length}>{sharing ? "Sending…" : picked.length ? `Send to ${picked.length}` : "Send"}</button>
+          </>
+        }
+      >
+        <p className="mb-3 truncate text-base text-ink-secondary">{shareFile?.name}</p>
+        <input className={INPUT} placeholder="Search chats, groups or any employee…" value={chatQ} onChange={(e) => setChatQ(e.target.value)} aria-label="Search chats" />
+        <ul className="mt-3 max-h-64 overflow-y-auto rounded-[12px] border border-line">
+          {shownChats.map((r) => (
+            <li key={r.id} className="border-b border-divider last:border-b-0">
+              <label className="flex cursor-pointer items-center gap-3 px-3 py-2.5 hover:bg-surface">
+                <input type="checkbox" className="h-4 w-4 accent-[#C2410C]" checked={picked.includes(`r:${r.id}`)} onChange={() => toggle(`r:${r.id}`)} />
+                <span className="min-w-0 flex-1 truncate text-base font-semibold text-ink">{chatName(r)}</span>
+                <span className="text-sm text-ink-muted">{r.isGroup ? "Group" : "Direct"}</span>
+              </label>
+            </li>
+          ))}
+          {newPeople.map((u) => (
+            <li key={`u${u.id}`} className="border-b border-divider last:border-b-0">
+              <label className="flex cursor-pointer items-center gap-3 px-3 py-2.5 hover:bg-surface">
+                <input type="checkbox" className="h-4 w-4 accent-[#C2410C]" checked={picked.includes(`u:${u.id}`)} onChange={() => toggle(`u:${u.id}`)} />
+                <span className="min-w-0 flex-1 truncate text-base font-semibold text-ink">{u.name}</span>
+                <span className="truncate text-sm text-ink-muted">{u.designation ?? "New chat"}</span>
+              </label>
+            </li>
+          ))}
+          {!shownChats.length && !newPeople.length && <li className="px-3 py-4 text-base text-ink-muted">{cq ? "No one found with that name." : "No chats yet. Type a name above to find someone."}</li>}
+        </ul>
+        <input className={`${INPUT} mt-3`} placeholder="Add a message (optional)" value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)} aria-label="Message" />
+      </Modal>
 
       <Modal
         open={!!dialog}

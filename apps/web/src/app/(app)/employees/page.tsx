@@ -18,6 +18,10 @@ interface Employee {
   hodOfSubDepartments?: { subDepartment: { name: string } }[];
 }
 
+type TeamSummary = { department: { name: string } | null; total: number; hods: number; employees: number; members: { id: number; isMe: boolean }[] };
+const ROLE_LABEL: Record<string, string> = { hod: "HOD", sub_hod: "Sub HOD", employee: "Employee", hr: "HR", director: "Director", super_admin: "Admin" };
+const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
+
 const ROLES = ["", "super_admin", "director", "hr", "hod", "sub_hod", "employee"];
 
 export default function EmployeesPage() {
@@ -29,6 +33,12 @@ export default function EmployeesPage() {
   const [importBusy, setImportBusy] = useState(false);
   const [myRole] = useState(() => typeof window !== "undefined" ? localStorage.getItem("role") ?? "" : "");
   const fileRef = useRef<HTMLInputElement>(null);
+  // HOD: department totals shown beside the heading (same numbers as the employee "My team" page)
+  const [team, setTeam] = useState<TeamSummary | null>(null);
+  useEffect(() => {
+    if (myRole === "hod") apiJson<TeamSummary>("/users/team").then(setTeam).catch(() => {});
+  }, [myRole]);
+  const meId = team?.members.find((m) => m.isMe)?.id;
 
   async function load() {
     setLoading(true);
@@ -87,8 +97,21 @@ export default function EmployeesPage() {
 
   return (
     <div className="p-6 space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-[1.25rem] font-semibold text-ink">Employees</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-[1.25rem] font-semibold text-ink">{myRole === "hod" ? "Team members" : "Employees"}</h1>
+          {myRole === "hod" && team?.department && <p className="text-base text-ink-secondary">Everyone in the {team.department.name} department</p>}
+        </div>
+        {myRole === "hod" && team?.department && (
+          <div className="flex flex-wrap gap-2.5">
+            {([["Total", team.total], ["Heads", team.hods], ["Employees", team.employees]] as const).map(([label, n]) => (
+              <div key={label} className="flex items-baseline gap-2 rounded-[16px] border border-line bg-white px-4 py-2">
+                <span className="text-[1.25rem] font-semibold leading-tight text-ink">{n}</span>
+                <span className="text-sm text-ink-muted">{label}</span>
+              </div>
+            ))}
+          </div>
+        )}
         <div className="flex gap-2">
           <label className={`cursor-pointer rounded-lg border border-line px-3 py-2 text-base font-medium text-ink-secondary hover:bg-surface-hover ${importBusy ? "opacity-50 pointer-events-none" : ""}`}>
             {importBusy ? "Importing…" : "Import Excel"}
@@ -124,24 +147,28 @@ export default function EmployeesPage() {
       ) : employees.length === 0 ? (
         <div className="py-20 text-center text-ink-muted">No employees found</div>
       ) : (
-        <div className="overflow-hidden rounded-card border border-line bg-card">
+        <div className="overflow-x-auto">
           <table className="w-full text-base">
-            <thead className="border-b border-line bg-surface">
+            <thead className="border-b border-line">
               <tr>
                 {["Name", "Username", "Role", "Company", "Department", "Designation", "Phone", "Status", ""].map((h) => (
-                  <th key={h} className="px-4 py-3 text-left font-medium text-ink-secondary">{h}</th>
+                  <th key={h} className="whitespace-nowrap px-4 py-3 text-left font-medium text-ink-secondary">{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {employees.map((emp) => (
-                <tr key={emp.id} className="hover:bg-surface-hover">
+                <tr key={emp.id} className="hover:bg-surface">
                   <td className="px-4 py-3 font-medium text-ink">
-                    <a href={`/employees/${emp.id}`} className="hover:text-brand-500">{emp.name}</a>
+                    <div className="flex items-center gap-3">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-light text-sm font-semibold text-ink">{initials(emp.name)}</span>
+                      <a href={`/employees/${emp.id}`} className="hover:text-brand-500">{emp.name}</a>
+                      {emp.id === meId && <span className="rounded-full bg-[#F5F5F4] px-2 py-0.5 text-sm font-medium text-ink-secondary">You</span>}
+                    </div>
                   </td>
                   <td className="px-4 py-3 text-ink-secondary">{emp.username}</td>
                   <td className="px-4 py-3">
-                    <span className="rounded-full bg-brand-50 px-2 py-0.5 text-base font-medium text-brand-700 capitalize">{emp.role}</span>
+                    <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-sm font-semibold ${emp.role === "hod" || emp.role === "sub_hod" ? "bg-[#FFEDD5] text-[#9A3412]" : "bg-[#F5F5F4] text-[#44403C]"}`}>{ROLE_LABEL[emp.role] ?? emp.role}</span>
                   </td>
                   <td className="px-4 py-3 text-ink-secondary">
                     {emp.companyMap?.[0]?.company?.name ?? "—"}
@@ -171,7 +198,7 @@ export default function EmployeesPage() {
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <div className="flex gap-2">
+                    <div className="flex gap-3 whitespace-nowrap">
                       <a href={`/employees/${emp.id}`} className="text-base text-brand-500 hover:underline">View</a>
                       <button onClick={() => toggleActive(emp.id, emp.status === "active")} className="text-base text-ink-muted hover:text-ink">
                         {emp.status === "active" ? "Deactivate" : "Activate"}

@@ -1,5 +1,5 @@
 import {
-  Body, Controller, Delete, Get, Param, ParseIntPipe, Patch,
+  BadRequestException, Body, Controller, Delete, Get, Param, ParseIntPipe, Patch,
   Post, Query, Req, Res, StreamableFile, UploadedFile, UseGuards, UseInterceptors,
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
@@ -175,6 +175,20 @@ export class ChatController {
       replyToId: body?.replyToId ? Number(body.replyToId) : undefined,
       mentionedUserIds: mentions,
     });
+    await this.gateway.deliver(msg);
+    return msg;
+  }
+
+  /** Share a file from "My Files" into this chat. */
+  @Post("rooms/:roomId/share-drive-file")
+  async shareDriveFile(
+    @Req() req: AuthedRequest,
+    @Param("roomId", ParseIntPipe) roomId: number,
+    @Body() body: { fileId?: number; message?: string },
+  ) {
+    const fileId = Number(body?.fileId);
+    if (!Number.isInteger(fileId) || fileId <= 0) throw new BadRequestException("fileId is required");
+    const msg = await this.chat.shareDriveFile(req.user.sub, roomId, fileId, body?.message);
     await this.gateway.deliver(msg);
     return msg;
   }
