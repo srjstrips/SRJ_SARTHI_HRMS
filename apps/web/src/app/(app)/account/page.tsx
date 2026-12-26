@@ -6,7 +6,7 @@ import { registerWebPush, disableWebPush, getPushState, type PushState } from "@
 
 const input =
   "w-full min-h-[44px] rounded-[12px] border border-line bg-white px-3 text-base text-ink focus:border-brand-500 focus:outline-none";
-const card = "rounded-[16px] border border-line bg-white p-5 space-y-4";
+const card = "rounded-[16px] border border-line bg-white p-4 space-y-3";
 const btn =
   "min-h-[44px] rounded-[12px] bg-brand-600 px-5 text-base font-bold text-white hover:bg-brand-700 disabled:opacity-60";
 
@@ -400,13 +400,15 @@ function ChangeNumberOtp() {
 
 export default function AccountPage() {
   return (
-    <div className="max-w-xl space-y-6 p-6">
+    <div className="max-w-5xl space-y-4 p-5">
       <h1 className="text-[1.25rem] font-semibold text-ink">My account</h1>
-      <Notifications />
-      <ChangeUsernameOtp />
-      <ChangeNumberOtp />
-      <ChangePassword />
-      <ResetPasswordOtp />
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        <Notifications />
+        <ChangeUsernameOtp />
+        <ChangeNumberOtp />
+        <ChangePassword />
+        <ResetPasswordOtp />
+      </div>
     </div>
   );
 }
